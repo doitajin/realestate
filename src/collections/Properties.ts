@@ -32,12 +32,14 @@ export const Properties: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
+      index: true,
     },
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
+      index: true,
     },
     {
       name: 'status',
@@ -51,40 +53,48 @@ export const Properties: CollectionConfig = {
       ],
       defaultValue: 'draft',
       required: true,
+      index: true,
     },
     {
       name: 'price',
       type: 'number',
       required: true,
+      index: true,
     },
     {
       name: 'bedrooms',
       type: 'number',
+      index: true,
     },
     {
       name: 'bathrooms',
       type: 'number',
+      index: true,
     },
     {
       name: 'area',
       type: 'number',
+      index: true,
     },
     {
       name: 'propertyType',
       type: 'relationship',
       relationTo: 'property-types',
       required: true,
+      index: true,
     },
     {
       name: 'location',
       type: 'relationship',
       relationTo: 'locations',
       required: true,
+      index: true,
     },
     {
       name: 'assignedAgent',
       type: 'relationship',
       relationTo: 'agents',
+      index: true,
     },
     {
       name: 'media',

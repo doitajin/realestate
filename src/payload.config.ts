@@ -4,6 +4,8 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+import { seoPlugin } from '@payloadcms/plugin-seo'
+import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -28,7 +30,20 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, PropertyTypes, Locations, Amenities, Agents, Developers, Projects, Properties, Enquiries, ViewingRequests, Favorites],
+  collections: [
+    Users, 
+    Media, 
+    PropertyTypes, 
+    Locations, 
+    Amenities, 
+    Agents, 
+    Developers, 
+    Projects, 
+    Properties, 
+    Enquiries, 
+    ViewingRequests, 
+    Favorites
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -40,5 +55,25 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    seoPlugin({
+      collections: ['properties', 'projects', 'developers'],
+      generateTitle: ({ doc }) => `Real Estate | ${doc.title}`,
+    }),
+    s3Storage({
+      collections: {
+        media: {
+          bucket: process.env.S3_BUCKET || '',
+          config: {
+            credentials: {
+              accessKeyId: process.env.S3_ACCESS_KEY || '',
+              secretAccessKey: process.env.S3_SECRET_KEY || '',
+            },
+            endpoint: process.env.S3_ENDPOINT || '',
+            region: process.env.S3_REGION || 'us-east-1',
+          },
+        },
+      },
+    }),
+  ],
 })

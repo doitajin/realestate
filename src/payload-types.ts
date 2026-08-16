@@ -237,6 +237,10 @@ export interface Developer {
   id: number;
   name: string;
   logo?: (number | null) | Media;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -249,6 +253,10 @@ export interface Project {
   name: string;
   developer?: (number | null) | Developer;
   location: number | Location;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -270,6 +278,10 @@ export interface Property {
   assignedAgent?: (number | null) | Agent;
   media?: (number | Media)[] | null;
   amenities?: (number | Amenity)[] | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -516,6 +528,12 @@ export interface AgentsSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   logo?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -527,6 +545,12 @@ export interface ProjectsSelect<T extends boolean = true> {
   name?: T;
   developer?: T;
   location?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -547,6 +571,12 @@ export interface PropertiesSelect<T extends boolean = true> {
   assignedAgent?: T;
   media?: T;
   amenities?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
