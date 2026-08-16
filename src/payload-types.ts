@@ -76,6 +76,9 @@ export interface Config {
     developers: Developer;
     projects: Project;
     properties: Property;
+    enquiries: Enquiry;
+    'viewing-requests': ViewingRequest;
+    favorites: Favorite;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -92,6 +95,9 @@ export interface Config {
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     properties: PropertiesSelect<false> | PropertiesSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    'viewing-requests': ViewingRequestsSelect<false> | ViewingRequestsSelect<true>;
+    favorites: FavoritesSelect<false> | FavoritesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -269,6 +275,44 @@ export interface Property {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  customer: number | User;
+  property: number | Property;
+  message: string;
+  status: 'new' | 'contacted' | 'qualified' | 'viewing_scheduled' | 'converted' | 'closed';
+  assignedAgent?: (number | null) | Agent;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "viewing-requests".
+ */
+export interface ViewingRequest {
+  id: number;
+  customer: number | User;
+  property: number | Property;
+  requestedDate: string;
+  status: 'requested' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "favorites".
+ */
+export interface Favorite {
+  id: number;
+  customer: number | User;
+  property: number | Property;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -326,6 +370,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'properties';
         value: number | Property;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
+      } | null)
+    | ({
+        relationTo: 'viewing-requests';
+        value: number | ViewingRequest;
+      } | null)
+    | ({
+        relationTo: 'favorites';
+        value: number | Favorite;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -491,6 +547,41 @@ export interface PropertiesSelect<T extends boolean = true> {
   assignedAgent?: T;
   media?: T;
   amenities?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  customer?: T;
+  property?: T;
+  message?: T;
+  status?: T;
+  assignedAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "viewing-requests_select".
+ */
+export interface ViewingRequestsSelect<T extends boolean = true> {
+  customer?: T;
+  property?: T;
+  requestedDate?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "favorites_select".
+ */
+export interface FavoritesSelect<T extends boolean = true> {
+  customer?: T;
+  property?: T;
   updatedAt?: T;
   createdAt?: T;
 }

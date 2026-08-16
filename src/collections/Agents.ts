@@ -5,6 +5,12 @@ export const Agents: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
   },
+  access: {
+    read: () => true, // Everyone can view agents
+    create: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
+    update: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
+    delete: ({ req: { user } }) => !!user && user.role === 'super_admin',
+  },
   fields: [
     {
       name: 'name',

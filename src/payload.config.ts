@@ -14,6 +14,9 @@ import { Agents } from './collections/Agents'
 import { Developers } from './collections/Developers'
 import { Projects } from './collections/Projects'
 import { Properties } from './collections/Properties'
+import { Enquiries } from './collections/Enquiries'
+import { ViewingRequests } from './collections/ViewingRequests'
+import { Favorites } from './collections/Favorites'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -25,7 +28,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, PropertyTypes, Locations, Amenities, Agents, Developers, Projects, Properties],
+  collections: [Users, Media, PropertyTypes, Locations, Amenities, Agents, Developers, Projects, Properties, Enquiries, ViewingRequests, Favorites],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

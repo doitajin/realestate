@@ -5,6 +5,12 @@ export const Developers: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
   },
+  access: {
+    read: () => true,
+    create: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
+    update: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
+    delete: ({ req: { user } }) => !!user && user.role === 'super_admin',
+  },
   fields: [
     {
       name: 'name',
