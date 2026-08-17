@@ -86,8 +86,7 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
-    // PostGIS extension is enabled in the database; Payload stores lat/long
-    // as numeric columns and the application layer handles spatial queries.
+    push: process.env.NODE_ENV !== 'production',
   }),
   sharp,
   plugins: plugins as any,

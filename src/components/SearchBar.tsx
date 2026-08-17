@@ -2,12 +2,19 @@
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 
+export type SearchBarLocation = {
+  id: string
+  name: string
+}
+
 export const SearchBar = ({
   purpose = 'sale',
   initial,
+  locations = [],
 }: {
   purpose?: 'sale' | 'rent'
   initial?: Record<string, string>
+  locations?: SearchBarLocation[]
 }) => {
   const router = useRouter()
   const [tab, setTab] = useState<'sale' | 'rent'>(purpose)
@@ -47,7 +54,14 @@ export const SearchBar = ({
         </button>
       </div>
       <div className="search-fields">
-        <input name="location" placeholder="Location" defaultValue={initial?.location ?? ''} />
+        <select name="location" defaultValue={initial?.location ?? ''}>
+          <option value="">Any location</option>
+          {locations.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
         <input name="minPrice" type="number" placeholder="Min price" defaultValue={initial?.minPrice ?? ''} />
         <input name="maxPrice" type="number" placeholder="Max price" defaultValue={initial?.maxPrice ?? ''} />
         <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''}>

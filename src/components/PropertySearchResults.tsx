@@ -5,6 +5,7 @@ import { searchProperties } from '@/services/property.service'
 import { PropertyCard } from '@/components/PropertyCard'
 import { FilterPanel } from '@/components/FilterPanel'
 import { Pagination } from '@/components/Pagination'
+import { SortSelect } from '@/components/SortSelect'
 import type { PropertySearchParams } from '@/services/property.types'
 
 export const dynamic = 'force-dynamic'
@@ -62,21 +63,7 @@ export async function PropertySearchResults({
         <div className="listing-head">
           <h1>{activePurpose === 'sale' ? 'Properties for Sale' : 'Properties for Rent'}</h1>
           <span className="muted">{result.totalDocs} properties</span>
-          <select
-            className="sort-select"
-            value={params.sort}
-            onChange={(e) => {
-              const url = new URL(typeof window !== 'undefined' ? window.location.href : '')
-              url.searchParams.set('sort', e.target.value)
-              window.location.href = url.toString()
-            }}
-          >
-            <option value="newest">Newest</option>
-            <option value="price-asc">Price: Low → High</option>
-            <option value="price-desc">Price: High → Low</option>
-            <option value="area-asc">Area: Low → High</option>
-            <option value="area-desc">Area: High → Low</option>
-          </select>
+          <SortSelect basePath="/properties/search" />
         </div>
 
         {result.docs.length === 0 ? (

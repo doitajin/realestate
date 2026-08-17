@@ -1,10 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, createByAdmin, isAdmin, deleteSuperAdminOnly } from '@/access'
 
-/**
- * Public agent profile. Linked 1:1 to a users record with role `agent`.
- * Property assignment references the underlying `users` record (see Properties.assignedAgent).
- */
 export const Agents: CollectionConfig = {
   slug: 'agents',
   admin: {
@@ -16,6 +12,19 @@ export const Agents: CollectionConfig = {
     create: createByAdmin,
     update: isAdmin,
     delete: deleteSuperAdminOnly,
+  },
+  hooks: {
+    beforeChange: [
+      async ({ data, req, operation }) => {
+        if (operation !== 'create' && operation !== 'update') return data
+        if (!data.user) return data
+        const user = await req.payload.findByID({ collection: 'users', id: String(data.user) })
+        if (!user || (user as any).role !== 'agent') {
+          throw new Error('Associated user must have the agent role.')
+        }
+        return data
+      },
+    ],
   },
   fields: [
     {
@@ -29,15 +38,6 @@ export const Agents: CollectionConfig = {
       relationTo: 'users',
       required: true,
       index: true,
-      validate: async (value: any, options: any) => {
-        if (!value) return true
-        const { payload, operation } = options as any
-        if (operation === 'create' || operation === 'update') {
-          const user = await payload.findByID({ collection: 'users', id: String(value) })
-          if (!user || user.role !== 'agent') return 'Associated user must have the agent role.'
-        }
-        return true
-      },
     },
     {
       name: 'licenseNumber',

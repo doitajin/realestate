@@ -15,7 +15,7 @@ describe('Properties RBAC', () => {
     
     // We need some master data to create a property
     const type = await payload.create({ collection: 'property-types', data: { name: `Test Type ${uniqueId}`, slug: `test-type-${uniqueId}` } })
-    const location = await payload.create({ collection: 'locations', data: { name: `Test Loc ${uniqueId}`, type: 'area' } as any })
+    const location = await payload.create({ collection: 'locations', data: { name: `Test Loc ${uniqueId}`, slug: `test-loc-${uniqueId}`, type: 'area' } as any })
 
     await payload.create({
       collection: 'properties',
