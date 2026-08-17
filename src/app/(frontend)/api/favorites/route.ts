@@ -3,6 +3,25 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 
+export const GET = async () => {
+  const payload = await getPayload({ config: await config })
+  const { user } = await payload.auth({ headers: await headers() })
+  if (!user) return NextResponse.json({ ids: [] })
+
+  try {
+    const result = await payload.find({
+      collection: 'favorites',
+      where: { customer: { equals: user.id } },
+      limit: 500,
+      user,
+      depth: 0,
+    })
+    return NextResponse.json({ ids: result.docs.map((f) => String(f.property)) })
+  } catch (err: any) {
+    return NextResponse.json({ ids: [], error: err?.message ?? 'Could not load favorites.' }, { status: 500 })
+  }
+}
+
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
@@ -30,7 +49,7 @@ export const POST = async (request: Request) => {
     }
     const fav = await payload.create({
       collection: 'favorites',
-      data: { customer: user.id, property },
+      data: { customer: user.id, property: Number(property) },
       user,
     })
     return NextResponse.json({ id: fav.id, state: 'added' }, { status: 201 })

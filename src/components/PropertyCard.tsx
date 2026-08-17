@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { formatPrice } from '@/lib/format'
+import { FavoriteButton } from '@/components/FavoriteButton'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
 export const PropertyCard = ({ property }: { property: PublicPropertyDTO }) => {
@@ -29,9 +30,12 @@ export const PropertyCard = ({ property }: { property: PublicPropertyDTO }) => {
         {property.featured && <span className="badge badge-featured">Featured</span>}
       </Link>
       <div className="card-body">
-        <h3 className="card-title">
-          <Link href={`/properties/${property.slug}`}>{property.title}</Link>
-        </h3>
+        <div className="card-title-row">
+          <h3 className="card-title">
+            <Link href={`/properties/${property.slug}`}>{property.title}</Link>
+          </h3>
+          <FavoriteButton propertyId={property.id} className="favorite-btn-compact" />
+        </div>
         <p className="card-location">{property.location?.name ?? 'Oman'}</p>
         <p className="card-price">{priceLabel}</p>
         <p className="card-specs">

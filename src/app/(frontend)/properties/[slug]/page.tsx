@@ -5,6 +5,8 @@ import { headers } from 'next/headers'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/format'
 import { EnquiryForm } from '@/components/EnquiryForm'
+import { ViewingRequestForm } from '@/components/ViewingRequestForm'
+import { FavoriteButton } from '@/components/FavoriteButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -152,15 +154,19 @@ export default async function PropertyPage({
             </div>
           )}
 
+          <div className="action-card">
+            <h3>Actions</h3>
+            <FavoriteButton propertyId={p.id} />
+          </div>
+
+          <div className="viewing-box">
+            <h3>Schedule a viewing</h3>
+            <ViewingRequestForm propertyId={p.id} authenticated={Boolean(user)} />
+          </div>
+
           <div className="enquiry-box">
             <h3>Enquire about this property</h3>
-            {user ? (
-              <EnquiryForm propertyId={p.id} />
-            ) : (
-              <p>
-                <Link href="/login">Log in</Link> to send an enquiry.
-              </p>
-            )}
+            <EnquiryForm propertyId={p.id} authenticated={Boolean(user)} />
           </div>
         </aside>
       </div>

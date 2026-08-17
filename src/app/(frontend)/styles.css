@@ -537,6 +537,108 @@ h3 {
   border-radius: 999px;
 }
 
+/* Phase 1: favorites, viewings, enquiries, review */
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.favorite-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.favorite-btn.active {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.favorite-btn:hover {
+  background: #eef2f7;
+}
+.favorite-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.favorite-btn-compact {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.favorite-heart {
+  font-size: 1rem;
+  line-height: 1;
+}
+.action-card,
+.viewing-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+.viewing-form label,
+.enquiry-form label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.25rem;
+}
+.viewing-form input,
+.viewing-form textarea,
+.viewing-form select,
+.enquiry-form input,
+.enquiry-form textarea,
+.enquiry-form select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.viewing-form button,
+.enquiry-form button {
+  margin-top: 0.75rem;
+}
+.review-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.review-actions .btn-primary,
+.review-actions .btn-ghost {
+  padding: 0.4rem 0.9rem;
+}
+.reject-box {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.reject-box textarea {
+  flex-basis: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
 /* Pagination */
 .pagination {
   display: flex;

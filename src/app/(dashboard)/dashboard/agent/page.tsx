@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { ReviewProperty } from '@/components/ReviewProperty'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,7 +13,9 @@ export default async function AgentDashboard() {
     redirect('/login')
   }
 
-  const [properties, enquiries, viewings] = await Promise.all([
+  const isAdmin = user.role === 'admin' || user.role === 'super_admin'
+
+  const [properties, enquiries, viewings, pending] = await Promise.all([
     payload.find({
       collection: 'properties',
       where: { assignedAgent: { equals: user.id } },
@@ -31,12 +34,52 @@ export default async function AgentDashboard() {
       depth: 1,
       limit: 20,
     }),
+    isAdmin
+      ? payload.find({
+          collection: 'properties',
+          where: { status: { in: ['pending_review', 'rejected'] } },
+          depth: 1,
+          limit: 20,
+        })
+      : Promise.resolve({ docs: [], totalDocs: 0 }),
   ])
+
+  const title = isAdmin ? 'Admin Dashboard' : 'Agent Dashboard'
 
   return (
     <div className="dashboard">
-      <h1>Agent Dashboard</h1>
+      <h1>{title}</h1>
       <p className="muted">Welcome, {user.name}.</p>
+
+      {isAdmin && (
+        <section className="dashboard-section">
+          <h2>Property Approval ({pending.totalDocs})</h2>
+          {pending.totalDocs === 0 ? (
+            <p className="muted">No properties awaiting review.</p>
+          ) : (
+            <ul className="simple-list">
+              {pending.docs.map((p: any) => (
+                <li key={p.id}>
+                  <div className="review-row">
+                    <div>
+                      <strong>{p.title?.en ?? p.title}</strong>{' '}
+                      <span className="status-pill">{p.status}</span>
+                      <div className="muted">
+                        {p.price ? `${p.price} ${p.currency ?? 'OMR'}` : ''} ·{' '}
+                        {p.assignedAgent?.name ?? 'No agent'}
+                      </div>
+                      {p.status === 'rejected' && p.rejectionReason && (
+                        <div className="muted">Reason: {p.rejectionReason}</div>
+                      )}
+                    </div>
+                    <ReviewProperty id={p.id} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className="dashboard-section">
         <h2>My Properties ({properties.totalDocs})</h2>

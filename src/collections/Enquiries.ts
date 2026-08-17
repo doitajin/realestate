@@ -2,7 +2,6 @@ import type { CollectionConfig } from 'payload'
 import {
   isAdminOrAgent,
   isAdmin,
-  isAuthenticated,
   deleteSuperAdminOnly,
   fieldInternalOnly,
   fieldWriteAdminOrAgent,
@@ -21,7 +20,7 @@ export const Enquiries: CollectionConfig = {
       if (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent') return true
       return { customer: { equals: user.id } }
     },
-    create: isAuthenticated,
+    create: () => true,
     update: isAdminOrAgent,
     delete: deleteSuperAdminOnly,
   },
@@ -45,8 +44,19 @@ export const Enquiries: CollectionConfig = {
       name: 'customer',
       type: 'relationship',
       relationTo: 'users',
-      required: true,
       admin: { readOnly: true },
+    },
+    {
+      name: 'guestName',
+      type: 'text',
+    },
+    {
+      name: 'guestEmail',
+      type: 'email',
+    },
+    {
+      name: 'guestPhone',
+      type: 'text',
     },
     {
       name: 'property',

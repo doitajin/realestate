@@ -124,6 +124,11 @@ export const Properties: CollectionConfig = {
       required: true,
     },
     {
+      name: 'rejectionReason',
+      type: 'textarea',
+      access: { read: fieldInternalOnly, update: fieldInternalOnly },
+    },
+    {
       name: 'price',
       type: 'number',
       required: true,

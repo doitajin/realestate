@@ -382,6 +382,7 @@ export interface Property {
     | 'rejected'
     | 'archived';
   visibility: 'public' | 'private';
+  rejectionReason?: string | null;
   price: number;
   currency: 'OMR';
   pricePeriod?: ('total' | 'monthly' | 'yearly' | 'weekly' | 'daily') | null;
@@ -422,7 +423,10 @@ export interface Property {
 export interface Enquiry {
   id: number;
   reference?: string | null;
-  customer: number | User;
+  customer?: (number | null) | User;
+  guestName?: string | null;
+  guestEmail?: string | null;
+  guestPhone?: string | null;
   property: number | Property;
   project?: (number | null) | Project;
   message: string;
@@ -802,6 +806,7 @@ export interface PropertiesSelect<T extends boolean = true> {
   propertyType?: T;
   status?: T;
   visibility?: T;
+  rejectionReason?: T;
   price?: T;
   currency?: T;
   pricePeriod?: T;
@@ -844,6 +849,9 @@ export interface PropertiesSelect<T extends boolean = true> {
 export interface EnquiriesSelect<T extends boolean = true> {
   reference?: T;
   customer?: T;
+  guestName?: T;
+  guestEmail?: T;
+  guestPhone?: T;
   property?: T;
   project?: T;
   message?: T;
