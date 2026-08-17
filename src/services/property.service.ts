@@ -94,6 +94,9 @@ export async function searchProperties(
   if (params.purpose) where.purpose = { equals: params.purpose }
   if (params.propertyType) where.propertyType = { equals: params.propertyType }
   if (params.location) where.location = { equals: params.location }
+  if (params.project) where.project = { equals: params.project }
+  if (params.developer) where.developer = { equals: params.developer }
+  if (params.assignedAgent) where.assignedAgent = { equals: params.assignedAgent }
   if (params.bedrooms) where.bedrooms = { greater_than_equal: params.bedrooms }
   if (params.bathrooms) where.bathrooms = { greater_than_equal: params.bathrooms }
   if (params.furnished) where.furnishing = { equals: params.furnished }

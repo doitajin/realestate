@@ -24,6 +24,9 @@ export interface PropertySearchParams {
   purpose?: string
   propertyType?: string
   location?: string
+  project?: string
+  developer?: string
+  assignedAgent?: string
   minPrice?: number
   maxPrice?: number
   bedrooms?: number

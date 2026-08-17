@@ -651,12 +651,126 @@ h3 {
 }
 
 /* Footer */
-footer {
+.site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
-  padding: 1.5rem 1rem;
-  text-align: center;
+  padding: 2rem 1rem 1rem;
   color: var(--muted);
+  text-align: left;
+  margin-top: 2rem;
+}
+.site-footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+}
+.site-footer h4 {
+  margin: 0 0 0.5rem;
+  color: var(--text);
+}
+.footer-brand {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--text);
+  margin: 0 0 0.25rem;
+}
+.footer-brand span {
+  color: var(--primary);
+}
+.footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.footer-links li {
+  margin-bottom: 0.3rem;
+}
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  text-align: center;
+}
+
+/* Project / developer / location / agent pages */
+.project-hero {
+  width: 100%;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: #e5e7eb;
+  margin-bottom: 1.5rem;
+}
+.project-header {
+  margin-bottom: 1.5rem;
+}
+.gallery-row {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.gallery-row img {
+  aspect-ratio: 4 / 3;
+}
+.developer-card .card-body {
+  text-align: center;
+  padding: 1.5rem 1rem;
+}
+.developer-logo {
+  height: 64px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto 0.75rem;
+}
+.developer-initials {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.75rem;
+}
+.location-card .card-body {
+  text-align: center;
+  padding: 1.25rem 1rem;
+}
+.agent-card .agent-profile {
+  text-align: center;
+}
+.agent-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 0.5rem;
+}
+.agent-avatar-initials {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Static pages */
+.static-page {
+  max-width: 760px;
+}
+.static-page h2 {
+  margin-top: 1.5rem;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
 }
 
 @media (max-width: 900px) {

@@ -12,9 +12,9 @@ export const Header = () => (
         <Link href="/properties?purpose=rent">Rent</Link>
         <Link href="/projects">Projects</Link>
         <Link href="/developers">Developers</Link>
+        <Link href="/locations">Locations</Link>
         <Link href="/agents">Agents</Link>
         <Link href="/favorites">Favorites</Link>
-        <Link href="/blog">Blog</Link>
       </nav>
       <div className="site-header-actions">
         <Link href="/login" className="btn-ghost">
