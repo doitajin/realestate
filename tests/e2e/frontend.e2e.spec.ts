@@ -1,20 +1,15 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
 test.describe('Frontend', () => {
-  let page: Page
-
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext()
-    page = await context.newPage()
+  test('homepage renders hero and search', async ({ page }) => {
+    await page.goto('http://localhost:3000')
+    await expect(page).toHaveTitle(/Real Estate Portal/)
+    await expect(page.locator('h1').first()).toContainText(/Find your place in Oman/)
+    await expect(page.locator('.search-bar')).toBeVisible()
   })
 
-  test('can go on homepage', async ({ page }) => {
-    await page.goto('http://localhost:3000')
-
-    await expect(page).toHaveTitle(/Payload Blank Template/)
-
-    const heading = page.locator('h1').first()
-
-    await expect(heading).toHaveText('Welcome to your new project.')
+  test('can navigate to property listing', async ({ page }) => {
+    await page.goto('http://localhost:3000/properties')
+    await expect(page.locator('h1')).toContainText(/Properties for Sale/)
   })
 })

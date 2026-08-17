@@ -4,18 +4,18 @@ import { Footer } from '@/components/Footer'
 import './styles.css'
 
 export const metadata = {
-  description: 'Real Estate Listing Portal',
-  title: 'Real Estate Portal',
+  description: 'Find properties for sale and rent in Oman.',
+  title: 'Real Estate Portal — Oman',
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html lang="en">
+    <html lang="en" dir="ltr">
       <body>
         <Header />
-        <main style={{ padding: '1rem' }}>{children}</main>
+        <main className="container">{children}</main>
         <Footer />
       </body>
     </html>

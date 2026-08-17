@@ -106,10 +106,16 @@ export interface Config {
   db: {
     defaultIDType: number;
   };
-  fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
-  locale: null;
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
+  globals: {
+    'site-settings': SiteSetting;
+    'seo-settings': SeoSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'seo-settings': SeoSettingsSelect<false> | SeoSettingsSelect<true>;
+  };
+  locale: 'en' | 'ar';
   widgets: {
     collections: CollectionsWidget;
   };
@@ -145,6 +151,12 @@ export interface User {
   id: number;
   name: string;
   role: 'super_admin' | 'admin' | 'agent' | 'customer';
+  status: 'pending' | 'active' | 'suspended' | 'disabled';
+  phone?: string | null;
+  preferredLanguage?: ('en' | 'ar') | null;
+  timezone?: string | null;
+  avatar?: (number | null) | Media;
+  lastLoginAt?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -170,7 +182,9 @@ export interface User {
  */
 export interface Media {
   id: number;
-  alt: string;
+  alt?: string | null;
+  caption?: string | null;
+  type?: ('image' | 'floor_plan' | 'video' | 'brochure' | 'virtual_tour') | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -182,6 +196,40 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -191,6 +239,11 @@ export interface PropertyType {
   id: number;
   name: string;
   slug: string;
+  category?: ('residential' | 'commercial' | 'land') | null;
+  icon?: string | null;
+  description?: string | null;
+  enabled?: boolean | null;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -201,8 +254,15 @@ export interface PropertyType {
 export interface Location {
   id: number;
   name: string;
-  type: 'governorate' | 'city' | 'area' | 'neighborhood';
-  parentLocation?: (number | null) | Location;
+  slug: string;
+  type: 'governorate' | 'wilayat' | 'city' | 'area' | 'neighborhood' | 'landmark';
+  parent?: (number | null) | Location;
+  code?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  description?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -213,6 +273,11 @@ export interface Location {
 export interface Amenity {
   id: number;
   name: string;
+  slug: string;
+  category?: string | null;
+  icon?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -223,9 +288,12 @@ export interface Amenity {
 export interface Agent {
   id: number;
   name: string;
-  licenseNumber?: string | null;
   user: number | User;
+  licenseNumber?: string | null;
+  bio?: string | null;
   photo?: (number | null) | Media;
+  phone?: string | null;
+  email?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -236,7 +304,10 @@ export interface Agent {
 export interface Developer {
   id: number;
   name: string;
+  slug?: string | null;
   logo?: (number | null) | Media;
+  website?: string | null;
+  description?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -251,8 +322,19 @@ export interface Developer {
 export interface Project {
   id: number;
   name: string;
+  slug: string;
+  reference?: string | null;
   developer?: (number | null) | Developer;
   location: number | Location;
+  status: 'draft' | 'active' | 'completed' | 'archived';
+  completionStatus?: ('ready' | 'under_construction' | 'off_plan') | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  featured?: boolean | null;
+  publishedAt?: string | null;
+  description?: string | null;
+  heroImage?: (number | null) | Media;
+  gallery?: (number | Media)[] | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -266,18 +348,66 @@ export interface Project {
  */
 export interface Property {
   id: number;
+  reference?: string | null;
   title: string;
   slug: string;
-  status: 'draft' | 'pending_review' | 'approved' | 'published' | 'sold_rented';
+  shortDescription?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  purpose: 'sale' | 'rent';
+  category?: ('residential' | 'commercial' | 'land') | null;
+  propertyType: number | PropertyType;
+  status:
+    | 'draft'
+    | 'pending_review'
+    | 'approved'
+    | 'published'
+    | 'reserved'
+    | 'sold'
+    | 'rented'
+    | 'expired'
+    | 'rejected'
+    | 'archived';
+  visibility: 'public' | 'private';
   price: number;
+  currency: 'OMR';
+  pricePeriod?: ('total' | 'monthly' | 'yearly' | 'weekly' | 'daily') | null;
+  originalPrice?: number | null;
   bedrooms?: number | null;
   bathrooms?: number | null;
   area?: number | null;
-  propertyType: number | PropertyType;
+  plotArea?: number | null;
+  furnishing?: ('unfurnished' | 'semi_furnished' | 'fully_furnished') | null;
+  condition?: ('new' | 'excellent' | 'good' | 'needs_renovation') | null;
+  completionStatus?: ('ready' | 'under_construction' | 'off_plan') | null;
   location: number | Location;
-  assignedAgent?: (number | null) | Agent;
-  media?: (number | Media)[] | null;
+  project?: (number | null) | Project;
+  developer?: (number | null) | Developer;
+  assignedAgent?: (number | null) | User;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationPrecision?: ('exact' | 'approximate' | 'hidden') | null;
   amenities?: (number | Amenity)[] | null;
+  features?: (number | Amenity)[] | null;
+  media?: (number | Media)[] | null;
+  featured?: boolean | null;
+  featuredUntil?: string | null;
+  publishedAt?: string | null;
+  expiresAt?: string | null;
+  internalNotes?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -291,11 +421,24 @@ export interface Property {
  */
 export interface Enquiry {
   id: number;
+  reference?: string | null;
   customer: number | User;
   property: number | Property;
+  project?: (number | null) | Project;
   message: string;
-  status: 'new' | 'contacted' | 'qualified' | 'viewing_scheduled' | 'converted' | 'closed';
-  assignedAgent?: (number | null) | Agent;
+  preferredContactMethod?: ('email' | 'phone' | 'whatsapp') | null;
+  status:
+    | 'new'
+    | 'contacted'
+    | 'qualified'
+    | 'viewing_requested'
+    | 'viewing_scheduled'
+    | 'negotiating'
+    | 'converted'
+    | 'lost';
+  priority?: ('low' | 'normal' | 'high' | 'urgent') | null;
+  assignedAgent?: (number | null) | User;
+  internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -305,10 +448,14 @@ export interface Enquiry {
  */
 export interface ViewingRequest {
   id: number;
+  reference?: string | null;
   customer: number | User;
   property: number | Property;
+  assignedAgent?: (number | null) | User;
   requestedDate: string;
-  status: 'requested' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed';
+  status: 'requested' | 'pending_confirmation' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed' | 'no_show';
+  customerNotes?: string | null;
+  internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -444,6 +591,12 @@ export interface PayloadMigration {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   role?: T;
+  status?: T;
+  phone?: T;
+  preferredLanguage?: T;
+  timezone?: T;
+  avatar?: T;
+  lastLoginAt?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -467,6 +620,8 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  caption?: T;
+  type?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -478,6 +633,50 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -486,6 +685,11 @@ export interface MediaSelect<T extends boolean = true> {
 export interface PropertyTypesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  category?: T;
+  icon?: T;
+  description?: T;
+  enabled?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -495,8 +699,15 @@ export interface PropertyTypesSelect<T extends boolean = true> {
  */
 export interface LocationsSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
   type?: T;
-  parentLocation?: T;
+  parent?: T;
+  code?: T;
+  latitude?: T;
+  longitude?: T;
+  description?: T;
+  isActive?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -506,6 +717,11 @@ export interface LocationsSelect<T extends boolean = true> {
  */
 export interface AmenitiesSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
+  category?: T;
+  icon?: T;
+  isActive?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -515,9 +731,12 @@ export interface AmenitiesSelect<T extends boolean = true> {
  */
 export interface AgentsSelect<T extends boolean = true> {
   name?: T;
-  licenseNumber?: T;
   user?: T;
+  licenseNumber?: T;
+  bio?: T;
   photo?: T;
+  phone?: T;
+  email?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -527,7 +746,10 @@ export interface AgentsSelect<T extends boolean = true> {
  */
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
   logo?: T;
+  website?: T;
+  description?: T;
   meta?:
     | T
     | {
@@ -543,8 +765,19 @@ export interface DevelopersSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   name?: T;
+  slug?: T;
+  reference?: T;
   developer?: T;
   location?: T;
+  status?: T;
+  completionStatus?: T;
+  latitude?: T;
+  longitude?: T;
+  featured?: T;
+  publishedAt?: T;
+  description?: T;
+  heroImage?: T;
+  gallery?: T;
   meta?:
     | T
     | {
@@ -559,18 +792,42 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "properties_select".
  */
 export interface PropertiesSelect<T extends boolean = true> {
+  reference?: T;
   title?: T;
   slug?: T;
+  shortDescription?: T;
+  description?: T;
+  purpose?: T;
+  category?: T;
+  propertyType?: T;
   status?: T;
+  visibility?: T;
   price?: T;
+  currency?: T;
+  pricePeriod?: T;
+  originalPrice?: T;
   bedrooms?: T;
   bathrooms?: T;
   area?: T;
-  propertyType?: T;
+  plotArea?: T;
+  furnishing?: T;
+  condition?: T;
+  completionStatus?: T;
   location?: T;
+  project?: T;
+  developer?: T;
   assignedAgent?: T;
-  media?: T;
+  latitude?: T;
+  longitude?: T;
+  locationPrecision?: T;
   amenities?: T;
+  features?: T;
+  media?: T;
+  featured?: T;
+  featuredUntil?: T;
+  publishedAt?: T;
+  expiresAt?: T;
+  internalNotes?: T;
   meta?:
     | T
     | {
@@ -585,11 +842,16 @@ export interface PropertiesSelect<T extends boolean = true> {
  * via the `definition` "enquiries_select".
  */
 export interface EnquiriesSelect<T extends boolean = true> {
+  reference?: T;
   customer?: T;
   property?: T;
+  project?: T;
   message?: T;
+  preferredContactMethod?: T;
   status?: T;
+  priority?: T;
   assignedAgent?: T;
+  internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -598,10 +860,14 @@ export interface EnquiriesSelect<T extends boolean = true> {
  * via the `definition` "viewing-requests_select".
  */
 export interface ViewingRequestsSelect<T extends boolean = true> {
+  reference?: T;
   customer?: T;
   property?: T;
+  assignedAgent?: T;
   requestedDate?: T;
   status?: T;
+  customerNotes?: T;
+  internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -654,6 +920,80 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  companyName: string;
+  logo?: (number | null) | Media;
+  favicon?: (number | null) | Media;
+  defaultLanguage?: ('en' | 'ar') | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  address?: string | null;
+  socialLinks?:
+    | {
+        platform?: string | null;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-settings".
+ */
+export interface SeoSetting {
+  id: number;
+  defaultTitle?: string | null;
+  defaultDescription?: string | null;
+  defaultOGImage?: (number | null) | Media;
+  robots?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  companyName?: T;
+  logo?: T;
+  favicon?: T;
+  defaultLanguage?: T;
+  phone?: T;
+  whatsapp?: T;
+  email?: T;
+  address?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "seo-settings_select".
+ */
+export interface SeoSettingsSelect<T extends boolean = true> {
+  defaultTitle?: T;
+  defaultDescription?: T;
+  defaultOGImage?: T;
+  robots?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

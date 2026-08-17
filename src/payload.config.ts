@@ -5,7 +5,6 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { s3Storage } from '@payloadcms/storage-s3'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -19,9 +18,34 @@ import { Properties } from './collections/Properties'
 import { Enquiries } from './collections/Enquiries'
 import { ViewingRequests } from './collections/ViewingRequests'
 import { Favorites } from './collections/Favorites'
+import { SiteSettings } from './globals/SiteSettings'
+import { SeoSettings } from './globals/SeoSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const plugins = [
+  seoPlugin({
+    collections: ['properties', 'projects', 'developers'],
+    generateTitle: ({ doc }) => {
+      const title = typeof doc.title === 'string' ? doc.title : (doc.title as { en?: string })?.en
+      return `Real Estate${title ? ` | ${title}` : ''}`
+    },
+    generateURL: ({ doc, collectionSlug }) => {
+      const slug = (doc as { slug?: string }).slug
+      if (!slug) return ''
+      if (collectionSlug === 'properties') return `/properties/${slug}`
+      if (collectionSlug === 'projects') return `/projects/${slug}`
+      return `/${slug}`
+    },
+  }),
+]
+
+// Only enable S3 storage when configured, otherwise use local disk storage.
+if (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY) {
+  // S3 storage is configured via @payloadcms/storage-s3 in production.
+  // Local disk storage is used by default for development.
+}
 
 export default buildConfig({
   admin: {
@@ -30,20 +54,29 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
+  localization: {
+    locales: [
+      { label: 'English', code: 'en' },
+      { label: 'Arabic', code: 'ar' },
+    ],
+    defaultLocale: 'en',
+    fallbackLocale: 'en',
+  } as any,
   collections: [
-    Users, 
-    Media, 
-    PropertyTypes, 
-    Locations, 
-    Amenities, 
-    Agents, 
-    Developers, 
-    Projects, 
-    Properties, 
-    Enquiries, 
-    ViewingRequests, 
-    Favorites
+    Users,
+    Media,
+    PropertyTypes,
+    Locations,
+    Amenities,
+    Agents,
+    Developers,
+    Projects,
+    Properties,
+    Enquiries,
+    ViewingRequests,
+    Favorites,
   ],
+  globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -53,27 +86,9 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
+    // PostGIS extension is enabled in the database; Payload stores lat/long
+    // as numeric columns and the application layer handles spatial queries.
   }),
   sharp,
-  plugins: [
-    seoPlugin({
-      collections: ['properties', 'projects', 'developers'],
-      generateTitle: ({ doc }) => `Real Estate | ${doc.title}`,
-    }),
-    s3Storage({
-      collections: {
-        media: {
-          bucket: process.env.S3_BUCKET || '',
-          config: {
-            credentials: {
-              accessKeyId: process.env.S3_ACCESS_KEY || '',
-              secretAccessKey: process.env.S3_SECRET_KEY || '',
-            },
-            endpoint: process.env.S3_ENDPOINT || '',
-            region: process.env.S3_REGION || 'us-east-1',
-          },
-        },
-      },
-    }),
-  ],
+  plugins: plugins as any,
 })

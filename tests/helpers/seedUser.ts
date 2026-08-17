@@ -25,7 +25,12 @@ export async function seedTestUser(): Promise<void> {
   // Create fresh test user
   await payload.create({
     collection: 'users',
-    data: testUser,
+    data: {
+      name: 'Dev User',
+      role: 'super_admin',
+      status: 'active',
+      ...testUser,
+    } as any,
   })
 }
 

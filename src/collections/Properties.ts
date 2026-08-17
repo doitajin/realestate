@@ -1,37 +1,51 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
+import {
+  isPublic,
+  isAdminOrAgent,
+  isAdmin,
+  deleteSuperAdminOnly,
+  fieldInternalOnly,
+  fieldAdminOnly,
+  fieldWriteAdmin,
+} from '@/access'
+import { generatePropertySlug, setPropertyReferenceAndDates } from '@/hooks/property.hooks'
 
 export const Properties: CollectionConfig = {
   slug: 'properties',
   admin: {
     useAsTitle: 'title',
+    group: 'Inventory',
+    defaultColumns: ['title', 'status', 'purpose', 'price', 'location', 'assignedAgent'],
   },
   access: {
     read: ({ req: { user } }) => {
-      // Admins/Agents can see everything
-      if (user?.role === 'super_admin' || user?.role === 'admin' || user?.role === 'agent') return true
-      // Customers/Public can only see published properties
-      return { status: { equals: 'published' } }
+      if (user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')) return true
+      // Public / customers see only published, publicly-visible properties
+      return { status: { equals: 'published' }, visibility: { equals: 'public' } }
     },
-    create: ({ req: { user } }) => {
-      // Admins and Agents can create properties
-      return !!user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')
-    },
+    create: isAdminOrAgent,
     update: ({ req: { user }, data }) => {
-      // Admins can update anything
-      if (user?.role === 'super_admin' || user?.role === 'admin') return true
-      // Agents can only update their assigned properties
-      return { assignedAgent: { equals: user?.id } }
+      if (!user) return false
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      // Agents can update their assigned properties
+      return { assignedAgent: { equals: user.id } }
     },
-    delete: ({ req: { user } }) => {
-      // Only Super Admins can delete
-      return !!user && user.role === 'super_admin'
-    },
+    delete: deleteSuperAdminOnly,
   },
   fields: [
+    {
+      name: 'reference',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: { readOnly: true },
+      access: { update: fieldAdminOnly },
+    },
     {
       name: 'title',
       type: 'text',
       required: true,
+      localized: true,
       index: true,
     },
     {
@@ -42,38 +56,34 @@ export const Properties: CollectionConfig = {
       index: true,
     },
     {
-      name: 'status',
+      name: 'shortDescription',
+      type: 'textarea',
+      localized: true,
+    },
+    {
+      name: 'description',
+      type: 'richText',
+      localized: true,
+    },
+    {
+      name: 'purpose',
       type: 'select',
       options: [
-        { label: 'Draft', value: 'draft' },
-        { label: 'Pending Review', value: 'pending_review' },
-        { label: 'Approved', value: 'approved' },
-        { label: 'Published', value: 'published' },
-        { label: 'Sold/Rented', value: 'sold_rented' },
+        { label: 'Sale', value: 'sale' },
+        { label: 'Rent', value: 'rent' },
       ],
-      defaultValue: 'draft',
+      defaultValue: 'sale',
       required: true,
       index: true,
     },
     {
-      name: 'price',
-      type: 'number',
-      required: true,
-      index: true,
-    },
-    {
-      name: 'bedrooms',
-      type: 'number',
-      index: true,
-    },
-    {
-      name: 'bathrooms',
-      type: 'number',
-      index: true,
-    },
-    {
-      name: 'area',
-      type: 'number',
+      name: 'category',
+      type: 'select',
+      options: [
+        { label: 'Residential', value: 'residential' },
+        { label: 'Commercial', value: 'commercial' },
+        { label: 'Land', value: 'land' },
+      ],
       index: true,
     },
     {
@@ -84,6 +94,118 @@ export const Properties: CollectionConfig = {
       index: true,
     },
     {
+      name: 'status',
+      type: 'select',
+      options: [
+        { label: 'Draft', value: 'draft' },
+        { label: 'Pending Review', value: 'pending_review' },
+        { label: 'Approved', value: 'approved' },
+        { label: 'Published', value: 'published' },
+        { label: 'Reserved', value: 'reserved' },
+        { label: 'Sold', value: 'sold' },
+        { label: 'Rented', value: 'rented' },
+        { label: 'Expired', value: 'expired' },
+        { label: 'Rejected', value: 'rejected' },
+        { label: 'Archived', value: 'archived' },
+      ],
+      defaultValue: 'draft',
+      required: true,
+      index: true,
+      access: { update: fieldWriteAdmin },
+    },
+    {
+      name: 'visibility',
+      type: 'select',
+      options: [
+        { label: 'Public', value: 'public' },
+        { label: 'Private', value: 'private' },
+      ],
+      defaultValue: 'public',
+      required: true,
+    },
+    {
+      name: 'price',
+      type: 'number',
+      required: true,
+      index: true,
+      min: 0,
+    },
+    {
+      name: 'currency',
+      type: 'select',
+      options: [{ label: 'OMR', value: 'OMR' }],
+      defaultValue: 'OMR',
+      required: true,
+    },
+    {
+      name: 'pricePeriod',
+      type: 'select',
+      options: [
+        { label: 'Total', value: 'total' },
+        { label: 'Monthly', value: 'monthly' },
+        { label: 'Yearly', value: 'yearly' },
+        { label: 'Weekly', value: 'weekly' },
+        { label: 'Daily', value: 'daily' },
+      ],
+      defaultValue: 'total',
+    },
+    {
+      name: 'originalPrice',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'bedrooms',
+      type: 'number',
+      min: 0,
+      index: true,
+    },
+    {
+      name: 'bathrooms',
+      type: 'number',
+      min: 0,
+      index: true,
+    },
+    {
+      name: 'area',
+      type: 'number',
+      min: 0,
+      index: true,
+    },
+    {
+      name: 'plotArea',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'furnishing',
+      type: 'select',
+      options: [
+        { label: 'Unfurnished', value: 'unfurnished' },
+        { label: 'Semi Furnished', value: 'semi_furnished' },
+        { label: 'Fully Furnished', value: 'fully_furnished' },
+      ],
+    },
+    {
+      name: 'condition',
+      type: 'select',
+      options: [
+        { label: 'New', value: 'new' },
+        { label: 'Excellent', value: 'excellent' },
+        { label: 'Good', value: 'good' },
+        { label: 'Needs Renovation', value: 'needs_renovation' },
+      ],
+    },
+    {
+      name: 'completionStatus',
+      type: 'select',
+      options: [
+        { label: 'Ready', value: 'ready' },
+        { label: 'Under Construction', value: 'under_construction' },
+        { label: 'Off Plan', value: 'off_plan' },
+      ],
+    },
+    {
       name: 'location',
       type: 'relationship',
       relationTo: 'locations',
@@ -91,10 +213,57 @@ export const Properties: CollectionConfig = {
       index: true,
     },
     {
+      name: 'project',
+      type: 'relationship',
+      relationTo: 'projects',
+      index: true,
+    },
+    {
+      name: 'developer',
+      type: 'relationship',
+      relationTo: 'developers',
+      index: true,
+    },
+    {
       name: 'assignedAgent',
       type: 'relationship',
-      relationTo: 'agents',
+      relationTo: 'users',
       index: true,
+      filterOptions: { role: { equals: 'agent' } },
+    },
+    {
+      name: 'latitude',
+      type: 'number',
+      min: -90,
+      max: 90,
+    },
+    {
+      name: 'longitude',
+      type: 'number',
+      min: -180,
+      max: 180,
+    },
+    {
+      name: 'locationPrecision',
+      type: 'select',
+      options: [
+        { label: 'Exact', value: 'exact' },
+        { label: 'Approximate', value: 'approximate' },
+        { label: 'Hidden', value: 'hidden' },
+      ],
+      defaultValue: 'exact',
+    },
+    {
+      name: 'amenities',
+      type: 'relationship',
+      relationTo: 'amenities',
+      hasMany: true,
+    },
+    {
+      name: 'features',
+      type: 'relationship',
+      relationTo: 'amenities',
+      hasMany: true,
     },
     {
       name: 'media',
@@ -103,10 +272,33 @@ export const Properties: CollectionConfig = {
       hasMany: true,
     },
     {
-      name: 'amenities',
-      type: 'relationship',
-      relationTo: 'amenities',
-      hasMany: true,
+      name: 'featured',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+    },
+    {
+      name: 'featuredUntil',
+      type: 'date',
+    },
+    {
+      name: 'publishedAt',
+      type: 'date',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'expiresAt',
+      type: 'date',
+    },
+    {
+      name: 'internalNotes',
+      type: 'textarea',
+      access: { read: fieldInternalOnly, update: fieldInternalOnly },
     },
   ],
+  hooks: {
+    beforeValidate: [generatePropertySlug],
+    beforeChange: [setPropertyReferenceAndDates],
+  },
+  timestamps: true,
 }

@@ -1,21 +1,59 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
+import { isPublic, createByAdmin, isAdmin, deleteSuperAdminOnly } from '@/access'
 
 export const PropertyTypes: CollectionConfig = {
   slug: 'property-types',
   admin: {
     useAsTitle: 'name',
+    group: 'Master Data',
+  },
+  access: {
+    read: isPublic,
+    create: createByAdmin,
+    update: isAdmin,
+    delete: deleteSuperAdminOnly,
   },
   fields: [
     {
       name: 'name',
       type: 'text',
       required: true,
+      localized: true,
     },
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
+      index: true,
+    },
+    {
+      name: 'category',
+      type: 'select',
+      options: [
+        { label: 'Residential', value: 'residential' },
+        { label: 'Commercial', value: 'commercial' },
+        { label: 'Land', value: 'land' },
+      ],
+    },
+    {
+      name: 'icon',
+      type: 'text',
+    },
+    {
+      name: 'description',
+      type: 'textarea',
+      localized: true,
+    },
+    {
+      name: 'enabled',
+      type: 'checkbox',
+      defaultValue: true,
+    },
+    {
+      name: 'sortOrder',
+      type: 'number',
+      defaultValue: 0,
     },
   ],
 }

@@ -1,26 +1,26 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
+import { isAdmin, isAuthenticated, deleteSuperAdminOnly } from '@/access'
 
 export const Favorites: CollectionConfig = {
   slug: 'favorites',
   admin: {
     useAsTitle: 'id',
+    group: 'CRM',
   },
   access: {
     read: ({ req: { user } }) => {
-      // Admins can see all, customers only their own
-      if (user?.role === 'super_admin' || user?.role === 'admin') return true
-      return { customer: { equals: user?.id } }
+      if (!user) return false
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      return { customer: { equals: user.id } }
     },
-    create: ({ req: { user } }) => !!user,
-    update: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
-    delete: ({ req: { user } }) => !!user,
+    create: isAuthenticated,
+    update: isAdmin,
+    delete: isAuthenticated,
   },
   hooks: {
     beforeChange: [
       ({ req, data }) => {
-        if (req.user) {
-          data.customer = req.user.id
-        }
+        if (req.user && !data.customer) data.customer = req.user.id
         return data
       },
     ],
@@ -31,15 +31,14 @@ export const Favorites: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       required: true,
-      admin: {
-        readOnly: true,
-      },
+      admin: { readOnly: true },
     },
     {
       name: 'property',
       type: 'relationship',
       relationTo: 'properties',
       required: true,
+      index: true,
     },
   ],
 }

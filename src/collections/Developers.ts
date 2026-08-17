@@ -1,15 +1,17 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
+import { isPublic, createByAdmin, isAdmin, deleteSuperAdminOnly } from '@/access'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
   admin: {
     useAsTitle: 'name',
+    group: 'Master Data',
   },
   access: {
-    read: () => true,
-    create: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
-    update: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
-    delete: ({ req: { user } }) => !!user && user.role === 'super_admin',
+    read: isPublic,
+    create: createByAdmin,
+    update: isAdmin,
+    delete: deleteSuperAdminOnly,
   },
   fields: [
     {
@@ -18,9 +20,23 @@ export const Developers: CollectionConfig = {
       required: true,
     },
     {
+      name: 'slug',
+      type: 'text',
+      unique: true,
+    },
+    {
       name: 'logo',
       type: 'upload',
       relationTo: 'media',
+    },
+    {
+      name: 'website',
+      type: 'text',
+    },
+    {
+      name: 'description',
+      type: 'textarea',
+      localized: true,
     },
   ],
 }

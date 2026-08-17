@@ -1,0 +1,89 @@
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+export const dynamic = 'force-dynamic'
+
+export default async function AgentDashboard() {
+  const payload = await getPayload({ config: await config })
+  const { user } = await payload.auth({ headers: await headers() })
+  if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin')) {
+    redirect('/login')
+  }
+
+  const [properties, enquiries, viewings] = await Promise.all([
+    payload.find({
+      collection: 'properties',
+      where: { assignedAgent: { equals: user.id } },
+      depth: 1,
+      limit: 20,
+    }),
+    payload.find({
+      collection: 'enquiries',
+      where: { assignedAgent: { equals: user.id } },
+      depth: 1,
+      limit: 20,
+    }),
+    payload.find({
+      collection: 'viewing-requests',
+      where: { assignedAgent: { equals: user.id } },
+      depth: 1,
+      limit: 20,
+    }),
+  ])
+
+  return (
+    <div className="dashboard">
+      <h1>Agent Dashboard</h1>
+      <p className="muted">Welcome, {user.name}.</p>
+
+      <section className="dashboard-section">
+        <h2>My Properties ({properties.totalDocs})</h2>
+        {properties.totalDocs === 0 ? (
+          <p className="muted">No assigned properties.</p>
+        ) : (
+          <ul className="simple-list">
+            {properties.docs.map((p: any) => (
+              <li key={p.id}>
+                {p.title?.en ?? p.title} — <span className="status-pill">{p.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="dashboard-section">
+        <h2>My Leads ({enquiries.totalDocs})</h2>
+        {enquiries.totalDocs === 0 ? (
+          <p className="muted">No leads assigned.</p>
+        ) : (
+          <ul className="simple-list">
+            {enquiries.docs.map((e: any) => (
+              <li key={e.id}>
+                {e.property?.title?.en ?? e.property?.title ?? 'Property'} —{' '}
+                <span className="status-pill">{e.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="dashboard-section">
+        <h2>My Viewings ({viewings.totalDocs})</h2>
+        {viewings.totalDocs === 0 ? (
+          <p className="muted">No viewing requests.</p>
+        ) : (
+          <ul className="simple-list">
+            {viewings.docs.map((v: any) => (
+              <li key={v.id}>
+                {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
+                <span className="status-pill">{v.status}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}

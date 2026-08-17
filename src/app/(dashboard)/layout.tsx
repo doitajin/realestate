@@ -1,0 +1,25 @@
+import React from 'react'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
+import './../(frontend)/styles.css'
+
+export default async function DashboardLayout(props: { children: React.ReactNode }) {
+  const { children } = props
+  const payload = await getPayload({ config: await config })
+  const { user } = await payload.auth({ headers: await headers() })
+  if (!user) redirect('/login')
+
+  return (
+    <html lang="en">
+      <body>
+        <Header />
+        <main className="container">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  )
+}

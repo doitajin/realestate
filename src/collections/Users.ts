@@ -1,32 +1,30 @@
-import { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'payload'
+import {
+  readOwnOrAdmin,
+  createByAdmin,
+  updateOwnOrAdmin,
+  deleteSuperAdminOnly,
+  fieldAdminOnly,
+} from '@/access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  auth: true,
+  auth: {
+    tokenExpiration: 60 * 60 * 24 * 7, // 7 days
+    cookies: {
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'Lax',
+    },
+  },
   admin: {
-    useAsTitle: 'email',
+    useAsTitle: 'name',
+    group: 'System',
   },
   access: {
-    // Only allow logged-in users to read their own profile or admins to read all
-    read: ({ req: { user } }) => {
-      if (!user) return false
-      if (user.role === 'super_admin' || user.role === 'admin') return true
-      return { id: { equals: user.id } }
-    },
-    // Only allow Admins to create users
-    create: ({ req: { user } }) => {
-      return !!user && (user.role === 'super_admin' || user.role === 'admin')
-    },
-    // Only allow Admins to update others, or users to update themselves
-    update: ({ req: { user }, id }) => {
-      if (!user) return false
-      if (user.role === 'super_admin' || user.role === 'admin') return true
-      return user.id === id
-    },
-    // Only allow Super Admins to delete
-    delete: ({ req: { user } }) => {
-      return !!user && user.role === 'super_admin'
-    },
+    read: readOwnOrAdmin,
+    create: createByAdmin,
+    update: updateOwnOrAdmin,
+    delete: deleteSuperAdminOnly,
   },
   fields: [
     {
@@ -45,6 +43,55 @@ export const Users: CollectionConfig = {
       ],
       defaultValue: 'customer',
       required: true,
+      index: true,
+      access: {
+        update: fieldAdminOnly,
+      },
+    },
+    {
+      name: 'status',
+      type: 'select',
+      options: [
+        { label: 'Pending', value: 'pending' },
+        { label: 'Active', value: 'active' },
+        { label: 'Suspended', value: 'suspended' },
+        { label: 'Disabled', value: 'disabled' },
+      ],
+      defaultValue: 'active',
+      required: true,
+      index: true,
+      access: {
+        update: fieldAdminOnly,
+      },
+    },
+    {
+      name: 'phone',
+      type: 'text',
+    },
+    {
+      name: 'preferredLanguage',
+      type: 'select',
+      options: [
+        { label: 'English', value: 'en' },
+        { label: 'Arabic', value: 'ar' },
+      ],
+      defaultValue: 'en',
+    },
+    {
+      name: 'timezone',
+      type: 'text',
+      defaultValue: 'Asia/Muscat',
+    },
+    {
+      name: 'avatar',
+      type: 'upload',
+      relationTo: 'media',
+    },
+    {
+      name: 'lastLoginAt',
+      type: 'date',
+      admin: { readOnly: true },
+      access: { update: fieldAdminOnly },
     },
   ],
 }

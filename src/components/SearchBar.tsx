@@ -1,0 +1,66 @@
+'use client'
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+
+export const SearchBar = ({
+  purpose = 'sale',
+  initial,
+}: {
+  purpose?: 'sale' | 'rent'
+  initial?: Record<string, string>
+}) => {
+  const router = useRouter()
+  const [tab, setTab] = useState<'sale' | 'rent'>(purpose)
+
+  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+    const params = new URLSearchParams()
+    params.set('purpose', tab)
+    const location = formData.get('location')?.toString().trim()
+    const minPrice = formData.get('minPrice')?.toString().trim()
+    const maxPrice = formData.get('maxPrice')?.toString().trim()
+    const bedrooms = formData.get('bedrooms')?.toString().trim()
+    if (location) params.set('location', location)
+    if (minPrice) params.set('minPrice', minPrice)
+    if (maxPrice) params.set('maxPrice', maxPrice)
+    if (bedrooms) params.set('bedrooms', bedrooms)
+    router.push(`/properties/search?${params.toString()}`)
+  }
+
+  return (
+    <form className="search-bar" onSubmit={handleSearch}>
+      <div className="search-tabs">
+        <button
+          type="button"
+          className={tab === 'sale' ? 'active' : ''}
+          onClick={() => setTab('sale')}
+        >
+          Buy
+        </button>
+        <button
+          type="button"
+          className={tab === 'rent' ? 'active' : ''}
+          onClick={() => setTab('rent')}
+        >
+          Rent
+        </button>
+      </div>
+      <div className="search-fields">
+        <input name="location" placeholder="Location" defaultValue={initial?.location ?? ''} />
+        <input name="minPrice" type="number" placeholder="Min price" defaultValue={initial?.minPrice ?? ''} />
+        <input name="maxPrice" type="number" placeholder="Max price" defaultValue={initial?.maxPrice ?? ''} />
+        <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''}>
+          <option value="">Any beds</option>
+          <option value="1">1+</option>
+          <option value="2">2+</option>
+          <option value="3">3+</option>
+          <option value="4">4+</option>
+        </select>
+        <button type="submit" className="btn-primary">
+          Search
+        </button>
+      </div>
+    </form>
+  )
+}

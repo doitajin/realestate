@@ -1,35 +1,74 @@
+import Link from 'next/link'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import React from 'react'
-import './styles.css'
+import { searchProperties } from '@/services/property.service'
+import { formatPrice } from '@/lib/format'
+import { PropertyCard } from '@/components/PropertyCard'
+import { SearchBar } from '@/components/SearchBar'
+
+export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
+  const payload = await getPayload({ config: await config })
 
-  // Fetch published properties
-  const { docs: properties } = await payload.find({
-    collection: 'properties',
-    where: {
-      status: {
-        equals: 'published',
-      },
-    },
-    limit: 6,
-  })
+  const featured = await searchProperties(
+    payload,
+    { sort: 'newest', limit: 6 },
+    'en',
+  ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 6 }))
+
+  const latest = await searchProperties(payload, { sort: 'newest', limit: 6 }, 'en').catch(
+    () => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 6 }),
+  )
+
+  const { docs: locations } = await payload
+    .find({ collection: 'locations', where: { type: { equals: 'area' }, isActive: { equals: true } }, limit: 8, depth: 0 })
+    .catch(() => ({ docs: [] as any[] }))
 
   return (
     <div className="home">
-      <h1>Featured Properties</h1>
-      <div className="property-grid">
-        {properties.map((property) => (
-          <div key={property.id} className="property-card">
-            <h2>{property.title}</h2>
-            <p>Price: {property.price}</p>
-            <a href={`/properties/${property.slug}`}>View Details</a>
-          </div>
-        ))}
-      </div>
+      <section className="hero">
+        <h1>Find your place in Oman</h1>
+        <p>Buy, rent and discover verified properties across Muscat and beyond.</p>
+        <SearchBar />
+      </section>
+
+      <section className="section">
+        <h2>Browse by location</h2>
+        <div className="chips">
+          {locations.map((loc) => (
+            <Link key={loc.id} className="chip" href={`/properties/search?location=${loc.id}`}>
+              {loc.name?.en ?? loc.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <h2>Featured Properties</h2>
+          <Link href="/properties">View all</Link>
+        </div>
+        <div className="property-grid">
+          {featured.docs.map((p) => (
+            <PropertyCard key={p.id} property={p} />
+          ))}
+          {featured.docs.length === 0 && <p className="muted">No featured properties yet.</p>}
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="section-head">
+          <h2>Latest Listings</h2>
+          <Link href="/properties">View all</Link>
+        </div>
+        <div className="property-grid">
+          {latest.docs.map((p) => (
+            <PropertyCard key={p.id} property={p} />
+          ))}
+          {latest.docs.length === 0 && <p className="muted">No listings yet.</p>}
+        </div>
+      </section>
     </div>
   )
 }

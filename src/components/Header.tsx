@@ -1,10 +1,29 @@
+import Link from 'next/link'
 import React from 'react'
 
 export const Header = () => (
-  <header style={{ padding: '1rem', borderBottom: '1px solid #ccc', display: 'flex', gap: '1rem' }}>
-    <nav>
-      <a href="/">Home</a>
-      <a href="/properties">Properties</a>
-    </nav>
+  <header className="site-header">
+    <div className="container site-header-inner">
+      <Link href="/" className="brand">
+        RealEstate<span>.om</span>
+      </Link>
+      <nav className="site-nav">
+        <Link href="/properties">Buy</Link>
+        <Link href="/properties?purpose=rent">Rent</Link>
+        <Link href="/projects">Projects</Link>
+        <Link href="/developers">Developers</Link>
+        <Link href="/agents">Agents</Link>
+        <Link href="/favorites">Favorites</Link>
+        <Link href="/blog">Blog</Link>
+      </nav>
+      <div className="site-header-actions">
+        <Link href="/login" className="btn-ghost">
+          Login
+        </Link>
+        <Link href="/register" className="btn-primary">
+          Sign up
+        </Link>
+      </div>
+    </div>
   </header>
 )

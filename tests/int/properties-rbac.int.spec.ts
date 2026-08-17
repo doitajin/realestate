@@ -11,23 +11,19 @@ describe('Properties RBAC', () => {
   })
 
   it('public user should only read published properties', async () => {
-    // 1. Create a published and a draft property (using admin access)
-    // Note: Assuming we have a way to perform admin actions. 
-    // In a real test, we might use a seed user or direct DB injection, 
-    // but for now, payload.create is authenticated by default as admin in some setups,
-    // let's assume it works for setup.
+    const uniqueId = Date.now()
     
     // We need some master data to create a property
-    const type = await payload.create({ collection: 'property-types', data: { name: 'Test Type', slug: 'test-type' } })
-    const location = await payload.create({ collection: 'locations', data: { name: 'Test Loc', type: 'area' } })
+    const type = await payload.create({ collection: 'property-types', data: { name: `Test Type ${uniqueId}`, slug: `test-type-${uniqueId}` } })
+    const location = await payload.create({ collection: 'locations', data: { name: `Test Loc ${uniqueId}`, type: 'area' } as any })
 
     await payload.create({
       collection: 'properties',
-      data: { title: 'Published Prop', slug: 'pub-prop', status: 'published', price: 100, propertyType: type.id, location: location.id },
+      data: { title: 'Published Prop', slug: `pub-prop-${uniqueId}`, status: 'published', price: 100, propertyType: type.id, location: location.id } as any,
     })
     await payload.create({
       collection: 'properties',
-      data: { title: 'Draft Prop', slug: 'draft-prop', status: 'draft', price: 200, propertyType: type.id, location: location.id },
+      data: { title: 'Draft Prop', slug: `draft-prop-${uniqueId}`, status: 'draft', price: 200, propertyType: type.id, location: location.id } as any,
     })
 
     // 2. Fetch as unauthenticated
@@ -38,7 +34,8 @@ describe('Properties RBAC', () => {
     })
 
     // 3. Assert
-    expect(results.docs.length).toBe(1)
-    expect(results.docs[0].title).toBe('Published Prop')
+    const docTitles = results.docs.map(d => d.title)
+    expect(docTitles).toContain('Published Prop')
+    expect(docTitles).not.toContain('Draft Prop')
   })
 })
