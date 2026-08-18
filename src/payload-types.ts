@@ -81,6 +81,7 @@ export interface Config {
     favorites: Favorite;
     'saved-searches': SavedSearch;
     notifications: Notification;
+    'agent-applications': AgentApplication;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -102,6 +103,7 @@ export interface Config {
     favorites: FavoritesSelect<false> | FavoritesSelect<true>;
     'saved-searches': SavedSearchesSelect<false> | SavedSearchesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
+    'agent-applications': AgentApplicationsSelect<false> | AgentApplicationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -516,6 +518,28 @@ export interface Notification {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agent-applications".
+ */
+export interface AgentApplication {
+  id: number;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  licenseNumber?: string | null;
+  agency?: string | null;
+  experienceYears?: number | null;
+  location?: string | null;
+  bio?: string | null;
+  photo?: (number | null) | Media;
+  agreeToTerms: boolean;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewNotes?: string | null;
+  submittedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -593,6 +617,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'notifications';
         value: number | Notification;
+      } | null)
+    | ({
+        relationTo: 'agent-applications';
+        value: number | AgentApplication;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -968,6 +996,27 @@ export interface NotificationsSelect<T extends boolean = true> {
   type?: T;
   link?: T;
   readAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agent-applications_select".
+ */
+export interface AgentApplicationsSelect<T extends boolean = true> {
+  fullName?: T;
+  email?: T;
+  phone?: T;
+  licenseNumber?: T;
+  agency?: T;
+  experienceYears?: T;
+  location?: T;
+  bio?: T;
+  photo?: T;
+  agreeToTerms?: T;
+  status?: T;
+  reviewNotes?: T;
+  submittedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -14,6 +14,7 @@ export const Header = () => (
         <Link href="/developers">Developers</Link>
         <Link href="/locations">Locations</Link>
         <Link href="/agents">Agents</Link>
+        <Link href="/become-an-agent">Become an agent</Link>
         <Link href="/favorites">Favorites</Link>
       </nav>
       <div className="site-header-actions">

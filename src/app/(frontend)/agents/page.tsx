@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { AgentCard } from '@/components/AgentCard'
+import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,6 +29,11 @@ export default async function AgentsPage() {
     <div>
       <h1>Our Agents</h1>
       <p className="muted">Speak directly with the team behind our listings.</p>
+      <p>
+        <Link href="/become-an-agent" className="btn-primary">
+          Become an agent
+        </Link>
+      </p>
       {agents.length === 0 ? (
         <p className="empty">No agents listed yet.</p>
       ) : (

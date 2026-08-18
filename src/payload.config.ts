@@ -20,6 +20,7 @@ import { ViewingRequests } from './collections/ViewingRequests'
 import { Favorites } from './collections/Favorites'
 import { SavedSearches } from './collections/SavedSearches'
 import { Notifications } from './collections/Notifications'
+import { AgentApplications } from './collections/AgentApplications'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 
@@ -79,6 +80,7 @@ export default buildConfig({
     Favorites,
     SavedSearches,
     Notifications,
+    AgentApplications,
   ],
   globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),

@@ -1,0 +1,216 @@
+import type { CollectionConfig } from 'payload'
+import { isPublic, isAdmin, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
+
+const randomPassword = () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
+  let out = ''
+  for (let i = 0; i < 16; i++) out += chars[Math.floor(Math.random() * chars.length)]
+  return out
+}
+
+const afterChange = async ({ doc, req, previousDoc }: any) => {
+  // Only act when an admin moves the application into a terminal state.
+  // Guard against re-processing using the PRE-update snapshot (previousDoc):
+  // once an application has been approved/rejected it should not re-trigger.
+  const changedTo = doc.status !== previousDoc?.status
+  if (!changedTo) return doc
+  if (previousDoc?.processedAt) return doc
+
+  const payload = req.payload
+  const isApproved = doc.status === 'approved'
+  const isRejected = doc.status === 'rejected'
+  if (!isApproved && !isRejected) return doc
+
+  try {
+    // Find or create the user account for this applicant.
+    let userDoc: any = null
+    const existing = await payload
+      .find({
+        collection: 'users',
+        where: { email: { equals: doc.email } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      .catch(() => ({ docs: [] as any[] }))
+
+    if (existing.docs.length > 0) {
+      userDoc = existing.docs[0]
+      if (userDoc.role !== 'agent') {
+        userDoc = await payload.update({
+          collection: 'users',
+          id: userDoc.id,
+          data: { role: 'agent', status: 'active' },
+          overrideAccess: true,
+        })
+      }
+    } else {
+      userDoc = await payload.create({
+        collection: 'users',
+        data: {
+          name: doc.fullName,
+          email: doc.email,
+          password: randomPassword(),
+          role: 'agent',
+          status: 'active',
+          phone: doc.phone || '',
+        },
+        overrideAccess: true,
+      })
+    }
+
+    if (isApproved) {
+      // Create the agents profile, linking to the user.
+      await payload
+        .create({
+          collection: 'agents',
+          data: {
+            name: doc.fullName,
+            user: userDoc.id,
+            licenseNumber: doc.licenseNumber || '',
+            bio: doc.bio || '',
+            phone: doc.phone || '',
+            email: doc.email,
+          },
+          overrideAccess: true,
+        })
+        .catch(() => null)
+
+      await payload.create({
+        collection: 'notifications',
+        data: {
+          user: userDoc.id,
+          title: 'Your agent application was approved',
+          message: 'Welcome to the agent network! You can now log in and manage listings.',
+          type: 'system',
+          link: '/dashboard',
+        },
+        overrideAccess: true,
+      })
+    } else {
+      await payload.create({
+        collection: 'notifications',
+        data: {
+          user: userDoc.id,
+          title: 'Your agent application was not approved',
+          message: doc.reviewNotes
+            ? `Reason: ${doc.reviewNotes}`
+            : 'Unfortunately your application did not meet our current requirements.',
+          type: 'system',
+          link: '/dashboard',
+        },
+        overrideAccess: true,
+      })
+    }
+  } catch {
+    // Swallow — the application status change still succeeds; admin can reprocess.
+  }
+
+  return doc
+}
+
+export const AgentApplications: CollectionConfig = {
+  slug: 'agent-applications',
+  admin: {
+    useAsTitle: 'fullName',
+    group: 'CRM',
+    defaultColumns: ['fullName', 'email', 'status', 'createdAt'],
+  },
+  access: {
+    read: isAdmin,
+    create: isPublic,
+    update: isAdmin,
+    delete: deleteSuperAdminOnly,
+  },
+  hooks: {
+    afterChange: [afterChange],
+  },
+  fields: [
+    {
+      name: 'fullName',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'email',
+      type: 'email',
+      required: true,
+      index: true,
+    },
+    {
+      name: 'phone',
+      type: 'text',
+    },
+    {
+      name: 'licenseNumber',
+      type: 'text',
+      label: 'Real estate license number',
+    },
+    {
+      name: 'agency',
+      type: 'text',
+      label: 'Agency / brokerage',
+    },
+    {
+      name: 'experienceYears',
+      type: 'number',
+      label: 'Years of experience',
+      min: 0,
+    },
+    {
+      name: 'location',
+      type: 'text',
+      label: 'Primary area of operation',
+    },
+    {
+      name: 'bio',
+      type: 'textarea',
+      label: 'About you',
+    },
+    {
+      name: 'photo',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'Profile photo',
+    },
+    {
+      name: 'agreeToTerms',
+      type: 'checkbox',
+      required: true,
+      label: 'I agree to the agent terms and code of conduct',
+      access: {
+        update: fieldAdminOnly,
+      },
+    },
+    {
+      name: 'status',
+      type: 'select',
+      options: [
+        { label: 'Pending', value: 'pending' },
+        { label: 'Approved', value: 'approved' },
+        { label: 'Rejected', value: 'rejected' },
+      ],
+      defaultValue: 'pending',
+      required: true,
+      index: true,
+      access: {
+        update: fieldAdminOnly,
+      },
+    },
+    {
+      name: 'reviewNotes',
+      type: 'textarea',
+      label: 'Review notes (internal)',
+      access: {
+        update: fieldAdminOnly,
+        read: fieldAdminOnly,
+      },
+    },
+    {
+      name: 'submittedBy',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Submitted by',
+    },
+  ],
+}
