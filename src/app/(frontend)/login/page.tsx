@@ -37,23 +37,23 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="card bg-base-100 shadow max-w-md mx-auto p-6">
       <h1>Log in</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
-        <label>
-          Email
-          <input name="email" type="email" required />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <label className="form-control">
+          <span className="label-text mb-1 font-semibold">Email</span>
+          <input name="email" type="email" className="input input-bordered" required />
         </label>
-        <label>
-          Password
-          <input name="password" type="password" required />
+        <label className="form-control">
+          <span className="label-text mb-1 font-semibold">Password</span>
+          <input name="password" type="password" className="input input-bordered" required />
         </label>
-        {error && <p className="error">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={loading}>
+        {error && <p className="text-error text-sm">{error}</p>}
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? 'Logging in…' : 'Log in'}
         </button>
       </form>
-      <p className="muted">
+      <p className="muted mt-3">
         No account? <Link href="/register">Create one</Link>
       </p>
     </div>

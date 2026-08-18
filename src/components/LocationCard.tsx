@@ -12,7 +12,7 @@ function locText(value: unknown): string {
 export const LocationCard = ({ location }: { location: any }) => {
   const name = locText(location.name)
   return (
-    <Link href={`/locations/${location.slug}`} className="card location-card">
+    <Link href={`/locations/${location.slug}`} className="card location-card bg-base-100 shadow">
       <div className="card-body">
         <h3 className="card-title">{name}</h3>
         <p className="card-specs">

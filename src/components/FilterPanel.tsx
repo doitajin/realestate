@@ -33,7 +33,7 @@ export const FilterPanel = ({
     <aside className={`filter-panel ${open ? 'open' : ''}`}>
       <div className="filter-head">
         <h2>Filters</h2>
-        <button className="btn-ghost mobile-only" onClick={() => setOpen((o) => !o)}>
+        <button className="btn btn-ghost btn-sm mobile-only" onClick={() => setOpen((o) => !o)}>
           {open ? 'Hide' : 'Show'} filters
         </button>
       </div>
@@ -43,6 +43,7 @@ export const FilterPanel = ({
           <select
             defaultValue={params.propertyType ?? ''}
             onChange={(e) => apply({ propertyType: e.target.value })}
+            className="select select-bordered w-full"
           >
             <option value="">All types</option>
             {types.map((t) => (
@@ -58,6 +59,7 @@ export const FilterPanel = ({
           <select
             defaultValue={params.location ?? ''}
             onChange={(e) => apply({ location: e.target.value })}
+            className="select select-bordered w-full"
           >
             <option value="">All locations</option>
             {areas.map((l) => (
@@ -75,6 +77,7 @@ export const FilterPanel = ({
             defaultValue={params.minPrice ?? ''}
             onBlur={(e) => apply({ minPrice: e.target.value })}
             placeholder="Min"
+            className="input input-bordered w-full"
           />
         </label>
 
@@ -85,12 +88,13 @@ export const FilterPanel = ({
             defaultValue={params.maxPrice ?? ''}
             onBlur={(e) => apply({ maxPrice: e.target.value })}
             placeholder="Max"
+            className="input input-bordered w-full"
           />
         </label>
 
         <label>
           Bedrooms
-          <select defaultValue={params.bedrooms ?? ''} onChange={(e) => apply({ bedrooms: e.target.value })}>
+          <select defaultValue={params.bedrooms ?? ''} onChange={(e) => apply({ bedrooms: e.target.value })} className="select select-bordered w-full">
             <option value="">Any</option>
             <option value="1">1+</option>
             <option value="2">2+</option>
@@ -104,6 +108,7 @@ export const FilterPanel = ({
           <select
             defaultValue={params.furnished ?? ''}
             onChange={(e) => apply({ furnished: e.target.value })}
+            className="select select-bordered w-full"
           >
             <option value="">Any</option>
             <option value="unfurnished">Unfurnished</option>
@@ -113,7 +118,7 @@ export const FilterPanel = ({
         </label>
 
         <button
-          className="btn-ghost"
+          className="btn btn-ghost btn-sm"
           onClick={() => router.push('/properties/search')}
         >
           Clear filters

@@ -40,21 +40,21 @@ export const SearchBar = ({
       <div className="search-tabs">
         <button
           type="button"
-          className={tab === 'sale' ? 'active' : ''}
+          className={`btn btn-sm ${tab === 'sale' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setTab('sale')}
         >
           Buy
         </button>
         <button
           type="button"
-          className={tab === 'rent' ? 'active' : ''}
+          className={`btn btn-sm ${tab === 'rent' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setTab('rent')}
         >
           Rent
         </button>
       </div>
       <div className="search-fields">
-        <select name="location" defaultValue={initial?.location ?? ''}>
+        <select name="location" defaultValue={initial?.location ?? ''} className="select select-bordered">
           <option value="">Any location</option>
           {locations.map((l) => (
             <option key={l.id} value={l.id}>
@@ -62,16 +62,16 @@ export const SearchBar = ({
             </option>
           ))}
         </select>
-        <input name="minPrice" type="number" placeholder="Min price" defaultValue={initial?.minPrice ?? ''} />
-        <input name="maxPrice" type="number" placeholder="Max price" defaultValue={initial?.maxPrice ?? ''} />
-        <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''}>
+        <input name="minPrice" type="number" placeholder="Min price" defaultValue={initial?.minPrice ?? ''} className="input input-bordered" />
+        <input name="maxPrice" type="number" placeholder="Max price" defaultValue={initial?.maxPrice ?? ''} className="input input-bordered" />
+        <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''} className="select select-bordered">
           <option value="">Any beds</option>
           <option value="1">1+</option>
           <option value="2">2+</option>
           <option value="3">3+</option>
           <option value="4">4+</option>
         </select>
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn btn-primary">
           Search
         </button>
       </div>

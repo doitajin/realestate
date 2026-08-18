@@ -33,30 +33,31 @@ export const ReviewProperty = ({ id }: { id: string }) => {
   }
 
   return (
-    <div className="review-actions">
-      <button type="button" className="btn-primary" onClick={() => run('approve')} disabled={busy}>
+    <div className="review-actions flex flex-wrap gap-2">
+      <button type="button" className="btn btn-primary btn-sm" onClick={() => run('approve')} disabled={busy}>
         Approve
       </button>
-      <button type="button" className="btn-primary" onClick={() => run('publish')} disabled={busy}>
+      <button type="button" className="btn btn-primary btn-sm" onClick={() => run('publish')} disabled={busy}>
         Publish
       </button>
       {!showReject ? (
-        <button type="button" className="btn-ghost" onClick={() => setShowReject(true)} disabled={busy}>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowReject(true)} disabled={busy}>
           Reject
         </button>
       ) : (
-        <div className="reject-box">
+        <div className="reject-box flex flex-col gap-2">
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Rejection reason (required)"
+            className="textarea textarea-bordered"
           />
-          <button type="button" className="btn-ghost" onClick={() => run('reject')} disabled={busy}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => run('reject')} disabled={busy}>
             Confirm Reject
           </button>
           <button
             type="button"
-            className="btn-ghost"
+            className="btn btn-ghost btn-sm"
             onClick={() => {
               setShowReject(false)
               setReason('')
@@ -67,7 +68,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
           </button>
         </div>
       )}
-      {error && <p className="error">{error}</p>}
+      {error && <p className="text-error text-sm">{error}</p>}
     </div>
   )
 }

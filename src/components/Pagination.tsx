@@ -23,7 +23,7 @@ export const Pagination = ({
   return (
     <nav className="pagination" aria-label="Pagination">
       {page > 1 && (
-        <Link href={build(page - 1)} className="btn-ghost">
+        <Link href={build(page - 1)} className="btn btn-ghost btn-sm">
           ← Prev
         </Link>
       )}
@@ -31,7 +31,7 @@ export const Pagination = ({
         Page {page} of {totalPages}
       </span>
       {page < totalPages && (
-        <Link href={build(page + 1)} className="btn-ghost">
+        <Link href={build(page + 1)} className="btn btn-ghost btn-sm">
           Next →
         </Link>
       )}

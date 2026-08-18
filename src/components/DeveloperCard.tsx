@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export const DeveloperCard = ({ developer }: { developer: any }) => {
   return (
-    <Link href={`/developers/${developer.slug}`} className="card developer-card">
+    <Link href={`/developers/${developer.slug}`} className="card developer-card bg-base-100 shadow">
       <div className="card-body">
         {developer.logo?.url ? (
           <img src={developer.logo.url} alt={developer.name} className="developer-logo" />

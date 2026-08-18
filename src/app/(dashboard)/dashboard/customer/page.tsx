@@ -25,7 +25,7 @@ export default async function CustomerDashboard() {
       <h1>My Account</h1>
       <p className="muted">Welcome, {user.name}.</p>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section card bg-base-100 shadow p-4">
         <div className="section-head">
           <h2>My Favorites</h2>
           <Link href="/favorites">View all</Link>
@@ -44,7 +44,7 @@ export default async function CustomerDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
         <h2>My Enquiries</h2>
         {enquiries.totalDocs === 0 ? (
           <p className="muted">No enquiries yet.</p>
@@ -53,14 +53,14 @@ export default async function CustomerDashboard() {
             {enquiries.docs.map((e: any) => (
               <li key={e.id}>
                 {e.property?.title?.en ?? e.property?.title ?? 'Property'} —{' '}
-                <span className="status-pill">{e.status}</span>
+                <span className="badge">{e.status}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="dashboard-section">
+      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
         <h2>My Viewing Requests</h2>
         {viewings.totalDocs === 0 ? (
           <p className="muted">No viewing requests yet.</p>
@@ -69,7 +69,7 @@ export default async function CustomerDashboard() {
             {viewings.docs.map((v: any) => (
               <li key={v.id}>
                 {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
-                <span className="status-pill">{v.status}</span>
+                <span className="badge">{v.status}</span>
               </li>
             ))}
           </ul>
@@ -77,7 +77,7 @@ export default async function CustomerDashboard() {
       </section>
 
       <form action="/api/logout" method="post">
-        <button className="btn-ghost" type="submit">
+        <button className="btn btn-ghost btn-sm" type="submit">
           Log out
         </button>
       </form>

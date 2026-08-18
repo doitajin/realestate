@@ -55,31 +55,31 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-page">
+    <div className="card bg-base-100 shadow max-w-md mx-auto p-6">
       <h1>Create account</h1>
-      <form onSubmit={handleSubmit} className="auth-form">
-        <label>
-          Full name
-          <input name="name" required />
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <label className="form-control">
+          <span className="label-text mb-1 font-semibold">Full name</span>
+          <input name="name" className="input input-bordered" required />
         </label>
-        <label>
-          Email
-          <input name="email" type="email" required />
+        <label className="form-control">
+          <span className="label-text mb-1 font-semibold">Email</span>
+          <input name="email" type="email" className="input input-bordered" required />
         </label>
-        <label>
-          Phone
-          <input name="phone" />
+        <label className="form-control">
+          <span className="label-text mb-1 font-semibold">Phone</span>
+          <input name="phone" className="input input-bordered" />
         </label>
-        <label>
-          Password
-          <input name="password" type="password" required minLength={8} />
+        <label className="form-control">
+          <span className="label-text mb-1 font-semibold">Password</span>
+          <input name="password" type="password" className="input input-bordered" required minLength={8} />
         </label>
-        {error && <p className="error">{error}</p>}
-        <button type="submit" className="btn-primary" disabled={loading}>
+        {error && <p className="text-error text-sm">{error}</p>}
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? 'Creating…' : 'Sign up'}
         </button>
       </form>
-      <p className="muted">
+      <p className="muted mt-3">
         Already have an account? <Link href="/login">Log in</Link>
       </p>
     </div>
