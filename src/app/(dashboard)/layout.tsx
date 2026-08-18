@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
+import { DashboardNav } from '@/components/DashboardNav'
 import './../(frontend)/styles.css'
 
 export default async function DashboardLayout(props: { children: React.ReactNode }) {
@@ -17,7 +18,10 @@ export default async function DashboardLayout(props: { children: React.ReactNode
     <html lang="en">
       <body>
         <Header />
-        <main className="container">{children}</main>
+        <main className="container dashboard-shell">
+          <DashboardNav role={user.role} name={user.name} />
+          <div className="dashboard-content">{children}</div>
+        </main>
         <Footer />
       </body>
     </html>

@@ -1,0 +1,101 @@
+import type { CollectionConfig } from 'payload'
+import { isAuthenticated, deleteSuperAdminOnly } from '@/access'
+
+const ownOrAdmin = ({ req: { user } }: any) => {
+  if (!user) return false
+  if (user.role === 'super_admin' || user.role === 'admin') return true
+  return { customer: { equals: user.id } }
+}
+
+export const SavedSearches: CollectionConfig = {
+  slug: 'saved-searches',
+  admin: {
+    useAsTitle: 'name',
+    group: 'CRM',
+    defaultColumns: ['name', 'location', 'purpose', 'maxPrice', 'alertsEnabled'],
+  },
+  access: {
+    read: ownOrAdmin,
+    create: isAuthenticated,
+    update: ownOrAdmin,
+    delete: deleteSuperAdminOnly,
+  },
+  hooks: {
+    beforeChange: [
+      ({ req, data }) => {
+        if (req.user && !data.customer) data.customer = req.user.id
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'customer',
+      type: 'relationship',
+      relationTo: 'users',
+      required: true,
+      admin: { readOnly: true },
+      index: true,
+    },
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'purpose',
+      type: 'select',
+      options: [
+        { label: 'Sale', value: 'sale' },
+        { label: 'Rent', value: 'rent' },
+      ],
+    },
+    {
+      name: 'propertyType',
+      type: 'text',
+    },
+    {
+      name: 'location',
+      type: 'text',
+    },
+    {
+      name: 'minPrice',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'maxPrice',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'bedrooms',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'bathrooms',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'minArea',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'furnishing',
+      type: 'select',
+      options: [
+        { label: 'Unfurnished', value: 'unfurnished' },
+        { label: 'Semi Furnished', value: 'semi_furnished' },
+        { label: 'Fully Furnished', value: 'fully_furnished' },
+      ],
+    },
+    {
+      name: 'alertsEnabled',
+      type: 'checkbox',
+      defaultValue: false,
+    },
+  ],
+}

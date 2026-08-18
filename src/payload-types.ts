@@ -79,6 +79,8 @@ export interface Config {
     enquiries: Enquiry;
     'viewing-requests': ViewingRequest;
     favorites: Favorite;
+    'saved-searches': SavedSearch;
+    notifications: Notification;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -98,6 +100,8 @@ export interface Config {
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     'viewing-requests': ViewingRequestsSelect<false> | ViewingRequestsSelect<true>;
     favorites: FavoritesSelect<false> | FavoritesSelect<true>;
+    'saved-searches': SavedSearchesSelect<false> | SavedSearchesSelect<true>;
+    notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -476,6 +480,42 @@ export interface Favorite {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "saved-searches".
+ */
+export interface SavedSearch {
+  id: number;
+  customer: number | User;
+  name: string;
+  purpose?: ('sale' | 'rent') | null;
+  propertyType?: string | null;
+  location?: string | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  minArea?: number | null;
+  furnishing?: ('unfurnished' | 'semi_furnished' | 'fully_furnished') | null;
+  alertsEnabled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications".
+ */
+export interface Notification {
+  id: number;
+  user: number | User;
+  title: string;
+  message?: string | null;
+  type?: ('system' | 'lead' | 'viewing' | 'property' | 'enquiry') | null;
+  link?: string | null;
+  readAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -545,6 +585,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'favorites';
         value: number | Favorite;
+      } | null)
+    | ({
+        relationTo: 'saved-searches';
+        value: number | SavedSearch;
+      } | null)
+    | ({
+        relationTo: 'notifications';
+        value: number | Notification;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -886,6 +934,40 @@ export interface ViewingRequestsSelect<T extends boolean = true> {
 export interface FavoritesSelect<T extends boolean = true> {
   customer?: T;
   property?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "saved-searches_select".
+ */
+export interface SavedSearchesSelect<T extends boolean = true> {
+  customer?: T;
+  name?: T;
+  purpose?: T;
+  propertyType?: T;
+  location?: T;
+  minPrice?: T;
+  maxPrice?: T;
+  bedrooms?: T;
+  bathrooms?: T;
+  minArea?: T;
+  furnishing?: T;
+  alertsEnabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notifications_select".
+ */
+export interface NotificationsSelect<T extends boolean = true> {
+  user?: T;
+  title?: T;
+  message?: T;
+  type?: T;
+  link?: T;
+  readAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

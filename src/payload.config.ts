@@ -18,6 +18,8 @@ import { Properties } from './collections/Properties'
 import { Enquiries } from './collections/Enquiries'
 import { ViewingRequests } from './collections/ViewingRequests'
 import { Favorites } from './collections/Favorites'
+import { SavedSearches } from './collections/SavedSearches'
+import { Notifications } from './collections/Notifications'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 
@@ -75,6 +77,8 @@ export default buildConfig({
     Enquiries,
     ViewingRequests,
     Favorites,
+    SavedSearches,
+    Notifications,
   ],
   globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),

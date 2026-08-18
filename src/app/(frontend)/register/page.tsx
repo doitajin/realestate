@@ -19,7 +19,7 @@ export default function RegisterPage() {
     const phone = formData.get('phone') as string
 
     try {
-      const res = await fetch('/api/users', {
+      const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -27,8 +27,6 @@ export default function RegisterPage() {
           email,
           password,
           phone,
-          role: 'customer',
-          status: 'active',
         }),
       })
       if (!res.ok) {

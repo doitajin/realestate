@@ -10,7 +10,10 @@ export default async function DashboardIndex() {
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) redirect('/login')
 
-  if (user.role === 'agent' || user.role === 'admin' || user.role === 'super_admin') {
+  if (user.role === 'admin' || user.role === 'super_admin') {
+    redirect('/dashboard/admin')
+  }
+  if (user.role === 'agent') {
     redirect('/dashboard/agent')
   }
   redirect('/dashboard/customer')
