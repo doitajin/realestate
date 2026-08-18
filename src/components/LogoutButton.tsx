@@ -23,7 +23,7 @@ export const LogoutButton = () => {
   }
 
   return (
-    <button type="button" className="user-menu-link" onClick={handleLogout} disabled={loading}>
+    <button type="button" className="btn btn-ghost btn-sm w-full justify-start" onClick={handleLogout} disabled={loading}>
       {loading ? 'Logging out…' : 'Logout'}
     </button>
   )

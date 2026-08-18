@@ -7,7 +7,7 @@ import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { DashboardNav } from '@/components/DashboardNav'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
-import './../(frontend)/styles.css'
+import './../(frontend)/globals.css'
 
 export default async function DashboardLayout(props: { children: React.ReactNode }) {
   const { children } = props

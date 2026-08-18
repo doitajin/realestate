@@ -5,7 +5,7 @@ import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
-import './styles.css'
+import './globals.css'
 
 export const dynamic = 'force-dynamic'
 

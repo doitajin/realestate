@@ -28,21 +28,25 @@ export const Header = ({ user }: { user: HeaderUser }) => (
       </nav>
       <div className="site-header-actions">
         {user ? (
-          <div className="user-menu">
-            <span className="user-name">{user.name || 'Account'}</span>
-            <div className="user-menu-dropdown">
-              <Link href={dashboardHref(user.role)} className="user-menu-link">
-                Dashboard
-              </Link>
-              <LogoutButton />
-            </div>
+          <div className="dropdown dropdown-end">
+            <button type="button" tabIndex={0} className="btn btn-ghost btn-sm">
+              {user.name || 'Account'} ▾
+            </button>
+            <ul className="dropdown-content menu bg-base-100 rounded-box z-50 w-52 p-2 shadow">
+              <li>
+                <Link href={dashboardHref(user.role)}>Dashboard</Link>
+              </li>
+              <li>
+                <LogoutButton />
+              </li>
+            </ul>
           </div>
         ) : (
           <>
-            <Link href="/login" className="btn-ghost">
+            <Link href="/login" className="btn btn-ghost btn-sm">
               Login
             </Link>
-            <Link href="/register" className="btn-primary">
+            <Link href="/register" className="btn btn-primary btn-sm">
               Sign up
             </Link>
           </>

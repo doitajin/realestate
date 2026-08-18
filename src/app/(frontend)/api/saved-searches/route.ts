@@ -55,7 +55,7 @@ export const POST = async (request: Request) => {
       alertsEnabled: Boolean(body.alertsEnabled),
     },
     user,
-  })
+  } as any)
   return NextResponse.json(search, { status: 201 })
 }
 
@@ -86,7 +86,7 @@ export const PATCH = async (request: Request) => {
     data,
     overrideAccess: true,
     user,
-  })
+  } as any)
   return NextResponse.json(updated)
 }
 
@@ -95,7 +95,7 @@ export const DELETE = async (request: Request) => {
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
 
-  const id = Number(request.nextUrl.searchParams.get('id'))
+  const id = Number(new URL(request.url).searchParams.get('id'))
   if (!id) return NextResponse.json({ error: 'Search id is required.' }, { status: 400 })
 
   const existing = await payload

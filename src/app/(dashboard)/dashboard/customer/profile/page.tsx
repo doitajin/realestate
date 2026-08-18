@@ -1,0 +1,33 @@
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { redirect } from 'next/navigation'
+import { ProfileForm } from '@/components/ProfileForm'
+
+export const dynamic = 'force-dynamic'
+
+export default async function ProfilePage() {
+  const payload = await getPayload({ config: await config })
+  const { user } = await payload.auth({ headers: await headers() })
+  if (!user || user.role !== 'customer') redirect('/login')
+
+  const full = await payload
+    .findByID({ collection: 'users', id: user.id, depth: 0, user })
+    .catch(() => null)
+
+  return (
+    <div className="dashboard">
+      <h1>My Profile</h1>
+      <div className="card bg-base-100 shadow-sm p-4 max-w-md">
+        <ProfileForm
+          initial={{
+            name: full?.name ?? user.name ?? '',
+            email: full?.email ?? '',
+            phone: full?.phone ?? '',
+            preferredLanguage: full?.preferredLanguage ?? 'en',
+          }}
+        />
+      </div>
+    </div>
+  )
+}
