@@ -19,7 +19,7 @@ export default async function DashboardLayout(props: { children: React.ReactNode
     <html lang="en">
       <body>
         <ExtensionHydrationFix />
-        <Header />
+        <Header user={user} />
         <main className="container dashboard-shell">
           <DashboardNav role={user.role} name={user.name} />
           <div className="dashboard-content">{children}</div>
