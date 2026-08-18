@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { DashboardNav } from '@/components/DashboardNav'
+import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
 import './../(frontend)/styles.css'
 
 export default async function DashboardLayout(props: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export default async function DashboardLayout(props: { children: React.ReactNode
   return (
     <html lang="en">
       <body>
+        <ExtensionHydrationFix />
         <Header />
         <main className="container dashboard-shell">
           <DashboardNav role={user.role} name={user.name} />
