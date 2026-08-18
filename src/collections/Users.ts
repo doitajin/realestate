@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import {
   readOwnOrAdmin,
-  createByAdmin,
+  permCreate,
   updateOwnOrAdmin,
   deleteSuperAdminOnly,
   fieldAdminOnly,
@@ -23,7 +23,7 @@ export const Users: CollectionConfig = {
   },
   access: {
     read: readOwnOrAdmin,
-    create: createByAdmin,
+    create: permCreate('users'),
     update: updateOwnOrAdmin,
     delete: deleteSuperAdminOnly,
   },
@@ -96,4 +96,14 @@ export const Users: CollectionConfig = {
       access: { update: fieldAdminOnly },
     },
   ],
+  hooks: {
+    beforeLogin: [
+      ({ user }) => {
+        if (user && (user.status === 'suspended' || user.status === 'disabled')) {
+          throw new Error('Your account is not active. Please contact support.')
+        }
+        return user
+      },
+    ],
+  },
 }

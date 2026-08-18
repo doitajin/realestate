@@ -1,7 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import {
-  isAdminOrAgent,
-  isAdmin,
+  permUpdate,
   isAuthenticated,
   deleteSuperAdminOnly,
   fieldInternalOnly,
@@ -21,7 +20,7 @@ export const ViewingRequests: CollectionConfig = {
       return { customer: { equals: user.id } }
     },
     create: isAuthenticated,
-    update: isAdminOrAgent,
+    update: permUpdate('viewings'),
     delete: deleteSuperAdminOnly,
   },
   hooks: {

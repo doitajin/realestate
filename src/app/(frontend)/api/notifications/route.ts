@@ -2,11 +2,12 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 
 export const GET = async () => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   const result = await payload.find({
     collection: 'notifications',
@@ -22,7 +23,7 @@ export const GET = async () => {
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   let body: any
   try {
@@ -59,9 +60,8 @@ export const POST = async (request: Request) => {
     .catch(() => null)
   if (!existing) return NextResponse.json({ error: 'Notification not found.' }, { status: 404 })
   const ownerId = String((existing.user as any)?.id ?? existing.user ?? '')
-  const isAdmin = user.role === 'super_admin' || user.role === 'admin'
-  if (!isAdmin && String(user.id) !== ownerId) {
-    return NextResponse.json({ error: 'Not allowed.' }, { status: 403 })
+  if (!requireRole(user, ['admin', 'super_admin']) && String(user.id) !== ownerId) {
+    return forbidden()
   }
 
   await payload.update({

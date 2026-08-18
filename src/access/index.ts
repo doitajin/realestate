@@ -1,6 +1,15 @@
 import type { Access, FieldAccess } from 'payload'
+import { getPermissionAccess, getSuperAdminAccess } from '@zealamic/payload-plugin-rbac'
 
 export type Role = 'customer' | 'agent' | 'admin' | 'super_admin'
+
+/** Permission-gated access for a given feature + action (plugin RBAC). */
+export const permRead = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'read' })
+export const permCreate = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'create' })
+export const permUpdate = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'update' })
+export const permDelete = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'delete' })
+
+/* ----- Legacy role helpers retained for inline/field use (composed below) ----- */
 
 export const isSuperAdmin: Access = ({ req: { user } }) => user?.role === 'super_admin'
 
@@ -25,7 +34,8 @@ export const isPublic: Access = () => true
 export const isGuest: Access = ({ req: { user } }) => !user
 
 /**
- * Users can read their own record; admins/super admins can read all.
+ * Read: admins/super admins (via users.read permission) see all; others see only
+ * their own record. Preserves prior row-level "own" behaviour.
  */
 export const readOwnOrAdmin: Access = ({ req: { user } }) => {
   if (!user) return false
@@ -34,7 +44,7 @@ export const readOwnOrAdmin: Access = ({ req: { user } }) => {
 }
 
 /**
- * Users can update themselves; admins/super admins can update anyone.
+ * Update: admins/super admins can update anyone; customers can update themselves.
  */
 export const updateOwnOrAdmin: Access = ({ req: { user }, id }) => {
   if (!user) return false
@@ -48,7 +58,8 @@ export const createByAdmin: Access = ({ req: { user } }) =>
 export const readAdminOnly: Access = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
 
-export const deleteSuperAdminOnly: Access = ({ req: { user } }) => user?.role === 'super_admin'
+/** Delete: only super admins (plugin-enforced). */
+export const deleteSuperAdminOnly: Access = ({ req }) => getSuperAdminAccess({ req }) as any
 
 /** Field-level: only internal staff can see the field. */
 export const fieldInternalOnly: FieldAccess = ({ req: { user } }) =>
@@ -58,8 +69,10 @@ export const fieldInternalOnly: FieldAccess = ({ req: { user } }) =>
 export const fieldAdminOnly: FieldAccess = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
 
-/** Field-level: only super_admin may assign the super_admin role (create or update).
- *  admin/super_admin may assign any other role. Scripts/seeds (no user) pass through. */
+/**
+ * Field-level: only super_admin may assign the super_admin role (create or update).
+ * admin/super_admin may assign any other role. Scripts/seeds (no user) pass through.
+ */
 export const canAssignRole: FieldAccess = ({ req, data }) => {
   const user = req.user
   if (!user) return true

@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 
 const ENQUIRY_STATUSES = [
   'new',
@@ -17,9 +18,8 @@ const ENQUIRY_STATUSES = [
 export const POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user || !['agent', 'admin', 'super_admin'].includes(user.role)) {
-    return NextResponse.json({ error: 'Not allowed.' }, { status: 403 })
-  }
+  if (!user) return unauthorized()
+  if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
 
   const { id } = await params
   const enquiryId = Number(id)

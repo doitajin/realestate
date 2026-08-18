@@ -1,8 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import {
   isPublic,
-  isAdminOrAgent,
-  isAdmin,
+  permCreate,
   deleteSuperAdminOnly,
   fieldInternalOnly,
   fieldAdminOnly,
@@ -23,7 +22,7 @@ export const Properties: CollectionConfig = {
       // Public / customers see only published, publicly-visible properties
       return { status: { equals: 'published' }, visibility: { equals: 'public' } }
     },
-    create: isAdminOrAgent,
+    create: permCreate('properties'),
     update: ({ req: { user }, data }) => {
       if (!user) return false
       if (user.role === 'super_admin' || user.role === 'admin') return true

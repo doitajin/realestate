@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, deleteSuperAdminOnly } from '@/access'
+import { permCreate, deleteSuperAdminOnly } from '@/access'
 
 const ownOrAdmin = ({ req: { user } }: any) => {
   if (!user) return false
@@ -16,7 +16,7 @@ export const Notifications: CollectionConfig = {
   },
   access: {
     read: ownOrAdmin,
-    create: isAdmin,
+    create: permCreate('notifications'),
     update: ownOrAdmin,
     delete: deleteSuperAdminOnly,
   },

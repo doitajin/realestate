@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 
 const toNumber = (value: unknown) => {
   const n = Number(value)
@@ -11,7 +12,7 @@ const toNumber = (value: unknown) => {
 export const GET = async () => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   const result = await payload.find({
     collection: 'saved-searches',
@@ -27,7 +28,7 @@ export const GET = async () => {
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   let body: any
   try {
@@ -62,7 +63,7 @@ export const POST = async (request: Request) => {
 export const PATCH = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   let body: any
   try {
@@ -93,7 +94,7 @@ export const PATCH = async (request: Request) => {
 export const DELETE = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   const id = Number(new URL(request.url).searchParams.get('id'))
   if (!id) return NextResponse.json({ error: 'Search id is required.' }, { status: 400 })
@@ -103,9 +104,8 @@ export const DELETE = async (request: Request) => {
     .catch(() => null)
   if (!existing) return NextResponse.json({ error: 'Saved search not found.' }, { status: 404 })
   const ownerId = String((existing.customer as any)?.id ?? existing.customer ?? '')
-  const isAdmin = user.role === 'super_admin' || user.role === 'admin'
-  if (!isAdmin && String(user.id) !== ownerId) {
-    return NextResponse.json({ error: 'Not allowed.' }, { status: 403 })
+  if (!requireRole(user, ['admin', 'super_admin']) && String(user.id) !== ownerId) {
+    return forbidden()
   }
 
   await payload.delete({ collection: 'saved-searches', id, overrideAccess: true })

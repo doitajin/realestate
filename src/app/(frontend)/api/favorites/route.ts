@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { unauthorized } from '@/lib/routeGuard'
 
 export const GET = async () => {
   const payload = await getPayload({ config: await config })
@@ -25,7 +26,7 @@ export const GET = async () => {
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   let body: any
   try {
@@ -61,7 +62,7 @@ export const POST = async (request: Request) => {
 export const DELETE = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
+  if (!user) return unauthorized()
 
   const { searchParams } = new URL(request.url)
   const property = searchParams.get('property')

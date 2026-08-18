@@ -2,13 +2,13 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user || (user.role !== 'admin' && user.role !== 'super_admin')) {
-    return NextResponse.json({ error: 'Admin access required.' }, { status: 403 })
-  }
+  if (!user) return unauthorized()
+  if (!requireRole(user, ['admin', 'super_admin'])) return forbidden('Admin access required.')
 
   let body: any
   try {

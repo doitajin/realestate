@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, isAuthenticated, isAdmin, deleteSuperAdminOnly } from '@/access'
+import { isPublic, isAuthenticated, permUpdate, deleteSuperAdminOnly } from '@/access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -17,7 +17,7 @@ export const Media: CollectionConfig = {
   access: {
     read: isPublic,
     create: isAuthenticated,
-    update: isAdmin,
+    update: permUpdate('media'),
     delete: deleteSuperAdminOnly,
   },
   fields: [

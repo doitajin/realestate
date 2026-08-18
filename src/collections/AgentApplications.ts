@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, isAdmin, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
+import { isPublic, permRead, permUpdate, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
 
 const randomPassword = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
@@ -117,9 +117,9 @@ export const AgentApplications: CollectionConfig = {
     defaultColumns: ['fullName', 'email', 'status', 'createdAt'],
   },
   access: {
-    read: isAdmin,
+    read: permRead('agent-applications'),
     create: isPublic,
-    update: isAdmin,
+    update: permUpdate('agent-applications'),
     delete: deleteSuperAdminOnly,
   },
   hooks: {

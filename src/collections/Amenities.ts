@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, createByAdmin, isAdmin, deleteSuperAdminOnly } from '@/access'
+import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
 
 export const Amenities: CollectionConfig = {
   slug: 'amenities',
@@ -9,8 +9,8 @@ export const Amenities: CollectionConfig = {
   },
   access: {
     read: isPublic,
-    create: createByAdmin,
-    update: isAdmin,
+    create: permCreate('amenities'),
+    update: permUpdate('amenities'),
     delete: deleteSuperAdminOnly,
   },
   fields: [

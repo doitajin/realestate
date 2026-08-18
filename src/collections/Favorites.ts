@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isAuthenticated, deleteSuperAdminOnly } from '@/access'
+import { permUpdate, isAuthenticated, deleteSuperAdminOnly } from '@/access'
 
 export const Favorites: CollectionConfig = {
   slug: 'favorites',
@@ -14,7 +14,7 @@ export const Favorites: CollectionConfig = {
       return { customer: { equals: user.id } }
     },
     create: isAuthenticated,
-    update: isAdmin,
+    update: permUpdate('favorites'),
     delete: isAuthenticated,
   },
   hooks: {
