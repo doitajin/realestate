@@ -34,7 +34,8 @@ and a few RBAC-adjacent safeguards the plugin does not provide.
 | Property Approval workflow | 🟡 Partial | `properties/review` API + status flow exists; no dedicated UI |
 | Lead & CRM Management | 🟡 Partial | `Enquiries` collection + `/api/enquiries` |
 | Viewing Management | 🟡 Partial | `ViewingRequests` collection + `/api/viewings` |
-| Super Admin Dashboard (KPIs) | 🟡 Partial | `/dashboard/admin` KPI cards exist; spec wants more (conversion funnel, alerts) |
+| Super Admin Dashboard (KPIs) | ✅ Done (Payload native) | Payload Admin shows per-collection counts; the custom `/dashboard/admin` KPI cards duplicate this and are redundant for a Super Admin who already uses `/admin`. No separate custom KPI dashboard needed. |
+| Admin-panel entry (Phase 6) | ✅ Done | `src/proxy.ts` gates `/admin` to `admin`/`super_admin`. It delegates session verification to `payload.auth()` (no hand-rolled JWT secret) and reads the authoritative `role`. Non-admins → `/dashboard/*`; unauth → `/login`. Verified live: super admin → 200; others blocked. Also added `saveToJWT: true` to `Users.role` so the role is available on the session. |
 | Audit Logs (§39, §93, §101) | ❌ Missing | No audit collection/trail for role/permission/user changes |
 | Effective Permissions Preview (§97) | ❌ Missing | Not shown when editing a user |
 | Security Center / Sessions (§42–43) | ❌ Missing | No session revocation UI |

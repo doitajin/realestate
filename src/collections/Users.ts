@@ -45,6 +45,7 @@ export const Users: CollectionConfig = {
       defaultValue: 'customer',
       required: true,
       index: true,
+      saveToJWT: true,
       access: {
         create: canAssignRole,
         update: canAssignRole,

@@ -46,9 +46,53 @@ export const en = {
   },
   collections: {
     roles: { labels: { plural: 'Roles', singular: 'Role' } },
-    permissions: { labels: { plural: 'Permissions', singular: 'Permission' } },
-    permissionFeatures: { labels: { plural: 'Permission Features', singular: 'Permission Feature' } },
-    permissionActions: { labels: { plural: 'Permission Actions', singular: 'Permission Action' } },
+    permissions: {
+      labels: { plural: 'Permissions', singular: 'Permission' },
+      fields: {
+        name: { label: 'Permission name', placeholder: 'e.g. Properties – Export' },
+        permissionFeature: { label: 'Feature', placeholder: 'Select a feature' },
+        permissionAction: { label: 'Action', placeholder: 'Select an action' },
+        sortOrder: { label: 'Sort order', placeholder: 'Enter sort order' },
+        status: {
+          label: 'Status',
+          placeholder: 'Select status',
+          activeLabel: 'Active',
+          inactiveLabel: 'Inactive',
+        },
+      },
+    },
+    permissionActions: {
+      labels: { plural: 'Permission Actions', singular: 'Permission Action' },
+      fields: {
+        code: { label: 'Action code', placeholder: 'e.g. export' },
+        type: {
+          label: 'Action type',
+          placeholder: 'Select type',
+          mainLabel: 'Primary action',
+          subLabel: 'Secondary action',
+        },
+        sortOrder: { label: 'Sort order', placeholder: 'Enter sort order' },
+        status: {
+          label: 'Status',
+          placeholder: 'Select status',
+          activeLabel: 'Active',
+          inactiveLabel: 'Inactive',
+        },
+      },
+    },
+    permissionFeatures: {
+      labels: { plural: 'Permission Features', singular: 'Permission Feature' },
+      fields: {
+        code: { label: 'Feature code', placeholder: 'e.g. properties' },
+        sortOrder: { label: 'Sort order', placeholder: 'Enter sort order' },
+        status: {
+          label: 'Status',
+          placeholder: 'Select status',
+          activeLabel: 'Active',
+          inactiveLabel: 'Inactive',
+        },
+      },
+    },
   },
 }
 

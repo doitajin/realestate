@@ -46,9 +46,53 @@ export const ar = {
   },
   collections: {
     roles: { labels: { plural: 'الأدوار', singular: 'دور' } },
-    permissions: { labels: { plural: 'الصلاحيات', singular: 'صلاحية' } },
-    permissionFeatures: { labels: { plural: 'ميزات الصلاحيات', singular: 'ميزة صلاحية' } },
-    permissionActions: { labels: { plural: 'إجراءات الصلاحيات', singular: 'إجراء صلاحية' } },
+    permissions: {
+      labels: { plural: 'الصلاحيات', singular: 'صلاحية' },
+      fields: {
+        name: { label: 'اسم الصلاحية', placeholder: 'مثال: العقارات – تصدير' },
+        permissionFeature: { label: 'الميزة', placeholder: 'اختر ميزة' },
+        permissionAction: { label: 'الإجراء', placeholder: 'اختر إجراءً' },
+        sortOrder: { label: 'ترتيب العرض', placeholder: 'أدخل ترتيب العرض' },
+        status: {
+          label: 'الحالة',
+          placeholder: 'اختر الحالة',
+          activeLabel: 'نشط',
+          inactiveLabel: 'غير نشط',
+        },
+      },
+    },
+    permissionActions: {
+      labels: { plural: 'إجراءات الصلاحيات', singular: 'إجراء صلاحية' },
+      fields: {
+        code: { label: 'رمز الإجراء', placeholder: 'مثال: export' },
+        type: {
+          label: 'نوع الإجراء',
+          placeholder: 'اختر النوع',
+          mainLabel: 'إجراء رئيسي',
+          subLabel: 'إجراء ثانوي',
+        },
+        sortOrder: { label: 'ترتيب العرض', placeholder: 'أدخل ترتيب العرض' },
+        status: {
+          label: 'الحالة',
+          placeholder: 'اختر الحالة',
+          activeLabel: 'نشط',
+          inactiveLabel: 'غير نشط',
+        },
+      },
+    },
+    permissionFeatures: {
+      labels: { plural: 'ميزات الصلاحيات', singular: 'ميزة صلاحية' },
+      fields: {
+        code: { label: 'رمز الميزة', placeholder: 'مثال: properties' },
+        sortOrder: { label: 'ترتيب العرض', placeholder: 'أدخل ترتيب العرض' },
+        status: {
+          label: 'الحالة',
+          placeholder: 'اختر الحالة',
+          activeLabel: 'نشط',
+          inactiveLabel: 'غير نشط',
+        },
+      },
+    },
   },
 }
 

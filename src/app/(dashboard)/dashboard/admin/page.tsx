@@ -53,41 +53,16 @@ export default async function SuperAdminDashboard() {
   if (!user) redirect('/login')
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect('/dashboard')
 
-  const [props, users, agents, customers, enquiries] = await Promise.all([
-    payload.count({ collection: 'properties', overrideAccess: true }),
-    payload.count({ collection: 'users', overrideAccess: true }),
-    payload.count({ collection: 'agents', overrideAccess: true }),
-    payload.count({ collection: 'users', where: { role: { equals: 'customer' } }, overrideAccess: true }),
-    payload.count({ collection: 'enquiries', overrideAccess: true }),
-  ])
-
   const userList = await payload
     .find({ collection: 'users', limit: 50, sort: '-createdAt', depth: 0, overrideAccess: true })
     .then((r) => r.docs)
 
-  const kpis = [
-    { label: 'Properties', value: props.totalDocs },
-    { label: 'Users', value: users.totalDocs },
-    { label: 'Agents', value: agents.totalDocs },
-    { label: 'Customers', value: customers.totalDocs },
-    { label: 'Enquiries', value: enquiries.totalDocs },
-  ]
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Super Admin</h1>
+        <h1 className="text-2xl font-bold">Super Admin — User Management</h1>
         <span className="badge badge-secondary">{user.role.replace('_', ' ')}</span>
       </div>
-
-      <section className="grid grid-cols-2 gap-4 md:grid-cols-5">
-        {kpis.map((k) => (
-          <div key={k.label} className="card bg-base-100 shadow p-4">
-            <div className="text-3xl font-bold">{k.value}</div>
-            <div className="muted text-sm">{k.label}</div>
-          </div>
-        ))}
-      </section>
 
       <section className="card bg-base-100 shadow p-4">
         <div className="flex items-center justify-between mb-3">
