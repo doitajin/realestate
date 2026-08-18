@@ -58,6 +58,15 @@ export const fieldInternalOnly: FieldAccess = ({ req: { user } }) =>
 export const fieldAdminOnly: FieldAccess = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
 
+/** Field-level: only super_admin may assign the super_admin role (create or update).
+ *  admin/super_admin may assign any other role. Scripts/seeds (no user) pass through. */
+export const canAssignRole: FieldAccess = ({ req, data }) => {
+  const user = req.user
+  if (!user) return true
+  if (data?.role === 'super_admin') return user.role === 'super_admin'
+  return user.role === 'super_admin' || user.role === 'admin'
+}
+
 /** Field-level: only admins/agents can write the field. */
 export const fieldWriteAdminOrAgent: FieldAccess = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')

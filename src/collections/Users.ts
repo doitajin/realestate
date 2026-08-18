@@ -5,6 +5,7 @@ import {
   updateOwnOrAdmin,
   deleteSuperAdminOnly,
   fieldAdminOnly,
+  canAssignRole,
 } from '@/access'
 
 export const Users: CollectionConfig = {
@@ -45,7 +46,8 @@ export const Users: CollectionConfig = {
       required: true,
       index: true,
       access: {
-        update: fieldAdminOnly,
+        create: canAssignRole,
+        update: canAssignRole,
       },
     },
     {
