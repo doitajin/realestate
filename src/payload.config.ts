@@ -5,6 +5,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
+import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -41,6 +42,10 @@ const plugins = [
       if (collectionSlug === 'projects') return `/projects/${slug}`
       return `/${slug}`
     },
+  }),
+  payloadPluginRBAC({
+    autoModifyUsersCollection: true,
+    targetCollections: [],
   }),
 ]
 
