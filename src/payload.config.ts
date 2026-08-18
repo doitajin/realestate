@@ -6,6 +6,8 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
+import { en as rbacEn } from './i18n/payload/en'
+import { ar as rbacAr } from './i18n/payload/ar'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -47,104 +49,8 @@ const plugins = [
     autoModifyUsersCollection: true,
     targetCollections: [],
     translations: {
-      en: {
-        components: {
-          rolePermissionMatrix: {
-            title: 'Permission Matrix',
-            featuresLabel: 'Features',
-            actionsLabel: 'Actions',
-            'viewInUpdateScreenOnly': { label: 'View only on update screen' },
-            search: { placeholder: 'Search features…', noResults: 'No matching features' },
-            loading: { placeholder: 'Loading…' },
-            error: { placeholder: 'Failed to load permission matrix' },
-            actions: {
-              create: 'Create',
-              read: 'Read',
-              update: 'Update',
-              delete: 'Delete',
-              publish: 'Publish',
-              assign: 'Assign',
-              export: 'Export',
-            },
-            features: {
-              properties: 'Properties',
-              projects: 'Projects',
-              developers: 'Developers',
-              locations: 'Locations',
-              amenities: 'Amenities',
-              agents: 'Agents',
-              media: 'Media',
-              users: 'Users',
-              customers: 'Customers',
-              leads: 'Leads',
-              viewings: 'Viewings',
-              enquiries: 'Enquiries',
-              favorites: 'Favorites',
-              'saved-searches': 'Saved Searches',
-              notifications: 'Notifications',
-              'agent-applications': 'Agent Applications',
-              settings: 'Settings',
-              roles: 'Roles',
-              permissions: 'Permissions',
-            },
-          },
-        },
-        collections: {
-          roles: { labels: { plural: 'Roles', singular: 'Role' } },
-          permissions: { labels: { plural: 'Permissions', singular: 'Permission' } },
-          permissionFeatures: { labels: { plural: 'Permission Features', singular: 'Permission Feature' } },
-          permissionActions: { labels: { plural: 'Permission Actions', singular: 'Permission Action' } },
-        },
-      },
-      ar: {
-        components: {
-          rolePermissionMatrix: {
-            title: 'مصفوفة الصلاحيات',
-            featuresLabel: 'الميزات',
-            actionsLabel: 'الإجراءات',
-            'viewInUpdateScreenOnly': { label: 'عرض فقط في شاشة التحديث' },
-            search: { placeholder: 'ابحث عن الميزات…', noResults: 'لا توجد ميزات مطابقة' },
-            loading: { placeholder: 'جارٍ التحميل…' },
-            error: { placeholder: 'تعذر تحميل مصفوفة الصلاحيات' },
-            actions: {
-              create: 'إنشاء',
-              read: 'قراءة',
-              update: 'تحديث',
-              delete: 'حذف',
-              publish: 'نشر',
-              assign: 'تعيين',
-              export: 'تصدير',
-            },
-            features: {
-              properties: 'العقارات',
-              projects: 'المشاريع',
-              developers: 'المطورون',
-              locations: 'المواقع',
-              amenities: 'المرافق',
-              agents: 'الوكلاء',
-              media: 'الوسائط',
-              users: 'المستخدمون',
-              customers: 'العملاء',
-              leads: 'العملاء المحتملون',
-              viewings: 'المعاينات',
-              enquiries: 'الاستفسارات',
-              favorites: 'المفضلة',
-              'saved-searches': 'عمليات البحث المحفوظة',
-              notifications: 'الإشعارات',
-              'agent-applications': 'طلبات الوكالة',
-              settings: 'الإعدادات',
-              roles: 'الأدوار',
-              permissions: 'الصلاحيات',
-            },
-          },
-        },
-        collections: {
-          roles: { labels: { plural: 'الأدوار', singular: 'دور' } },
-          permissions: { labels: { plural: 'الصلاحيات', singular: 'صلاحية' } },
-          permissionFeatures: { labels: { plural: 'ميزات الصلاحيات', singular: 'ميزة صلاحية' } },
-          permissionActions: { labels: { plural: 'إجراءات الصلاحيات', singular: 'إجراء صلاحية' } },
-        },
-      },
+      en: rbacEn,
+      ar: rbacAr,
     },
   }),
 ]
@@ -160,6 +66,12 @@ export default buildConfig({
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
+    },
+  },
+  i18n: {
+    translations: {
+      en: rbacEn,
+      ar: rbacAr,
     },
   },
   localization: {
