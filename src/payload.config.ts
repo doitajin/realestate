@@ -24,6 +24,7 @@ import { Favorites } from './collections/Favorites'
 import { SavedSearches } from './collections/SavedSearches'
 import { Notifications } from './collections/Notifications'
 import { AgentApplications } from './collections/AgentApplications'
+import { AuditLogs } from './collections/AuditLogs'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 
