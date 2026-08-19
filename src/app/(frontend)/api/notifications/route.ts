@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -6,7 +7,7 @@ import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 
 export const GET = async () => {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
 
   const result = await payload.find({
@@ -22,7 +23,7 @@ export const GET = async () => {
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
 
   let body: any

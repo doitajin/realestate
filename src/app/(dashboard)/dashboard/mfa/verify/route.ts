@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../../lib/auth'
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
@@ -8,7 +9,7 @@ import { verifyTOTP } from '@/lib/totp'
 // accessible without re-prompting on every navigation.
 export async function POST(req: NextRequest) {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: req.headers as any })
+  const { user } = await authenticate(payload, req.headers as any)
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

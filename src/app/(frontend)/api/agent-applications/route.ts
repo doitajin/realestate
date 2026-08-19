@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -22,7 +23,7 @@ const notifyAdmins = async (payload: any, title: string, message: string, link?:
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
 
   let body: any
   try {

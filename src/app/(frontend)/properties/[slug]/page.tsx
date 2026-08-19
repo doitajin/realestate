@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
@@ -18,7 +19,7 @@ export default async function PropertyPage({
 }) {
   const { slug } = await params
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
 
   const { docs } = await payload.find({
     collection: 'properties',

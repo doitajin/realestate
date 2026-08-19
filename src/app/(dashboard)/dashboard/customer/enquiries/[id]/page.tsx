@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -24,7 +25,7 @@ export default async function EnquiryDetail({
 }) {
   const { id } = await params
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user || user.role !== 'customer') redirect('/login')
 
   const enquiry = (await payload

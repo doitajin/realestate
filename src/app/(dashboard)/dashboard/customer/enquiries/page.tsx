@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -20,7 +21,7 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default async function MyEnquiries() {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user || user.role !== 'customer') redirect('/login')
 
   const { docs } = await payload.find({

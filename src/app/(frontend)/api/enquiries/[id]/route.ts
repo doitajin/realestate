@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -17,7 +18,7 @@ const ENQUIRY_STATUSES = [
 
 export const POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
   if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
 

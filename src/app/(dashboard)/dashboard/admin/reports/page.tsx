@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -30,7 +31,7 @@ function StatCard({ label, value }: { label: string; value: number | string }) {
 
 export default async function ReportsPage() {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) redirect('/login')
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect('/dashboard')
 

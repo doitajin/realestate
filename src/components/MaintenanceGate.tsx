@@ -1,3 +1,4 @@
+import { authenticate } from '../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -18,7 +19,7 @@ export default async function MaintenanceGate({ children }: { children: React.Re
       .findGlobal({ slug: 'site-settings' as any, depth: 0, overrideAccess: true })
       .catch(() => null)
     if (settings?.maintenanceMode) {
-      const { user } = await payload.auth({ headers: await headers() })
+      const { user } = await authenticate(payload, await headers())
       const isAdmin = !!user && (user.role === 'super_admin' || user.role === 'admin')
       if (!isAdmin) {
         showMaintenance = true

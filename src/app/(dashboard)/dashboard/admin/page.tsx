@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers, cookies } from 'next/headers'
@@ -19,7 +20,7 @@ async function toggleUserStatus(id: number, next: 'active' | 'suspended') {
   const token = (await cookies()).get('payload-token')?.value
   const authHeaders = new Headers()
   if (token) authHeaders.set('Cookie', `payload-token=${token}`)
-  const { user } = await payload.auth({ headers: authHeaders as any })
+  const { user } = await authenticate(payload, authHeaders as any)
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
     throw new Error('Not authorized.')
   }
@@ -68,7 +69,7 @@ const SECURITY_ACTIONS = [
 
 export default async function SuperAdminDashboard() {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) redirect('/login')
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect('/dashboard')
 

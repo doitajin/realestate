@@ -1,4 +1,6 @@
+import { authenticate } from '../../lib/auth'
 import React from 'react'
+import type { Metadata, Viewport } from 'next'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
@@ -10,24 +12,50 @@ import './globals.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  description: 'Find properties for sale and rent in Oman.',
-  title: 'Real Estate Portal — Oman',
+export const metadata: Metadata = {
+  title: {
+    default: 'RealEstate.om — Find verified properties across Oman',
+    template: '%s — RealEstate.om',
+  },
+  description:
+    'Buy, rent, and discover verified properties, projects, and developers across Muscat and Oman.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+  openGraph: {
+    title: 'RealEstate.om — Find verified properties across Oman',
+    description:
+      'Buy, rent, and discover verified properties, projects, and developers across Muscat and Oman.',
+    type: 'website',
+    images: ['/images/hero-villa.png'],
+  },
+  icons: {
+    icon: '/favicon.svg',
+  },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#0c615a',
+  width: 'device-width',
+  initialScale: 1,
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
 
   return (
     <html lang="en" dir="ltr">
-      <body>
+      <body className="grain">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
         <ExtensionHydrationFix />
         <MaintenanceGate>
           <Header user={user ?? null} />
-          <main className="container">{children}</main>
+          <main id="main" className="container">
+            {children}
+          </main>
           <Footer />
         </MaintenanceGate>
       </body>

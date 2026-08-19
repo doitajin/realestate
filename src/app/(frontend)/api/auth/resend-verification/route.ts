@@ -1,3 +1,4 @@
+import { authenticate } from '../../../../../lib/auth'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { unauthorized } from '@/lib/routeGuard'
@@ -7,7 +8,7 @@ import config from '@/payload.config'
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
 
   try {

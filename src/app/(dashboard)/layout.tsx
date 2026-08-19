@@ -1,3 +1,4 @@
+import { authenticate } from '../../lib/auth'
 import React from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
@@ -12,7 +13,7 @@ import './../(frontend)/globals.css'
 export default async function DashboardLayout(props: { children: React.ReactNode }) {
   const { children } = props
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user) redirect('/login')
 
   return (

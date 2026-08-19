@@ -1,3 +1,4 @@
+import { authenticate } from './auth'
 import { getPayload } from 'payload'
 import type { Payload } from 'payload'
 import { headers } from 'next/headers'
@@ -20,7 +21,7 @@ export type UserLike = { id?: any; role?: Role; [k: string]: any } | null | unde
 
 /** Resolve the authenticated user from the request. Returns null if not logged in. */
 export async function getAuthedUser(payload: Payload): Promise<UserLike> {
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   return (user as UserLike) ?? null
 }
 
