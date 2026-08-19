@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { profileSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 type Initial = {
   name: string
@@ -29,38 +30,37 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
     (initial.preferredLocations ?? []).join(', '),
   )
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
   const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [resendError, setResendError] = useState('')
 
+  const getValues = () => ({
+    name,
+    phone,
+    preferredLanguage,
+    buyRentPreference,
+    budgetMin: budgetMin === '' ? null : budgetMin,
+    budgetMax: budgetMax === '' ? null : budgetMax,
+    preferredLocations: preferredLocations
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+    password,
+  })
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    profileSchema,
+    getValues,
+  )
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setLoading(true)
     setServerError('')
     setSuccess(false)
-
-    const parsed = parseForm(profileSchema, {
-      name,
-      phone,
-      preferredLanguage,
-      buyRentPreference,
-      budgetMin: budgetMin === '' ? null : budgetMin,
-      budgetMax: budgetMax === '' ? null : budgetMax,
-      preferredLocations: preferredLocations
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      password,
-    })
-    if (parsed.errors) {
-      setErrors(parsed.errors)
-      setLoading(false)
-      return
-    }
-    setErrors(null)
+    const parsed = validateAll()
+    if (parsed.errors) return
+    setLoading(true)
 
     const body = {
       ...parsed.data,
@@ -74,9 +74,10 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setServerError(data?.error || 'Could not update profile.')
+        if (data.field) setFieldError(data.field, data.error ?? 'Could not update profile.')
+        else setServerError(data?.error || 'Could not update profile.')
         return
       }
       setSuccess(true)
@@ -114,13 +115,12 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
         <input
           className="input input-bordered"
           value={name}
-          onChange={(e) => setName(e.target.value)}
           maxLength={120}
-          aria-invalid={!!fieldError(errors, 'name')}
+          aria-invalid={!!err('name')}
+          onBlur={() => { touch('name'); revalidate('name') }}
+          onChange={(e) => { setName(e.target.value); revalidate('name') }}
         />
-        {fieldError(errors, 'name') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'name')}</span>
-        )}
+        <InlineError message={err('name')} />
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Email</span>
@@ -140,24 +140,19 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
             </button>
           </span>
         )}
-        {resendState === 'sent' && (
-          <span className="text-success text-xs mt-1">Verification email sent.</span>
-        )}
-        {resendState === 'error' && (
-          <span className="text-error text-xs mt-1">{resendError}</span>
-        )}
+        {resendState === 'sent' && <span className="text-success text-xs mt-1">Verification email sent.</span>}
+        {resendState === 'error' && <span className="text-error text-xs mt-1">{resendError}</span>}
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Phone</span>
         <input
           className="input input-bordered"
           value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          aria-invalid={!!fieldError(errors, 'phone')}
+          aria-invalid={!!err('phone')}
+          onBlur={() => { touch('phone'); revalidate('phone') }}
+          onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
         />
-        {fieldError(errors, 'phone') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'phone')}</span>
-        )}
+        <InlineError message={err('phone')} />
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Preferred language</span>
@@ -193,12 +188,11 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               type="number"
               min={0}
               value={budgetMin}
-              onChange={(e) => setBudgetMin(e.target.value)}
-              aria-invalid={!!fieldError(errors, 'budgetMin')}
+              aria-invalid={!!err('budgetMin')}
+              onBlur={() => { touch('budgetMin'); revalidate('budgetMin') }}
+              onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
             />
-            {fieldError(errors, 'budgetMin') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'budgetMin')}</span>
-            )}
+            <InlineError message={err('budgetMin')} />
           </label>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Budget max (OMR)</span>
@@ -207,12 +201,11 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               type="number"
               min={0}
               value={budgetMax}
-              onChange={(e) => setBudgetMax(e.target.value)}
-              aria-invalid={!!fieldError(errors, 'budgetMax')}
+              aria-invalid={!!err('budgetMax')}
+              onBlur={() => { touch('budgetMax'); revalidate('budgetMax') }}
+              onChange={(e) => { setBudgetMax(e.target.value); revalidate('budgetMax') }}
             />
-            {fieldError(errors, 'budgetMax') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'budgetMax')}</span>
-            )}
+            <InlineError message={err('budgetMax')} />
           </label>
         </div>
         <label className="form-control mt-2">
@@ -220,8 +213,8 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           <input
             className="input input-bordered"
             value={preferredLocations}
-            onChange={(e) => setPreferredLocations(e.target.value)}
             placeholder="Muscat, Sohar"
+            onChange={(e) => setPreferredLocations(e.target.value)}
           />
         </label>
       </fieldset>
@@ -231,19 +224,19 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
         <input
           className="input input-bordered"
           type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
           placeholder="Leave blank to keep current"
           minLength={8}
-          aria-invalid={!!fieldError(errors, 'password')}
+          value={password}
+          aria-invalid={!!err('password')}
+          onBlur={() => { touch('password'); revalidate('password') }}
+          onChange={(e) => { setPassword(e.target.value); revalidate('password') }}
         />
-        {fieldError(errors, 'password') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'password')}</span>
-        )}
+        <InlineError message={err('password')} />
       </label>
       <button type="submit" className="btn btn-primary" disabled={loading}>
         {loading ? 'Saving…' : 'Save changes'}
       </button>
+      <InlineError message={err('_')} />
       {serverError && <p className="text-error text-sm">{serverError}</p>}
       {success && <p className="text-success text-sm">Profile updated.</p>}
     </form>

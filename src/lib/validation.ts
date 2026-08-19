@@ -13,7 +13,7 @@ export const emailSchema = z
   .min(1, 'Email is required.')
   .email('Enter a valid email address.')
 
-// Oman-friendly phone: digits, spaces, +, -, optional leading 0. 8–15 digits.
+// Oman-friendly phone: digits, spaces, +, -, optional leading 0. 8–20 chars.
 export const phoneSchema = z
   .string()
   .trim()
@@ -21,9 +21,7 @@ export const phoneSchema = z
   .optional()
   .or(z.literal(''))
 
-export const passwordSchema = z
-  .string()
-  .min(8, 'Password must be at least 8 characters.')
+export const passwordSchema = z.string().min(8, 'Password must be at least 8 characters.')
 
 export const nameSchema = z
   .string()
@@ -57,7 +55,6 @@ const toNullableNumber = (min = 0, max?: number) =>
 export const optionalMoney = toNullableNumber(0)
 export const experienceYearsSchema = toNullableNumber(0, 60)
 
-// Today's date as YYYY-MM-DD (local), for future-date checks.
 const todayISO = () => new Date().toISOString().split('T')[0]
 
 export const futureDateSchema = z

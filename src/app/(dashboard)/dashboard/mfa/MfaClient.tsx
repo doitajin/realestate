@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from 'react'
 import { mfaCodeSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 export default function MfaClient({
   mfaEnabled,
@@ -14,10 +15,15 @@ export default function MfaClient({
   secret: string
 }) {
   const [code, setCode] = useState('')
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
   const [msg, setMsg] = useState('')
   const [newSecret, setNewSecret] = useState('')
   const [busy, start] = useTransition()
+
+  const getValues = () => code
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    mfaCodeSchema,
+    getValues,
+  )
 
   async function handleEnable() {
     start(async () => {
@@ -33,12 +39,8 @@ export default function MfaClient({
   }
 
   async function handleVerify() {
-    const parsed = parseForm(mfaCodeSchema, code)
-    if (parsed.errors) {
-      setErrors(parsed.errors)
-      return
-    }
-    setErrors(null)
+    const parsed = validateAll()
+    if (parsed.errors) return
     start(async () => {
       const res = await fetch('/dashboard/mfa/verify', {
         method: 'POST',
@@ -50,7 +52,8 @@ export default function MfaClient({
         setMsg('Verified. MFA active for this session.')
         setTimeout(() => (window.location.href = '/dashboard/admin'), 800)
       } else {
-        setMsg(data.error ?? 'Verification failed')
+        if (data.field) setFieldError(data.field, data.error ?? 'Verification failed')
+        else setMsg(data.error ?? 'Verification failed')
       }
     })
   }
@@ -89,13 +92,12 @@ export default function MfaClient({
             inputMode="numeric"
             maxLength={6}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
             placeholder="123456"
-            aria-invalid={!!fieldError(errors, '_')}
+            aria-invalid={!!err('_')}
+            onBlur={() => { touch('_'); revalidate('_') }}
+            onChange={(e) => { setCode(e.target.value); revalidate('_') }}
           />
-          {fieldError(errors, '_') && (
-            <span className="text-error text-xs">{fieldError(errors, '_')}</span>
-          )}
+          <InlineError message={err('_')} />
           <button className="btn btn-secondary" onClick={handleVerify} disabled={busy || code.length < 6}>
             {busy ? 'Verifying…' : 'Verify & Activate'}
           </button>

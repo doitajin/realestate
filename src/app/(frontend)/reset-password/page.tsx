@@ -1,30 +1,36 @@
 'use client'
-import { useState, Suspense } from 'react'
+import { useRef, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { resetPasswordSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 function ResetPasswordForm() {
   const router = useRouter()
   const params = useSearchParams()
   const token = params.get('token') ?? ''
-  const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
-  const [serverError, setServerError] = useState('')
+  const formRef = useRef<HTMLFormElement>(null)
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  const getValues = () => {
+    const fd = new FormData(formRef.current!)
+    return {
+      token,
+      password: (fd.get('password') as string) ?? '',
+      confirm: (fd.get('confirm') as string) ?? '',
+    }
+  }
+  const { err, validateAll, touch, revalidate, setServerError } = useInlineForm(
+    resetPasswordSchema,
+    getValues,
+  )
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setServerError('')
-    const parsed = parseForm(resetPasswordSchema, { token, password, confirm })
-    if (parsed.errors) {
-      setErrors(parsed.errors)
-      return
-    }
-    setErrors(null)
+    const parsed = validateAll()
+    if (parsed.errors) return
     setLoading(true)
     try {
       const res = await fetch('/api/users/reset-password', {
@@ -32,15 +38,16 @@ function ResetPasswordForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token, password: parsed.data.password }),
       })
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setServerError(data?.message || 'Could not reset password.')
+        if (data.field) setServerError(data.field, data.error ?? 'Could not reset password.')
+        else setServerError('_', data?.message || 'Could not reset password.')
         return
       }
       setDone(true)
       setTimeout(() => router.push('/login'), 1500)
     } catch {
-      setServerError('Something went wrong. Please try again.')
+      setServerError('_', 'Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -66,7 +73,7 @@ function ResetPasswordForm() {
           <span>Password updated. Redirecting to log in…</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+        <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">New password</span>
             <input
@@ -75,13 +82,11 @@ function ResetPasswordForm() {
               className="input input-bordered"
               required
               minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={!!fieldError(errors, 'password')}
+              aria-invalid={!!err('password')}
+              onBlur={() => { touch('password'); revalidate('password') }}
+              onChange={() => revalidate('password')}
             />
-            {fieldError(errors, 'password') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'password')}</span>
-            )}
+            <InlineError message={err('password')} />
           </label>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Confirm password</span>
@@ -91,15 +96,13 @@ function ResetPasswordForm() {
               className="input input-bordered"
               required
               minLength={8}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              aria-invalid={!!fieldError(errors, 'confirm')}
+              aria-invalid={!!err('confirm')}
+              onBlur={() => { touch('confirm'); revalidate('confirm') }}
+              onChange={() => revalidate('confirm')}
             />
-            {fieldError(errors, 'confirm') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'confirm')}</span>
-            )}
+            <InlineError message={err('confirm')} />
           </label>
-          {serverError && <p className="text-error text-sm">{serverError}</p>}
+          <InlineError message={err('_')} />
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Updating…' : 'Update password'}
           </button>

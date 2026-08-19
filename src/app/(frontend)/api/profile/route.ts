@@ -27,7 +27,7 @@ export const PATCH = async (request: Request) => {
   if (Array.isArray(body.preferredLocations)) data.preferredLocations = body.preferredLocations
   if (typeof body.password === 'string' && body.password.length > 0) {
     if (body.password.length < 8) {
-      return NextResponse.json({ error: 'Password must be at least 8 characters.' }, { status: 400 })
+      return NextResponse.json({ field: 'password', error: 'Password must be at least 8 characters.' }, { status: 400 })
     }
     data.password = body.password
   }

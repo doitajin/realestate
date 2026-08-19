@@ -37,9 +37,8 @@ export const POST = async (request: Request) => {
   } catch {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
   }
-  if (!body?.name?.trim()) {
-    return NextResponse.json({ error: 'Search name is required.' }, { status: 400 })
-  }
+  if (!body?.name?.trim())
+    return NextResponse.json({ field: 'name', error: 'Search name is required.' }, { status: 400 })
 
   const search = await payload.create({
     collection: 'saved-searches',

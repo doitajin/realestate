@@ -1,7 +1,8 @@
 'use client'
 import React, { useState } from 'react'
 import { makeEnquirySchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 export const EnquiryForm = ({
   propertyId,
@@ -16,26 +17,29 @@ export const EnquiryForm = ({
   const [message, setMessage] = useState('')
   const [contactMethod, setContactMethod] = useState('email')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
   const [serverError, setServerError] = useState('')
+
+  const getValues = () => ({
+    message,
+    preferredContactMethod: contactMethod,
+    name,
+    email,
+    phone,
+  })
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    makeEnquirySchema(!authenticated),
+    getValues,
+  )
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('submitting')
     setServerError('')
-    const parsed = parseForm(makeEnquirySchema(!authenticated), {
-      message,
-      preferredContactMethod: contactMethod,
-      name,
-      email,
-      phone,
-    })
+    const parsed = validateAll()
     if (parsed.errors) {
-      setErrors(parsed.errors)
       setStatus('idle')
       return
     }
-    setErrors(null)
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
@@ -55,7 +59,8 @@ export const EnquiryForm = ({
         setMessage('')
       } else {
         setStatus('error')
-        setServerError(data.error ?? 'Error submitting enquiry.')
+        if (data.field) setFieldError(data.field, data.error ?? 'Error submitting enquiry.')
+        else setServerError(data.error ?? 'Error submitting enquiry.')
       }
     } catch {
       setStatus('error')
@@ -71,24 +76,38 @@ export const EnquiryForm = ({
         <>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Name</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="input input-bordered" aria-invalid={!!fieldError(errors, 'name')} />
-            {fieldError(errors, 'name') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'name')}</span>
-            )}
+            <input
+              value={name}
+              className="input input-bordered"
+              aria-invalid={!!err('name')}
+              onBlur={() => { touch('name'); revalidate('name') }}
+              onChange={(e) => { setName(e.target.value); revalidate('name') }}
+            />
+            <InlineError message={err('name')} />
           </label>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Email</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input input-bordered" aria-invalid={!!fieldError(errors, 'email')} />
-            {fieldError(errors, 'email') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'email')}</span>
-            )}
+            <input
+              type="email"
+              value={email}
+              className="input input-bordered"
+              aria-invalid={!!err('email')}
+              onBlur={() => { touch('email'); revalidate('email') }}
+              onChange={(e) => { setEmail(e.target.value); revalidate('email') }}
+            />
+            <InlineError message={err('email')} />
           </label>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Phone</span>
-            <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className="input input-bordered" aria-invalid={!!fieldError(errors, 'phone')} />
-            {fieldError(errors, 'phone') && (
-              <span className="text-error text-xs mt-1">{fieldError(errors, 'phone')}</span>
-            )}
+            <input
+              type="tel"
+              value={phone}
+              className="input input-bordered"
+              aria-invalid={!!err('phone')}
+              onBlur={() => { touch('phone'); revalidate('phone') }}
+              onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
+            />
+            <InlineError message={err('phone')} />
           </label>
         </>
       )}
@@ -96,18 +115,21 @@ export const EnquiryForm = ({
         <span className="label-text mb-1 font-semibold">Message</span>
         <textarea
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
           placeholder="Enter your enquiry message..."
           className="textarea textarea-bordered"
-          aria-invalid={!!fieldError(errors, 'message')}
+          aria-invalid={!!err('message')}
+          onBlur={() => { touch('message'); revalidate('message') }}
+          onChange={(e) => { setMessage(e.target.value); revalidate('message') }}
         />
-        {fieldError(errors, 'message') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'message')}</span>
-        )}
+        <InlineError message={err('message')} />
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Preferred contact</span>
-        <select value={contactMethod} onChange={(e) => setContactMethod(e.target.value)} className="select select-bordered">
+        <select
+          value={contactMethod}
+          className="select select-bordered"
+          onChange={(e) => setContactMethod(e.target.value)}
+        >
           <option value="email">Email</option>
           <option value="phone">Phone</option>
           <option value="whatsapp">WhatsApp</option>
@@ -116,7 +138,8 @@ export const EnquiryForm = ({
       <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
         {status === 'submitting' ? 'Submitting...' : 'Submit Enquiry'}
       </button>
-      {status === 'error' && <p className="error text-error text-sm">{serverError}</p>}
+      <InlineError message={err('_')} />
+      {status === 'error' && <p className="text-error text-sm">{serverError}</p>}
     </form>
   )
 }

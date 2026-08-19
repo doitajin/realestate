@@ -16,18 +16,15 @@ export const POST = async (request: Request) => {
   }
 
   const { property, message, preferredContactMethod, name, email, phone } = body
-  if (!property || !message) {
-    return NextResponse.json({ error: 'Property and message are required.' }, { status: 400 })
-  }
+  if (!property || !message)
+    return NextResponse.json({ field: 'message', error: 'Property and message are required.' }, { status: 400 })
   const propertyId = Number(property)
-  if (Number.isNaN(propertyId)) {
-    return NextResponse.json({ error: 'Invalid property.' }, { status: 400 })
-  }
+  if (Number.isNaN(propertyId))
+    return NextResponse.json({ field: 'property', error: 'Invalid property.' }, { status: 400 })
 
   // Guests must identify themselves so the company can follow up.
-  if (!user && (!name || !email)) {
-    return NextResponse.json({ error: 'Name and email are required.' }, { status: 400 })
-  }
+  if (!user && (!name || !email))
+    return NextResponse.json({ field: 'email', error: 'Name and email are required.' }, { status: 400 })
 
   try {
     // Auto-assign the enquiry to the property's assigned agent when one exists.

@@ -18,12 +18,11 @@ export const POST = async (request: Request) => {
   }
 
   const { property, date, time, customerNotes } = body
-  if (!property) return NextResponse.json({ error: 'Property is required.' }, { status: 400 })
-  if (!date) return NextResponse.json({ error: 'Date is required.' }, { status: 400 })
+  if (!property) return NextResponse.json({ field: 'property', error: 'Property is required.' }, { status: 400 })
+  if (!date) return NextResponse.json({ field: 'date', error: 'Date is required.' }, { status: 400 })
   const propertyId = Number(property)
-  if (Number.isNaN(propertyId)) {
-    return NextResponse.json({ error: 'Invalid property.' }, { status: 400 })
-  }
+  if (Number.isNaN(propertyId))
+    return NextResponse.json({ field: 'property', error: 'Invalid property.' }, { status: 400 })
 
   const requestedDate = new Date(`${date}T${time || '10:00'}:00`)
   if (Number.isNaN(requestedDate.getTime())) {

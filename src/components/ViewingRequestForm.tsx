@@ -2,7 +2,8 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 import { viewingSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 export const ViewingRequestForm = ({
   propertyId,
@@ -15,8 +16,13 @@ export const ViewingRequestForm = ({
   const [time, setTime] = useState('')
   const [notes, setNotes] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
   const [serverError, setServerError] = useState('')
+
+  const getValues = () => ({ date, time, customerNotes: notes })
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    viewingSchema,
+    getValues,
+  )
 
   if (!authenticated) {
     return (
@@ -32,13 +38,11 @@ export const ViewingRequestForm = ({
     e.preventDefault()
     setStatus('submitting')
     setServerError('')
-    const parsed = parseForm(viewingSchema, { date, time, customerNotes: notes })
+    const parsed = validateAll()
     if (parsed.errors) {
-      setErrors(parsed.errors)
       setStatus('idle')
       return
     }
-    setErrors(null)
     try {
       const res = await fetch('/api/viewings', {
         method: 'POST',
@@ -50,7 +54,8 @@ export const ViewingRequestForm = ({
         setStatus('success')
       } else {
         setStatus('error')
-        setServerError(data.error ?? 'Could not schedule viewing.')
+        if (data.field) setFieldError(data.field, data.error ?? 'Could not schedule viewing.')
+        else setServerError(data.error ?? 'Could not schedule viewing.')
       }
     } catch {
       setStatus('error')
@@ -66,35 +71,46 @@ export const ViewingRequestForm = ({
     <form className="viewing-form flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Date</span>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} min={today} className="input input-bordered" aria-invalid={!!fieldError(errors, 'date')} />
-        {fieldError(errors, 'date') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'date')}</span>
-        )}
+        <input
+          type="date"
+          value={date}
+          min={today}
+          className="input input-bordered"
+          aria-invalid={!!err('date')}
+          onBlur={() => { touch('date'); revalidate('date') }}
+          onChange={(e) => { setDate(e.target.value); revalidate('date') }}
+        />
+        <InlineError message={err('date')} />
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Time</span>
-        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="input input-bordered" aria-invalid={!!fieldError(errors, 'time')} />
-        {fieldError(errors, 'time') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'time')}</span>
-        )}
+        <input
+          type="time"
+          value={time}
+          className="input input-bordered"
+          aria-invalid={!!err('time')}
+          onBlur={() => { touch('time'); revalidate('time') }}
+          onChange={(e) => { setTime(e.target.value); revalidate('time') }}
+        />
+        <InlineError message={err('time')} />
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Notes (optional)</span>
         <textarea
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
           placeholder="Anything we should know?"
           className="textarea textarea-bordered"
-          aria-invalid={!!fieldError(errors, 'customerNotes')}
+          aria-invalid={!!err('customerNotes')}
+          onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
+          onChange={(e) => { setNotes(e.target.value); revalidate('customerNotes') }}
         />
-        {fieldError(errors, 'customerNotes') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'customerNotes')}</span>
-        )}
+        <InlineError message={err('customerNotes')} />
       </label>
-      <button type="submit" className="btn-primary btn btn-primary" disabled={status === 'submitting'}>
+      <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
         {status === 'submitting' ? 'Requesting...' : 'Request Viewing'}
       </button>
-      {status === 'error' && <p className="error text-error text-sm">{serverError}</p>}
+      <InlineError message={err('_')} />
+      {status === 'error' && <p className="text-error text-sm">{serverError}</p>}
     </form>
   )
 }

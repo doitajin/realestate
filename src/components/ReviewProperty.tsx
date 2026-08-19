@@ -2,33 +2,41 @@
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
 import { makeReviewSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 export const ReviewProperty = ({ id }: { id: string }) => {
   const router = useRouter()
   const [reason, setReason] = useState('')
   const [showReject, setShowReject] = useState(false)
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  const getValues = () => ({ action: 'reject' as const, reason: reason.trim() })
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    makeReviewSchema('reject'),
+    getValues,
+  )
+
   const run = async (action: 'approve' | 'publish' | 'reject') => {
-    const parsed = parseForm(makeReviewSchema(action), { action, reason: reason.trim() })
-    if (parsed.errors) {
-      setErrors(parsed.errors)
-      return
+    if (action === 'reject') {
+      const parsed = validateAll()
+      if (parsed.errors) return
     }
-    setErrors(null)
     setBusy(true)
     setError('')
     try {
       const res = await fetch('/api/properties/review', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, action, reason: parsed.data.reason }),
+        body: JSON.stringify({ id, action, reason: reason.trim() }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error ?? 'Request failed.')
+      if (!res.ok) {
+        if (data.field) setFieldError(data.field, data.error ?? 'Request failed.')
+        else setError(data.error ?? 'Request failed.')
+        return
+      }
       router.refresh()
     } catch (e: any) {
       setError(e.message)
@@ -53,14 +61,13 @@ export const ReviewProperty = ({ id }: { id: string }) => {
         <div className="reject-box flex flex-col gap-2">
           <textarea
             value={reason}
-            onChange={(e) => setReason(e.target.value)}
             placeholder="Rejection reason (required)"
             className="textarea textarea-bordered"
-            aria-invalid={!!fieldError(errors, 'reason')}
+            aria-invalid={!!err('reason')}
+            onBlur={() => { touch('reason'); revalidate('reason') }}
+            onChange={(e) => { setReason(e.target.value); revalidate('reason') }}
           />
-          {fieldError(errors, 'reason') && (
-            <span className="text-error text-xs">{fieldError(errors, 'reason')}</span>
-          )}
+          <InlineError message={err('reason')} />
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => run('reject')} disabled={busy}>
             Confirm Reject
           </button>
@@ -70,7 +77,6 @@ export const ReviewProperty = ({ id }: { id: string }) => {
             onClick={() => {
               setShowReject(false)
               setReason('')
-              setErrors(null)
               setError('')
             }}
           >
@@ -78,6 +84,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
           </button>
         </div>
       )}
+      <InlineError message={err('_')} />
       {error && <p className="text-error text-sm">{error}</p>}
     </div>
   )

@@ -1,31 +1,31 @@
 'use client'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { registerSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 export default function RegisterPage() {
   const router = useRouter()
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
-  const [serverError, setServerError] = useState('')
+  const formRef = useRef<HTMLFormElement>(null)
   const [loading, setLoading] = useState(false)
+
+  const getValues = () => {
+    const fd = new FormData(formRef.current!)
+    return {
+      name: (fd.get('name') as string) ?? '',
+      email: (fd.get('email') as string) ?? '',
+      phone: (fd.get('phone') as string) ?? '',
+      password: (fd.get('password') as string) ?? '',
+    }
+  }
+  const { err, validateAll, touch, revalidate, setServerError } = useInlineForm(registerSchema, getValues)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setServerError('')
-    const formData = new FormData(e.currentTarget)
-    const parsed = parseForm(registerSchema, {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      phone: formData.get('phone') ?? '',
-      password: formData.get('password'),
-    })
-    if (parsed.errors) {
-      setErrors(parsed.errors)
-      return
-    }
-    setErrors(null)
+    const parsed = validateAll()
+    if (parsed.errors) return
     setLoading(true)
     const { name, email, phone, password } = parsed.data
     try {
@@ -34,12 +34,12 @@ export default function RegisterPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password, phone: phone ?? '' }),
       })
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setServerError(data?.message || 'Could not create account.')
+        if (data.field) setServerError(data.field, data.error ?? 'Could not create account.')
+        else setServerError('_', data?.message || 'Could not create account.')
         return
       }
-      // Auto-login after registration
       const loginRes = await fetch('/api/users/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -53,7 +53,7 @@ export default function RegisterPage() {
         router.push('/login')
       }
     } catch {
-      setServerError('Something went wrong. Please try again.')
+      setServerError('_', 'Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -62,36 +62,55 @@ export default function RegisterPage() {
   return (
     <div className="card bg-base-100 shadow max-w-md mx-auto p-6">
       <h1>Create account</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+      <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Full name</span>
-          <input name="name" className="input input-bordered" aria-invalid={!!fieldError(errors, 'name')} />
-          {fieldError(errors, 'name') && (
-            <span className="text-error text-xs mt-1" id="err-name">{fieldError(errors, 'name')}</span>
-          )}
+          <input
+            name="name"
+            className="input input-bordered"
+            aria-invalid={!!err('name')}
+            onBlur={() => { touch('name'); revalidate('name') }}
+            onChange={() => revalidate('name')}
+          />
+          <InlineError message={err('name')} />
         </label>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Email</span>
-          <input name="email" type="email" className="input input-bordered" aria-invalid={!!fieldError(errors, 'email')} />
-          {fieldError(errors, 'email') && (
-            <span className="text-error text-xs mt-1">{fieldError(errors, 'email')}</span>
-          )}
+          <input
+            name="email"
+            type="email"
+            className="input input-bordered"
+            aria-invalid={!!err('email')}
+            onBlur={() => { touch('email'); revalidate('email') }}
+            onChange={() => revalidate('email')}
+          />
+          <InlineError message={err('email')} />
         </label>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Phone</span>
-          <input name="phone" className="input input-bordered" aria-invalid={!!fieldError(errors, 'phone')} />
-          {fieldError(errors, 'phone') && (
-            <span className="text-error text-xs mt-1">{fieldError(errors, 'phone')}</span>
-          )}
+          <input
+            name="phone"
+            className="input input-bordered"
+            aria-invalid={!!err('phone')}
+            onBlur={() => { touch('phone'); revalidate('phone') }}
+            onChange={() => revalidate('phone')}
+          />
+          <InlineError message={err('phone')} />
         </label>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Password</span>
-          <input name="password" type="password" className="input input-bordered" minLength={8} aria-invalid={!!fieldError(errors, 'password')} />
-          {fieldError(errors, 'password') && (
-            <span className="text-error text-xs mt-1">{fieldError(errors, 'password')}</span>
-          )}
+          <input
+            name="password"
+            type="password"
+            className="input input-bordered"
+            minLength={8}
+            aria-invalid={!!err('password')}
+            onBlur={() => { touch('password'); revalidate('password') }}
+            onChange={() => revalidate('password')}
+          />
+          <InlineError message={err('password')} />
         </label>
-        {serverError && <p className="text-error text-sm">{serverError}</p>}
+        <InlineError message={err('_')} />
         <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? 'Creating…' : 'Sign up'}
         </button>

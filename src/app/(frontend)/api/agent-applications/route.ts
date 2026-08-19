@@ -35,12 +35,13 @@ export const POST = async (request: Request) => {
   const { fullName, email, phone, licenseNumber, agency, experienceYears, location, bio, agreeToTerms } =
     body
 
-  if (!fullName?.trim()) return NextResponse.json({ error: 'Full name is required.' }, { status: 400 })
+  if (!fullName?.trim())
+    return NextResponse.json({ field: 'fullName', error: 'Full name is required.' }, { status: 400 })
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    return NextResponse.json({ error: 'A valid email is required.' }, { status: 400 })
+    return NextResponse.json({ field: 'email', error: 'A valid email is required.' }, { status: 400 })
   }
   if (agreeToTerms !== true) {
-    return NextResponse.json({ error: 'You must agree to the agent terms.' }, { status: 400 })
+    return NextResponse.json({ field: 'agreeToTerms', error: 'You must agree to the agent terms.' }, { status: 400 })
   }
 
   try {

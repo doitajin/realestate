@@ -3,24 +3,26 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { saveSearchSchema } from '@/lib/schemas'
-import { parseForm, fieldError, type FieldError } from '@/lib/validation'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { InlineError } from '@/lib/useInlineForm'
 
 export const SaveSearchForm = () => {
   const router = useRouter()
   const [name, setName] = useState('')
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const getValues = () => ({ name: name.trim() })
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    saveSearchSchema,
+    getValues,
+  )
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setServerError('')
-    const parsed = parseForm(saveSearchSchema, { name: name.trim() })
-    if (parsed.errors) {
-      setErrors(parsed.errors)
-      return
-    }
-    setErrors(null)
+    const parsed = validateAll()
+    if (parsed.errors) return
     setLoading(true)
     const params = new URLSearchParams(window.location.search)
     const payload: Record<string, string> = { name: parsed.data.name }
@@ -41,9 +43,10 @@ export const SaveSearchForm = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
+      const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        setServerError(data?.error || 'Could not save search.')
+        if (data.field) setFieldError(data.field, data.error ?? 'Could not save search.')
+        else setServerError(data?.error || 'Could not save search.')
         return
       }
       setName('')
@@ -62,18 +65,18 @@ export const SaveSearchForm = () => {
         <input
           className="input input-bordered"
           value={name}
-          onChange={(e) => setName(e.target.value)}
           placeholder="e.g. 2BR villas in Al Mouj"
           maxLength={120}
-          aria-invalid={!!fieldError(errors, 'name')}
+          aria-invalid={!!err('name')}
+          onBlur={() => { touch('name'); revalidate('name') }}
+          onChange={(e) => { setName(e.target.value); revalidate('name') }}
         />
-        {fieldError(errors, 'name') && (
-          <span className="text-error text-xs mt-1">{fieldError(errors, 'name')}</span>
-        )}
+        <InlineError message={err('name')} />
       </label>
       <button type="submit" className="btn btn-primary" disabled={loading}>
         {loading ? 'Saving…' : 'Save this search'}
       </button>
+      <InlineError message={err('_')} />
       {serverError && <p className="text-error text-sm">{serverError}</p>}
     </form>
   )
