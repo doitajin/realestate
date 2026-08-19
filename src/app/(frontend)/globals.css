@@ -19,7 +19,7 @@
 /* ── Real estate portal design system ────────────────────────────────
    Vibe: editorial-luxury / trust-first real estate (Oman).
    Fonts: Google Sans (display/headings) + Noto Sans (body/UI).
-   One accent: deep teal. Restrained type, professional radii (12/8px),
+   One accent: pine/emerald green. Restrained type, professional radii (12/8px),
    soft diffused shadows, motion via transform + opacity only.
 */
 
@@ -51,11 +51,12 @@
   --color-base-200: #f5f7f7;
   --color-base-300: #e7ecec;
   --color-base-content: #1b2227;
-  --color-primary: #0c615a;
+  /* Pine / emerald — single green accent family (chosen green, dark + light variants) */
+  --color-primary: #146356;
   --color-primary-content: #ffffff;
-  --color-secondary: #0ea5a0;
+  --color-secondary: #1f8473; /* light green variant */
   --color-secondary-content: #ffffff;
-  --color-accent: #0c615a;
+  --color-accent: #146356;
   --color-accent-content: #ffffff;
   --color-neutral: #1b2127;
   --color-neutral-content: #ffffff;

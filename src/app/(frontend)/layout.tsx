@@ -9,6 +9,7 @@ import MaintenanceGate from '@/components/MaintenanceGate'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
+import { getSiteSettings, themeToCssVars } from '@/lib/siteSettings'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -33,10 +34,15 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = {
-  themeColor: '#0c615a',
-  width: 'device-width',
-  initialScale: 1,
+// themeColor is driven by the backend theme (fallback pine/emerald).
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getSiteSettings()
+  const primary = settings?.theme?.primary ?? '#146356'
+  return {
+    themeColor: primary,
+    width: 'device-width',
+    initialScale: 1,
+  }
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
@@ -45,8 +51,15 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
 
+  // Backend-driven theme: override the static daisyUI tokens at runtime.
+  const settings = await getSiteSettings()
+  const themeStyle = themeToCssVars(settings?.theme)
+
   return (
     <html lang="en" dir="ltr">
+      <head>
+        <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
+      </head>
       <body className="grain">
         <a href="#main" className="skip-link">
           Skip to content

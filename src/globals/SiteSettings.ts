@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { validateTheme } from '@/lib/themeValidation'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -6,6 +7,13 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: () => true,
     update: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),
+  },
+  hooks: {
+    // Enforce brand guardrails (hex, saturation <=80%, no AI-purple, radius scale).
+    beforeChange: [({ data }) => {
+      validateTheme(data?.theme)
+      return data
+    }],
   },
   fields: [
     {
@@ -188,6 +196,74 @@ export const SiteSettings: GlobalConfig = {
           name: 'currencyDecimalSeparator',
           type: 'text',
           defaultValue: '.',
+        },
+      ],
+    },
+    {
+      name: 'theme',
+      type: 'group',
+      label: 'Frontend Theme',
+      admin: {
+        description:
+          'All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.',
+      },
+      fields: [
+        {
+          name: 'primary',
+          type: 'text',
+          defaultValue: '#146356',
+          required: true,
+          label: 'Primary (brand accent)',
+        },
+        {
+          name: 'primaryDark',
+          type: 'text',
+          defaultValue: '#0f4d42',
+          label: 'Primary — dark variant (hover/active)',
+        },
+        {
+          name: 'primaryLight',
+          type: 'text',
+          defaultValue: '#1f8473',
+          label: 'Primary — light variant (focus rings)',
+        },
+        {
+          name: 'primaryContent',
+          type: 'text',
+          defaultValue: '#ffffff',
+          label: 'Text on primary',
+        },
+        { name: 'base100', type: 'text', defaultValue: '#ffffff', label: 'Surface (base 100)' },
+        { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: 'Subtle surface (base 200)' },
+        { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: 'Border / divider (base 300)' },
+        { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: 'Body text (base content)' },
+        { name: 'success', type: 'text', defaultValue: '#12815a', label: 'Success' },
+        { name: 'warning', type: 'text', defaultValue: '#b45309', label: 'Warning' },
+        { name: 'error', type: 'text', defaultValue: '#b42318', label: 'Error' },
+        { name: 'info', type: 'text', defaultValue: '#1f6feb', label: 'Info' },
+        {
+          name: 'radiusField',
+          type: 'text',
+          defaultValue: '0.5rem',
+          label: 'Field radius (8px)',
+        },
+        {
+          name: 'radiusCard',
+          type: 'text',
+          defaultValue: '0.75rem',
+          label: 'Card radius (12px)',
+        },
+        {
+          name: 'fontDisplay',
+          type: 'text',
+          defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif",
+          label: 'Display font stack',
+        },
+        {
+          name: 'fontBody',
+          type: 'text',
+          defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif",
+          label: 'Body font stack',
         },
       ],
     },

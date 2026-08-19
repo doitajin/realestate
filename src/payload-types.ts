@@ -2258,6 +2258,27 @@ export interface SiteSetting {
     currencyThousandSeparator?: string | null;
     currencyDecimalSeparator?: string | null;
   };
+  /**
+   * All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.
+   */
+  theme: {
+    primary: string;
+    primaryDark?: string | null;
+    primaryLight?: string | null;
+    primaryContent?: string | null;
+    base100?: string | null;
+    base200?: string | null;
+    base300?: string | null;
+    baseContent?: string | null;
+    success?: string | null;
+    warning?: string | null;
+    error?: string | null;
+    info?: string | null;
+    radiusField?: string | null;
+    radiusCard?: string | null;
+    fontDisplay?: string | null;
+    fontBody?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2316,6 +2337,26 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         currencyDecimalPlaces?: T;
         currencyThousandSeparator?: T;
         currencyDecimalSeparator?: T;
+      };
+  theme?:
+    | T
+    | {
+        primary?: T;
+        primaryDark?: T;
+        primaryLight?: T;
+        primaryContent?: T;
+        base100?: T;
+        base200?: T;
+        base300?: T;
+        baseContent?: T;
+        success?: T;
+        warning?: T;
+        error?: T;
+        info?: T;
+        radiusField?: T;
+        radiusCard?: T;
+        fontDisplay?: T;
+        fontBody?: T;
       };
   updatedAt?: T;
   createdAt?: T;

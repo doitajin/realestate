@@ -114,3 +114,19 @@ Before bumping Payload (`npm i payload@x @payloadcms/*@x`):
 - ❌ Hand-editing `src/app/(payload)/admin/importMap.js`.
 - ❌ Styling Payload internals via hashed `css-*` class names as the primary mechanism.
 - ❌ Copying Payload's `layout.tsx` out of the `(payload)` group to "own" it (you then have to maintain it forever and lose upstream fixes).
+
+---
+
+## 6. Frontend colors are BACKEND-DRIVEN (separate from `/admin` theming)
+
+The **public frontend + dashboard chrome** get their colors from the `site-settings → theme` group (super-admin editable, public-readable). This is a different mechanism from the Payload `/admin` `custom.scss` above:
+
+- `src/globals/SiteSettings.ts` — `theme` group (primary/dark/light, base100-300, success/warning/error/info, radii, fonts) + a `beforeChange` hook that enforces brand rules (hex, saturation ≤80%, no AI-purple, radius scale) via `src/lib/themeValidation.ts`.
+- `src/lib/siteSettings.ts` — `getSiteSettings()` + `themeToCssVars()` (the only place mapping `theme.*` → CSS custom properties).
+- `(frontend)/layout.tsx` & `(dashboard)/layout.tsx` — inject `<style id="backend-theme">` setting `--color-*`/`--radius-*`/`--font-*`, overriding the static `globals.css` daisyUI defaults at runtime. `generateViewport` themeColor is read from the backend too.
+
+**Why this is safe:** it sets daisyUI v5 CSS custom properties (the public theming API), never forks the theme file — survives Payload/daisyUI upgrades.
+
+**Scope boundary:** the Payload **`/admin`** surface stays on `custom.scss` (not backend-driven) so the admin stays usable even if theme data is missing. See `PHASED_PLAN_BACKEND_DRIVEN_THEME.md`.
+
+**Test:** `npm run test:int` runs `tests/int/themeValidation.int.spec.ts` (pure, no DB) covering the validation guardrails.
