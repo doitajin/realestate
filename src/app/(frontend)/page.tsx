@@ -23,7 +23,7 @@ function SectionHeader({ title, link }: { title: string; link?: { href: string; 
 export default async function HomePage() {
   const payload = await getPayload({ config: await config })
 
-  const [featuredRes, latestRes, locationsRes] = await Promise.all([
+  const [featuredRes, latestRes, locationsRes, countRes] = await Promise.all([
     searchProperties(payload, { sort: 'newest', limit: 12 }, 'en').catch(() => emptyResult),
     searchProperties(payload, { sort: 'newest', limit: 6 }, 'en').catch(() => emptyResult),
     payload
@@ -34,6 +34,7 @@ export default async function HomePage() {
         depth: 0,
       })
       .catch(() => ({ docs: [] as any[] })),
+    payload.find({ collection: 'properties', where: { status: { equals: 'published' } }, limit: 1, depth: 0 }).then((r: any) => r.totalDocs).catch(() => 0),
   ])
 
   const featured = featuredRes.docs.filter((p) => p.featured).slice(0, 6)
@@ -44,11 +45,13 @@ export default async function HomePage() {
     name: loc.name?.en ?? loc.name,
   }))
   const areas = locationsRes.docs.filter((loc: any) => loc.type === 'area')
+  const totalListings: number = countRes
 
   return (
     <div className="home">
       {/* ── Hero (asymmetric, image-led) ── */}
       <section className="hero">
+        <span className="hero-badge"><span className="dot" /> Live · new homes added daily</span>
         <span className="hero-eyebrow">Oman property, verified</span>
         <h1>Find your place in Oman</h1>
         <p>Buy, rent, and discover verified homes, villas, and communities across Muscat and beyond.</p>
@@ -123,6 +126,10 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
+            <div className="editorial-counter">
+              <span className="counter">{totalListings.toLocaleString()}+</span>
+              <span className="muted">verified listings across Oman</span>
+            </div>
             <Link href="/properties" className="btn btn-primary editorial-action">
               Explore properties
             </Link>

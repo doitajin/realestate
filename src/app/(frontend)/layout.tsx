@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
+import { ToastProvider } from '@/components/Toast'
 import MaintenanceGate from '@/components/MaintenanceGate'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
@@ -52,11 +53,13 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         </a>
         <ExtensionHydrationFix />
         <MaintenanceGate>
-          <Header user={user ?? null} />
-          <main id="main" className="container">
-            {children}
-          </main>
-          <Footer />
+          <ToastProvider>
+            <Header user={user ?? null} />
+            <main id="main" className="container">
+              {children}
+            </main>
+            <Footer />
+          </ToastProvider>
         </MaintenanceGate>
       </body>
     </html>

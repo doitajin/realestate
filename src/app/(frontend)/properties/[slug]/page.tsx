@@ -9,6 +9,7 @@ import { EnquiryForm } from '@/components/EnquiryForm'
 import { ViewingRequestForm } from '@/components/ViewingRequestForm'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { ShareButtons } from '@/components/ShareButtons'
+import { PropertyGallery } from '@/components/PropertyGallery'
 
 export const dynamic = 'force-dynamic'
 
@@ -67,18 +68,7 @@ export default async function PropertyPage({
         <Link href="/">Home</Link> / <Link href="/properties">Properties</Link> / <span>{title}</span>
       </nav>
 
-      <div className="gallery">
-        {media.length === 0 && <div className="gallery-placeholder">No images</div>}
-        {media.slice(0, 1).map((m: any, i: number) => (
-          <img key={m?.id ?? i} src={m?.url} alt={m?.alt ?? title} className="gallery-main" />
-        ))}
-        <div className="gallery-thumbs">
-          {media.slice(1, 5).map((m: any, i: number) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={m?.id ?? i} src={m?.url} alt={m?.alt ?? title} />
-          ))}
-        </div>
-      </div>
+      <PropertyGallery media={media} title={title} />
 
       <div className="property-detail-grid">
         <div className="property-main">
@@ -157,6 +147,14 @@ export default async function PropertyPage({
                 >
                   Open in maps
                 </a>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-sm btn-outline mt-2"
+                >
+                  Get directions
+                </a>
               </div>
             </section>
           )}
@@ -191,7 +189,7 @@ export default async function PropertyPage({
             <ViewingRequestForm propertyId={p.id} authenticated={Boolean(user)} />
           </div>
 
-          <div className="enquiry-box">
+          <div className="enquiry-box sticky-enquiry">
             <h3>Enquire about this property</h3>
             <EnquiryForm propertyId={p.id} authenticated={Boolean(user)} />
           </div>

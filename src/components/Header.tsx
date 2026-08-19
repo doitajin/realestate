@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { LogoutButton } from '@/components/LogoutButton'
 
@@ -36,6 +36,15 @@ export const Header = ({ user }: { user: HeaderUser }) => {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -55,6 +64,12 @@ export const Header = ({ user }: { user: HeaderUser }) => {
             </Link>
           ))}
         </nav>
+
+        <div
+          className={`nav-backdrop${open ? ' show' : ''}`}
+          aria-hidden
+          onClick={() => setOpen(false)}
+        />
 
         <div className="site-header-actions">
           {user ? (

@@ -67,6 +67,9 @@ export default function LoginPage() {
 
   return (
     <div className="auth-split">
+      <div className="auth-brand-mobile">
+        <span className="brand">RealEstate<span>.om</span></span>
+      </div>
       <aside className="auth-aside">
         <h2>Find your place in Oman</h2>
         <p>

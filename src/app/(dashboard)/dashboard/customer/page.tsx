@@ -5,6 +5,9 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/format'
+import { PageHeader } from '@/components/PageHeader'
+import { StatCard, StatGrid } from '@/components/StatCard'
+import { EmptyState } from '@/components/EmptyState'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,16 +26,25 @@ export default async function CustomerDashboard() {
 
   return (
     <div className="dashboard">
-      <h1>My Account</h1>
-      <p className="muted">Welcome, {user.name}.</p>
+      <PageHeader title="My Account" description={`Welcome, ${user.name}.`} />
 
-      <section className="dashboard-section card bg-base-100 shadow p-4">
+      <StatGrid>
+        <StatCard label="Saved properties" value={favDocs.length} href="/favorites" />
+        <StatCard label="Enquiries" value={enquiries.totalDocs} href="/dashboard/customer/enquiries" />
+        <StatCard label="Viewings" value={viewings.totalDocs} href="/dashboard/customer/viewings" />
+      </StatGrid>
+
+      <section className="dashboard-section">
         <div className="section-head">
           <h2>My Favorites</h2>
           <Link href="/favorites">View all</Link>
         </div>
         {favDocs.length === 0 ? (
-          <p className="muted">You have no saved properties yet.</p>
+          <EmptyState
+            title="No saved properties yet"
+            description="Browse listings and tap the heart to save homes you love."
+            action={{ href: '/properties', label: 'Browse properties' }}
+          />
         ) : (
           <ul className="simple-list">
             {favDocs.map((p: any) => (
@@ -45,10 +57,14 @@ export default async function CustomerDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
+      <section className="dashboard-section mt-4">
         <h2>My Enquiries</h2>
         {enquiries.totalDocs === 0 ? (
-          <p className="muted">No enquiries yet.</p>
+          <EmptyState
+            title="No enquiries yet"
+            description="When you message an agent about a property, it will show up here."
+            action={{ href: '/properties', label: 'Find a property' }}
+          />
         ) : (
           <ul className="simple-list">
             {enquiries.docs.map((e: any) => (
@@ -61,13 +77,17 @@ export default async function CustomerDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
+      <section className="dashboard-section mt-4">
         <div className="section-head">
           <h2>My Viewing Requests</h2>
           <Link href="/dashboard/customer/viewings">View all</Link>
         </div>
         {viewings.totalDocs === 0 ? (
-          <p className="muted">No viewing requests yet.</p>
+          <EmptyState
+            title="No viewing requests yet"
+            description="Schedule a viewing from any property page to meet the agent in person."
+            action={{ href: '/properties', label: 'Browse properties' }}
+          />
         ) : (
           <ul className="simple-list">
             {viewings.docs.map((v: any) => (

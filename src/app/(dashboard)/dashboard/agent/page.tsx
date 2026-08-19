@@ -4,6 +4,9 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ReviewProperty } from '@/components/ReviewProperty'
+import { PageHeader } from '@/components/PageHeader'
+import { StatCard, StatGrid } from '@/components/StatCard'
+import { EmptyState } from '@/components/EmptyState'
 
 export const dynamic = 'force-dynamic'
 
@@ -83,13 +86,13 @@ export default async function AgentDashboard() {
   )
 
   const queue = [
-    { label: 'New Leads', value: newLeads, href: '/dashboard/agent/leads?status=new' },
+    { label: 'New Leads', value: newLeads, href: '/dashboard/agent/leads?status=new', accent: newLeads > 0 ? 'warn' : undefined },
     { label: 'Uncontacted Leads', value: uncontacted, href: '/dashboard/agent/leads?status=new' },
     { label: 'Open Leads', value: openLeads, href: '/dashboard/agent/leads' },
-    { label: "Today's Follow-ups", value: todaysFollowUps.length, href: '/dashboard/agent/follow-ups' },
-    { label: "Today's Viewings", value: todaysViewings.length, href: '/dashboard/agent/calendar' },
+    { label: "Today's Follow-ups", value: todaysFollowUps.length, href: '/dashboard/agent/follow-ups', accent: 'info' },
+    { label: "Today's Viewings", value: todaysViewings.length, href: '/dashboard/agent/calendar', accent: 'info' },
     { label: 'Upcoming Viewings', value: upcomingViewings.length, href: '/dashboard/agent/calendar' },
-    { label: 'Overdue Follow-ups', value: overdueFollowUps.length, href: '/dashboard/agent/follow-ups' },
+    { label: 'Overdue Follow-ups', value: overdueFollowUps.length, href: '/dashboard/agent/follow-ups', accent: overdueFollowUps.length > 0 ? 'alert' : undefined },
     { label: 'Assigned Properties', value: properties.totalDocs, href: '/dashboard/agent/properties' },
   ]
 
@@ -97,30 +100,21 @@ export default async function AgentDashboard() {
 
   return (
     <div className="dashboard">
-      <h1>{title}</h1>
-      <p className="muted">Welcome, {user.name}. Here is your work queue for today.</p>
+      <PageHeader title={title} description={`Welcome, ${user.name}. Here is your work queue for today.`} />
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-          gap: '1rem',
-          marginTop: '1rem',
-        }}
-      >
+      <StatGrid>
         {queue.map((q) => (
-          <Link key={q.label} href={q.href} className="card bg-base-100 shadow p-4 cursor-pointer hover:shadow-md">
-            <div className="text-3xl font-bold text-primary">{q.value}</div>
-            <div className="muted text-sm">{q.label}</div>
-          </Link>
+          <StatCard key={q.label} label={q.label} value={q.value} href={q.href} accent={q.accent as any} />
         ))}
-      </div>
+      </StatGrid>
 
       {isAdmin && (
-        <section className="dashboard-section card bg-base-100 shadow p-4 mt-6">
-          <h2>Property Approval ({pending.totalDocs})</h2>
+        <section className="dashboard-section">
+          <div className="section-head">
+            <h2>Property Approval ({pending.totalDocs})</h2>
+          </div>
           {pending.totalDocs === 0 ? (
-            <p className="muted">No properties awaiting review.</p>
+            <EmptyState title="Nothing to review" description="No properties are awaiting review right now." />
           ) : (
             <ul className="simple-list">
               {pending.docs.map((p: any) => (
@@ -146,7 +140,7 @@ export default async function AgentDashboard() {
         </section>
       )}
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-6">
+      <section className="dashboard-section">
         <div className="section-head">
           <h2>Today&apos;s Follow-ups ({todaysFollowUps.length})</h2>
           <Link href="/dashboard/agent/follow-ups" className="btn btn-ghost btn-sm">
@@ -154,7 +148,7 @@ export default async function AgentDashboard() {
           </Link>
         </div>
         {todaysFollowUps.length === 0 ? (
-          <p className="muted">Nothing due today.</p>
+          <EmptyState title="Nothing due today" description="You have no follow-ups scheduled for today." />
         ) : (
           <ul className="simple-list">
             {todaysFollowUps.slice(0, 8).map((f: any) => (
@@ -170,7 +164,7 @@ export default async function AgentDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-6">
+      <section className="dashboard-section mt-6">
         <div className="section-head">
           <h2>Today&apos;s Viewings ({todaysViewings.length})</h2>
           <Link href="/dashboard/agent/calendar" className="btn btn-ghost btn-sm">
@@ -178,7 +172,7 @@ export default async function AgentDashboard() {
           </Link>
         </div>
         {todaysViewings.length === 0 ? (
-          <p className="muted">No viewings scheduled today.</p>
+          <EmptyState title="No viewings today" description="You have no viewings scheduled for today." />
         ) : (
           <ul className="simple-list">
             {todaysViewings.slice(0, 8).map((v: any) => (

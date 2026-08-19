@@ -6,6 +6,8 @@ import { PropertyCard } from '@/components/PropertyCard'
 import { FilterPanel } from '@/components/FilterPanel'
 import { Pagination } from '@/components/Pagination'
 import { SortSelect } from '@/components/SortSelect'
+import { EmptyState } from '@/components/EmptyState'
+import { formatPrice } from '@/lib/format'
 import type { PropertySearchParams } from '@/services/property.types'
 
 export const dynamic = 'force-dynamic'
@@ -55,6 +57,39 @@ export async function PropertySearchResults({
 
   const activePurpose = params.purpose === 'rent' ? 'rent' : 'sale'
 
+  const getRaw = (k: string): string | undefined => {
+    const v = (sp as Record<string, string | string[]>)[k]
+    return Array.isArray(v) ? v[0] : v
+  }
+
+  const locName = (id?: string) => {
+    if (!id) return undefined
+    const loc = locations.docs.find((l: any) => String(l.id) === String(id))
+    if (!loc) return id
+    return typeof loc.name === 'string' ? loc.name : (loc.name as any)?.en ?? id
+  }
+
+  const activeFilters: { label: string; param: string }[] = []
+  if (getRaw('purpose')) activeFilters.push({ label: activePurpose === 'rent' ? 'For Rent' : 'For Sale', param: 'purpose' })
+  if (getRaw('location')) activeFilters.push({ label: `Area: ${locName(getRaw('location'))}`, param: 'location' })
+  if (getRaw('minPrice')) activeFilters.push({ label: `Min ${formatPrice(Number(getRaw('minPrice')), 'OMR')}`, param: 'minPrice' })
+  if (getRaw('maxPrice')) activeFilters.push({ label: `Max ${formatPrice(Number(getRaw('maxPrice')), 'OMR')}`, param: 'maxPrice' })
+  if (getRaw('bedrooms')) activeFilters.push({ label: `${getRaw('bedrooms')}+ beds`, param: 'bedrooms' })
+  if (getRaw('bathrooms')) activeFilters.push({ label: `${getRaw('bathrooms')}+ baths`, param: 'bathrooms' })
+  if (getRaw('propertyType')) activeFilters.push({ label: 'Type set', param: 'propertyType' })
+  if (getRaw('furnished')) activeFilters.push({ label: `Furnished: ${getRaw('furnished')}`, param: 'furnished' })
+
+  const removeParam = (key: string) => {
+    const out = new URLSearchParams()
+    for (const [k, v] of Object.entries(sp)) {
+      if (k === key) continue
+      const val = Array.isArray(v) ? v[0] : v
+      if (val != null && val !== '') out.set(k, String(val))
+    }
+    const s = out.toString()
+    return `/properties/search${s ? '?' + s : ''}`
+  }
+
   return (
     <div className="listing">
       <FilterPanel
@@ -69,8 +104,32 @@ export async function PropertySearchResults({
           <SortSelect basePath="/properties/search" />
         </div>
 
+        {activeFilters.length > 0 && (
+          <div className="active-filters">
+            {activeFilters.map((f) => (
+              <span className="filter-chip" key={f.param}>
+                {f.label}
+                <Link href={removeParam(f.param)} aria-label={`Remove ${f.label}`}>
+                  ×
+                </Link>
+              </span>
+            ))}
+            <Link
+              href="/properties"
+              className="filter-chip"
+              style={{ background: 'transparent', borderColor: 'var(--border-color)', color: 'var(--muted)' }}
+            >
+              Clear all
+            </Link>
+          </div>
+        )}
+
         {result.docs.length === 0 ? (
-          <p className="empty">No properties match your filters.</p>
+          <EmptyState
+            title="No properties match your filters"
+            description="Try widening your search or removing a filter to see more homes."
+            action={{ href: '/properties', label: 'Clear all filters' }}
+          />
         ) : (
           <div className="property-grid">
             {result.docs.map((p) => (

@@ -5,6 +5,8 @@ import { headers, cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { UserStatusToggle } from '@/components/UserStatusToggle'
+import { PageHeader } from '@/components/PageHeader'
+import { StatCard, StatGrid } from '@/components/StatCard'
 import { getEffectivePermissions } from '@/lib/effectivePermissions'
 
 export const dynamic = 'force-dynamic'
@@ -104,10 +106,16 @@ export default async function SuperAdminDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Super Admin — Control Center</h1>
-        <span className="badge badge-secondary">{user.role.replace('_', ' ')}</span>
-      </div>
+      <PageHeader
+        title="Super Admin — Control Center"
+        description={`Signed in as ${user.role.replace('_', ' ')} · last login ${user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}`}
+      />
+      <StatGrid>
+        <StatCard label="Total users" value={userList.length} />
+        <StatCard label="Active admins" value={activeAdmins} />
+        <StatCard label="Audit entries" value={audit.length} />
+        <StatCard label="Your grants" value={perms.permissions.length} />
+      </StatGrid>
 
       {/* User Management */}
       <section className="card bg-base-100 shadow p-4">
