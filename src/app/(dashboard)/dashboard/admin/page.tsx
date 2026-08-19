@@ -1,6 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { headers } from 'next/headers'
+import { headers, cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { UserStatusToggle } from '@/components/UserStatusToggle'
@@ -13,7 +13,13 @@ type Status = 'pending' | 'active' | 'suspended' | 'disabled'
 async function toggleUserStatus(id: number, next: 'active' | 'suspended') {
   'use server'
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  // In a Server Action, `headers()` does not reliably carry the auth cookie the
+  // way a page render does. Read the token explicitly and pass it to Payload
+  // via the same `payload-token` cookie header that a page render uses.
+  const token = (await cookies()).get('payload-token')?.value
+  const authHeaders = new Headers()
+  if (token) authHeaders.set('Cookie', `payload-token=${token}`)
+  const { user } = await payload.auth({ headers: authHeaders as any })
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
     throw new Error('Not authorized.')
   }
