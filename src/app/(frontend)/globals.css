@@ -1,3 +1,13 @@
+/* Self-hosted fonts (offline-safe, no Inter) */
+@import '@fontsource/google-sans/400.css';
+@import '@fontsource/google-sans/500.css';
+@import '@fontsource/google-sans/600.css';
+@import '@fontsource/google-sans/700.css';
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/600.css';
+@import '@fontsource/noto-sans/700.css';
+
 @import 'tailwindcss';
 
 @plugin 'daisyui' {
@@ -6,33 +16,31 @@
 
 /* ── Real estate portal design system ────────────────────────────────
    Vibe: editorial-luxury / trust-first real estate (Oman).
-   One accent: deep teal. Cool-neutral surfaces, generous whitespace,
+   Fonts: Google Sans (display/headings) + Noto Sans (body/UI).
+   One accent: deep teal. Restrained type, professional radii (12/8px),
    soft diffused shadows, motion via transform + opacity only.
-   Fonts: offline-safe refined stack (swap to Geist via next/font later).
 */
 
 @theme {
-  --font-sans:
-    'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-  --font-display:
-    'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
+  --font-display: 'Google Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
 
   /* soft, hue-tinted shadows (never pure black) */
   --shadow-soft: 0 1px 2px rgba(15, 23, 32, 0.04),
-    0 12px 32px -12px rgba(15, 23, 32, 0.18);
+    0 10px 28px -14px rgba(15, 23, 32, 0.18);
   --shadow-lift: 0 2px 4px rgba(15, 23, 32, 0.05),
-    0 24px 48px -16px rgba(15, 23, 32, 0.22);
+    0 20px 40px -18px rgba(15, 23, 32, 0.22);
   --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 30px -12px rgba(15, 23, 32, 0.25);
+    0 8px 28px -12px rgba(15, 23, 32, 0.22);
 
   /* signature easing */
   --ease-haptic: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --radius-card: 1.25rem;
-  --radius-field: 0.85rem;
-  --radius-pill: 999px;
+  --radius-card: 0.75rem; /* 12px */
+  --radius-field: 0.5rem; /* 8px */
+  --radius-pill: 0.5rem; /* not pill — square-ish pro look */
 }
 
 /* daisyUI theme tokens — required keys, single teal accent + cool neutrals */
@@ -40,7 +48,7 @@
   --color-base-100: #ffffff;
   --color-base-200: #f5f7f7;
   --color-base-300: #e7ecec;
-  --color-base-content: #14181c;
+  --color-base-content: #1b2227;
   --color-primary: #0c615a;
   --color-primary-content: #ffffff;
   --color-secondary: #0ea5a0;
@@ -57,11 +65,11 @@
   --color-warning-content: #ffffff;
   --color-error: #b42318;
   --color-error-content: #ffffff;
-  --radius-selector: 0.85rem;
-  --radius-field: 0.85rem;
-  --radius-box: 1.25rem;
-  --size-selector: 0.5rem;
-  --size-field: 0.5rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.45rem;
+  --size-field: 0.45rem;
   --border: 1px;
   --depth: 1;
   --noise: 0;
@@ -75,14 +83,16 @@
 
   body {
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'cv01', 'ss01';
+    font-size: 1rem;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     color: var(--color-base-content);
     background:
-      radial-gradient(1200px 600px at 100% -10%, rgba(14, 165, 160, 0.06), transparent 60%),
-      radial-gradient(900px 500px at -10% 0%, rgba(12, 97, 90, 0.05), transparent 55%),
-      #f5f7f7;
+      radial-gradient(1200px 600px at 100% -10%, rgba(14, 165, 160, 0.05), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(12, 97, 90, 0.04), transparent 55%),
+      #f6f7f7;
     background-attachment: fixed;
   }
 
@@ -91,13 +101,35 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    line-height: 1.08;
+    letter-spacing: -0.01em;
+    line-height: 1.12;
     color: var(--color-base-content);
+  }
+
+  /* restrained type scale — headings inform, they don't scream */
+  h1 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.1;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.6rem);
+    line-height: 1.15;
+    font-weight: 600;
+  }
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
   }
 
   p {
     text-wrap: pretty;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 
   h1 {
@@ -128,11 +160,12 @@
     left: 1rem;
     top: -3rem;
     z-index: 100;
-    padding: 0.6rem 1rem;
-    border-radius: 0.6rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
     background: var(--color-primary);
     color: #fff;
     font-weight: 600;
+    font-size: 0.9rem;
     transition: top 0.2s var(--ease-haptic);
   }
   .skip-link:focus {
@@ -146,7 +179,7 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.025;
+    opacity: 0.022;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
@@ -155,12 +188,12 @@
   /* Scroll-reveal base (paired with a tiny client component) */
   .reveal {
     opacity: 0;
-    transform: translateY(1.25rem);
-    filter: blur(6px);
+    transform: translateY(1rem);
+    filter: blur(5px);
     transition:
-      opacity 0.8s var(--ease-haptic),
-      transform 0.8s var(--ease-haptic),
-      filter 0.8s var(--ease-haptic);
+      opacity 0.7s var(--ease-haptic),
+      transform 0.7s var(--ease-haptic),
+      filter 0.7s var(--ease-haptic);
     will-change: transform, opacity;
   }
   .reveal.is-visible {
@@ -184,7 +217,7 @@
     text-wrap: balance;
   }
   .tracking-tightest {
-    letter-spacing: -0.035em;
+    letter-spacing: -0.03em;
   }
 }
 

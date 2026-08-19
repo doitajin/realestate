@@ -19,6 +19,8 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
   },
   "dependencies": {
+    "@fontsource/google-sans": "^5.3.1",
+    "@fontsource/noto-sans": "^5.3.0",
     "@mvriu5/payload-ai": "^1.6.4",
     "@payloadcms/db-postgres": "3.88.0",
     "@payloadcms/next": "3.88.0",
