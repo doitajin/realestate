@@ -2232,6 +2232,23 @@ export interface SiteSetting {
   maintenanceMode?: boolean | null;
   maintenanceMessage?: string | null;
   /**
+   * Select the map engine used on the public site and the admin location picker defaults. OpenStreetMap works without any key; Google / MapLibre require their credentials.
+   */
+  maps: {
+    provider: 'osm' | 'google' | 'maplibre';
+    /**
+     * Required for the Google Maps public provider.
+     */
+    googleMapsApiKey?: string | null;
+    /**
+     * A MapLibre style JSON URL (e.g. a free demo style). Falls back to OSM raster if empty.
+     */
+    maplibreStyleUrl?: string | null;
+    defaultCenterLat?: number | null;
+    defaultCenterLng?: number | null;
+    defaultZoom?: number | null;
+  };
+  /**
    * Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.
    */
   currency: {
@@ -2281,6 +2298,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   maintenanceMode?: T;
   maintenanceMessage?: T;
+  maps?:
+    | T
+    | {
+        provider?: T;
+        googleMapsApiKey?: T;
+        maplibreStyleUrl?: T;
+        defaultCenterLat?: T;
+        defaultCenterLng?: T;
+        defaultZoom?: T;
+      };
   currency?:
     | T
     | {

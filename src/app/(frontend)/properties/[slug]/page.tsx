@@ -10,6 +10,8 @@ import { ViewingRequestForm } from '@/components/ViewingRequestForm'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { ShareButtons } from '@/components/ShareButtons'
 import { PropertyGallery } from '@/components/PropertyGallery'
+import { MapView } from '@/components/map/MapView'
+import { getMapSettings } from '@/lib/map/settings'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,6 +35,8 @@ export default async function PropertyPage({
   const property = docs[0]
   if (!property) notFound()
   const p = property as any
+
+  const mapSettings = await getMapSettings()
 
   const title = typeof p.title === 'string' ? p.title : (p.title as any)?.en
   const description =
@@ -126,40 +130,26 @@ export default async function PropertyPage({
           {p.latitude && p.longitude && (
             <section>
               <h2>Location</h2>
-              <div className="map-embed">
-                <iframe
-                  title="Property location"
-                  width="100%"
-                  height="320"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${
-                    Number(p.longitude) - 0.01
-                  }%2C${Number(p.latitude) - 0.01}%2C${Number(p.longitude) + 0.01}%2C${
-                    Number(p.latitude) + 0.01
-                  }&layer=mapnik&marker=${p.latitude}%2C${p.longitude}`}
-                />
-                <a
-                  href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=15/${p.latitude}/${p.longitude}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-sm btn-outline mt-2"
-                >
-                  Open in maps
-                </a>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-sm btn-outline mt-2"
-                >
-                  Get directions
-                </a>
-              </div>
+              <MapView
+                lat={Number(p.latitude)}
+                lng={Number(p.longitude)}
+                zoom={typeof p.mapZoom === 'number' ? p.mapZoom : 15}
+                provider={mapSettings.provider}
+                googleMapsApiKey={mapSettings.googleMapsApiKey}
+                maplibreStyleUrl={mapSettings.maplibreStyleUrl}
+              />
+              <a
+                href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=15/${p.latitude}/${p.longitude}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-sm btn-outline mt-2"
+              >
+                Open in maps
+              </a>
             </section>
           )}
-        </div>
 
+        </div>
         <aside className="property-sidebar">
           {p.assignedAgent && (
             <div className="agent-card">

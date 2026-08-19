@@ -61,7 +61,10 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
             <Footer />
           </ToastProvider>
         </MaintenanceGate>
-      </body>
+      {/* impeccable-live-start */}
+<script src="http://localhost:8400/live.js?token=448a700a-6816-436d-bda4-da256bfc4195"></script>
+{/* impeccable-live-end */}
+</body>
     </html>
   )
 }

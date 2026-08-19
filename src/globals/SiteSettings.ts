@@ -74,6 +74,71 @@ export const SiteSettings: GlobalConfig = {
       },
     },
     {
+      name: 'maps',
+      type: 'group',
+      label: 'Map Integration',
+      admin: {
+        description:
+          'Select the map engine used on the public site and the admin location picker defaults. OpenStreetMap works without any key; Google / MapLibre require their credentials.',
+      },
+      fields: [
+        {
+          name: 'provider',
+          type: 'select',
+          defaultValue: 'osm',
+          required: true,
+          label: 'Public Map Provider',
+          options: [
+            { label: 'OpenStreetMap (Leaflet)', value: 'osm' },
+            { label: 'Google Maps', value: 'google' },
+            { label: 'MapLibre GL', value: 'maplibre' },
+          ],
+        },
+        {
+          name: 'googleMapsApiKey',
+          type: 'text',
+          label: 'Google Maps API Key',
+          admin: {
+            condition: (data: any) => data?.maps?.provider === 'google',
+            description: 'Required for the Google Maps public provider.',
+          },
+        },
+        {
+          name: 'maplibreStyleUrl',
+          type: 'text',
+          label: 'MapLibre Style URL',
+          admin: {
+            condition: (data: any) => data?.maps?.provider === 'maplibre',
+            description: 'A MapLibre style JSON URL (e.g. a free demo style). Falls back to OSM raster if empty.',
+          },
+        },
+        {
+          name: 'defaultCenterLat',
+          type: 'number',
+          label: 'Default Center Latitude',
+          defaultValue: 23.588,
+          min: -90,
+          max: 90,
+        },
+        {
+          name: 'defaultCenterLng',
+          type: 'number',
+          label: 'Default Center Longitude',
+          defaultValue: 58.405,
+          min: -180,
+          max: 180,
+        },
+        {
+          name: 'defaultZoom',
+          type: 'number',
+          label: 'Default Zoom',
+          defaultValue: 12,
+          min: 0,
+          max: 22,
+        },
+      ],
+    },
+    {
       name: 'currency',
       type: 'group',
       label: 'Currency Settings',

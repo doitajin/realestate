@@ -406,6 +406,19 @@ export const Properties: CollectionConfig = {
       access: { read: fieldInternalOnly, update: fieldInternalOnly },
     },
 
+    // ---------- Interactive map picker (writes latitude / longitude / mapZoom) ----------
+    {
+      name: 'locationPicker',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: {
+            path: '@/components/admin/PropertyLocationPicker#PropertyLocationPicker',
+          },
+        },
+      },
+    },
+
     // ---------- Areas (spec §20) ----------
     {
       name: 'area',
