@@ -17,7 +17,6 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) return unauthorized()
-  if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
 
   const { id } = await params
   const viewingId = Number(id)
@@ -36,6 +35,7 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
     .catch(() => null)
   if (!viewing) return NextResponse.json({ error: 'Viewing not found.' }, { status: 404 })
 
+  // Agents manage their own viewings; customers may only cancel their own.
   if (user.role === 'agent') {
     const prop: any = viewing.property ?? {}
     const agentId = String(
@@ -44,6 +44,20 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
     if (agentId !== String(user.id)) {
       return NextResponse.json({ error: 'You can only manage your own viewings.' }, { status: 403 })
     }
+  } else if (user.role === 'customer') {
+    const rawCust = viewing.customer as any
+    const custId = Number(rawCust?.id ?? rawCust)
+    if (custId && custId !== Number(user.id)) {
+      return NextResponse.json({ error: 'Not your viewing.' }, { status: 403 })
+    }
+    if (action !== 'cancel' && action !== 'reschedule') {
+      return NextResponse.json(
+        { error: 'Customers can only cancel or request a reschedule.' },
+        { status: 403 },
+      )
+    }
+  } else if (!requireRole(user, ['admin', 'super_admin'])) {
+    return forbidden()
   }
 
   const allowedActions = ['confirm', 'reschedule', 'cancel', 'complete', 'no_show']

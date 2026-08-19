@@ -7,6 +7,7 @@ import { formatPrice } from '@/lib/format'
 import { EnquiryForm } from '@/components/EnquiryForm'
 import { ViewingRequestForm } from '@/components/ViewingRequestForm'
 import { FavoriteButton } from '@/components/FavoriteButton'
+import { ShareButtons } from '@/components/ShareButtons'
 
 export const dynamic = 'force-dynamic'
 
@@ -134,8 +135,27 @@ export default async function PropertyPage({
           {p.latitude && p.longitude && (
             <section>
               <h2>Location</h2>
-              <div className="map-placeholder">
-                Map: {p.latitude}, {p.longitude}
+              <div className="map-embed">
+                <iframe
+                  title="Property location"
+                  width="100%"
+                  height="320"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://www.openstreetmap.org/export/embed.html?bbox=${
+                    Number(p.longitude) - 0.01
+                  }%2C${Number(p.latitude) - 0.01}%2C${Number(p.longitude) + 0.01}%2C${
+                    Number(p.latitude) + 0.01
+                  }&layer=mapnik&marker=${p.latitude}%2C${p.longitude}`}
+                />
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=15/${p.latitude}/${p.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-sm btn-outline mt-2"
+                >
+                  Open in maps
+                </a>
               </div>
             </section>
           )}
@@ -157,6 +177,12 @@ export default async function PropertyPage({
           <div className="action-card">
             <h3>Actions</h3>
             <FavoriteButton propertyId={p.id} />
+            <div className="mt-3">
+              <ShareButtons
+                url={`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/properties/${p.slug}`}
+                title={title}
+              />
+            </div>
           </div>
 
           <div className="viewing-box">

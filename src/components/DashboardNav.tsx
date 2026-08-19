@@ -23,6 +23,8 @@ const roleLinks = (role: string) => {
   }
   return [
     { href: '/dashboard/customer', label: 'Overview' },
+    { href: '/dashboard/customer/enquiries', label: 'My Enquiries' },
+    { href: '/dashboard/customer/viewings', label: 'My Viewings' },
     { href: '/dashboard/customer/saved-searches', label: 'Saved Searches' },
     { href: '/dashboard/customer/notifications', label: 'Notifications' },
     { href: '/dashboard/customer/profile', label: 'Profile' },

@@ -25,6 +25,11 @@ export default async function ProfilePage() {
             email: full?.email ?? '',
             phone: full?.phone ?? '',
             preferredLanguage: full?.preferredLanguage ?? 'en',
+            emailVerified: Boolean(full?.emailVerified),
+            buyRentPreference: full?.buyRentPreference ?? 'buy',
+            budgetMin: full?.budgetMin ?? null,
+            budgetMax: full?.budgetMax ?? null,
+            preferredLocations: full?.preferredLocations ?? [],
           }}
         />
       </div>

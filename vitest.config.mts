@@ -8,5 +8,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],
+    // The dev Postgres pool can't sustain multiple Payload instances booting
+    // concurrently; run files sequentially to avoid schema-init timeouts.
+    fileParallelism: false,
   },
 })

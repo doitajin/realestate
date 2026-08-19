@@ -61,7 +61,10 @@ export default async function CustomerDashboard() {
       </section>
 
       <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>My Viewing Requests</h2>
+        <div className="section-head">
+          <h2>My Viewing Requests</h2>
+          <Link href="/dashboard/customer/viewings">View all</Link>
+        </div>
         {viewings.totalDocs === 0 ? (
           <p className="muted">No viewing requests yet.</p>
         ) : (
