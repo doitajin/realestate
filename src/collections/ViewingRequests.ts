@@ -16,7 +16,16 @@ export const ViewingRequests: CollectionConfig = {
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false
-      if (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent') return true
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      // Agents see only viewings assigned to them (data isolation, spec §38).
+      if (user.role === 'agent') {
+        return {
+          or: [
+            { assignedAgent: { equals: user.id } },
+            { customer: { equals: user.id } },
+          ],
+        } as any
+      }
       return { customer: { equals: user.id } }
     },
     create: isAuthenticated,
@@ -85,6 +94,25 @@ export const ViewingRequests: CollectionConfig = {
     {
       name: 'customerNotes',
       type: 'textarea',
+    },
+    {
+      name: 'customerFeedback',
+      type: 'textarea',
+      access: { read: fieldInternalOnly, update: fieldInternalOnly },
+    },
+    {
+      name: 'interestLevel',
+      type: 'select',
+      options: [
+        { label: 'Very Interested', value: 'very_interested' },
+        { label: 'Interested', value: 'interested' },
+        { label: 'Maybe', value: 'maybe' },
+        { label: 'Not Interested', value: 'not_interested' },
+      ],
+    },
+    {
+      name: 'nextAction',
+      type: 'text',
     },
     {
       name: 'internalNotes',

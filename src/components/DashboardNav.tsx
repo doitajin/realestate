@@ -15,9 +15,14 @@ const roleLinks = (role: string) => {
   if (role === 'agent') {
     return [
       { href: '/dashboard/agent', label: 'Overview' },
-      { href: '/dashboard/agent/properties', label: 'Properties' },
-      { href: '/dashboard/agent/leads', label: 'Leads' },
-      { href: '/dashboard/agent/viewings', label: 'Viewings' },
+      { href: '/dashboard/agent/properties', label: 'My Properties' },
+      { href: '/dashboard/agent/leads', label: 'My Leads' },
+      { href: '/dashboard/agent/follow-ups', label: 'Follow-ups' },
+      { href: '/dashboard/agent/calendar', label: 'Calendar' },
+      { href: '/dashboard/agent/availability', label: 'Availability' },
+      { href: '/dashboard/agent/customers', label: 'Customers' },
+      { href: '/dashboard/agent/notifications', label: 'Notifications' },
+      { href: '/dashboard/agent/performance', label: 'Performance' },
       { href: '/dashboard/agent/profile', label: 'Profile' },
     ]
   }

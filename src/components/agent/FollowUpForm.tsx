@@ -1,0 +1,115 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+export const FollowUpForm = () => {
+  const router = useRouter()
+  const [leadId, setLeadId] = useState('')
+  const [title, setTitle] = useState('')
+  const [priority, setPriority] = useState('normal')
+  const [dueDate, setDueDate] = useState('')
+  const [dueTime, setDueTime] = useState('')
+  const [notes, setNotes] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch('/api/agent/follow-ups', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lead: leadId ? Number(leadId) : undefined,
+          title,
+          priority,
+          dueDate,
+          dueTime: dueTime || undefined,
+          notes: notes || undefined,
+        }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setError(data?.error || 'Could not create follow-up.')
+        return
+      }
+      setTitle('')
+      setLeadId('')
+      setPriority('normal')
+      setDueDate('')
+      setDueTime('')
+      setNotes('')
+      setOpen(false)
+      router.refresh()
+    } catch {
+      setError('Something went wrong.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>
+        + New follow-up
+      </button>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-lg">
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Title</span>
+        <input
+          className="input input-bordered"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+          maxLength={160}
+        />
+      </label>
+      <div className="flex gap-3">
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Priority</span>
+          <select className="select select-bordered" value={priority} onChange={(e) => setPriority(e.target.value)}>
+            <option value="low">Low</option>
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </label>
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Due date</span>
+          <input
+            type="date"
+            className="input input-bordered"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            required
+          />
+        </label>
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Time</span>
+          <input type="time" className="input input-bordered" value={dueTime} onChange={(e) => setDueTime(e.target.value)} />
+        </label>
+      </div>
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Notes</span>
+        <textarea className="textarea textarea-bordered" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </label>
+      <div className="flex gap-2">
+        <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+          {loading ? 'Saving…' : 'Save'}
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+      {error && <p className="text-sm text-error">{error}</p>}
+    </form>
+  )
+}

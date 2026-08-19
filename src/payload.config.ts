@@ -32,6 +32,9 @@ import { Favorites } from './collections/Favorites'
 import { SavedSearches } from './collections/SavedSearches'
 import { Notifications } from './collections/Notifications'
 import { AgentApplications } from './collections/AgentApplications'
+import { LeadActivities } from './collections/LeadActivities'
+import { FollowUps } from './collections/FollowUps'
+import { AgentAvailability } from './collections/AgentAvailability'
 import { AuditLogs } from './collections/AuditLogs'
 import { FeatureFlags } from './collections/FeatureFlags'
 import { SiteSettings } from './globals/SiteSettings'
@@ -152,6 +155,9 @@ export default buildConfig({
     SavedSearches,
     Notifications,
     AgentApplications,
+    LeadActivities,
+    FollowUps,
+    AgentAvailability,
     AuditLogs,
     FeatureFlags,
   ],

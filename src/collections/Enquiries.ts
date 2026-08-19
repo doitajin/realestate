@@ -16,7 +16,16 @@ export const Enquiries: CollectionConfig = {
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false
-      if (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent') return true
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      // Agents see only leads assigned to them (data isolation, spec §38).
+      if (user.role === 'agent') {
+        return {
+          or: [
+            { assignedAgent: { equals: user.id } },
+            { customer: { equals: user.id } },
+          ],
+        } as any
+      }
       return { customer: { equals: user.id } }
     },
     create: () => true,

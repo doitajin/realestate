@@ -1,0 +1,150 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+const TYPES = [
+  { value: 'call', label: 'Call' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'email', label: 'Email' },
+  { value: 'meeting', label: 'Meeting' },
+  { value: 'note', label: 'Note' },
+  { value: 'viewing', label: 'Viewing' },
+  { value: 'follow_up', label: 'Follow-up' },
+  { value: 'status_change', label: 'Status Change' },
+]
+
+const OUTCOMES = [
+  { value: '', label: '—' },
+  { value: 'answered', label: 'Answered' },
+  { value: 'no_answer', label: 'No Answer' },
+  { value: 'busy', label: 'Busy' },
+  { value: 'interested', label: 'Interested' },
+  { value: 'not_interested', label: 'Not Interested' },
+  { value: 'call_back', label: 'Call Back' },
+]
+
+export const AddActivityForm = ({ leadId }: { leadId: number }) => {
+  const router = useRouter()
+  const [type, setType] = useState('call')
+  const [summary, setSummary] = useState('')
+  const [notes, setNotes] = useState('')
+  const [outcome, setOutcome] = useState('')
+  const [durationMinutes, setDurationMinutes] = useState('')
+  const [nextAction, setNextAction] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      const res = await fetch('/api/agent/activities', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lead: leadId,
+          type,
+          summary: summary || TYPES.find((t) => t.value === type)?.label || 'Activity',
+          notes,
+          outcome: outcome || undefined,
+          durationMinutes: durationMinutes ? Number(durationMinutes) : undefined,
+          nextAction: nextAction || undefined,
+        }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setError(data?.error || 'Could not add activity.')
+        return
+      }
+      setSummary('')
+      setNotes('')
+      setOutcome('')
+      setDurationMinutes('')
+      setNextAction('')
+      setOpen(false)
+      router.refresh()
+    } catch {
+      setError('Something went wrong.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>
+        + Add activity
+      </button>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-lg">
+      <div className="flex gap-3">
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Type</span>
+          <select className="select select-bordered" value={type} onChange={(e) => setType(e.target.value)}>
+            {TYPES.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Call outcome</span>
+          <select className="select select-bordered" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+            {OUTCOMES.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Summary</span>
+        <input
+          className="input input-bordered"
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+          placeholder="e.g. Called customer about 3BR villa"
+          required
+          maxLength={200}
+        />
+      </label>
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Notes</span>
+        <textarea className="textarea textarea-bordered" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </label>
+      <div className="flex gap-3">
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Duration (min)</span>
+          <input
+            type="number"
+            min={0}
+            className="input input-bordered"
+            value={durationMinutes}
+            onChange={(e) => setDurationMinutes(e.target.value)}
+          />
+        </label>
+        <label className="form-control flex-1">
+          <span className="label-text mb-1 font-semibold">Next action</span>
+          <input className="input input-bordered" value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
+        </label>
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+          {loading ? 'Saving…' : 'Save activity'}
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+      {error && <p className="text-sm text-error">{error}</p>}
+    </form>
+  )
+}

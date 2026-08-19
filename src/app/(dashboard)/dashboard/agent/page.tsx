@@ -1,40 +1,59 @@
-import { authenticate } from '../../../../lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import Link from 'next/link'
 import { ReviewProperty } from '@/components/ReviewProperty'
 
 export const dynamic = 'force-dynamic'
 
+const STATUS_LABELS: Record<string, string> = {
+  new: 'New',
+  assigned: 'Assigned',
+  contacted: 'Contacted',
+  qualified: 'Qualified',
+  viewing_requested: 'Viewing Requested',
+  viewing_scheduled: 'Viewing Scheduled',
+  negotiating: 'Negotiating',
+  converted: 'Converted',
+  lost: 'Lost',
+}
+
+function startOfToday() {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  return d.getTime()
+}
+
 export default async function AgentDashboard() {
   const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
+  const { user } = await payload.auth({ headers: await headers() })
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin')) {
     redirect('/login')
   }
 
   const isAdmin = user.role === 'admin' || user.role === 'super_admin'
+  const today = startOfToday()
 
-  const [properties, enquiries, viewings, pending] = await Promise.all([
-    payload.find({
-      collection: 'properties',
-      where: { assignedAgent: { equals: user.id } },
-      depth: 1,
-      limit: 20,
-    }),
-    payload.find({
-      collection: 'enquiries',
-      where: { assignedAgent: { equals: user.id } },
-      depth: 1,
-      limit: 20,
-    }),
-    payload.find({
-      collection: 'viewing-requests',
-      where: { assignedAgent: { equals: user.id } },
-      depth: 1,
-      limit: 20,
-    }),
+  const [properties, leads, viewings, followUps, pending] = await Promise.all([
+    payload
+      .find({ collection: 'properties', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 20, user })
+      .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
+    payload
+      .find({ collection: 'enquiries', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 50, user })
+      .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
+    payload
+      .find({
+        collection: 'viewing-requests',
+        where: { assignedAgent: { equals: user.id } },
+        depth: 1,
+        limit: 50,
+        user,
+      })
+      .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
+    payload
+      .find({ collection: 'follow-ups', where: { agent: { equals: user.id } }, depth: 0, limit: 200, user })
+      .catch(() => ({ docs: [] as any[] })),
     isAdmin
       ? payload.find({
           collection: 'properties',
@@ -42,18 +61,63 @@ export default async function AgentDashboard() {
           depth: 1,
           limit: 20,
         })
-      : Promise.resolve({ docs: [], totalDocs: 0 }),
+      : Promise.resolve({ docs: [] as any[], totalDocs: 0 }),
   ])
+
+  const allLeads = leads.docs
+  const newLeads = allLeads.filter((l: any) => l.status === 'new').length
+  const uncontacted = allLeads.filter((l: any) => l.status === 'new').length
+  const openLeads = allLeads.filter((l: any) => !['converted', 'lost'].includes(l.status)).length
+
+  const todaysFollowUps = followUps.docs.filter(
+    (f: any) => f.dueDate && new Date(f.dueDate).getTime() >= today && new Date(f.dueDate).getTime() < today + 86400000,
+  )
+  const todaysViewings = viewings.docs.filter(
+    (v: any) => v.requestedDate && new Date(v.requestedDate).getTime() >= today && new Date(v.requestedDate).getTime() < today + 86400000,
+  )
+  const upcomingViewings = viewings.docs.filter(
+    (v: any) => v.requestedDate && new Date(v.requestedDate).getTime() >= today + 86400000,
+  )
+  const overdueFollowUps = followUps.docs.filter(
+    (f: any) => f.status === 'pending' && f.dueDate && new Date(f.dueDate).getTime() < today,
+  )
+
+  const queue = [
+    { label: 'New Leads', value: newLeads, href: '/dashboard/agent/leads?status=new' },
+    { label: 'Uncontacted Leads', value: uncontacted, href: '/dashboard/agent/leads?status=new' },
+    { label: 'Open Leads', value: openLeads, href: '/dashboard/agent/leads' },
+    { label: "Today's Follow-ups", value: todaysFollowUps.length, href: '/dashboard/agent/follow-ups' },
+    { label: "Today's Viewings", value: todaysViewings.length, href: '/dashboard/agent/calendar' },
+    { label: 'Upcoming Viewings', value: upcomingViewings.length, href: '/dashboard/agent/calendar' },
+    { label: 'Overdue Follow-ups', value: overdueFollowUps.length, href: '/dashboard/agent/follow-ups' },
+    { label: 'Assigned Properties', value: properties.totalDocs, href: '/dashboard/agent/properties' },
+  ]
 
   const title = isAdmin ? 'Admin Dashboard' : 'Agent Dashboard'
 
   return (
     <div className="dashboard">
       <h1>{title}</h1>
-      <p className="muted">Welcome, {user.name}.</p>
+      <p className="muted">Welcome, {user.name}. Here is your work queue for today.</p>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+          gap: '1rem',
+          marginTop: '1rem',
+        }}
+      >
+        {queue.map((q) => (
+          <Link key={q.label} href={q.href} className="card bg-base-100 shadow p-4 cursor-pointer hover:shadow-md">
+            <div className="text-3xl font-bold text-primary">{q.value}</div>
+            <div className="muted text-sm">{q.label}</div>
+          </Link>
+        ))}
+      </div>
 
       {isAdmin && (
-        <section className="dashboard-section card bg-base-100 shadow p-4">
+        <section className="dashboard-section card bg-base-100 shadow p-4 mt-6">
           <h2>Property Approval ({pending.totalDocs})</h2>
           {pending.totalDocs === 0 ? (
             <p className="muted">No properties awaiting review.</p>
@@ -82,47 +146,48 @@ export default async function AgentDashboard() {
         </section>
       )}
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>My Properties ({properties.totalDocs})</h2>
-        {properties.totalDocs === 0 ? (
-          <p className="muted">No assigned properties.</p>
+      <section className="dashboard-section card bg-base-100 shadow p-4 mt-6">
+        <div className="section-head">
+          <h2>Today&apos;s Follow-ups ({todaysFollowUps.length})</h2>
+          <Link href="/dashboard/agent/follow-ups" className="btn btn-ghost btn-sm">
+            View all
+          </Link>
+        </div>
+        {todaysFollowUps.length === 0 ? (
+          <p className="muted">Nothing due today.</p>
         ) : (
           <ul className="simple-list">
-            {properties.docs.map((p: any) => (
-              <li key={p.id}>
-                {p.title?.en ?? p.title} — <span className="badge">{p.status}</span>
+            {todaysFollowUps.slice(0, 8).map((f: any) => (
+              <li key={f.id} className="py-2 border-b border-base-300">
+                <span className="font-semibold">{f.title}</span>
+                <span className="muted text-sm">
+                  {' '}
+                  {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="status-pill">{f.priority}</span>
+                </span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>My Leads ({enquiries.totalDocs})</h2>
-        {enquiries.totalDocs === 0 ? (
-          <p className="muted">No leads assigned.</p>
+      <section className="dashboard-section card bg-base-100 shadow p-4 mt-6">
+        <div className="section-head">
+          <h2>Today&apos;s Viewings ({todaysViewings.length})</h2>
+          <Link href="/dashboard/agent/calendar" className="btn btn-ghost btn-sm">
+            View all
+          </Link>
+        </div>
+        {todaysViewings.length === 0 ? (
+          <p className="muted">No viewings scheduled today.</p>
         ) : (
           <ul className="simple-list">
-            {enquiries.docs.map((e: any) => (
-              <li key={e.id}>
-                {e.property?.title?.en ?? e.property?.title ?? 'Property'} —{' '}
-                <span className="badge">{e.status}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>My Viewings ({viewings.totalDocs})</h2>
-        {viewings.totalDocs === 0 ? (
-          <p className="muted">No viewing requests.</p>
-        ) : (
-          <ul className="simple-list">
-            {viewings.docs.map((v: any) => (
-              <li key={v.id}>
-                {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
-                <span className="badge">{v.status}</span>
+            {todaysViewings.slice(0, 8).map((v: any) => (
+              <li key={v.id} className="py-2 border-b border-base-300">
+                <span className="font-semibold">
+                  {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
+                  <span className="status-pill">{v.status}</span>
+                </span>
+                <span className="muted text-sm"> · {v.customer?.name ?? 'Customer'}</span>
               </li>
             ))}
           </ul>

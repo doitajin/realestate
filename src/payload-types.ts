@@ -89,6 +89,9 @@ export interface Config {
     'saved-searches': SavedSearch;
     notifications: Notification;
     'agent-applications': AgentApplication;
+    'lead-activities': LeadActivity;
+    'follow-ups': FollowUp;
+    'agent-availability': AgentAvailability;
     'audit-logs': AuditLog;
     'feature-flags': FeatureFlag;
     'permission-actions': PermissionAction;
@@ -125,6 +128,9 @@ export interface Config {
     'saved-searches': SavedSearchesSelect<false> | SavedSearchesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'agent-applications': AgentApplicationsSelect<false> | AgentApplicationsSelect<true>;
+    'lead-activities': LeadActivitiesSelect<false> | LeadActivitiesSelect<true>;
+    'follow-ups': FollowUpsSelect<false> | FollowUpsSelect<true>;
+    'agent-availability': AgentAvailabilitySelect<false> | AgentAvailabilitySelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
     'permission-actions': PermissionActionsSelect<false> | PermissionActionsSelect<true>;
@@ -899,6 +905,9 @@ export interface ViewingRequest {
   requestedDate: string;
   status: 'requested' | 'pending_confirmation' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed' | 'no_show';
   customerNotes?: string | null;
+  customerFeedback?: string | null;
+  interestLevel?: ('very_interested' | 'interested' | 'maybe' | 'not_interested') | null;
+  nextAction?: string | null;
   internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -969,6 +978,66 @@ export interface AgentApplication {
   status: 'pending' | 'approved' | 'rejected';
   reviewNotes?: string | null;
   submittedBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-activities".
+ */
+export interface LeadActivity {
+  id: number;
+  lead: number | Enquiry;
+  agent?: (number | null) | User;
+  type: 'call' | 'whatsapp' | 'email' | 'meeting' | 'note' | 'viewing' | 'follow_up' | 'status_change';
+  summary: string;
+  notes?: string | null;
+  outcome?: ('answered' | 'no_answer' | 'busy' | 'interested' | 'not_interested' | 'call_back') | null;
+  durationMinutes?: number | null;
+  nextAction?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "follow-ups".
+ */
+export interface FollowUp {
+  id: number;
+  lead?: (number | null) | Enquiry;
+  agent?: (number | null) | User;
+  title: string;
+  priority?: ('low' | 'normal' | 'high' | 'urgent') | null;
+  dueDate: string;
+  dueTime?: string | null;
+  notes?: string | null;
+  status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'overdue';
+  completedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agent-availability".
+ */
+export interface AgentAvailability {
+  id: number;
+  agent?: (number | null) | User;
+  kind: 'recurring' | 'blocked';
+  dayOfWeek?: ('sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday') | null;
+  /**
+   * 24h time, e.g. 09:00
+   */
+  startTime?: string | null;
+  /**
+   * 24h time, e.g. 17:00
+   */
+  endTime?: string | null;
+  timezone?: string | null;
+  enabled?: boolean | null;
+  blockStart?: string | null;
+  blockEnd?: string | null;
+  blockReason?: ('leave' | 'meeting' | 'personal' | 'training' | 'other') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1201,6 +1270,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'agent-applications';
         value: number | AgentApplication;
+      } | null)
+    | ({
+        relationTo: 'lead-activities';
+        value: number | LeadActivity;
+      } | null)
+    | ({
+        relationTo: 'follow-ups';
+        value: number | FollowUp;
+      } | null)
+    | ({
+        relationTo: 'agent-availability';
+        value: number | AgentAvailability;
       } | null)
     | ({
         relationTo: 'audit-logs';
@@ -1866,6 +1947,9 @@ export interface ViewingRequestsSelect<T extends boolean = true> {
   requestedDate?: T;
   status?: T;
   customerNotes?: T;
+  customerFeedback?: T;
+  interestLevel?: T;
+  nextAction?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1932,6 +2016,57 @@ export interface AgentApplicationsSelect<T extends boolean = true> {
   status?: T;
   reviewNotes?: T;
   submittedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-activities_select".
+ */
+export interface LeadActivitiesSelect<T extends boolean = true> {
+  lead?: T;
+  agent?: T;
+  type?: T;
+  summary?: T;
+  notes?: T;
+  outcome?: T;
+  durationMinutes?: T;
+  nextAction?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "follow-ups_select".
+ */
+export interface FollowUpsSelect<T extends boolean = true> {
+  lead?: T;
+  agent?: T;
+  title?: T;
+  priority?: T;
+  dueDate?: T;
+  dueTime?: T;
+  notes?: T;
+  status?: T;
+  completedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "agent-availability_select".
+ */
+export interface AgentAvailabilitySelect<T extends boolean = true> {
+  agent?: T;
+  kind?: T;
+  dayOfWeek?: T;
+  startTime?: T;
+  endTime?: T;
+  timezone?: T;
+  enabled?: T;
+  blockStart?: T;
+  blockEnd?: T;
+  blockReason?: T;
   updatedAt?: T;
   createdAt?: T;
 }
