@@ -8,6 +8,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo'
 import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
+import nodemailer from 'nodemailer'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -31,6 +32,41 @@ import { SeoSettings } from './globals/SeoSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Real SMTP transport only when configured; otherwise a console adapter so
+// Payload init never throws in local dev / CI (the .env.example reserves
+// SMTP_*/WHATSAPP_*/MAP_* for runtime configuration).
+const smtpConfigured = Boolean(
+  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD && process.env.SMTP_FROM,
+)
+
+const emailAdapter = smtpConfigured
+  ? ({ payload }: { payload: any }) => {
+      const transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: Number(process.env.SMTP_PORT ?? 587),
+        secure: process.env.SMTP_SECURE === 'true' || Number(process.env.SMTP_PORT ?? 587) === 465,
+        auth: {
+          user: process.env.SMTP_USER,
+          pass: process.env.SMTP_PASSWORD,
+        },
+      })
+      return {
+        name: 'smtp',
+        defaultFromAddress: process.env.SMTP_FROM as string,
+        defaultFromName: 'RealEstate Oman',
+        sendEmail: async (message: any) => {
+          return transporter.sendMail({
+            from: process.env.SMTP_FROM,
+            to: message.to,
+            subject: message.subject,
+            html: message.html,
+            text: message.text,
+          })
+        },
+      }
+    }
+  : undefined
 
 const plugins = [
   seoPlugin({
@@ -64,6 +100,8 @@ if (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY) {
 }
 
 export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+  email: emailAdapter,
   admin: {
     user: Users.slug,
     importMap: {

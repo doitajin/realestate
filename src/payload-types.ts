@@ -189,6 +189,9 @@ export interface User {
    */
   mfaSecret?: string | null;
   timezone?: string | null;
+  emailVerified?: boolean | null;
+  emailVerificationToken?: string | null;
+  emailVerificationExpires?: string | null;
   avatar?: (number | null) | Media;
   lastLoginAt?: string | null;
   updatedAt: string;
@@ -881,6 +884,9 @@ export interface UsersSelect<T extends boolean = true> {
   mfaEnabled?: T;
   mfaSecret?: T;
   timezone?: T;
+  emailVerified?: T;
+  emailVerificationToken?: T;
+  emailVerificationExpires?: T;
   avatar?: T;
   lastLoginAt?: T;
   updatedAt?: T;

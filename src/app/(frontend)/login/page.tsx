@@ -56,6 +56,9 @@ export default function LoginPage() {
       <p className="muted mt-3">
         No account? <Link href="/register">Create one</Link>
       </p>
+      <p className="muted mt-1">
+        <Link href="/forgot-password">Forgot your password?</Link>
+      </p>
     </div>
   )
 }

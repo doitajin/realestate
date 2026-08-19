@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { sendVerificationToEmail } from '@/lib/verification'
 import { NextResponse } from 'next/server'
 
 export const POST = async (request: Request) => {
@@ -33,6 +34,15 @@ export const POST = async (request: Request) => {
       },
       overrideAccess: true,
     })
+
+    // Send verification email (custom flow via lib/verification). When SMTP is not
+    // configured this is a safe no-op that logs the link in dev/test.
+    try {
+      await sendVerificationToEmail(email, name.trim())
+    } catch (e) {
+      console.error('[register] verification email skipped:', (e as Error)?.message)
+    }
+
     return NextResponse.json({ id: user.id, email: user.email }, { status: 201 })
   } catch (err: any) {
     const msg = String(err?.message ?? '')

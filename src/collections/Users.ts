@@ -9,6 +9,8 @@ import {
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
 
+const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+
 export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
@@ -16,6 +18,22 @@ export const Users: CollectionConfig = {
     cookies: {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'Lax',
+    },
+    forgotPassword: {
+      generateEmailHTML: ({ token, user }: any) => {
+        const url = `${SERVER_URL}/reset-password?token=${token}`
+        return `<!doctype html><html><head><meta charset="utf-8"><title>Reset your password</title></head>
+<body style="margin:0;background:#f3f4f6;font-family:system-ui,Arial,sans-serif;color:#111827;">
+<div style="max-width:520px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);">
+<div style="background:#0f766e;color:#fff;padding:18px 24px;font-size:18px;font-weight:700;">RealEstate Oman</div>
+<div style="padding:24px;"><h2 style="margin-top:0;">Reset your password</h2>
+<p>Hi${user?.name ? ` ${user.name}` : ''}, we received a request to reset your password. This link expires in 1 hour.</p>
+<p><a href="${url}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">Reset password</a></p>
+<p style="color:#6b7280;font-size:13px;">Or paste this link: ${url}</p></div>
+<div style="padding:16px 24px;color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;">If you did not request this, you can safely ignore this email.</div>
+</div></body></html>`
+      },
+      generateEmailSubject: () => 'Reset your password — RealEstate Oman',
     },
   },
   admin: {
@@ -120,6 +138,25 @@ export const Users: CollectionConfig = {
       name: 'timezone',
       type: 'text',
       defaultValue: 'Asia/Muscat',
+    },
+    {
+      name: 'emailVerified',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Email verified',
+      admin: { readOnly: true },
+    },
+    {
+      name: 'emailVerificationToken',
+      type: 'text',
+      admin: { readOnly: true, hidden: true },
+      access: { read: fieldAdminOnly, update: fieldAdminOnly },
+    },
+    {
+      name: 'emailVerificationExpires',
+      type: 'date',
+      admin: { readOnly: true, hidden: true },
+      access: { read: fieldAdminOnly, update: fieldAdminOnly },
     },
     {
       name: 'avatar',
