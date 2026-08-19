@@ -1,10 +1,8 @@
 'use client'
-
 import { useState } from 'react'
 import Link from 'next/link'
 import { agentApplicationSchema } from '@/lib/schemas'
-import { useInlineForm } from '@/lib/useInlineForm'
-import { InlineError } from '@/lib/useInlineForm'
+import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 
 export default function BecomeAnAgentPage() {
   const [form, setForm] = useState({
@@ -23,15 +21,15 @@ export default function BecomeAnAgentPage() {
   const [loading, setLoading] = useState(false)
 
   const getValues = () => ({ ...form, agreeToTerms })
-  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    agentApplicationSchema,
-    getValues,
-  )
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } =
+    useInlineForm(agentApplicationSchema, getValues)
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }))
-    revalidate(key)
-  }
+  const set =
+    (key: keyof typeof form) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setForm((f) => ({ ...f, [key]: e.target.value }))
+      revalidate(key)
+    }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -46,13 +44,16 @@ export default function BecomeAnAgentPage() {
         body: JSON.stringify({
           ...parsed.data,
           experienceYears:
-            parsed.data.experienceYears == null ? undefined : Number(parsed.data.experienceYears),
+            parsed.data.experienceYears == null
+              ? undefined
+              : Number(parsed.data.experienceYears),
           agreeToTerms: true,
         }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setFieldError(data.field, data.error ?? 'Could not submit your application.')
+        if (data.field)
+          setFieldError(data.field, data.error ?? 'Could not submit your application.')
         else setServerError(data?.error || 'Could not submit your application.')
         return
       }
@@ -66,15 +67,21 @@ export default function BecomeAnAgentPage() {
 
   if (success) {
     return (
-      <div className="card bg-base-100 shadow max-w-2xl mx-auto p-6">
-        <h1>Application received</h1>
-        <p className="muted">
-          Thank you for applying to join our agent network. Our team will review your application
-          and get back to you by email.
-        </p>
-        <Link href="/" className="btn btn-primary">
-          Back to home
-        </Link>
+      <div className="form-page is-wide">
+        <div className="form-card">
+          <div className="form-alert success" role="status">
+            Your application has been received. Our team will review it and contact you by email.
+          </div>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', margin: '0 0 0.5rem' }}>
+            Application received
+          </h1>
+          <p className="muted" style={{ margin: '0 0 1.5rem' }}>
+            Thank you for applying to join our agent network.
+          </p>
+          <Link href="/" className="btn-primary">
+            Back to home
+          </Link>
+        </div>
       </div>
     )
   }
@@ -82,64 +89,197 @@ export default function BecomeAnAgentPage() {
   const field = (name: string) => err(name)
 
   return (
-    <div className="card bg-base-100 shadow max-w-2xl mx-auto p-6">
-      <h1>Become an agent</h1>
-      <p className="muted">
-        Join our network of real estate professionals. Submit your details below and our team will
-        review your application.
-      </p>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Full name</span>
-          <input className="input input-bordered" maxLength={120} value={form.fullName} onChange={set('fullName')} onBlur={() => { touch('fullName'); revalidate('fullName') }} aria-invalid={!!field('fullName')} />
-          <InlineError message={field('fullName')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Email</span>
-          <input type="email" className="input input-bordered" value={form.email} onChange={set('email')} onBlur={() => { touch('email'); revalidate('email') }} aria-invalid={!!field('email')} />
-          <InlineError message={field('email')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Phone</span>
-          <input type="tel" className="input input-bordered" value={form.phone} onChange={set('phone')} onBlur={() => { touch('phone'); revalidate('phone') }} aria-invalid={!!field('phone')} />
-          <InlineError message={field('phone')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Real estate license number</span>
-          <input className="input input-bordered" maxLength={80} value={form.licenseNumber} onChange={set('licenseNumber')} onBlur={() => { touch('licenseNumber'); revalidate('licenseNumber') }} aria-invalid={!!field('licenseNumber')} />
-          <InlineError message={field('licenseNumber')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Agency / brokerage</span>
-          <input className="input input-bordered" maxLength={120} value={form.agency} onChange={set('agency')} onBlur={() => { touch('agency'); revalidate('agency') }} aria-invalid={!!field('agency')} />
-          <InlineError message={field('agency')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Years of experience</span>
-          <input type="number" min={0} max={60} className="input input-bordered" value={form.experienceYears} onChange={set('experienceYears')} onBlur={() => { touch('experienceYears'); revalidate('experienceYears') }} aria-invalid={!!field('experienceYears')} />
-          <InlineError message={field('experienceYears')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Primary area of operation</span>
-          <input className="input input-bordered" maxLength={120} value={form.location} onChange={set('location')} onBlur={() => { touch('location'); revalidate('location') }} aria-invalid={!!field('location')} />
-          <InlineError message={field('location')} />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">About you</span>
-          <textarea className="textarea textarea-bordered" rows={4} maxLength={2000} value={form.bio} onChange={set('bio')} onBlur={() => { touch('bio'); revalidate('bio') }} aria-invalid={!!field('bio')} />
-          <InlineError message={field('bio')} />
-        </label>
-        <label className="label cursor-pointer justify-start gap-2">
-          <input type="checkbox" className="checkbox" checked={agreeToTerms} onChange={(e) => { setAgreeToTerms(e.target.checked); touch('agreeToTerms'); revalidate('agreeToTerms') }} aria-invalid={!!field('agreeToTerms')} />
-          <span>I agree to the agent terms and code of conduct</span>
-        </label>
-        <InlineError message={field('agreeToTerms')} />
-        <InlineError message={err('_')} />
-        {serverError && <p className="text-error text-sm">{serverError}</p>}
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Submitting…' : 'Submit application'}
-        </button>
-      </form>
+    <div className="form-page is-wide">
+      <div className="form-card">
+        <div className="form-head">
+          <h1>Become an agent</h1>
+          <p>
+            Join our network of verified real estate professionals. Tell us about yourself and
+            our team will review your application.
+          </p>
+        </div>
+
+        {serverError && (
+          <div className="form-alert error" role="alert">
+            {serverError}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="form-section" style={{ border: 'none', marginTop: 0, paddingTop: 0 }}>
+            <div className="form-grid">
+              <div className={`field${field('fullName') ? ' invalid' : ''}`}>
+                <label htmlFor="fullName">Full name</label>
+                <input
+                  id="fullName"
+                  maxLength={120}
+                  value={form.fullName}
+                  onChange={set('fullName')}
+                  onBlur={() => {
+                    touch('fullName')
+                    revalidate('fullName')
+                  }}
+                  aria-invalid={!!field('fullName')}
+                  required
+                />
+                <InlineError message={field('fullName')} />
+              </div>
+
+              <div className={`field${field('email') ? ' invalid' : ''}`}>
+                <label htmlFor="email">Email</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={set('email')}
+                  onBlur={() => {
+                    touch('email')
+                    revalidate('email')
+                  }}
+                  aria-invalid={!!field('email')}
+                  required
+                />
+                <InlineError message={field('email')} />
+              </div>
+
+              <div className={`field${field('phone') ? ' invalid' : ''}`}>
+                <label htmlFor="phone">Phone <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={form.phone}
+                  onChange={set('phone')}
+                  onBlur={() => {
+                    touch('phone')
+                    revalidate('phone')
+                  }}
+                  aria-invalid={!!field('phone')}
+                />
+                <InlineError message={field('phone')} />
+              </div>
+
+              <div className={`field${field('licenseNumber') ? ' invalid' : ''}`}>
+                <label htmlFor="licenseNumber">License number <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
+                <input
+                  id="licenseNumber"
+                  maxLength={80}
+                  value={form.licenseNumber}
+                  onChange={set('licenseNumber')}
+                  onBlur={() => {
+                    touch('licenseNumber')
+                    revalidate('licenseNumber')
+                  }}
+                  aria-invalid={!!field('licenseNumber')}
+                />
+                <InlineError message={field('licenseNumber')} />
+              </div>
+            </div>
+          </div>
+
+          <div className="form-section">
+            <h3 className="form-section-title">Brokerage details</h3>
+            <div className="form-grid">
+              <div className={`field${field('agency') ? ' invalid' : ''}`}>
+                <label htmlFor="agency">Agency / brokerage</label>
+                <input
+                  id="agency"
+                  maxLength={120}
+                  value={form.agency}
+                  onChange={set('agency')}
+                  onBlur={() => {
+                    touch('agency')
+                    revalidate('agency')
+                  }}
+                  aria-invalid={!!field('agency')}
+                  required
+                />
+                <InlineError message={field('agency')} />
+              </div>
+
+              <div className={`field${field('experienceYears') ? ' invalid' : ''}`}>
+                <label htmlFor="experienceYears">Years of experience <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
+                <input
+                  id="experienceYears"
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={form.experienceYears}
+                  onChange={set('experienceYears')}
+                  onBlur={() => {
+                    touch('experienceYears')
+                    revalidate('experienceYears')
+                  }}
+                  aria-invalid={!!field('experienceYears')}
+                />
+                <InlineError message={field('experienceYears')} />
+              </div>
+
+              <div className={`field col-2${field('location') ? ' invalid' : ''}`}>
+                <label htmlFor="location">Primary area of operation</label>
+                <input
+                  id="location"
+                  maxLength={120}
+                  value={form.location}
+                  onChange={set('location')}
+                  onBlur={() => {
+                    touch('location')
+                    revalidate('location')
+                  }}
+                  aria-invalid={!!field('location')}
+                  required
+                />
+                <InlineError message={field('location')} />
+              </div>
+            </div>
+          </div>
+
+          <div className="form-section">
+            <h3 className="form-section-title">About you</h3>
+            <div className={`field col-2${field('bio') ? ' invalid' : ''}`}>
+              <label htmlFor="bio">About you <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
+              <textarea
+                id="bio"
+                rows={4}
+                maxLength={2000}
+                value={form.bio}
+                onChange={set('bio')}
+                onBlur={() => {
+                  touch('bio')
+                  revalidate('bio')
+                }}
+                aria-invalid={!!field('bio')}
+              />
+              <InlineError message={field('bio')} />
+            </div>
+
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={agreeToTerms}
+                onChange={(e) => {
+                  setAgreeToTerms(e.target.checked)
+                  touch('agreeToTerms')
+                  revalidate('agreeToTerms')
+                }}
+                aria-invalid={!!field('agreeToTerms')}
+                required
+              />
+              <span>I agree to the agent terms and code of conduct.</span>
+            </label>
+            <InlineError message={field('agreeToTerms')} />
+          </div>
+
+          <div className="form-actions">
+            <button
+              type="submit"
+              className={`btn-primary${loading ? ' btn-loading' : ''}`}
+              disabled={loading}
+            >
+              {loading ? <span className="btn-spinner" /> : 'Submit application'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   )
 }

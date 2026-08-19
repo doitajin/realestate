@@ -10,7 +10,7 @@
   --surface-2: #f4f6f6;
   --text: #1b2227;
   --muted: #5b6770;
-  --border: #e3e9e8;
+  --border-color: #e3e9e8;
   --primary: #0c615a;
   --primary-600: #0a4f49;
   --primary-700: #083f3a;
@@ -128,7 +128,7 @@ h4 {
 }
 .btn-ghost {
   background: var(--surface);
-  border-color: var(--border);
+  border-color: var(--border-color);
   color: var(--text);
 }
 .btn-ghost:hover {
@@ -207,7 +207,7 @@ h4 {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   background: var(--surface);
   cursor: pointer;
   align-items: center;
@@ -316,7 +316,7 @@ h4 {
   flex: 1 1 140px;
   height: var(--control-h);
   padding: 0 0.8rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font: inherit;
   background: #fff;
@@ -405,7 +405,7 @@ h4 {
 }
 .chip {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
   color: var(--text);
@@ -437,7 +437,7 @@ h4 {
 }
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-soft);
@@ -560,7 +560,7 @@ h4 {
 .sort-select {
   height: var(--control-h);
   padding: 0 0.75rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font: inherit;
   background: var(--surface);
@@ -574,7 +574,7 @@ h4 {
 /* ── Filter panel ───────────────────────────────────────────────────── */
 .filter-panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: 1.25rem;
   position: sticky;
@@ -601,7 +601,7 @@ h4 {
   width: 100%;
   height: var(--control-h);
   padding: 0 0.7rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font: inherit;
   background: var(--surface);
@@ -721,7 +721,7 @@ h4 {
   margin: 1.5rem 0;
   padding: 1.25rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
 }
@@ -748,7 +748,7 @@ h4 {
 }
 .amenity-list li {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   padding: 0.5rem 0.8rem;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
@@ -756,7 +756,7 @@ h4 {
 .map-embed {
   border-radius: var(--radius);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
 }
 .map-placeholder {
   background: var(--surface-2);
@@ -779,7 +779,7 @@ h4 {
 .viewing-box,
 .action-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
@@ -801,7 +801,7 @@ h4 {
 }
 .form-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: clamp(1.5rem, 4vw, 2.25rem);
   box-shadow: var(--shadow-soft);
@@ -851,7 +851,7 @@ h4 {
   width: 100%;
   height: var(--control-h);
   padding: 0 0.85rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font: inherit;
   background: #fff;
@@ -963,10 +963,167 @@ h4 {
   font-size: 0.92rem;
 }
 
+/* ── Split-screen auth (editorial-luxury) ─────────────────────────── */
+.auth-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 940px;
+  margin: 2.5rem auto;
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+.auth-aside {
+  display: none;
+  position: relative;
+  isolation: isolate;
+  padding: 2.5rem 2.25rem;
+  color: #fff;
+  background-image: linear-gradient(
+      135deg,
+      rgba(8, 63, 58, 0.92),
+      rgba(12, 97, 90, 0.78)
+    ),
+    url('/images/interior-living.png');
+  background-size: cover;
+  background-position: center;
+}
+.auth-aside h2 {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6rem;
+}
+.auth-aside p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.95rem;
+  margin: 0;
+  max-width: 34ch;
+}
+.auth-aside ul {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.auth-aside li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+.auth-aside li svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.auth-panel {
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.auth-panel .form-head h1 {
+  text-align: left;
+}
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.1rem 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  background: var(--border-color);
+  flex: 1;
+}
+
+/* input with inline lead icon (password lock, search, etc.) */
+.field-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.field-input-wrap > svg.field-lead {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.field-input-wrap input.has-lead {
+  padding-left: 2.4rem;
+}
+.field-input-wrap input.has-trail {
+  padding-right: 2.4rem;
+}
+
+/* password reveal button (inline SVG, no emoji) */
+.field-toggle {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  padding: 0.35rem;
+  cursor: pointer;
+  color: var(--muted);
+  display: inline-flex;
+  border-radius: 6px;
+}
+.field-toggle:hover {
+  color: var(--primary);
+}
+.field-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* sectioned grouping for multi-step forms */
+.form-section {
+  border-top: 1px solid var(--border-color);
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+}
+.form-section-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 0.9rem;
+}
+
+/* social / alt auth row */
+.auth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.btn-ghost-wide {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (min-width: 860px) {
+  .auth-split {
+    grid-template-columns: 0.85fr 1fr;
+  }
+  .auth-aside {
+    display: block;
+  }
+}
+
 /* ── Dashboard (shared component styles) ───────────────────────────── */
 .dashboard-section {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: 1.5rem;
   margin-bottom: 1.5rem;
@@ -979,7 +1136,7 @@ h4 {
 }
 .simple-list li {
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
 }
 .status-pill {
   display: inline-block;
@@ -997,7 +1154,7 @@ h4 {
   align-items: center;
   gap: 0.4rem;
   height: var(--control-h);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   background: var(--surface);
   color: var(--text);
   border-radius: var(--radius-sm);
@@ -1034,7 +1191,7 @@ h4 {
 .action-card,
 .viewing-box {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
@@ -1054,7 +1211,7 @@ h4 {
 .enquiry-form select {
   width: 100%;
   padding: 0.6rem 0.7rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font: inherit;
   background: #fff;
@@ -1096,7 +1253,7 @@ h4 {
 .reject-box textarea {
   flex-basis: 100%;
   padding: 0.6rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font: inherit;
 }
@@ -1122,7 +1279,7 @@ h4 {
 
 /* ── Footer (compact, focused) ─────────────────────────────────────── */
 .site-footer {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-color);
   background: var(--surface);
   padding: 3rem 1rem 1.5rem;
   color: var(--muted);
@@ -1164,7 +1321,7 @@ h4 {
   text-decoration: underline;
 }
 .footer-bottom {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-color);
   margin-top: 2rem;
   padding-top: 1.25rem;
   text-align: center;
@@ -1328,7 +1485,7 @@ h4 {
   gap: 0.25rem;
   background: var(--surface);
   padding: 0.75rem 1rem 1.25rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-color);
   box-shadow: var(--shadow-lift);
   transform: translateY(-120%);
   transition: transform 0.35s var(--ease);

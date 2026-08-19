@@ -1,94 +1,69 @@
-'use client'
-
 import { useCallback, useState } from 'react'
-import { z } from 'zod'
-import { parseForm, fieldError, type FieldError } from './validation'
+import type { z } from 'zod'
 
-/**
- * Shared client form state: live (on-blur) Zod validation + inline rendering
- * of both client and server errors. Always validates against the full current
- * values object (passed via getValues), so partial per-field updates never
- * trigger false errors on sibling fields. Server errors map to a field when
- * the API returns { field, error }; use field '_' for a form-level message.
- */
-export function useInlineForm<T>(
-  schema: z.ZodType<T>,
+type ErrMap = Record<string, string | undefined>
+
+export interface InlineForm<T extends z.ZodTypeAny> {
+  err: (name: string) => string | undefined
+  validateAll: () => { data: z.infer<T>; errors: boolean }
+  touch: (name: string) => void
+  revalidate: (name: string) => void
+  setServerError: (field: string, message: string) => void
+}
+
+export function useInlineForm<T extends z.ZodTypeAny>(
+  schema: T,
   getValues: () => unknown,
-) {
-  const [errors, setErrors] = useState<FieldError[] | null>(null)
-  const [touched, setTouched] = useState<Record<string, boolean>>({})
-  const [submitted, setSubmitted] = useState(false)
-
-  const validateAll = useCallback((): ReturnType<typeof parseForm<T>> => {
-    const parsed = parseForm(schema, getValues())
-    setErrors(parsed.errors)
-    setSubmitted(true)
-    return parsed
-  }, [schema, getValues])
-
-  const touch = useCallback((name: string) => {
-    setTouched((t) => ({ ...t, [name]: true }))
-  }, [])
-
-  const clearField = useCallback((name: string) => {
-    setErrors((prev) => ((prev ?? []).filter((e) => e.field !== name).length
-      ? (prev ?? []).filter((e) => e.field !== name)
-      : null))
-  }, [])
+): InlineForm<T> {
+  const [errors, setErrors] = useState<ErrMap>({})
 
   const revalidate = useCallback(
     (name: string) => {
-      // Only re-validate a touched field (so it clears live once corrected
-      // without flashing on the very first keystrokes).
-      if (!touched[name]) return
-      const parsed = parseForm(schema, getValues())
-      setErrors((prev) => {
-        const others = (prev ?? []).filter((e) => e.field !== name)
-        if (!parsed.errors) return others.length ? others : null
-        return [...others, ...parsed.errors.filter((e) => e.field === name)]
-      })
+      const result = schema.safeParse(getValues())
+      if (!result.success) {
+        const next: ErrMap = {}
+        for (const issue of result.error.issues) {
+          const key = String(issue.path[0] ?? '_')
+          if (next[key] === undefined) next[key] = issue.message
+        }
+        setErrors((prev) => ({ ...prev, [name]: next[name] }))
+      } else {
+        setErrors((prev) => ({ ...prev, [name]: undefined }))
+      }
     },
-    [schema, getValues, touched],
+    [schema, getValues],
   )
 
-  const reset = useCallback(() => {
-    setErrors(null)
-    setTouched({})
-    setSubmitted(false)
-  }, [])
+  const touch = useCallback((name: string) => revalidate(name), [revalidate])
+
+  const validateAll = useCallback(() => {
+    const result = schema.safeParse(getValues())
+    if (!result.success) {
+      const next: ErrMap = {}
+      for (const issue of result.error.issues) {
+        const key = String(issue.path[0] ?? '_')
+        if (next[key] === undefined) next[key] = issue.message
+      }
+      setErrors(next)
+      return { data: getValues() as z.infer<T>, errors: true }
+    }
+    setErrors({})
+    return { data: result.data, errors: false }
+  }, [schema, getValues])
 
   const setServerError = useCallback((field: string, message: string) => {
-    setErrors((prev) => [...(prev ?? []).filter((e) => e.field !== field), { field, message }])
+    setErrors((prev) => ({ ...prev, [field]: message }))
   }, [])
 
-  const err = useCallback(
-    (name: string): string => {
-      if (!touched[name] && !submitted) return ''
-      return fieldError(errors, name)
-    },
-    [touched, submitted, errors],
-  )
+  const err = useCallback((name: string) => errors[name], [errors])
 
-  return {
-    errors,
-    setErrors,
-    touched,
-    submitted,
-    validateAll,
-    touch,
-    clearField,
-    revalidate,
-    reset,
-    setServerError,
-    err,
-  }
+  return { err, validateAll, touch, revalidate, setServerError }
 }
 
-/** Inline field-level error message. Renders nothing when empty. */
-export function InlineError({ message }: { message: string }) {
+export function InlineError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <span className="text-error text-xs mt-1 block" role="alert">
+    <span className="field-error" role="alert">
       {message}
     </span>
   )
