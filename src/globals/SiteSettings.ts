@@ -73,5 +73,58 @@ export const SiteSettings: GlobalConfig = {
         condition: (data) => data?.maintenanceMode === true,
       },
     },
+    {
+      name: 'currency',
+      type: 'group',
+      label: 'Currency Settings',
+      admin: {
+        description:
+          'Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.',
+      },
+      fields: [
+        {
+          name: 'defaultCurrencyCode',
+          type: 'text',
+          defaultValue: 'OMR',
+          required: true,
+        },
+        {
+          name: 'defaultCurrencyName',
+          type: 'text',
+          defaultValue: 'Omani Rial',
+        },
+        {
+          name: 'defaultCurrencySymbol',
+          type: 'text',
+          defaultValue: 'ر.ع.',
+        },
+        {
+          name: 'currencyPosition',
+          type: 'select',
+          options: [
+            { label: 'Before', value: 'before' },
+            { label: 'After', value: 'after' },
+          ],
+          defaultValue: 'before',
+        },
+        {
+          name: 'currencyDecimalPlaces',
+          type: 'number',
+          defaultValue: 3,
+          min: 0,
+          max: 6,
+        },
+        {
+          name: 'currencyThousandSeparator',
+          type: 'text',
+          defaultValue: ',',
+        },
+        {
+          name: 'currencyDecimalSeparator',
+          type: 'text',
+          defaultValue: '.',
+        },
+      ],
+    },
   ],
 }

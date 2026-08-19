@@ -20,10 +20,32 @@ function mapImage(media: any): { url: string; alt?: string } | null {
 }
 
 /**
+ * Resolve the active global currency from Site Settings (spec §17). The platform
+ * uses a single global currency rather than a per-property field.
+ */
+export async function resolveCurrency(payload: Payload): Promise<string> {
+  try {
+    const settings = await payload.findGlobal({ slug: 'site-settings' })
+    const code = (settings as any)?.defaultCurrencyCode
+    return typeof code === 'string' && code ? code : 'OMR'
+  } catch {
+    return 'OMR'
+  }
+}
+
+function mapPrimaryMedia(mediaArray: any): { url: string; alt?: string } | null {
+  if (!Array.isArray(mediaArray) || !mediaArray.length) return null
+  const primary =
+    mediaArray.find((m: any) => m?.isPrimary) ?? mediaArray.find((m: any) => m?.mediaType === 'image') ?? mediaArray[0]
+  const media = primary?.media ?? primary
+  return { url: media?.url ?? '', alt: primary?.altText ?? media?.alt ?? '' }
+}
+
+/**
  * Transform a raw Payload property document into a public-safe DTO.
  * Never includes internalNotes, private coordinates, owner data, etc.
  */
-export function toPublicProperty(doc: any, locale = 'en'): PublicPropertyDTO {
+export function toPublicProperty(doc: any, locale = 'en', currency = 'OMR'): PublicPropertyDTO {
   return {
     id: doc.id,
     reference: doc.reference,
@@ -40,7 +62,7 @@ export function toPublicProperty(doc: any, locale = 'en'): PublicPropertyDTO {
       : null,
     status: doc.status,
     price: doc.price,
-    currency: doc.currency ?? 'OMR',
+    currency: doc.currency ?? currency,
     pricePeriod: doc.pricePeriod,
     bedrooms: doc.bedrooms ?? undefined,
     bathrooms: doc.bathrooms ?? undefined,
@@ -52,7 +74,7 @@ export function toPublicProperty(doc: any, locale = 'en'): PublicPropertyDTO {
           slug: doc.location.slug,
         }
       : null,
-    primaryImage: mapImage(doc.media),
+    primaryImage: mapPrimaryMedia(doc.propertyMedia) ?? mapImage(doc.mediaLegacy),
     agent: doc.assignedAgent
       ? {
           id: doc.assignedAgent.id,
@@ -126,8 +148,10 @@ export async function searchProperties(
     depth: 1,
   })
 
+  const currency = await resolveCurrency(payload)
+
   return {
-    docs: result.docs.map((d) => toPublicProperty(d, locale)),
+    docs: result.docs.map((d) => toPublicProperty(d, locale, currency)),
     totalDocs: result.totalDocs,
     totalPages: result.totalPages,
     page: result.page ?? page,

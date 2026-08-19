@@ -70,8 +70,15 @@ export interface Config {
     users: User;
     media: Media;
     'property-types': PropertyType;
+    'property-subtypes': PropertySubtype;
     locations: Location;
     amenities: Amenity;
+    'amenity-categories': AmenityCategory;
+    features: Feature;
+    'feature-categories': FeatureCategory;
+    utilities: Utility;
+    'document-types': DocumentType;
+    'property-custom-fields': PropertyCustomField;
     agents: Agent;
     developers: Developer;
     projects: Project;
@@ -99,8 +106,15 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'property-types': PropertyTypesSelect<false> | PropertyTypesSelect<true>;
+    'property-subtypes': PropertySubtypesSelect<false> | PropertySubtypesSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
     amenities: AmenitiesSelect<false> | AmenitiesSelect<true>;
+    'amenity-categories': AmenityCategoriesSelect<false> | AmenityCategoriesSelect<true>;
+    features: FeaturesSelect<false> | FeaturesSelect<true>;
+    'feature-categories': FeatureCategoriesSelect<false> | FeatureCategoriesSelect<true>;
+    utilities: UtilitiesSelect<false> | UtilitiesSelect<true>;
+    'document-types': DocumentTypesSelect<false> | DocumentTypesSelect<true>;
+    'property-custom-fields': PropertyCustomFieldsSelect<false> | PropertyCustomFieldsSelect<true>;
     agents: AgentsSelect<false> | AgentsSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
@@ -314,6 +328,21 @@ export interface PropertyType {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "property-subtypes".
+ */
+export interface PropertySubtype {
+  id: number;
+  name: string;
+  slug: string;
+  parentType: number | PropertyType;
+  icon?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "locations".
  */
 export interface Location {
@@ -339,9 +368,153 @@ export interface Amenity {
   id: number;
   name: string;
   slug: string;
-  category?: string | null;
+  category?: (number | null) | AmenityCategory;
   icon?: string | null;
   isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "amenity-categories".
+ */
+export interface AmenityCategory {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "features".
+ */
+export interface Feature {
+  id: number;
+  name: string;
+  slug: string;
+  category?: (number | null) | FeatureCategory;
+  icon?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feature-categories".
+ */
+export interface FeatureCategory {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "utilities".
+ */
+export interface Utility {
+  id: number;
+  name: string;
+  slug: string;
+  icon?: string | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "document-types".
+ */
+export interface DocumentType {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+  accessLevel: 'public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin';
+  required?: boolean | null;
+  isActive?: boolean | null;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "property-custom-fields".
+ */
+export interface PropertyCustomField {
+  id: number;
+  name: string;
+  /**
+   * Stable machine key used in the property customFieldValues JSON (e.g. ceiling_height).
+   */
+  key: string;
+  description?: string | null;
+  fieldType:
+    | 'text'
+    | 'textarea'
+    | 'number'
+    | 'decimal'
+    | 'boolean'
+    | 'select'
+    | 'multi_select'
+    | 'radio'
+    | 'checkbox'
+    | 'date'
+    | 'datetime'
+    | 'time'
+    | 'url'
+    | 'email'
+    | 'phone'
+    | 'measurement'
+    | 'image'
+    | 'file';
+  status: 'active' | 'inactive';
+  required?: boolean | null;
+  defaultValue?: string | null;
+  placeholder?: string | null;
+  helpText?: string | null;
+  /**
+   * Display unit, e.g. m, sqm, OMR.
+   */
+  unit?: string | null;
+  /**
+   * For select / multi_select / radio field types.
+   */
+  options?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional rule object, e.g. { "min": 0, "max": 100, "pattern": "..." }.
+   */
+  validationRules?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Restrict this custom field to specific property types.
+   */
+  propertyTypes?: (number | PropertyType)[] | null;
+  visibility?: ('public' | 'agent' | 'internal') | null;
   sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
@@ -414,7 +587,10 @@ export interface Project {
 export interface Property {
   id: number;
   reference?: string | null;
+  externalReference?: string | null;
   title: string;
+  shortTitle?: string | null;
+  internalTitle?: string | null;
   slug: string;
   shortDescription?: string | null;
   description?: {
@@ -432,9 +608,14 @@ export interface Property {
     };
     [k: string]: unknown;
   } | null;
-  purpose: 'sale' | 'rent';
+  purpose: 'sale' | 'rent' | 'lease';
   category?: ('residential' | 'commercial' | 'land') | null;
   propertyType: number | PropertyType;
+  propertySubtype?: (number | null) | PropertySubtype;
+  listingCategory?: ('standard' | 'featured' | 'premium' | 'new_launch') | null;
+  listingSource?: ('website' | 'agent' | 'import' | 'portal') | null;
+  ownershipType?: ('individual' | 'company' | 'developer') | null;
+  propertyCondition?: ('new' | 'excellent' | 'good' | 'needs_renovation' | 'under_renovation') | null;
   status:
     | 'draft'
     | 'pending_review'
@@ -443,37 +624,231 @@ export interface Property {
     | 'reserved'
     | 'sold'
     | 'rented'
+    | 'leased'
+    | 'withdrawn'
     | 'expired'
     | 'rejected'
     | 'archived';
+  publicationStatus?: ('draft' | 'pending_review' | 'approved' | 'published' | 'paused' | 'archived') | null;
+  availabilityStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
+  verificationStatus?: ('unverified' | 'verified' | 'rejected') | null;
   visibility: 'public' | 'private';
   rejectionReason?: string | null;
   price: number;
+  /**
+   * Global currency is configured in Site Settings.
+   */
   currency: 'OMR';
-  pricePeriod?: ('total' | 'monthly' | 'yearly' | 'weekly' | 'daily') | null;
+  priceType?: ('fixed' | 'negotiable' | 'on_request') | null;
+  pricePeriod?: ('total' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'half_yearly' | 'yearly') | null;
   originalPrice?: number | null;
-  bedrooms?: number | null;
-  bathrooms?: number | null;
-  area?: number | null;
-  plotArea?: number | null;
-  furnishing?: ('unfurnished' | 'semi_furnished' | 'fully_furnished') | null;
-  condition?: ('new' | 'excellent' | 'good' | 'needs_renovation') | null;
-  completionStatus?: ('ready' | 'under_construction' | 'off_plan') | null;
+  minimumPrice?: number | null;
+  depositAmount?: number | null;
+  serviceCharge?: number | null;
+  maintenanceFee?: number | null;
+  hoaFee?: number | null;
+  commissionAmount?: number | null;
+  commissionType?: ('fixed' | 'percent') | null;
   location: number | Location;
-  project?: (number | null) | Project;
-  developer?: (number | null) | Developer;
-  assignedAgent?: (number | null) | User;
+  address?: {
+    country?: string | null;
+    governorate?: string | null;
+    wilayat?: string | null;
+    city?: string | null;
+    area?: string | null;
+    neighborhood?: string | null;
+    street?: string | null;
+    buildingName?: string | null;
+    buildingNumber?: string | null;
+    floorNumber?: string | null;
+    unitNumber?: string | null;
+    postalCode?: string | null;
+    landmark?: string | null;
+    addressLine?: string | null;
+  };
   latitude?: number | null;
   longitude?: number | null;
+  mapZoom?: number | null;
   locationPrecision?: ('exact' | 'approximate' | 'hidden') | null;
+  locationAccuracy?: number | null;
+  area?: number | null;
+  builtUpArea?: number | null;
+  carpetArea?: number | null;
+  saleableArea?: number | null;
+  plotArea?: number | null;
+  balconyArea?: number | null;
+  terraceArea?: number | null;
+  areaUnit?: ('sqm' | 'sqft') | null;
+  bedrooms?: number | null;
+  masterBedrooms?: number | null;
+  bathrooms?: number | null;
+  guestBathrooms?: number | null;
+  livingRooms?: number | null;
+  diningRooms?: number | null;
+  kitchens?: number | null;
+  maidRooms?: number | null;
+  maidBathrooms?: number | null;
+  studyRooms?: number | null;
+  storageRooms?: number | null;
+  laundryRooms?: number | null;
+  parkingSpaces?: number | null;
+  officeRooms?: number | null;
+  retailArea?: number | null;
+  warehouseArea?: number | null;
+  showroomArea?: number | null;
+  loadingBays?: number | null;
+  ceilingHeight?: number | null;
+  powerCapacity?: number | null;
+  plotNumber?: string | null;
+  landUse?: ('residential' | 'commercial' | 'industrial' | 'agricultural' | 'mixed_use') | null;
+  zoning?: string | null;
+  frontage?: number | null;
+  depth?: number | null;
+  roadWidth?: number | null;
+  numberOfRoads?: number | null;
+  cornerPlot?: boolean | null;
+  buildableArea?: number | null;
+  far?: number | null;
+  allowedFloors?: number | null;
+  numberOfFloors?: number | null;
+  numberOfUnits?: number | null;
+  numberOfParkingSpaces?: number | null;
+  buildingCondition?: ('excellent' | 'good' | 'fair' | 'poor') | null;
+  elevatorCount?: number | null;
+  yearBuilt?: number | null;
+  yearRenovated?: number | null;
+  constructionStatus?: ('ready' | 'under_construction' | 'off_plan' | 'renovation') | null;
+  constructionQuality?: ('standard' | 'high' | 'luxury') | null;
+  architect?: string | null;
+  furnishing?: ('unfurnished' | 'semi_furnished' | 'fully_furnished') | null;
+  furnishingDescription?: string | null;
+  floorNumberLevel?: number | null;
+  totalFloors?: number | null;
+  floorPlanAvailable?: boolean | null;
+  tower?: string | null;
+  buildingBlock?: string | null;
+  orientation?:
+    ('north' | 'south' | 'east' | 'west' | 'north_east' | 'north_west' | 'south_east' | 'south_west') | null;
+  viewType?: ('sea' | 'mountain' | 'garden' | 'pool' | 'city' | 'street' | 'community' | 'park')[] | null;
   amenities?: (number | Amenity)[] | null;
-  features?: (number | Amenity)[] | null;
-  media?: (number | Media)[] | null;
+  features?: (number | Feature)[] | null;
+  utilities?:
+    | {
+        utility: number | Utility;
+        availability?: ('available' | 'not_available' | 'unknown') | null;
+        details?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  titleDeedReference?: string | null;
+  municipalityReference?: string | null;
+  propertyRegistrationNumber?: string | null;
+  ownerReference?: string | null;
+  legalStatus?: ('clear' | 'disputed' | 'pending') | null;
+  availableFrom?: string | null;
+  availableTo?: string | null;
+  occupancyStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
+  tenantStatus?: ('none' | 'active' | 'notice_period') | null;
+  propertyMedia?:
+    | {
+        media: number | Media;
+        mediaType: 'image' | 'video' | 'virtual_tour' | 'floor_plan' | 'document' | 'brochure';
+        isPrimary?: boolean | null;
+        sortOrder?: number | null;
+        caption?: string | null;
+        altText?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  videos?:
+    | {
+        videoUrl: string;
+        provider?: ('youtube' | 'vimeo' | 'self_hosted') | null;
+        thumbnail?: (number | null) | Media;
+        duration?: string | null;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  virtualTours?:
+    | {
+        tourUrl: string;
+        provider?: string | null;
+        thumbnail?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  floorPlans?:
+    | {
+        title: string;
+        file: number | Media;
+        floor?: string | null;
+        area?: number | null;
+        bedrooms?: number | null;
+        bathrooms?: number | null;
+        sortOrder?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Legacy media field — prefer propertyMedia. Kept for migration.
+   */
+  mediaLegacy?: (number | Media)[] | null;
+  propertyDocuments?:
+    | {
+        documentType: number | DocumentType;
+        accessLevel?: ('public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin') | null;
+        file: number | Media;
+        required?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  project?: (number | null) | Project;
+  developer?: (number | null) | Developer;
+  agentAssignments?:
+    | {
+        agent: number | User;
+        assignmentType?: ('primary' | 'secondary') | null;
+        assignedBy?: (number | null) | User;
+        assignedAt?: string | null;
+        isPrimary?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Primary agent (synced from agentAssignments).
+   */
+  assignedAgent?: (number | null) | User;
+  ownerId?: string | null;
+  ownerType?: ('individual' | 'company' | 'developer') | null;
   featured?: boolean | null;
   featuredUntil?: string | null;
   publishedAt?: string | null;
   expiresAt?: string | null;
+  verifiedAt?: string | null;
+  /**
+   * Keyed by PropertyCustomFields.key (e.g. { "ceiling_height": 4.5 }).
+   */
+  customFieldValues?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   internalNotes?: string | null;
+  statusHistory?:
+    | {
+        from?: string | null;
+        to?: string | null;
+        changedBy?: (number | null) | User;
+        changedAt?: string | null;
+        reason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -752,12 +1127,40 @@ export interface PayloadLockedDocument {
         value: number | PropertyType;
       } | null)
     | ({
+        relationTo: 'property-subtypes';
+        value: number | PropertySubtype;
+      } | null)
+    | ({
         relationTo: 'locations';
         value: number | Location;
       } | null)
     | ({
         relationTo: 'amenities';
         value: number | Amenity;
+      } | null)
+    | ({
+        relationTo: 'amenity-categories';
+        value: number | AmenityCategory;
+      } | null)
+    | ({
+        relationTo: 'features';
+        value: number | Feature;
+      } | null)
+    | ({
+        relationTo: 'feature-categories';
+        value: number | FeatureCategory;
+      } | null)
+    | ({
+        relationTo: 'utilities';
+        value: number | Utility;
+      } | null)
+    | ({
+        relationTo: 'document-types';
+        value: number | DocumentType;
+      } | null)
+    | ({
+        relationTo: 'property-custom-fields';
+        value: number | PropertyCustomField;
       } | null)
     | ({
         relationTo: 'agents';
@@ -995,6 +1398,20 @@ export interface PropertyTypesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "property-subtypes_select".
+ */
+export interface PropertySubtypesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  parentType?: T;
+  icon?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "locations_select".
  */
 export interface LocationsSelect<T extends boolean = true> {
@@ -1021,6 +1438,103 @@ export interface AmenitiesSelect<T extends boolean = true> {
   category?: T;
   icon?: T;
   isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "amenity-categories_select".
+ */
+export interface AmenityCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "features_select".
+ */
+export interface FeaturesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  category?: T;
+  icon?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feature-categories_select".
+ */
+export interface FeatureCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "utilities_select".
+ */
+export interface UtilitiesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  icon?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "document-types_select".
+ */
+export interface DocumentTypesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  accessLevel?: T;
+  required?: T;
+  isActive?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "property-custom-fields_select".
+ */
+export interface PropertyCustomFieldsSelect<T extends boolean = true> {
+  name?: T;
+  key?: T;
+  description?: T;
+  fieldType?: T;
+  status?: T;
+  required?: T;
+  defaultValue?: T;
+  placeholder?: T;
+  helpText?: T;
+  unit?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  validationRules?: T;
+  propertyTypes?: T;
+  visibility?: T;
   sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1093,42 +1607,223 @@ export interface ProjectsSelect<T extends boolean = true> {
  */
 export interface PropertiesSelect<T extends boolean = true> {
   reference?: T;
+  externalReference?: T;
   title?: T;
+  shortTitle?: T;
+  internalTitle?: T;
   slug?: T;
   shortDescription?: T;
   description?: T;
   purpose?: T;
   category?: T;
   propertyType?: T;
+  propertySubtype?: T;
+  listingCategory?: T;
+  listingSource?: T;
+  ownershipType?: T;
+  propertyCondition?: T;
   status?: T;
+  publicationStatus?: T;
+  availabilityStatus?: T;
+  verificationStatus?: T;
   visibility?: T;
   rejectionReason?: T;
   price?: T;
   currency?: T;
+  priceType?: T;
   pricePeriod?: T;
   originalPrice?: T;
-  bedrooms?: T;
-  bathrooms?: T;
-  area?: T;
-  plotArea?: T;
-  furnishing?: T;
-  condition?: T;
-  completionStatus?: T;
+  minimumPrice?: T;
+  depositAmount?: T;
+  serviceCharge?: T;
+  maintenanceFee?: T;
+  hoaFee?: T;
+  commissionAmount?: T;
+  commissionType?: T;
   location?: T;
-  project?: T;
-  developer?: T;
-  assignedAgent?: T;
+  address?:
+    | T
+    | {
+        country?: T;
+        governorate?: T;
+        wilayat?: T;
+        city?: T;
+        area?: T;
+        neighborhood?: T;
+        street?: T;
+        buildingName?: T;
+        buildingNumber?: T;
+        floorNumber?: T;
+        unitNumber?: T;
+        postalCode?: T;
+        landmark?: T;
+        addressLine?: T;
+      };
   latitude?: T;
   longitude?: T;
+  mapZoom?: T;
   locationPrecision?: T;
+  locationAccuracy?: T;
+  area?: T;
+  builtUpArea?: T;
+  carpetArea?: T;
+  saleableArea?: T;
+  plotArea?: T;
+  balconyArea?: T;
+  terraceArea?: T;
+  areaUnit?: T;
+  bedrooms?: T;
+  masterBedrooms?: T;
+  bathrooms?: T;
+  guestBathrooms?: T;
+  livingRooms?: T;
+  diningRooms?: T;
+  kitchens?: T;
+  maidRooms?: T;
+  maidBathrooms?: T;
+  studyRooms?: T;
+  storageRooms?: T;
+  laundryRooms?: T;
+  parkingSpaces?: T;
+  officeRooms?: T;
+  retailArea?: T;
+  warehouseArea?: T;
+  showroomArea?: T;
+  loadingBays?: T;
+  ceilingHeight?: T;
+  powerCapacity?: T;
+  plotNumber?: T;
+  landUse?: T;
+  zoning?: T;
+  frontage?: T;
+  depth?: T;
+  roadWidth?: T;
+  numberOfRoads?: T;
+  cornerPlot?: T;
+  buildableArea?: T;
+  far?: T;
+  allowedFloors?: T;
+  numberOfFloors?: T;
+  numberOfUnits?: T;
+  numberOfParkingSpaces?: T;
+  buildingCondition?: T;
+  elevatorCount?: T;
+  yearBuilt?: T;
+  yearRenovated?: T;
+  constructionStatus?: T;
+  constructionQuality?: T;
+  architect?: T;
+  furnishing?: T;
+  furnishingDescription?: T;
+  floorNumberLevel?: T;
+  totalFloors?: T;
+  floorPlanAvailable?: T;
+  tower?: T;
+  buildingBlock?: T;
+  orientation?: T;
+  viewType?: T;
   amenities?: T;
   features?: T;
-  media?: T;
+  utilities?:
+    | T
+    | {
+        utility?: T;
+        availability?: T;
+        details?: T;
+        id?: T;
+      };
+  titleDeedReference?: T;
+  municipalityReference?: T;
+  propertyRegistrationNumber?: T;
+  ownerReference?: T;
+  legalStatus?: T;
+  availableFrom?: T;
+  availableTo?: T;
+  occupancyStatus?: T;
+  tenantStatus?: T;
+  propertyMedia?:
+    | T
+    | {
+        media?: T;
+        mediaType?: T;
+        isPrimary?: T;
+        sortOrder?: T;
+        caption?: T;
+        altText?: T;
+        id?: T;
+      };
+  videos?:
+    | T
+    | {
+        videoUrl?: T;
+        provider?: T;
+        thumbnail?: T;
+        duration?: T;
+        caption?: T;
+        id?: T;
+      };
+  virtualTours?:
+    | T
+    | {
+        tourUrl?: T;
+        provider?: T;
+        thumbnail?: T;
+        id?: T;
+      };
+  floorPlans?:
+    | T
+    | {
+        title?: T;
+        file?: T;
+        floor?: T;
+        area?: T;
+        bedrooms?: T;
+        bathrooms?: T;
+        sortOrder?: T;
+        id?: T;
+      };
+  mediaLegacy?: T;
+  propertyDocuments?:
+    | T
+    | {
+        documentType?: T;
+        accessLevel?: T;
+        file?: T;
+        required?: T;
+        id?: T;
+      };
+  project?: T;
+  developer?: T;
+  agentAssignments?:
+    | T
+    | {
+        agent?: T;
+        assignmentType?: T;
+        assignedBy?: T;
+        assignedAt?: T;
+        isPrimary?: T;
+        id?: T;
+      };
+  assignedAgent?: T;
+  ownerId?: T;
+  ownerType?: T;
   featured?: T;
   featuredUntil?: T;
   publishedAt?: T;
   expiresAt?: T;
+  verifiedAt?: T;
+  customFieldValues?: T;
   internalNotes?: T;
+  statusHistory?:
+    | T
+    | {
+        from?: T;
+        to?: T;
+        changedBy?: T;
+        changedAt?: T;
+        reason?: T;
+        id?: T;
+      };
   meta?:
     | T
     | {
@@ -1401,6 +2096,18 @@ export interface SiteSetting {
    */
   maintenanceMode?: boolean | null;
   maintenanceMessage?: string | null;
+  /**
+   * Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.
+   */
+  currency: {
+    defaultCurrencyCode: string;
+    defaultCurrencyName?: string | null;
+    defaultCurrencySymbol?: string | null;
+    currencyPosition?: ('before' | 'after') | null;
+    currencyDecimalPlaces?: number | null;
+    currencyThousandSeparator?: string | null;
+    currencyDecimalSeparator?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1439,6 +2146,17 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   maintenanceMode?: T;
   maintenanceMessage?: T;
+  currency?:
+    | T
+    | {
+        defaultCurrencyCode?: T;
+        defaultCurrencyName?: T;
+        defaultCurrencySymbol?: T;
+        currencyPosition?: T;
+        currencyDecimalPlaces?: T;
+        currencyThousandSeparator?: T;
+        currencyDecimalSeparator?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

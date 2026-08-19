@@ -13,8 +13,15 @@ import nodemailer from 'nodemailer'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { PropertyTypes } from './collections/PropertyTypes'
+import { PropertySubtypes } from './collections/PropertySubtypes'
 import { Locations } from './collections/Locations'
 import { Amenities } from './collections/Amenities'
+import { AmenityCategories } from './collections/AmenityCategories'
+import { Features } from './collections/Features'
+import { FeatureCategories } from './collections/FeatureCategories'
+import { Utilities } from './collections/Utilities'
+import { DocumentTypes } from './collections/DocumentTypes'
+import { PropertyCustomFields } from './collections/PropertyCustomFields'
 import { Agents } from './collections/Agents'
 import { Developers } from './collections/Developers'
 import { Projects } from './collections/Projects'
@@ -126,8 +133,15 @@ export default buildConfig({
     Users,
     Media,
     PropertyTypes,
+    PropertySubtypes,
     Locations,
     Amenities,
+    AmenityCategories,
+    Features,
+    FeatureCategories,
+    Utilities,
+    DocumentTypes,
+    PropertyCustomFields,
     Agents,
     Developers,
     Projects,

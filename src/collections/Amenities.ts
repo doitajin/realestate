@@ -28,7 +28,9 @@ export const Amenities: CollectionConfig = {
     },
     {
       name: 'category',
-      type: 'text',
+      type: 'relationship',
+      relationTo: 'amenity-categories',
+      index: true,
     },
     {
       name: 'icon',
