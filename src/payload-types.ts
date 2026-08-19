@@ -592,12 +592,10 @@ export interface Project {
  */
 export interface Property {
   id: number;
-  reference?: string | null;
-  externalReference?: string | null;
   title: string;
   shortTitle?: string | null;
-  internalTitle?: string | null;
   slug: string;
+  externalReference?: string | null;
   shortDescription?: string | null;
   description?: {
     root: {
@@ -620,8 +618,6 @@ export interface Property {
   propertySubtype?: (number | null) | PropertySubtype;
   listingCategory?: ('standard' | 'featured' | 'premium' | 'new_launch') | null;
   listingSource?: ('website' | 'agent' | 'import' | 'portal') | null;
-  ownershipType?: ('individual' | 'company' | 'developer') | null;
-  propertyCondition?: ('new' | 'excellent' | 'good' | 'needs_renovation' | 'under_renovation') | null;
   status:
     | 'draft'
     | 'pending_review'
@@ -635,16 +631,9 @@ export interface Property {
     | 'expired'
     | 'rejected'
     | 'archived';
-  publicationStatus?: ('draft' | 'pending_review' | 'approved' | 'published' | 'paused' | 'archived') | null;
-  availabilityStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
-  verificationStatus?: ('unverified' | 'verified' | 'rejected') | null;
   visibility: 'public' | 'private';
-  rejectionReason?: string | null;
+  internalTitle?: string | null;
   price: number;
-  /**
-   * Global currency is configured in Site Settings.
-   */
-  currency: 'OMR';
   priceType?: ('fixed' | 'negotiable' | 'on_request') | null;
   pricePeriod?: ('total' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'half_yearly' | 'yearly') | null;
   originalPrice?: number | null;
@@ -655,6 +644,10 @@ export interface Property {
   hoaFee?: number | null;
   commissionAmount?: number | null;
   commissionType?: ('fixed' | 'percent') | null;
+  /**
+   * Global currency is configured in Site Settings.
+   */
+  currency: 'OMR';
   location: number | Location;
   address?: {
     country?: string | null;
@@ -676,7 +669,6 @@ export interface Property {
   longitude?: number | null;
   mapZoom?: number | null;
   locationPrecision?: ('exact' | 'approximate' | 'hidden') | null;
-  locationAccuracy?: number | null;
   area?: number | null;
   builtUpArea?: number | null;
   carpetArea?: number | null;
@@ -730,9 +722,9 @@ export interface Property {
   furnishingDescription?: string | null;
   floorNumberLevel?: number | null;
   totalFloors?: number | null;
-  floorPlanAvailable?: boolean | null;
   tower?: string | null;
   buildingBlock?: string | null;
+  floorPlanAvailable?: boolean | null;
   orientation?:
     ('north' | 'south' | 'east' | 'west' | 'north_east' | 'north_west' | 'south_east' | 'south_west') | null;
   viewType?: ('sea' | 'mountain' | 'garden' | 'pool' | 'city' | 'street' | 'community' | 'park')[] | null;
@@ -746,14 +738,12 @@ export interface Property {
         id?: string | null;
       }[]
     | null;
-  titleDeedReference?: string | null;
-  municipalityReference?: string | null;
-  propertyRegistrationNumber?: string | null;
-  ownerReference?: string | null;
-  legalStatus?: ('clear' | 'disputed' | 'pending') | null;
+  availabilityStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
+  publicationStatus?: ('draft' | 'pending_review' | 'approved' | 'published' | 'paused' | 'archived') | null;
+  verificationStatus?: ('unverified' | 'verified' | 'rejected') | null;
+  occupancyStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
   availableFrom?: string | null;
   availableTo?: string | null;
-  occupancyStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
   tenantStatus?: ('none' | 'active' | 'notice_period') | null;
   propertyMedia?:
     | {
@@ -827,6 +817,24 @@ export interface Property {
   assignedAgent?: (number | null) | User;
   ownerId?: string | null;
   ownerType?: ('individual' | 'company' | 'developer') | null;
+  titleDeedReference?: string | null;
+  municipalityReference?: string | null;
+  propertyRegistrationNumber?: string | null;
+  ownerReference?: string | null;
+  legalStatus?: ('clear' | 'disputed' | 'pending') | null;
+  reference?: string | null;
+  propertyCondition?: ('new' | 'excellent' | 'good' | 'needs_renovation' | 'under_renovation') | null;
+  ownershipType?: ('individual' | 'company' | 'developer') | null;
+  statusHistory?:
+    | {
+        from?: string | null;
+        to?: string | null;
+        changedBy?: (number | null) | User;
+        changedAt?: string | null;
+        reason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   featured?: boolean | null;
   featuredUntil?: string | null;
   publishedAt?: string | null;
@@ -845,16 +853,7 @@ export interface Property {
     | boolean
     | null;
   internalNotes?: string | null;
-  statusHistory?:
-    | {
-        from?: string | null;
-        to?: string | null;
-        changedBy?: (number | null) | User;
-        changedAt?: string | null;
-        reason?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  rejectionReason?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1687,12 +1686,10 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "properties_select".
  */
 export interface PropertiesSelect<T extends boolean = true> {
-  reference?: T;
-  externalReference?: T;
   title?: T;
   shortTitle?: T;
-  internalTitle?: T;
   slug?: T;
+  externalReference?: T;
   shortDescription?: T;
   description?: T;
   purpose?: T;
@@ -1701,16 +1698,10 @@ export interface PropertiesSelect<T extends boolean = true> {
   propertySubtype?: T;
   listingCategory?: T;
   listingSource?: T;
-  ownershipType?: T;
-  propertyCondition?: T;
   status?: T;
-  publicationStatus?: T;
-  availabilityStatus?: T;
-  verificationStatus?: T;
   visibility?: T;
-  rejectionReason?: T;
+  internalTitle?: T;
   price?: T;
-  currency?: T;
   priceType?: T;
   pricePeriod?: T;
   originalPrice?: T;
@@ -1721,6 +1712,7 @@ export interface PropertiesSelect<T extends boolean = true> {
   hoaFee?: T;
   commissionAmount?: T;
   commissionType?: T;
+  currency?: T;
   location?: T;
   address?:
     | T
@@ -1744,7 +1736,6 @@ export interface PropertiesSelect<T extends boolean = true> {
   longitude?: T;
   mapZoom?: T;
   locationPrecision?: T;
-  locationAccuracy?: T;
   area?: T;
   builtUpArea?: T;
   carpetArea?: T;
@@ -1798,9 +1789,9 @@ export interface PropertiesSelect<T extends boolean = true> {
   furnishingDescription?: T;
   floorNumberLevel?: T;
   totalFloors?: T;
-  floorPlanAvailable?: T;
   tower?: T;
   buildingBlock?: T;
+  floorPlanAvailable?: T;
   orientation?: T;
   viewType?: T;
   amenities?: T;
@@ -1813,14 +1804,12 @@ export interface PropertiesSelect<T extends boolean = true> {
         details?: T;
         id?: T;
       };
-  titleDeedReference?: T;
-  municipalityReference?: T;
-  propertyRegistrationNumber?: T;
-  ownerReference?: T;
-  legalStatus?: T;
+  availabilityStatus?: T;
+  publicationStatus?: T;
+  verificationStatus?: T;
+  occupancyStatus?: T;
   availableFrom?: T;
   availableTo?: T;
-  occupancyStatus?: T;
   tenantStatus?: T;
   propertyMedia?:
     | T
@@ -1888,13 +1877,14 @@ export interface PropertiesSelect<T extends boolean = true> {
   assignedAgent?: T;
   ownerId?: T;
   ownerType?: T;
-  featured?: T;
-  featuredUntil?: T;
-  publishedAt?: T;
-  expiresAt?: T;
-  verifiedAt?: T;
-  customFieldValues?: T;
-  internalNotes?: T;
+  titleDeedReference?: T;
+  municipalityReference?: T;
+  propertyRegistrationNumber?: T;
+  ownerReference?: T;
+  legalStatus?: T;
+  reference?: T;
+  propertyCondition?: T;
+  ownershipType?: T;
   statusHistory?:
     | T
     | {
@@ -1905,6 +1895,14 @@ export interface PropertiesSelect<T extends boolean = true> {
         reason?: T;
         id?: T;
       };
+  featured?: T;
+  featuredUntil?: T;
+  publishedAt?: T;
+  expiresAt?: T;
+  verifiedAt?: T;
+  customFieldValues?: T;
+  internalNotes?: T;
+  rejectionReason?: T;
   meta?:
     | T
     | {

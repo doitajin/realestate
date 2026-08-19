@@ -6,6 +6,9 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { payloadAiPlugin } from '@mvriu5/payload-ai'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
 import nodemailer from 'nodemailer'
@@ -78,6 +81,86 @@ const emailAdapter = smtpConfigured
     }
   : undefined
 
+// ─────────────────────────────────────────────────────────────
+// Storage: S3 (env-gated, local disk fallback)
+// ─────────────────────────────────────────────────────────────
+const s3Enabled = Boolean(
+  process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY,
+)
+
+const storagePlugin = s3Enabled
+  ? s3Storage({
+      collections: { media: { prefix: 'media' } },
+      bucket: process.env.S3_BUCKET as string,
+      config: {
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY as string,
+          secretAccessKey: process.env.S3_SECRET_KEY as string,
+        },
+        region: process.env.S3_REGION || 'us-east-1',
+        endpoint: process.env.S3_ENDPOINT || undefined,
+        forcePathStyle: Boolean(process.env.S3_ENDPOINT),
+      },
+    })
+  : undefined
+
+// ─────────────────────────────────────────────────────────────
+// MCP: read-only CMS resources for AI/MCP clients (env-gated)
+// ─────────────────────────────────────────────────────────────
+const mcpEnabled = process.env.MCP_ENABLED === 'true'
+
+const mcpCollections = (process.env.MCP_COLLECTIONS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean) as Array<'properties' | 'projects' | 'developers' | 'enquiries' | 'media' | 'users'>
+
+const mcpPluginInstance = mcpEnabled
+  ? mcpPlugin({
+      collections: mcpCollections.reduce<Record<string, { enabled: { find: boolean } }>>(
+        (acc, slug) => {
+          acc[slug] = { enabled: { find: true } }
+          return acc
+        },
+        {},
+      ),
+      globals: {
+        'site-settings': { enabled: { find: true, update: false } },
+        'seo-settings': { enabled: { find: true, update: false } },
+      },
+    })
+  : undefined
+
+// ─────────────────────────────────────────────────────────────
+// Payload AI: admin assistant (Google Gemini, centrally keyed)
+// ─────────────────────────────────────────────────────────────
+const aiEnabled = Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY)
+
+const aiPlugin = aiEnabled
+  ? payloadAiPlugin({
+      allowUserApiKeys: process.env.ALLOW_USER_AI_KEYS === 'true',
+      providers: [
+        {
+          id: 'google',
+          label: 'Google Gemini',
+          provider: 'google',
+          apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY as string,
+          defaultModel: process.env.GOOGLE_GENERATIVE_AI_MODEL || 'gemini-2.5-flash',
+          models: [{ label: 'Gemini 2.5 Flash', value: 'gemini-2.5-flash' }],
+        },
+      ],
+      collections: {
+        properties: { read: true, create: true, update: true, delete: false },
+        projects: { read: true, create: true, update: true, delete: false },
+        developers: { read: true, create: true, update: true, delete: false },
+        enquiries: { read: true, update: true, delete: false },
+        media: { read: true, update: true },
+      },
+      generateFields: true,
+      aiInput: true,
+      translate: true,
+    })
+  : undefined
+
 const plugins = [
   seoPlugin({
     collections: ['properties', 'projects', 'developers'],
@@ -101,13 +184,13 @@ const plugins = [
       ar: rbacAr,
     },
   }),
+  ...(storagePlugin ? [storagePlugin] : []),
+  ...(mcpPluginInstance ? [mcpPluginInstance] : []),
+  ...(aiPlugin ? [aiPlugin] : []),
 ]
 
-// Only enable S3 storage when configured, otherwise use local disk storage.
-if (process.env.S3_BUCKET && process.env.S3_ACCESS_KEY) {
-  // S3 storage is configured via @payloadcms/storage-s3 in production.
-  // Local disk storage is used by default for development.
-}
+// S3 / MCP / AI plugins above are env-gated; when their env vars are unset the
+// project keeps its current local-only behavior (local disk media, no MCP, no AI).
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',

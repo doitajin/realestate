@@ -11,6 +11,8 @@ import { getEffectivePermissions } from '@/lib/effectivePermissions'
 
 export const dynamic = 'force-dynamic'
 
+const USERS_PER_PAGE = 25
+
 type Status = 'pending' | 'active' | 'suspended' | 'disabled'
 
 async function toggleUserStatus(id: number, next: 'active' | 'suspended') {
@@ -69,7 +71,11 @@ const SECURITY_ACTIONS = [
   'settings_changed',
 ]
 
-export default async function SuperAdminDashboard() {
+export default async function SuperAdminDashboard({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>
+}) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   if (!user) redirect('/login')
@@ -82,9 +88,19 @@ export default async function SuperAdminDashboard() {
     redirect('/dashboard/mfa')
   }
 
-  const userList = await payload
-    .find({ collection: 'users', limit: 50, sort: '-createdAt', depth: 0, overrideAccess: true })
-    .then((r) => r.docs)
+  const sp = await searchParams
+  const page = Math.max(1, Number(sp.page) || 1)
+  const userRes = await payload.find({
+    collection: 'users',
+    limit: USERS_PER_PAGE,
+    page,
+    sort: '-createdAt',
+    depth: 0,
+    overrideAccess: true,
+  })
+  const userList = userRes.docs
+  const totalUsers = userRes.totalDocs
+  const totalPages = userRes.totalPages
 
   const audit = await payload
     .find({
@@ -108,10 +124,10 @@ export default async function SuperAdminDashboard() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Super Admin — Control Center"
-        description={`Signed in as ${user.role.replace('_', ' ')} · last login ${user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}`}
+        description={`Signed in as ${user.role.replace('_', ' ')}`}
       />
       <StatGrid>
-        <StatCard label="Total users" value={userList.length} />
+        <StatCard label="Total users" value={totalUsers} />
         <StatCard label="Active admins" value={activeAdmins} />
         <StatCard label="Audit entries" value={audit.length} />
         <StatCard label="Your grants" value={perms.permissions.length} />
@@ -138,6 +154,7 @@ export default async function SuperAdminDashboard() {
                 <th>Email</th>
                 <th>Role</th>
                 <th>Status</th>
+                <th>Last login</th>
                 <th>Effective Permissions</th>
                 <th>Action</th>
               </tr>
@@ -154,6 +171,33 @@ export default async function SuperAdminDashboard() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between mt-4 text-sm">
+            <span className="opacity-60">
+              Page {page} of {totalPages} · {totalUsers} users
+            </span>
+            <div className="flex gap-2">
+              <Link
+                href={`/dashboard/admin?page=${page - 1}`}
+                className="btn btn-sm btn-outline"
+                aria-disabled={page <= 1}
+                style={page <= 1 ? { pointerEvents: 'none', opacity: 0.5 } : undefined}
+              >
+                ← Prev
+              </Link>
+              <Link
+                href={`/dashboard/admin?page=${page + 1}`}
+                className="btn btn-sm btn-outline"
+                aria-disabled={page >= totalPages}
+                style={page >= totalPages ? { pointerEvents: 'none', opacity: 0.5 } : undefined}
+              >
+                Next →
+              </Link>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Roles & Permissions */}
@@ -235,6 +279,9 @@ async function UserRow({
       </td>
       <td>
         <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>
+      </td>
+      <td className="whitespace-nowrap text-sm">
+        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—'}
       </td>
       <td>
         <details>

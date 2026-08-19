@@ -1,0 +1,116 @@
+/* ─────────────────────────────────────────────────────────────
+   Payload Admin theme — update-safe overrides ONLY.
+
+   FILE STATUS: project-owned hook (imported by the Payload-generated
+   `src/app/(payload)/layout.tsx`). The import line persists across
+   `payload` upgrades; this file content is ours. NEVER edit layout.tsx.
+
+   COMPILES: `@payloadcms/next` pins `sass`, and the layout already imports
+   `.scss`, so no extra build config is needed.
+
+   WHY TOKENS FIRST, CLASSES SECOND:
+   - Payload v3 theming is driven by CSS custom properties that resolve to
+     daisyUI tokens (verified: `--theme-success-500: var(--color-success-500)`).
+     These are the stable, public theming API and survive version bumps.
+   - Internal hashed classes (`.css-abc123`) are NOT stable — never targeted.
+   - Stable *semantic* classes (` .btn`, `.card`, `.popup`, `.tooltip`,
+     `.field-type`, `.table`) are safe to override, but re-test after every
+     Payload upgrade because Payload may change a selector's specificity.
+
+   DESIGN RULES APPLIED (from .agents/skills):
+   - No pure-black shadows; tint shadows to the background hue. (high-end-visual-design §2, redesign "generic box-shadow")
+   - One accent only, saturation < 80%, no AI-purple. (design-taste-frontend §4.2) — teal matches the live app (color lock).
+   - Shape consistency lock: one radius scale (8/12px). (design-taste-frontend §4.4)
+   - Inter banned → Noto Sans (already self-hosted by the app). (design-taste-frontend-v1 §7)
+   - Visible keyboard focus ring + tactile :active press feedback. (redesign-existing-projects "Interactivity and States")
+   ───────────────────────────────────────────────────────────── */
+
+/* Soft, hue-tinted shadows — teal/charcoal, never pure black (skills §2/§4.4).
+   Tuned to echo the app's --shadow-soft / --shadow-lift (globals.css). */
+$shadow-soft: 0 1px 2px rgba(12, 97, 90, 0.04), 0 10px 28px -14px rgba(15, 23, 32, 0.18);
+$shadow-lift: 0 2px 4px rgba(12, 97, 90, 0.05), 0 20px 40px -18px rgba(15, 23, 32, 0.22);
+$ease-haptic: cubic-bezier(0.32, 0.72, 0, 1);
+
+:root {
+  /* ── Surfaces & neutrals (cool grey, not pure white-on-black) ── */
+  --theme-bg: #f6f7f7;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f6f7f7;
+  --theme-elevation-100: #f4f6f6;
+  --theme-elevation-150: #e7ecec; /* default border color */
+  --theme-elevation-200: #e3e9e8;
+
+  /* ── Text contrast ramp ── */
+  --theme-text: #1b2227;
+  --theme-elevation-400: #5b6770;
+  --theme-elevation-700: #2b343a;
+  --theme-elevation-800: #1b2227;
+  --theme-elevation-900: #0c615a; /* deep teal */
+
+  /* ── Primary actions (buttons, links, focus) — single teal accent ── */
+  --color-success-500: #0c615a; /* drive Payload's success ramp */
+  --theme-success-50: #e7f1ef;
+  --theme-success-100: #cfe3e0;
+  --theme-success-400: #14918a;
+  --theme-success-500: #0c615a;
+  --theme-success-600: #0a4f49;
+  --theme-success-700: #083f3a;
+
+  /* ── Danger / warning (keep semantic, slightly tuned, <80% sat) ── */
+  --color-error-500: #b42318;
+  --theme-error-50: #fbeceb;
+  --theme-error-100: #f6d9d6;
+  --theme-error-400: #c0392b;
+  --theme-error-500: #b42318;
+  --theme-error-600: #972417;
+
+  /* ── Inputs ── */
+  --theme-input-bg: #ffffff;
+
+  /* ── Shape consistency lock: one radius scale (8/12px) ── */
+  --style-radius-s: 8px;
+  --style-radius-m: 12px;
+  --style-radius-l: 16px;
+
+  /* ── Self-hosted body font (Inter banned by skills; Noto Sans is app default) ── */
+  --font-body: 'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ── Component shadows (class overrides — stable semantic classes).
+   Re-test after Payload upgrades. Tinted, never pure black. ── */
+.card,
+.popup,
+.tooltip {
+  box-shadow: $shadow-soft;
+}
+
+.btn {
+  box-shadow: none;
+  transition:
+    background-color 0.2s $ease-haptic,
+    border-color 0.2s $ease-haptic,
+    box-shadow 0.2s $ease-haptic,
+    transform 0.12s $ease-haptic;
+}
+
+/* Tactile press feedback (skills: active state = physical push) */
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Visible keyboard focus ring (a11y) — teal, consistent with app */
+.btn:focus-visible,
+.field-type :focus-visible,
+.table :focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--theme-success-500);
+  outline-offset: 2px;
+  border-radius: var(--style-radius-s);
+}
+
+/* Soften the nav/header elevation to match the tinted system */
+.app-header,
+.nav {
+  box-shadow: 0 1px 0 var(--theme-elevation-150);
+}

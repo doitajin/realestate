@@ -14,7 +14,15 @@ const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }
 function SectionHeader({ title, link }: { title: string; link?: { href: string; label: string } }) {
   return (
     <div className="section-head">
-      <h2>{title}</h2>
+      <div data-impeccable-variants="b4f7cba4" data-impeccable-variant-count="1" style={{ display: "contents" }}>
+        {/* impeccable-variants-start b4f7cba4 */}
+        {/* Original */}
+        <div data-impeccable-variant="original">
+          <h2>{title}</h2>
+        </div>
+        {/* Variants: insert below this line */}
+        {/* impeccable-variants-end b4f7cba4 */}
+      </div>
       {link && <Link href={link.href}>{link.label}</Link>}
     </div>
   )
