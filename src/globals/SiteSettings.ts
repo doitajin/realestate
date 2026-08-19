@@ -57,5 +57,21 @@ export const SiteSettings: GlobalConfig = {
         { name: 'url', type: 'text' },
       ],
     },
+    {
+      name: 'maintenanceMode',
+      type: 'checkbox',
+      defaultValue: false,
+      label: 'Maintenance Mode',
+      admin: {
+        description: 'When enabled, the public site shows a maintenance page and non-admin access is blocked.',
+      },
+    },
+    {
+      name: 'maintenanceMessage',
+      type: 'textarea',
+      admin: {
+        condition: (data) => data?.maintenanceMode === true,
+      },
+    },
   ],
 }

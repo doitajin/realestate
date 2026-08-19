@@ -35,6 +35,13 @@ export async function proxy(req: NextRequest) {
     const role = (user as any)?.role
 
     if (role && ADMIN_ROLES.has(role)) {
+      // MFA enforcement (spec §44, §68): if enabled, require a verified session.
+      const mfaCookie = req.cookies.get('mfa_verified')?.value
+      if ((user as any).mfaEnabled && mfaCookie !== String((user as any).id)) {
+        const url = req.nextUrl.clone()
+        url.pathname = '/dashboard/mfa'
+        return NextResponse.redirect(url)
+      }
       return NextResponse.next()
     }
 

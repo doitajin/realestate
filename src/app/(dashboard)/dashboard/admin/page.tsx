@@ -4,19 +4,19 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { UserStatusToggle } from '@/components/UserStatusToggle'
+import { getEffectivePermissions } from '@/lib/effectivePermissions'
 
 export const dynamic = 'force-dynamic'
 
 type Status = 'pending' | 'active' | 'suspended' | 'disabled'
 
-async function toggleUserStatus(id: number, next: Status) {
+async function toggleUserStatus(id: number, next: 'active' | 'suspended') {
   'use server'
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
     throw new Error('Not authorized.')
   }
-  // Prevent locking out the last super admin.
   if (next !== 'active') {
     const sa = await payload.find({
       collection: 'users',
@@ -25,8 +25,10 @@ async function toggleUserStatus(id: number, next: Status) {
       depth: 0,
       overrideAccess: true,
     })
-    const target = await payload.findByID({ collection: 'users', id, depth: 0, overrideAccess: true }).catch(() => null)
-    if (target?.role === 'super_admin' && (sa.totalDocs <= 1)) {
+    const target = await payload
+      .findByID({ collection: 'users', id, depth: 0, overrideAccess: true })
+      .catch(() => null)
+    if (target?.role === 'super_admin' && sa.totalDocs <= 1) {
       throw new Error('Cannot suspend the only active super admin.')
     }
   }
@@ -47,29 +49,71 @@ const roleBadge: Record<string, string> = {
   customer: 'badge-ghost',
 }
 
+const SECURITY_ACTIONS = [
+  'user_suspended',
+  'user_reactivated',
+  'role_changed',
+  'role_created',
+  'role_updated',
+  'role_deleted',
+  'permission_changed',
+  'settings_changed',
+]
+
 export default async function SuperAdminDashboard() {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) redirect('/login')
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect('/dashboard')
 
+  // MFA enforcement (spec §44, §68): if MFA is enabled, require a verified
+  // session cookie before granting access to the control center.
+  const mfaCookie = (await headers()).get('cookie')?.match(/mfa_verified=([^;]+)/)?.[1]
+  if (user.mfaEnabled && mfaCookie !== String(user.id)) {
+    redirect('/dashboard/mfa')
+  }
+
   const userList = await payload
     .find({ collection: 'users', limit: 50, sort: '-createdAt', depth: 0, overrideAccess: true })
     .then((r) => r.docs)
 
+  const audit = await payload
+    .find({
+      collection: 'audit-logs' as any,
+      limit: 30,
+      sort: '-createdAt',
+      depth: 1,
+      overrideAccess: true,
+    })
+    .then((r) => r.docs)
+    .catch(() => [] as any[])
+
+  const securityEvents = audit.filter((a) => SECURITY_ACTIONS.includes(a.action))
+  const activeAdmins = userList.filter(
+    (u: any) => (u.role === 'admin' || u.role === 'super_admin') && u.status === 'active',
+  ).length
+
+  const perms = await getEffectivePermissions(payload, user)
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Super Admin — User Management</h1>
+        <h1 className="text-2xl font-bold">Super Admin — Control Center</h1>
         <span className="badge badge-secondary">{user.role.replace('_', ' ')}</span>
       </div>
 
+      {/* User Management */}
       <section className="card bg-base-100 shadow p-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-semibold">Users</h2>
-          <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-            Open in CMS
-          </a>
+          <div className="flex gap-2">
+            <Link href="/dashboard/mfa" className="btn btn-sm btn-outline">
+              MFA Settings
+            </Link>
+            <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
+              Open in CMS
+            </a>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="table table-zebra">
@@ -79,34 +123,25 @@ export default async function SuperAdminDashboard() {
                 <th>Email</th>
                 <th>Role</th>
                 <th>Status</th>
+                <th>Effective Permissions</th>
                 <th>Action</th>
               </tr>
             </thead>
             <tbody>
               {userList.map((u: any) => (
-                <tr key={u.id}>
-                  <td>{u.name || '—'}</td>
-                  <td>{u.email}</td>
-                  <td>
-                    <span className={`badge ${roleBadge[u.role] ?? 'badge-ghost'}`}>{u.role}</span>
-                  </td>
-                  <td>
-                    <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>
-                  </td>
-                  <td>
-                    <UserStatusToggle
-                      userId={Number(u.id)}
-                      currentStatus={u.status}
-                      onToggle={toggleUserStatus}
-                    />
-                  </td>
-                </tr>
+                <UserRow
+                  key={u.id}
+                  u={u}
+                  onToggle={toggleUserStatus}
+                  perms={getEffectivePermissions(payload, u)}
+                />
               ))}
             </tbody>
           </table>
         </div>
       </section>
 
+      {/* Roles & Permissions */}
       <section className="card bg-base-100 shadow p-4">
         <h2 className="text-lg font-semibold mb-2">Roles &amp; Permissions</h2>
         <p className="muted text-sm mb-3">
@@ -119,11 +154,144 @@ export default async function SuperAdminDashboard() {
           <Link href="/admin/collections/permissions" target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
             Permissions
           </Link>
-          <Link href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-            Users
+          <Link href="/dashboard/admin/reports" className="btn btn-sm btn-accent">
+            Reports
+          </Link>
+          <Link href="/admin/globals/site-settings" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
+            Site Settings
+          </Link>
+          <Link href="/admin/collections/feature-flags" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
+            Feature Flags
+          </Link>
+          <Link href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
+            Audit Logs (CMS)
           </Link>
         </div>
       </section>
+
+      {/* Security Center */}
+      <section className="card bg-base-100 shadow p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold">Security Center</h2>
+          <span className="badge badge-info">{activeAdmins} active admins</span>
+        </div>
+        <p className="text-sm mb-2">
+          <span className="font-medium">Your account:</span> {user.role.replace('_', ' ')} ·
+          last login {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
+        </p>
+        <p className="text-sm mb-3">
+          Your effective permissions: <span className="badge badge-ghost">{perms.permissions.length}</span> grants
+          across roles [{perms.roleSlugs.join(', ') || '—'}]
+        </p>
+        <h3 className="font-medium text-sm mb-2">Recent security events</h3>
+        <SecurityFeed events={securityEvents} />
+      </section>
+
+      {/* Audit Log */}
+      <section className="card bg-base-100 shadow p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold">Audit Log</h2>
+          <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
+            View all
+          </a>
+        </div>
+        <AuditTable rows={audit} />
+      </section>
     </div>
+  )
+}
+
+async function UserRow({
+  u,
+  onToggle,
+  perms,
+}: {
+  u: any
+  onToggle: (id: number, next: 'active' | 'suspended') => Promise<void>
+  perms: Promise<{ roleSlugs: string[]; permissions: string[] }>
+}) {
+  const p = await perms
+  return (
+    <tr>
+      <td>{u.name || '—'}</td>
+      <td>{u.email}</td>
+      <td>
+        <span className={`badge ${roleBadge[u.role] ?? 'badge-ghost'}`}>{u.role}</span>
+      </td>
+      <td>
+        <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>
+      </td>
+      <td>
+        <details>
+          <summary className="cursor-pointer text-sm text-primary">
+            {p.permissions.length} permissions
+          </summary>
+          <div className="mt-2 flex flex-col gap-1">
+            <span className="text-xs opacity-60">Roles: {p.roleSlugs.join(', ') || '—'}</span>
+            <div className="flex flex-wrap gap-1 max-w-md">
+              {p.permissions.map((perm) => (
+                <span key={perm} className="badge badge-sm badge-ghost font-mono text-[10px]">
+                  {perm}
+                </span>
+              ))}
+            </div>
+          </div>
+        </details>
+      </td>
+      <td>
+        <UserStatusToggle userId={Number(u.id)} currentStatus={u.status} onToggle={onToggle} />
+      </td>
+    </tr>
+  )
+}
+
+function AuditTable({ rows }: { rows: any[] }) {
+  if (!rows.length) return <p className="text-sm opacity-60">No audit entries yet.</p>
+  return (
+    <div className="overflow-x-auto">
+      <table className="table table-sm">
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>Resource</th>
+            <th>By</th>
+            <th>When</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((a) => (
+            <tr key={a.id}>
+              <td>
+                <span className="badge badge-sm badge-outline">{a.action}</span>
+              </td>
+              <td>
+                {a.resource}
+                {a.resourceId ? ` #${a.resourceId}` : ''}
+              </td>
+              <td>{a.actor?.name || a.actor?.email || 'system'}</td>
+              <td>{new Date(a.createdAt).toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function SecurityFeed({ events }: { events: any[] }) {
+  if (!events.length) return <p className="text-sm opacity-60">No recent security events.</p>
+  return (
+    <ul className="menu bg-base-200 rounded-box text-sm">
+      {events.slice(0, 10).map((e) => (
+        <li key={e.id}>
+          <span>
+            <span className="badge badge-sm badge-warning">{e.action}</span>
+            {e.resource}
+            {e.resourceId ? ` #${e.resourceId}` : ''} — by {e.actor?.name || 'system'} ·{' '}
+            {new Date(e.createdAt).toLocaleString()}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }

@@ -4,6 +4,7 @@ const roleLinks = (role: string) => {
   if (role === 'admin' || role === 'super_admin') {
     return [
       { href: '/dashboard/admin', label: 'Super Admin' },
+      { href: '/dashboard/admin/reports', label: 'Reports' },
       { href: '/dashboard/admin#approvals', label: 'Approvals' },
       { href: '/dashboard/admin#leads', label: 'Leads' },
       { href: '/dashboard/admin#viewings', label: 'Viewings' },

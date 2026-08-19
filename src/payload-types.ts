@@ -82,6 +82,8 @@ export interface Config {
     'saved-searches': SavedSearch;
     notifications: Notification;
     'agent-applications': AgentApplication;
+    'audit-logs': AuditLog;
+    'feature-flags': FeatureFlag;
     'permission-actions': PermissionAction;
     'permission-features': PermissionFeature;
     permissions: Permission;
@@ -109,6 +111,8 @@ export interface Config {
     'saved-searches': SavedSearchesSelect<false> | SavedSearchesSelect<true>;
     notifications: NotificationsSelect<false> | NotificationsSelect<true>;
     'agent-applications': AgentApplicationsSelect<false> | AgentApplicationsSelect<true>;
+    'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
+    'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
     'permission-actions': PermissionActionsSelect<false> | PermissionActionsSelect<true>;
     'permission-features': PermissionFeaturesSelect<false> | PermissionFeaturesSelect<true>;
     permissions: PermissionsSelect<false> | PermissionsSelect<true>;
@@ -175,6 +179,15 @@ export interface User {
   status: 'pending' | 'active' | 'suspended' | 'disabled';
   phone?: string | null;
   preferredLanguage?: ('en' | 'ar') | null;
+  /**
+   * Limits what records this user can see when their role would otherwise grant broader access.
+   */
+  dataScope?: ('all' | 'assigned_only') | null;
+  mfaEnabled?: boolean | null;
+  /**
+   * Base32 TOTP secret. Keep confidential.
+   */
+  mfaSecret?: string | null;
   timezone?: string | null;
   avatar?: (number | null) | Media;
   lastLoginAt?: string | null;
@@ -579,6 +592,70 @@ export interface AgentApplication {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs".
+ */
+export interface AuditLog {
+  id: number;
+  actor?: (number | null) | User;
+  action:
+    | 'user_created'
+    | 'user_suspended'
+    | 'user_reactivated'
+    | 'user_deleted'
+    | 'role_changed'
+    | 'role_created'
+    | 'role_updated'
+    | 'role_deleted'
+    | 'permission_changed'
+    | 'property_published'
+    | 'property_archived'
+    | 'price_changed'
+    | 'lead_assigned'
+    | 'lead_status_changed'
+    | 'viewing_cancelled'
+    | 'settings_changed';
+  resource?: string | null;
+  resourceId?: string | null;
+  oldValue?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  newValue?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  ip?: string | null;
+  userAgent?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feature-flags".
+ */
+export interface FeatureFlag {
+  id: number;
+  key: string;
+  label?: string | null;
+  description?: string | null;
+  enabled?: boolean | null;
+  environment?: ('all' | 'development' | 'production') | null;
+  rollout?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "permission-actions".
  */
 export interface PermissionAction {
@@ -716,6 +793,14 @@ export interface PayloadLockedDocument {
         value: number | AgentApplication;
       } | null)
     | ({
+        relationTo: 'audit-logs';
+        value: number | AuditLog;
+      } | null)
+    | ({
+        relationTo: 'feature-flags';
+        value: number | FeatureFlag;
+      } | null)
+    | ({
         relationTo: 'permission-actions';
         value: number | PermissionAction;
       } | null)
@@ -792,6 +877,9 @@ export interface UsersSelect<T extends boolean = true> {
   status?: T;
   phone?: T;
   preferredLanguage?: T;
+  dataScope?: T;
+  mfaEnabled?: T;
+  mfaSecret?: T;
   timezone?: T;
   avatar?: T;
   lastLoginAt?: T;
@@ -1140,6 +1228,36 @@ export interface AgentApplicationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-logs_select".
+ */
+export interface AuditLogsSelect<T extends boolean = true> {
+  actor?: T;
+  action?: T;
+  resource?: T;
+  resourceId?: T;
+  oldValue?: T;
+  newValue?: T;
+  ip?: T;
+  userAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "feature-flags_select".
+ */
+export interface FeatureFlagsSelect<T extends boolean = true> {
+  key?: T;
+  label?: T;
+  description?: T;
+  enabled?: T;
+  environment?: T;
+  rollout?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "permission-actions_select".
  */
 export interface PermissionActionsSelect<T extends boolean = true> {
@@ -1264,6 +1382,11 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * When enabled, the public site shows a maintenance page and non-admin access is blocked.
+   */
+  maintenanceMode?: boolean | null;
+  maintenanceMessage?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1300,6 +1423,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
+  maintenanceMode?: T;
+  maintenanceMessage?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

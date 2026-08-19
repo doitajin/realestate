@@ -6,8 +6,10 @@ import {
   fieldInternalOnly,
   fieldAdminOnly,
   fieldWriteAdmin,
+  getScopeFilter,
 } from '@/access'
 import { generatePropertySlug, setPropertyReferenceAndDates } from '@/hooks/property.hooks'
+import { writeAudit } from '@/lib/audit'
 
 export const Properties: CollectionConfig = {
   slug: 'properties',
@@ -18,7 +20,11 @@ export const Properties: CollectionConfig = {
   },
   access: {
     read: ({ req: { user } }) => {
-      if (user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')) return true
+      if (user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')) {
+        // Agents with a restricted scope only see properties assigned to them.
+        const scope = getScopeFilter(user as any, 'assignedAgent')
+        return scope ?? true
+      }
       // Public / customers see only published, publicly-visible properties
       return { status: { equals: 'published' }, visibility: { equals: 'public' } }
     },
@@ -303,6 +309,47 @@ export const Properties: CollectionConfig = {
   hooks: {
     beforeValidate: [generatePropertySlug],
     beforeChange: [setPropertyReferenceAndDates],
+    afterChange: [
+      async ({ doc, previousDoc, req, operation }) => {
+        if (operation === 'update') {
+          if (previousDoc?.status !== doc.status) {
+            if (doc.status === 'published') {
+              await writeAudit(req.payload, {
+                actor: req.user,
+                action: 'property_published',
+                resource: 'properties',
+                resourceId: doc.id,
+                oldValue: { status: previousDoc?.status },
+                newValue: { status: doc.status },
+                req,
+              })
+            } else if (doc.status === 'archived') {
+              await writeAudit(req.payload, {
+                actor: req.user,
+                action: 'property_archived',
+                resource: 'properties',
+                resourceId: doc.id,
+                oldValue: { status: previousDoc?.status },
+                newValue: { status: doc.status },
+                req,
+              })
+            }
+          }
+          if (previousDoc?.price !== doc.price) {
+            await writeAudit(req.payload, {
+              actor: req.user,
+              action: 'price_changed',
+              resource: 'properties',
+              resourceId: doc.id,
+              oldValue: { price: previousDoc?.price },
+              newValue: { price: doc.price },
+              req,
+            })
+          }
+        }
+        return doc
+      },
+    ],
   },
   timestamps: true,
 }

@@ -93,6 +93,12 @@ export const ar = {
         },
       },
     },
+    auditLogs: {
+      labels: { plural: 'سجلات التدقيق', singular: 'سجل تدقيق' },
+    },
+    featureFlags: {
+      labels: { plural: 'أعلام الميزات', singular: 'علم ميزة' },
+    },
   },
 }
 

@@ -71,13 +71,6 @@ export const en = {
           mainLabel: 'Primary action',
           subLabel: 'Secondary action',
         },
-        sortOrder: { label: 'Sort order', placeholder: 'Enter sort order' },
-        status: {
-          label: 'Status',
-          placeholder: 'Select status',
-          activeLabel: 'Active',
-          inactiveLabel: 'Inactive',
-        },
       },
     },
     permissionFeatures: {
@@ -92,6 +85,12 @@ export const en = {
           inactiveLabel: 'Inactive',
         },
       },
+    },
+    auditLogs: {
+      labels: { plural: 'Audit Logs', singular: 'Audit Log' },
+    },
+    featureFlags: {
+      labels: { plural: 'Feature Flags', singular: 'Feature Flag' },
     },
   },
 }

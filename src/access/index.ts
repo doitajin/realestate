@@ -87,3 +87,22 @@ export const fieldWriteAdminOrAgent: FieldAccess = ({ req: { user } }) =>
 /** Field-level: only admins can write the field. */
 export const fieldWriteAdmin: FieldAccess = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
+
+/**
+ * Role scope filter (spec §82–84). Returns a Payload `where` fragment that
+ * restricts a collection's rows based on the user's dataScope:
+ *  - 'assigned_only' (agent) -> only records where `assignedAgent` = user.id
+ *  - otherwise -> unrestricted (handled by caller's role checks)
+ * `relationField` is the relationship field on the target collection that
+ * points back to the agent (e.g. 'assignedAgent' on properties).
+ */
+export function getScopeFilter(
+  user: { id?: any; role?: string; dataScope?: string } | null | undefined,
+  relationField: string,
+): Record<string, any> | null {
+  if (!user) return null
+  if (user.dataScope === 'assigned_only' && user.role === 'agent') {
+    return { [relationField]: { equals: user.id } }
+  }
+  return null
+}

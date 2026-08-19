@@ -25,6 +25,7 @@ import { SavedSearches } from './collections/SavedSearches'
 import { Notifications } from './collections/Notifications'
 import { AgentApplications } from './collections/AgentApplications'
 import { AuditLogs } from './collections/AuditLogs'
+import { FeatureFlags } from './collections/FeatureFlags'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 
@@ -99,6 +100,8 @@ export default buildConfig({
     SavedSearches,
     Notifications,
     AgentApplications,
+    AuditLogs,
+    FeatureFlags,
   ],
   globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),

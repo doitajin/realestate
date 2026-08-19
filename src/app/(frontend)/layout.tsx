@@ -2,6 +2,7 @@ import React from 'react'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
+import MaintenanceGate from '@/components/MaintenanceGate'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
@@ -24,9 +25,11 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
     <html lang="en" dir="ltr">
       <body>
         <ExtensionHydrationFix />
-        <Header user={user ?? null} />
-        <main className="container">{children}</main>
-        <Footer />
+        <MaintenanceGate>
+          <Header user={user ?? null} />
+          <main className="container">{children}</main>
+          <Footer />
+        </MaintenanceGate>
       </body>
     </html>
   )
