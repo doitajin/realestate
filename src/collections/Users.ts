@@ -100,6 +100,35 @@ export const Users: CollectionConfig = {
       defaultValue: 'en',
     },
     {
+      name: 'buyRentPreference',
+      type: 'select',
+      label: 'Looking to',
+      options: [
+        { label: 'Buy', value: 'buy' },
+        { label: 'Rent', value: 'rent' },
+        { label: 'Either', value: 'either' },
+      ],
+      defaultValue: 'buy',
+    },
+    {
+      name: 'budgetMin',
+      type: 'number',
+      label: 'Budget (min, OMR)',
+      min: 0,
+    },
+    {
+      name: 'budgetMax',
+      type: 'number',
+      label: 'Budget (max, OMR)',
+      min: 0,
+    },
+    {
+      name: 'preferredLocations',
+      type: 'text',
+      label: 'Preferred locations',
+      hasMany: true,
+    },
+    {
       name: 'dataScope',
       type: 'select',
       options: [

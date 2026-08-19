@@ -179,6 +179,10 @@ export interface User {
   status: 'pending' | 'active' | 'suspended' | 'disabled';
   phone?: string | null;
   preferredLanguage?: ('en' | 'ar') | null;
+  buyRentPreference?: ('buy' | 'rent' | 'either') | null;
+  budgetMin?: number | null;
+  budgetMax?: number | null;
+  preferredLocations?: string[] | null;
   /**
    * Limits what records this user can see when their role would otherwise grant broader access.
    */
@@ -880,6 +884,10 @@ export interface UsersSelect<T extends boolean = true> {
   status?: T;
   phone?: T;
   preferredLanguage?: T;
+  buyRentPreference?: T;
+  budgetMin?: T;
+  budgetMax?: T;
+  preferredLocations?: T;
   dataScope?: T;
   mfaEnabled?: T;
   mfaSecret?: T;

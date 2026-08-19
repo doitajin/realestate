@@ -20,6 +20,10 @@ export const PATCH = async (request: Request) => {
   if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim()
   if (typeof body.phone === 'string') data.phone = body.phone.trim()
   if (typeof body.preferredLanguage === 'string') data.preferredLanguage = body.preferredLanguage
+  if (typeof body.buyRentPreference === 'string') data.buyRentPreference = body.buyRentPreference
+  if (typeof body.budgetMin === 'number' || body.budgetMin === null) data.budgetMin = body.budgetMin
+  if (typeof body.budgetMax === 'number' || body.budgetMax === null) data.budgetMax = body.budgetMax
+  if (Array.isArray(body.preferredLocations)) data.preferredLocations = body.preferredLocations
   if (typeof body.password === 'string' && body.password.length > 0) {
     if (body.password.length < 8) {
       return NextResponse.json({ error: 'Password must be at least 8 characters.' }, { status: 400 })
@@ -38,6 +42,10 @@ export const PATCH = async (request: Request) => {
       email: updated.email,
       phone: updated.phone ?? '',
       preferredLanguage: updated.preferredLanguage ?? 'en',
+      buyRentPreference: updated.buyRentPreference ?? 'buy',
+      budgetMin: updated.budgetMin ?? null,
+      budgetMax: updated.budgetMax ?? null,
+      preferredLocations: updated.preferredLocations ?? [],
     })
   } catch (err: any) {
     return NextResponse.json(
