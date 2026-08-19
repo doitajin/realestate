@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
 import React, { useState } from 'react'
+import { viewingSchema } from '@/lib/schemas'
+import { parseForm, fieldError, type FieldError } from '@/lib/validation'
 
 export const ViewingRequestForm = ({
   propertyId,
@@ -13,7 +15,8 @@ export const ViewingRequestForm = ({
   const [time, setTime] = useState('')
   const [notes, setNotes] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<FieldError[] | null>(null)
+  const [serverError, setServerError] = useState('')
 
   if (!authenticated) {
     return (
@@ -28,7 +31,14 @@ export const ViewingRequestForm = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('submitting')
-    setError('')
+    setServerError('')
+    const parsed = parseForm(viewingSchema, { date, time, customerNotes: notes })
+    if (parsed.errors) {
+      setErrors(parsed.errors)
+      setStatus('idle')
+      return
+    }
+    setErrors(null)
     try {
       const res = await fetch('/api/viewings', {
         method: 'POST',
@@ -40,11 +50,11 @@ export const ViewingRequestForm = ({
         setStatus('success')
       } else {
         setStatus('error')
-        setError(data.error ?? 'Could not schedule viewing.')
+        setServerError(data.error ?? 'Could not schedule viewing.')
       }
     } catch {
       setStatus('error')
-      setError('Could not schedule viewing.')
+      setServerError('Could not schedule viewing.')
     }
   }
 
@@ -53,27 +63,38 @@ export const ViewingRequestForm = ({
   }
 
   return (
-    <form className="viewing-form" onSubmit={handleSubmit}>
-      <label>
-        Date
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} min={today} required />
+    <form className="viewing-form flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Date</span>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} min={today} className="input input-bordered" aria-invalid={!!fieldError(errors, 'date')} />
+        {fieldError(errors, 'date') && (
+          <span className="text-error text-xs mt-1">{fieldError(errors, 'date')}</span>
+        )}
       </label>
-      <label>
-        Time
-        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required />
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Time</span>
+        <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="input input-bordered" aria-invalid={!!fieldError(errors, 'time')} />
+        {fieldError(errors, 'time') && (
+          <span className="text-error text-xs mt-1">{fieldError(errors, 'time')}</span>
+        )}
       </label>
-      <label>
-        Notes (optional)
+      <label className="form-control">
+        <span className="label-text mb-1 font-semibold">Notes (optional)</span>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Anything we should know?"
+          className="textarea textarea-bordered"
+          aria-invalid={!!fieldError(errors, 'customerNotes')}
         />
+        {fieldError(errors, 'customerNotes') && (
+          <span className="text-error text-xs mt-1">{fieldError(errors, 'customerNotes')}</span>
+        )}
       </label>
-      <button type="submit" className="btn-primary" disabled={status === 'submitting'}>
+      <button type="submit" className="btn-primary btn btn-primary" disabled={status === 'submitting'}>
         {status === 'submitting' ? 'Requesting...' : 'Request Viewing'}
       </button>
-      {status === 'error' && <p className="error">{error}</p>}
+      {status === 'error' && <p className="error text-error text-sm">{serverError}</p>}
     </form>
   )
 }

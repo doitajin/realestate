@@ -2,6 +2,8 @@
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { resetPasswordSchema } from '@/lib/schemas'
+import { parseForm, fieldError, type FieldError } from '@/lib/validation'
 
 function ResetPasswordForm() {
   const router = useRouter()
@@ -9,39 +11,36 @@ function ResetPasswordForm() {
   const token = params.get('token') ?? ''
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<FieldError[] | null>(null)
+  const [serverError, setServerError] = useState('')
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setServerError('')
+    const parsed = parseForm(resetPasswordSchema, { token, password, confirm })
+    if (parsed.errors) {
+      setErrors(parsed.errors)
+      return
+    }
+    setErrors(null)
     setLoading(true)
-    setError('')
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters.')
-      setLoading(false)
-      return
-    }
-    if (password !== confirm) {
-      setError('Passwords do not match.')
-      setLoading(false)
-      return
-    }
     try {
       const res = await fetch('/api/users/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password }),
+        body: JSON.stringify({ token, password: parsed.data.password }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data?.message || 'Could not reset password.')
+        setServerError(data?.message || 'Could not reset password.')
         return
       }
       setDone(true)
       setTimeout(() => router.push('/login'), 1500)
     } catch {
-      setError('Something went wrong. Please try again.')
+      setServerError('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -67,7 +66,7 @@ function ResetPasswordForm() {
           <span>Password updated. Redirecting to log in…</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">New password</span>
             <input
@@ -78,7 +77,11 @@ function ResetPasswordForm() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={!!fieldError(errors, 'password')}
             />
+            {fieldError(errors, 'password') && (
+              <span className="text-error text-xs mt-1">{fieldError(errors, 'password')}</span>
+            )}
           </label>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Confirm password</span>
@@ -90,9 +93,13 @@ function ResetPasswordForm() {
               minLength={8}
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
+              aria-invalid={!!fieldError(errors, 'confirm')}
             />
+            {fieldError(errors, 'confirm') && (
+              <span className="text-error text-xs mt-1">{fieldError(errors, 'confirm')}</span>
+            )}
           </label>
-          {error && <p className="text-error text-sm">{error}</p>}
+          {serverError && <p className="text-error text-sm">{serverError}</p>}
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Updating…' : 'Update password'}
           </button>

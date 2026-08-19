@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { profileSchema } from '@/lib/schemas'
+import { parseForm, fieldError, type FieldError } from '@/lib/validation'
 
 type Initial = {
   name: string
@@ -27,7 +29,8 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
     (initial.preferredLocations ?? []).join(', '),
   )
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<FieldError[] | null>(null)
+  const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
@@ -36,22 +39,34 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setLoading(true)
-    setError('')
+    setServerError('')
     setSuccess(false)
 
-    const body: Record<string, unknown> = {
+    const parsed = parseForm(profileSchema, {
       name,
       phone,
       preferredLanguage,
       buyRentPreference,
-      budgetMin: budgetMin ? Number(budgetMin) : null,
-      budgetMax: budgetMax ? Number(budgetMax) : null,
+      budgetMin: budgetMin === '' ? null : budgetMin,
+      budgetMax: budgetMax === '' ? null : budgetMax,
       preferredLocations: preferredLocations
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
+      password,
+    })
+    if (parsed.errors) {
+      setErrors(parsed.errors)
+      setLoading(false)
+      return
     }
-    if (password) body.password = password
+    setErrors(null)
+
+    const body = {
+      ...parsed.data,
+      budgetMin: parsed.data.budgetMin ?? null,
+      budgetMax: parsed.data.budgetMax ?? null,
+    }
 
     try {
       const res = await fetch('/api/profile', {
@@ -61,14 +76,14 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data?.error || 'Could not update profile.')
+        setServerError(data?.error || 'Could not update profile.')
         return
       }
       setSuccess(true)
       setPassword('')
       router.refresh()
     } catch {
-      setError('Something went wrong.')
+      setServerError('Something went wrong.')
     } finally {
       setLoading(false)
     }
@@ -93,16 +108,19 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md" noValidate>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Name</span>
         <input
           className="input input-bordered"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          required
           maxLength={120}
+          aria-invalid={!!fieldError(errors, 'name')}
         />
+        {fieldError(errors, 'name') && (
+          <span className="text-error text-xs mt-1">{fieldError(errors, 'name')}</span>
+        )}
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Email</span>
@@ -135,7 +153,11 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           className="input input-bordered"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
+          aria-invalid={!!fieldError(errors, 'phone')}
         />
+        {fieldError(errors, 'phone') && (
+          <span className="text-error text-xs mt-1">{fieldError(errors, 'phone')}</span>
+        )}
       </label>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Preferred language</span>
@@ -172,7 +194,11 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               min={0}
               value={budgetMin}
               onChange={(e) => setBudgetMin(e.target.value)}
+              aria-invalid={!!fieldError(errors, 'budgetMin')}
             />
+            {fieldError(errors, 'budgetMin') && (
+              <span className="text-error text-xs mt-1">{fieldError(errors, 'budgetMin')}</span>
+            )}
           </label>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Budget max (OMR)</span>
@@ -182,7 +208,11 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               min={0}
               value={budgetMax}
               onChange={(e) => setBudgetMax(e.target.value)}
+              aria-invalid={!!fieldError(errors, 'budgetMax')}
             />
+            {fieldError(errors, 'budgetMax') && (
+              <span className="text-error text-xs mt-1">{fieldError(errors, 'budgetMax')}</span>
+            )}
           </label>
         </div>
         <label className="form-control mt-2">
@@ -205,12 +235,16 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Leave blank to keep current"
           minLength={8}
+          aria-invalid={!!fieldError(errors, 'password')}
         />
+        {fieldError(errors, 'password') && (
+          <span className="text-error text-xs mt-1">{fieldError(errors, 'password')}</span>
+        )}
       </label>
       <button type="submit" className="btn btn-primary" disabled={loading}>
         {loading ? 'Saving…' : 'Save changes'}
       </button>
-      {error && <p className="text-error text-sm">{error}</p>}
+      {serverError && <p className="text-error text-sm">{serverError}</p>}
       {success && <p className="text-success text-sm">Profile updated.</p>}
     </form>
   )

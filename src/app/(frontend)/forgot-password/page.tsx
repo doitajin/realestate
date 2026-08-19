@@ -1,31 +1,40 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import { forgotPasswordSchema } from '@/lib/schemas'
+import { parseForm, fieldError, type FieldError } from '@/lib/validation'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<FieldError[] | null>(null)
+  const [serverError, setServerError] = useState('')
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setServerError('')
+    const parsed = parseForm(forgotPasswordSchema, { email })
+    if (parsed.errors) {
+      setErrors(parsed.errors)
+      return
+    }
+    setErrors(null)
     setLoading(true)
-    setError('')
     try {
       const res = await fetch('/api/users/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: parsed.data.email }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data?.message || 'Could not send reset email.')
+        setServerError(data?.message || 'Could not send reset email.')
         return
       }
       setDone(true)
     } catch {
-      setError('Something went wrong. Please try again.')
+      setServerError('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -39,7 +48,7 @@ export default function ForgotPasswordPage() {
           <span>If an account exists for {email}, a reset link has been sent.</span>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
           <p className="muted">Enter your account email and we&apos;ll send a reset link.</p>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">Email</span>
@@ -47,12 +56,15 @@ export default function ForgotPasswordPage() {
               name="email"
               type="email"
               className="input input-bordered"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={!!fieldError(errors, 'email')}
             />
+            {fieldError(errors, 'email') && (
+              <span className="text-error text-xs mt-1">{fieldError(errors, 'email')}</span>
+            )}
           </label>
-          {error && <p className="text-error text-sm">{error}</p>}
+          {serverError && <p className="text-error text-sm">{serverError}</p>}
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Sending…' : 'Send reset link'}
           </button>

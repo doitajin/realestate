@@ -2,36 +2,41 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { registerSchema } from '@/lib/schemas'
+import { parseForm, fieldError, type FieldError } from '@/lib/validation'
 
 export default function RegisterPage() {
   const router = useRouter()
-  const [error, setError] = useState('')
+  const [errors, setErrors] = useState<FieldError[] | null>(null)
+  const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setLoading(true)
-    setError('')
+    setServerError('')
     const formData = new FormData(e.currentTarget)
-    const name = formData.get('name') as string
-    const email = formData.get('email') as string
-    const password = formData.get('password') as string
-    const phone = formData.get('phone') as string
-
+    const parsed = parseForm(registerSchema, {
+      name: formData.get('name'),
+      email: formData.get('email'),
+      phone: formData.get('phone') ?? '',
+      password: formData.get('password'),
+    })
+    if (parsed.errors) {
+      setErrors(parsed.errors)
+      return
+    }
+    setErrors(null)
+    setLoading(true)
+    const { name, email, phone, password } = parsed.data
     try {
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-          phone,
-        }),
+        body: JSON.stringify({ name, email, password, phone: phone ?? '' }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data?.message || 'Could not create account.')
+        setServerError(data?.message || 'Could not create account.')
         return
       }
       // Auto-login after registration
@@ -48,7 +53,7 @@ export default function RegisterPage() {
         router.push('/login')
       }
     } catch {
-      setError('Something went wrong. Please try again.')
+      setServerError('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -57,24 +62,36 @@ export default function RegisterPage() {
   return (
     <div className="card bg-base-100 shadow max-w-md mx-auto p-6">
       <h1>Create account</h1>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Full name</span>
-          <input name="name" className="input input-bordered" required />
+          <input name="name" className="input input-bordered" aria-invalid={!!fieldError(errors, 'name')} />
+          {fieldError(errors, 'name') && (
+            <span className="text-error text-xs mt-1" id="err-name">{fieldError(errors, 'name')}</span>
+          )}
         </label>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Email</span>
-          <input name="email" type="email" className="input input-bordered" required />
+          <input name="email" type="email" className="input input-bordered" aria-invalid={!!fieldError(errors, 'email')} />
+          {fieldError(errors, 'email') && (
+            <span className="text-error text-xs mt-1">{fieldError(errors, 'email')}</span>
+          )}
         </label>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Phone</span>
-          <input name="phone" className="input input-bordered" />
+          <input name="phone" className="input input-bordered" aria-invalid={!!fieldError(errors, 'phone')} />
+          {fieldError(errors, 'phone') && (
+            <span className="text-error text-xs mt-1">{fieldError(errors, 'phone')}</span>
+          )}
         </label>
         <label className="form-control">
           <span className="label-text mb-1 font-semibold">Password</span>
-          <input name="password" type="password" className="input input-bordered" required minLength={8} />
+          <input name="password" type="password" className="input input-bordered" minLength={8} aria-invalid={!!fieldError(errors, 'password')} />
+          {fieldError(errors, 'password') && (
+            <span className="text-error text-xs mt-1">{fieldError(errors, 'password')}</span>
+          )}
         </label>
-        {error && <p className="text-error text-sm">{error}</p>}
+        {serverError && <p className="text-error text-sm">{serverError}</p>}
         <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? 'Creating…' : 'Sign up'}
         </button>
