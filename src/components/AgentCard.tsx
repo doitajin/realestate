@@ -9,7 +9,7 @@ export const AgentCard = ({ agent }: { agent: any }) => {
     .toUpperCase()
 
   return (
-    <div className="card agent-card bg-base-100 shadow">
+    <div className="card agent-card">
       <div className="card-body agent-profile">
         {agent.avatar?.url ? (
           <img src={agent.avatar.url} alt={name} className="agent-avatar" />

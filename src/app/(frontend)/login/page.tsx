@@ -2,6 +2,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { loginSchema } from '@/lib/schemas'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { FormField } from '@/components/FormField'
 
 const EyeIcon = ({ open }: { open: boolean }) =>
   open ? (
@@ -28,28 +31,14 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPw, setShowPw] = useState(false)
-  const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({})
   const [values, setValues] = useState({ email: '', password: '' })
-
-  const setField = (k: keyof typeof values, v: string) =>
-    setValues((s) => ({ ...s, [k]: v }))
-
-  const errors = {
-    email: !values.email
-      ? 'Email is required.'
-      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
-        ? 'Enter a valid email address.'
-        : '',
-    password: !values.password ? 'Password is required.' : '',
-  }
-  const firstError = (Object.keys(errors) as (keyof typeof errors)[]).find(
-    (k) => errors[k],
-  )
+  
+  const { err, validateAll, touch, revalidate } = useInlineForm(loginSchema, () => values)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setTouched({ email: true, password: true })
-    if (firstError) {
+    const parsed = validateAll()
+    if (parsed.errors) {
       setError('Please fix the highlighted fields.')
       return
     }
@@ -60,7 +49,7 @@ export default function LoginPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(values),
+        body: JSON.stringify(parsed.data),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
@@ -113,42 +102,31 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className={`field${touched.email && errors.email ? ' invalid' : ''}`}>
-            <label htmlFor="email">Email</label>
+          <FormField label="Email" error={err('email')}>
             <input
-              id="email"
               name="email"
               type="email"
               autoComplete="email"
               value={values.email}
-              onChange={(e) => setField('email', e.target.value)}
-              onBlur={() => setTouched((t) => ({ ...t, email: true }))}
-              aria-invalid={touched.email && !!errors.email}
-              aria-describedby={touched.email && errors.email ? 'email-err' : undefined}
+              onChange={(e) => { setValues(s => ({...s, email: e.target.value})); revalidate('email') }}
+              onBlur={() => { touch('email'); revalidate('email') }}
+              aria-invalid={!!err('email')}
               required
             />
-            {touched.email && errors.email && (
-              <span className="field-error" id="email-err">
-                {errors.email}
-              </span>
-            )}
-          </div>
+          </FormField>
 
-          <div className={`field${touched.password && errors.password ? ' invalid' : ''}`}>
-            <label htmlFor="password">Password</label>
+          <FormField label="Password" error={err('password')}>
             <div className="field-input-wrap">
               <LockIcon className="field-lead" />
               <input
-                id="password"
                 name="password"
                 type={showPw ? 'text' : 'password'}
                 className="has-lead has-trail"
                 autoComplete="current-password"
                 value={values.password}
-                onChange={(e) => setField('password', e.target.value)}
-                onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-                aria-invalid={touched.password && !!errors.password}
-                aria-describedby={touched.password && errors.password ? 'pw-err' : undefined}
+                onChange={(e) => { setValues(s => ({...s, password: e.target.value})); revalidate('password') }}
+                onBlur={() => { touch('password'); revalidate('password') }}
+                aria-invalid={!!err('password')}
                 required
               />
               <button
@@ -161,12 +139,7 @@ export default function LoginPage() {
                 <EyeIcon open={showPw} />
               </button>
             </div>
-            {touched.password && errors.password && (
-              <span className="field-error" id="pw-err">
-                {errors.password}
-              </span>
-            )}
-          </div>
+          </FormField>
 
           <div className="form-actions">
             <button

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { saveSearchSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
+import { FormField } from './FormField'
 
 export const SaveSearchForm = () => {
   const router = useRouter()
@@ -60,8 +61,7 @@ export const SaveSearchForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 max-w-md" noValidate>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Search name</span>
+      <FormField label="Search name" error={err('name')}>
         <input
           className="input input-bordered"
           value={name}
@@ -71,8 +71,7 @@ export const SaveSearchForm = () => {
           onBlur={() => { touch('name'); revalidate('name') }}
           onChange={(e) => { setName(e.target.value); revalidate('name') }}
         />
-        <InlineError message={err('name')} />
-      </label>
+      </FormField>
       <button type="submit" className="btn btn-primary" disabled={loading}>
         {loading ? 'Saving…' : 'Save this search'}
       </button>

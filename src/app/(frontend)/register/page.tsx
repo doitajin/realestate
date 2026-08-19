@@ -2,6 +2,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { registerSchema } from '@/lib/schemas'
+import { useInlineForm } from '@/lib/useInlineForm'
+import { FormField } from '@/components/FormField'
 
 const EyeIcon = ({ open }: { open: boolean }) =>
   open ? (
@@ -21,40 +24,20 @@ export default function RegisterPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPw, setShowPw] = useState(false)
-  const [touched, setTouched] = useState<Record<string, boolean>>({})
+  
   const [values, setValues] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
   })
-
-  const setField = (k: keyof typeof values, v: string) =>
-    setValues((s) => ({ ...s, [k]: v }))
-  const mark = (k: string) => setTouched((t) => ({ ...t, [k]: true }))
-
-  const errors = {
-    name: !values.name.trim() ? 'Full name is required.' : '',
-    email: !values.email
-      ? 'Email is required.'
-      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
-        ? 'Enter a valid email address.'
-        : '',
-    phone:
-      values.phone && !/^[+]?[\d\s()-]{6,}$/.test(values.phone)
-        ? 'Enter a valid phone number.'
-        : '',
-    password:
-      values.password.length < 8 ? 'Use at least 8 characters.' : '',
-  }
-  const firstError = (Object.keys(errors) as (keyof typeof errors)[]).find(
-    (k) => errors[k],
-  )
+  
+  const { err, validateAll, touch, revalidate } = useInlineForm(registerSchema, () => values)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    setTouched({ name: true, email: true, phone: true, password: true })
-    if (firstError) {
+    const parsed = validateAll()
+    if (parsed.errors) {
       setError('Please fix the highlighted fields.')
       return
     }
@@ -64,7 +47,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify(parsed.data),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
@@ -75,7 +58,7 @@ export default function RegisterPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email: values.email, password: values.password }),
+        body: JSON.stringify({ email: parsed.data.email, password: parsed.data.password }),
       })
       if (loginRes.ok) {
         router.push('/dashboard')
@@ -89,9 +72,6 @@ export default function RegisterPage() {
       setLoading(false)
     }
   }
-
-  const field = (name: keyof typeof values) =>
-    touched[name] && errors[name] ? ' invalid' : ''
 
   return (
     <div className="auth-split">
@@ -129,81 +109,54 @@ export default function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className={`field${field('name')}`}>
-            <label htmlFor="name">Full name</label>
+          <FormField label="Full name" error={err('name')}>
             <input
-              id="name"
               name="name"
               autoComplete="name"
               value={values.name}
-              onChange={(e) => setField('name', e.target.value)}
-              onBlur={() => mark('name')}
-              aria-invalid={touched.name && !!errors.name}
-              aria-describedby={touched.name && errors.name ? 'name-err' : undefined}
+              onChange={(e) => { setValues(s => ({...s, name: e.target.value})); revalidate('name') }}
+              onBlur={() => { touch('name'); revalidate('name') }}
+              aria-invalid={!!err('name')}
               required
             />
-            {touched.name && errors.name && (
-              <span className="field-error" id="name-err">
-                {errors.name}
-              </span>
-            )}
-          </div>
+          </FormField>
 
-          <div className={`field${field('email')}`}>
-            <label htmlFor="email">Email</label>
+          <FormField label="Email" error={err('email')}>
             <input
-              id="email"
               name="email"
               type="email"
               autoComplete="email"
               value={values.email}
-              onChange={(e) => setField('email', e.target.value)}
-              onBlur={() => mark('email')}
-              aria-invalid={touched.email && !!errors.email}
-              aria-describedby={touched.email && errors.email ? 'email-err' : undefined}
+              onChange={(e) => { setValues(s => ({...s, email: e.target.value})); revalidate('email') }}
+              onBlur={() => { touch('email'); revalidate('email') }}
+              aria-invalid={!!err('email')}
               required
             />
-            {touched.email && errors.email && (
-              <span className="field-error" id="email-err">
-                {errors.email}
-              </span>
-            )}
-          </div>
+          </FormField>
 
-          <div className={`field${field('phone')}`}>
-            <label htmlFor="phone">Phone <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
+          <FormField label="Phone (optional)" error={err('phone')}>
             <input
-              id="phone"
               name="phone"
               type="tel"
               autoComplete="tel"
               value={values.phone}
-              onChange={(e) => setField('phone', e.target.value)}
-              onBlur={() => mark('phone')}
-              aria-invalid={touched.phone && !!errors.phone}
-              aria-describedby={touched.phone && errors.phone ? 'phone-err' : undefined}
+              onChange={(e) => { setValues(s => ({...s, phone: e.target.value})); revalidate('phone') }}
+              onBlur={() => { touch('phone'); revalidate('phone') }}
+              aria-invalid={!!err('phone')}
             />
-            {touched.phone && errors.phone && (
-              <span className="field-error" id="phone-err">
-                {errors.phone}
-              </span>
-            )}
-          </div>
+          </FormField>
 
-          <div className={`field${field('password')}`}>
-            <label htmlFor="password">Password</label>
+          <FormField label="Password" error={err('password')}>
             <div className="field-input-wrap">
               <input
-                id="password"
                 name="password"
                 type={showPw ? 'text' : 'password'}
                 className="has-trail"
                 autoComplete="new-password"
                 value={values.password}
-                onChange={(e) => setField('password', e.target.value)}
-                onBlur={() => mark('password')}
-                aria-invalid={touched.password && !!errors.password}
-                aria-describedby={touched.password && errors.password ? 'pw-err' : undefined}
+                onChange={(e) => { setValues(s => ({...s, password: e.target.value})); revalidate('password') }}
+                onBlur={() => { touch('password'); revalidate('password') }}
+                aria-invalid={!!err('password')}
                 required
               />
               <button
@@ -216,12 +169,7 @@ export default function RegisterPage() {
                 <EyeIcon open={showPw} />
               </button>
             </div>
-            {touched.password && errors.password && (
-              <span className="field-error" id="pw-err">
-                {errors.password}
-              </span>
-            )}
-          </div>
+          </FormField>
 
           <div className="form-actions">
             <button

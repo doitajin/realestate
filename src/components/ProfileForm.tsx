@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
+import { FormField } from '@/components/FormField'
 
 type Initial = {
   name: string
@@ -110,8 +111,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md" noValidate>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Name</span>
+      <FormField label="Name" error={err('name')}>
         <input
           className="input input-bordered"
           value={name}
@@ -120,15 +120,13 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           onBlur={() => { touch('name'); revalidate('name') }}
           onChange={(e) => { setName(e.target.value); revalidate('name') }}
         />
-        <InlineError message={err('name')} />
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Email</span>
+      </FormField>
+      <FormField label="Email">
         <input className="input input-bordered" value={initial.email} disabled />
         {initial.emailVerified ? (
-          <span className="text-success text-xs mt-1">✓ Verified</span>
+          <span className="text-success text-xs mt-1 block">✓ Verified</span>
         ) : (
-          <span className="text-warning text-xs mt-1 flex items-center gap-2">
+          <span className="text-warning text-xs mt-1 flex items-center gap-2 block">
             Not verified
             <button
               type="button"
@@ -140,11 +138,10 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
             </button>
           </span>
         )}
-        {resendState === 'sent' && <span className="text-success text-xs mt-1">Verification email sent.</span>}
-        {resendState === 'error' && <span className="text-error text-xs mt-1">{resendError}</span>}
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Phone</span>
+        {resendState === 'sent' && <span className="text-success text-xs mt-1 block">Verification email sent.</span>}
+        {resendState === 'error' && <span className="text-error text-xs mt-1 block">{resendError}</span>}
+      </FormField>
+      <FormField label="Phone" error={err('phone')}>
         <input
           className="input input-bordered"
           value={phone}
@@ -152,10 +149,8 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           onBlur={() => { touch('phone'); revalidate('phone') }}
           onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
         />
-        <InlineError message={err('phone')} />
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Preferred language</span>
+      </FormField>
+      <FormField label="Preferred language">
         <select
           className="select select-bordered"
           value={preferredLanguage}
@@ -164,12 +159,11 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           <option value="en">English</option>
           <option value="ar">Arabic</option>
         </select>
-      </label>
+      </FormField>
 
       <fieldset className="fieldset border border-base-300 rounded-box p-3">
         <legend className="fieldset-legend text-sm">Property preferences</legend>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Looking to</span>
+        <FormField label="Looking to">
           <select
             className="select select-bordered"
             value={buyRentPreference}
@@ -179,10 +173,9 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
             <option value="rent">Rent</option>
             <option value="either">Either</option>
           </select>
-        </label>
+        </FormField>
         <div className="grid grid-cols-2 gap-2 mt-2">
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Budget min (OMR)</span>
+          <FormField label="Budget min (OMR)" error={err('budgetMin')}>
             <input
               className="input input-bordered"
               type="number"
@@ -192,10 +185,8 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               onBlur={() => { touch('budgetMin'); revalidate('budgetMin') }}
               onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
             />
-            <InlineError message={err('budgetMin')} />
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Budget max (OMR)</span>
+          </FormField>
+          <FormField label="Budget max (OMR)" error={err('budgetMax')}>
             <input
               className="input input-bordered"
               type="number"
@@ -205,22 +196,19 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               onBlur={() => { touch('budgetMax'); revalidate('budgetMax') }}
               onChange={(e) => { setBudgetMax(e.target.value); revalidate('budgetMax') }}
             />
-            <InlineError message={err('budgetMax')} />
-          </label>
+          </FormField>
         </div>
-        <label className="form-control mt-2">
-          <span className="label-text mb-1 font-semibold">Preferred locations (comma separated)</span>
+        <FormField label="Preferred locations (comma separated)">
           <input
             className="input input-bordered"
             value={preferredLocations}
             placeholder="Muscat, Sohar"
             onChange={(e) => setPreferredLocations(e.target.value)}
           />
-        </label>
+        </FormField>
       </fieldset>
 
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">New password (optional)</span>
+      <FormField label="New password (optional)" error={err('password')}>
         <input
           className="input input-bordered"
           type="password"
@@ -231,8 +219,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           onBlur={() => { touch('password'); revalidate('password') }}
           onChange={(e) => { setPassword(e.target.value); revalidate('password') }}
         />
-        <InlineError message={err('password')} />
-      </label>
+      </FormField>
       <button type="submit" className="btn btn-primary" disabled={loading}>
         {loading ? 'Saving…' : 'Save changes'}
       </button>

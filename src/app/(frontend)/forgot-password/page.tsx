@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { forgotPasswordSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
+import { FormField } from '@/components/FormField'
 import { InlineError } from '@/lib/useInlineForm'
 
 export default function ForgotPasswordPage() {
@@ -54,8 +55,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
           <p className="muted">Enter your account email and we&apos;ll send a reset link.</p>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Email</span>
+          <FormField label="Email" error={err('email')}>
             <input
               name="email"
               type="email"
@@ -64,8 +64,7 @@ export default function ForgotPasswordPage() {
               onBlur={() => { touch('email'); revalidate('email') }}
               onChange={() => revalidate('email')}
             />
-            <InlineError message={err('email')} />
-          </label>
+          </FormField>
           <InlineError message={err('_')} />
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Sending…' : 'Send reset link'}

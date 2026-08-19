@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { viewingSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
+import { FormField } from './FormField'
 
 export const ViewingRequestForm = ({
   propertyId,
@@ -69,8 +70,7 @@ export const ViewingRequestForm = ({
 
   return (
     <form className="viewing-form flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Date</span>
+      <FormField label="Date" error={err('date')}>
         <input
           type="date"
           value={date}
@@ -80,10 +80,8 @@ export const ViewingRequestForm = ({
           onBlur={() => { touch('date'); revalidate('date') }}
           onChange={(e) => { setDate(e.target.value); revalidate('date') }}
         />
-        <InlineError message={err('date')} />
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Time</span>
+      </FormField>
+      <FormField label="Time" error={err('time')}>
         <input
           type="time"
           value={time}
@@ -92,10 +90,8 @@ export const ViewingRequestForm = ({
           onBlur={() => { touch('time'); revalidate('time') }}
           onChange={(e) => { setTime(e.target.value); revalidate('time') }}
         />
-        <InlineError message={err('time')} />
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Notes (optional)</span>
+      </FormField>
+      <FormField label="Notes (optional)" error={err('customerNotes')}>
         <textarea
           value={notes}
           placeholder="Anything we should know?"
@@ -104,8 +100,7 @@ export const ViewingRequestForm = ({
           onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
           onChange={(e) => { setNotes(e.target.value); revalidate('customerNotes') }}
         />
-        <InlineError message={err('customerNotes')} />
-      </label>
+      </FormField>
       <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
         {status === 'submitting' ? 'Requesting...' : 'Request Viewing'}
       </button>

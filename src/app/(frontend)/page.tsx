@@ -98,7 +98,7 @@ export default async function HomePage() {
       <section className="section">
         <div className="editorial-split">
           <Reveal>
-            <span className="hero-eyebrow" style={{ color: 'var(--primary)' }}>
+            <span className="section-eyebrow">
               Why RealEstate.om
             </span>
             <h2>A calmer way to find a home in Oman</h2>
@@ -106,40 +106,24 @@ export default async function HomePage() {
               Every listing is verified, every agent is vetted, and every neighbourhood is mapped.
               Search without noise, tour with confidence, and move in sooner.
             </p>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '1.5rem 0 0', display: 'grid', gap: '0.85rem' }}>
+            <ul className="editorial-list">
               {[
                 ['Verified listings', 'Each property is checked before it goes live.'],
                 ['Local agents', 'Talk directly to agents who know the area.'],
                 ['Saved searches', 'Get alerted the moment a match appears.'],
               ].map(([t, d]) => (
-                <li key={t} style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-                  <span
-                    aria-hidden
-                    style={{
-                      flex: '0 0 auto',
-                      width: 26,
-                      height: 26,
-                      borderRadius: 8,
-                      background: 'rgba(12,97,90,0.12)',
-                      color: 'var(--primary)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 800,
-                    }}
-                  >
-                    ✓
-                  </span>
+                <li key={t} className="editorial-item">
+                  <span aria-hidden className="editorial-icon">✓</span>
                   <span>
-                    <strong style={{ display: 'block' }}>{t}</strong>
-                    <span className="muted" style={{ fontSize: '0.92rem' }}>
+                    <strong className="editorial-title">{t}</strong>
+                    <span className="editorial-desc">
                       {d}
                     </span>
                   </span>
                 </li>
               ))}
             </ul>
-            <Link href="/properties" className="btn btn-primary" style={{ marginTop: '1.75rem' }}>
+            <Link href="/properties" className="btn btn-primary editorial-action">
               Explore properties
             </Link>
           </Reveal>
@@ -175,11 +159,11 @@ export default async function HomePage() {
       <section className="section">
         <Reveal>
           <div className="neighbourhood-band">
-            <h2 style={{ color: '#fff', maxWidth: '18ch' }}>Explore Muscat, neighbourhood by neighbourhood</h2>
-            <p style={{ color: 'rgba(255,255,255,0.9)', maxWidth: '46ch', margin: '0 0 1.5rem' }}>
+            <h2>Explore Muscat, neighbourhood by neighbourhood</h2>
+            <p>
               From the marina at Al Mouj to the hills of Qurum, find the area that fits how you live.
             </p>
-            <Link href="/locations" className="btn btn-primary" style={{ background: '#fff', color: 'var(--primary-700)' }}>
+            <Link href="/locations" className="btn btn-primary">
               Browse locations
             </Link>
           </div>

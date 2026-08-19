@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { makeEnquirySchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
+import { FormField } from './FormField'
 
 export const EnquiryForm = ({
   propertyId,
@@ -74,8 +75,7 @@ export const EnquiryForm = ({
     <form className="enquiry-form flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
       {!authenticated && (
         <>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Name</span>
+          <FormField label="Name" error={err('name')}>
             <input
               value={name}
               className="input input-bordered"
@@ -83,10 +83,8 @@ export const EnquiryForm = ({
               onBlur={() => { touch('name'); revalidate('name') }}
               onChange={(e) => { setName(e.target.value); revalidate('name') }}
             />
-            <InlineError message={err('name')} />
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Email</span>
+          </FormField>
+          <FormField label="Email" error={err('email')}>
             <input
               type="email"
               value={email}
@@ -95,10 +93,8 @@ export const EnquiryForm = ({
               onBlur={() => { touch('email'); revalidate('email') }}
               onChange={(e) => { setEmail(e.target.value); revalidate('email') }}
             />
-            <InlineError message={err('email')} />
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Phone</span>
+          </FormField>
+          <FormField label="Phone" error={err('phone')}>
             <input
               type="tel"
               value={phone}
@@ -107,12 +103,10 @@ export const EnquiryForm = ({
               onBlur={() => { touch('phone'); revalidate('phone') }}
               onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
             />
-            <InlineError message={err('phone')} />
-          </label>
+          </FormField>
         </>
       )}
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Message</span>
+      <FormField label="Message" error={err('message')}>
         <textarea
           value={message}
           placeholder="Enter your enquiry message..."
@@ -121,10 +115,8 @@ export const EnquiryForm = ({
           onBlur={() => { touch('message'); revalidate('message') }}
           onChange={(e) => { setMessage(e.target.value); revalidate('message') }}
         />
-        <InlineError message={err('message')} />
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Preferred contact</span>
+      </FormField>
+      <FormField label="Preferred contact" error={err('preferredContactMethod')}>
         <select
           value={contactMethod}
           className="select select-bordered"
@@ -134,7 +126,7 @@ export const EnquiryForm = ({
           <option value="phone">Phone</option>
           <option value="whatsapp">WhatsApp</option>
         </select>
-      </label>
+      </FormField>
       <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
         {status === 'submitting' ? 'Submitting...' : 'Submit Enquiry'}
       </button>
