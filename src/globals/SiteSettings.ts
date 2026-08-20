@@ -3,7 +3,7 @@ import { validateTheme } from '@/lib/themeValidation'
 import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
 import { encryptSecret, decryptSecret } from '@/lib/ai/crypto'
-import { isAIProvider } from '@/lib/ai/models'
+import { isAIProvider, isKnownModel } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
@@ -476,10 +476,15 @@ export const SiteSettings: GlobalConfig = {
                   name: 'model',
                   type: 'text',
                   label: 'Model (optional)',
+                  validate: (val: unknown) => {
+                    if (val === undefined || val === null || val === '') return true
+                    if (typeof val === 'string' && isKnownModel(val)) return true
+                    return 'Unknown model ID. Use a value from the free model catalog (see docs Central-AI-Configuration-Plan.md §4), e.g. gemini-2.5-flash, gpt-4.1-mini, claude-haiku-4-5, mistral-small-latest, openrouter/auto.'
+                  },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
                     description:
-                      'Leave blank to use the provider default (e.g. gemini-2.5-flash for Google).',
+                      'Leave blank to use the provider default (cost-first free model). Recommended free IDs: gemini-2.5-flash, gpt-4.1-mini, claude-haiku-4-5, mistral-small-latest, openrouter/auto, or any :free OpenRouter model.',
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },

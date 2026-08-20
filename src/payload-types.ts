@@ -2448,7 +2448,7 @@ export interface SiteSetting {
      */
     aiApiKey?: string | null;
     /**
-     * Leave blank to use the provider default (e.g. gemini-2.5-flash for Google).
+     * Leave blank to use the provider default (cost-first free model). Recommended free IDs: gemini-2.5-flash, gpt-4.1-mini, claude-haiku-4-5, mistral-small-latest, openrouter/auto, or any :free OpenRouter model.
      */
     model?: string | null;
   };

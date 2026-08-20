@@ -10,6 +10,7 @@ import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin } from '@mvriu5/payload-ai'
+import { FREE_MODELS, DEFAULT_MODELS } from '@/lib/ai/models'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
 import nodemailer from 'nodemailer'
@@ -182,11 +183,46 @@ const mcpPluginInstance = mcpEnabled
 // `.env` AI_PROVIDER/AI_API_KEY/AI_MODEL values remain a safe fallback/bootstrap.
 const aiPlugin = payloadAiPlugin({
   providers: [
-    { id: 'google', label: 'Google (Gemini)', provider: 'google', apiKey: undefined, models: [{ label: 'Gemini 2.5 Flash', value: 'gemini-2.5-flash' }], defaultModel: process.env.GOOGLE_GENERATIVE_AI_MODEL || 'gemini-2.5-flash' },
-    { id: 'openai', label: 'OpenAI', provider: 'openai', apiKey: undefined, models: [{ label: 'GPT-4.1 Mini', value: 'gpt-4.1-mini' }], defaultModel: 'gpt-4.1-mini' },
-    { id: 'anthropic', label: 'Anthropic (Claude)', provider: 'claude', apiKey: undefined, models: [{ label: 'Claude Sonnet 4.5', value: 'claude-sonnet-4-5' }], defaultModel: 'claude-sonnet-4-5' },
-    { id: 'mistral', label: 'Mistral', provider: 'mistral', apiKey: undefined, models: [{ label: 'Mistral Large', value: 'mistral-large-latest' }], defaultModel: 'mistral-large-latest' },
-    { id: 'openrouter', label: 'OpenRouter', provider: 'openrouter', apiKey: undefined, models: [{ label: 'OpenRouter Auto', value: 'openrouter/auto' }], defaultModel: 'openrouter/auto' },
+    {
+      id: 'google',
+      label: 'Google (Gemini)',
+      provider: 'google',
+      apiKey: undefined,
+      models: FREE_MODELS.google.map((m) => ({ label: m.label, value: m.value })),
+      defaultModel: process.env.GOOGLE_GENERATIVE_AI_MODEL || DEFAULT_MODELS.google,
+    },
+    {
+      id: 'openai',
+      label: 'OpenAI',
+      provider: 'openai',
+      apiKey: undefined,
+      models: FREE_MODELS.openai.map((m) => ({ label: m.label, value: m.value })),
+      defaultModel: DEFAULT_MODELS.openai,
+    },
+    {
+      id: 'anthropic',
+      label: 'Anthropic (Claude)',
+      provider: 'claude',
+      apiKey: undefined,
+      models: FREE_MODELS.anthropic.map((m) => ({ label: m.label, value: m.value })),
+      defaultModel: DEFAULT_MODELS.anthropic,
+    },
+    {
+      id: 'mistral',
+      label: 'Mistral',
+      provider: 'mistral',
+      apiKey: undefined,
+      models: FREE_MODELS.mistral.map((m) => ({ label: m.label, value: m.value })),
+      defaultModel: DEFAULT_MODELS.mistral,
+    },
+    {
+      id: 'openrouter',
+      label: 'OpenRouter',
+      provider: 'openrouter',
+      apiKey: undefined,
+      models: FREE_MODELS.openrouter.map((m) => ({ label: m.label, value: m.value })),
+      defaultModel: DEFAULT_MODELS.openrouter,
+    },
   ],
   collections: {
     properties: { read: true, create: true, update: true, delete: false },
