@@ -195,32 +195,32 @@ export interface User {
   parentPath?: string | null;
   createdBy?: string | null;
   name: string;
-  role: 'super_admin' | 'admin' | 'agent' | 'customer';
-  status: 'pending' | 'active' | 'suspended' | 'disabled';
+  email: string;
   phone?: string | null;
   preferredLanguage?: ('en' | 'ar') | null;
-  buyRentPreference?: ('buy' | 'rent' | 'either') | null;
-  budgetMin?: number | null;
-  budgetMax?: number | null;
-  preferredLocations?: string[] | null;
+  avatar?: (number | null) | Media;
+  role: 'super_admin' | 'admin' | 'agent' | 'customer';
+  status: 'pending' | 'active' | 'suspended' | 'disabled';
   /**
    * Limits what records this user can see when their role would otherwise grant broader access.
    */
   dataScope?: ('all' | 'assigned_only') | null;
+  buyRentPreference?: ('buy' | 'rent' | 'either') | null;
+  timezone?: string | null;
+  budgetMin?: number | null;
+  budgetMax?: number | null;
+  preferredLocations?: string[] | null;
   mfaEnabled?: boolean | null;
   /**
    * Base32 TOTP secret. Keep confidential.
    */
   mfaSecret?: string | null;
-  timezone?: string | null;
   emailVerified?: boolean | null;
   emailVerificationToken?: string | null;
   emailVerificationExpires?: string | null;
-  avatar?: (number | null) | Media;
   lastLoginAt?: string | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
   salt?: string | null;
@@ -360,9 +360,9 @@ export interface Location {
   code?: string | null;
   latitude?: number | null;
   longitude?: number | null;
-  description?: string | null;
   isActive?: boolean | null;
   sortOrder?: number | null;
+  description?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -448,9 +448,9 @@ export interface DocumentType {
   slug: string;
   description?: string | null;
   accessLevel: 'public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin';
+  sortOrder?: number | null;
   required?: boolean | null;
   isActive?: boolean | null;
-  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -487,6 +487,7 @@ export interface PropertyCustomField {
     | 'file';
   status: 'active' | 'inactive';
   required?: boolean | null;
+  sortOrder?: number | null;
   defaultValue?: string | null;
   placeholder?: string | null;
   helpText?: string | null;
@@ -494,6 +495,7 @@ export interface PropertyCustomField {
    * Display unit, e.g. m, sqm, OMR.
    */
   unit?: string | null;
+  visibility?: ('public' | 'agent' | 'internal') | null;
   /**
    * For select / multi_select / radio field types.
    */
@@ -520,8 +522,6 @@ export interface PropertyCustomField {
    * Restrict this custom field to specific property types.
    */
   propertyTypes?: (number | PropertyType)[] | null;
-  visibility?: ('public' | 'agent' | 'internal') | null;
-  sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -534,10 +534,10 @@ export interface Agent {
   name: string;
   user: number | User;
   licenseNumber?: string | null;
-  bio?: string | null;
-  photo?: (number | null) | Media;
   phone?: string | null;
   email?: string | null;
+  photo?: (number | null) | Media;
+  bio?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -867,15 +867,15 @@ export interface Property {
  */
 export interface Enquiry {
   id: number;
-  reference?: string | null;
-  customer?: (number | null) | User;
   guestName?: string | null;
   guestEmail?: string | null;
   guestPhone?: string | null;
+  preferredContactMethod?: ('email' | 'phone' | 'whatsapp') | null;
   property: number | Property;
   project?: (number | null) | Project;
   message: string;
-  preferredContactMethod?: ('email' | 'phone' | 'whatsapp') | null;
+  customer?: (number | null) | User;
+  assignedAgent?: (number | null) | User;
   status:
     | 'new'
     | 'contacted'
@@ -886,7 +886,7 @@ export interface Enquiry {
     | 'converted'
     | 'lost';
   priority?: ('low' | 'normal' | 'high' | 'urgent') | null;
-  assignedAgent?: (number | null) | User;
+  reference?: string | null;
   internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -897,16 +897,16 @@ export interface Enquiry {
  */
 export interface ViewingRequest {
   id: number;
-  reference?: string | null;
   customer: number | User;
   property: number | Property;
   assignedAgent?: (number | null) | User;
   requestedDate: string;
   status: 'requested' | 'pending_confirmation' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed' | 'no_show';
   customerNotes?: string | null;
-  customerFeedback?: string | null;
   interestLevel?: ('very_interested' | 'interested' | 'maybe' | 'not_interested') | null;
   nextAction?: string | null;
+  reference?: string | null;
+  customerFeedback?: string | null;
   internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -967,15 +967,15 @@ export interface AgentApplication {
   fullName: string;
   email: string;
   phone?: string | null;
-  licenseNumber?: string | null;
   agency?: string | null;
-  experienceYears?: number | null;
-  location?: string | null;
-  bio?: string | null;
   photo?: (number | null) | Media;
-  agreeToTerms: boolean;
+  location?: string | null;
+  licenseNumber?: string | null;
+  experienceYears?: number | null;
+  bio?: string | null;
   status: 'pending' | 'approved' | 'rejected';
   reviewNotes?: string | null;
+  agreeToTerms: boolean;
   submittedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -1023,6 +1023,8 @@ export interface AgentAvailability {
   id: number;
   agent?: (number | null) | User;
   kind: 'recurring' | 'blocked';
+  timezone?: string | null;
+  enabled?: boolean | null;
   dayOfWeek?: ('sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday') | null;
   /**
    * 24h time, e.g. 09:00
@@ -1032,8 +1034,6 @@ export interface AgentAvailability {
    * 24h time, e.g. 17:00
    */
   endTime?: string | null;
-  timezone?: string | null;
-  enabled?: boolean | null;
   blockStart?: string | null;
   blockEnd?: string | null;
   blockReason?: ('leave' | 'meeting' | 'personal' | 'training' | 'other') | null;
@@ -1363,26 +1363,26 @@ export interface UsersSelect<T extends boolean = true> {
   parentPath?: T;
   createdBy?: T;
   name?: T;
-  role?: T;
-  status?: T;
+  email?: T;
   phone?: T;
   preferredLanguage?: T;
+  avatar?: T;
+  role?: T;
+  status?: T;
+  dataScope?: T;
   buyRentPreference?: T;
+  timezone?: T;
   budgetMin?: T;
   budgetMax?: T;
   preferredLocations?: T;
-  dataScope?: T;
   mfaEnabled?: T;
   mfaSecret?: T;
-  timezone?: T;
   emailVerified?: T;
   emailVerificationToken?: T;
   emailVerificationExpires?: T;
-  avatar?: T;
   lastLoginAt?: T;
   updatedAt?: T;
   createdAt?: T;
-  email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
   salt?: T;
@@ -1502,9 +1502,9 @@ export interface LocationsSelect<T extends boolean = true> {
   code?: T;
   latitude?: T;
   longitude?: T;
-  description?: T;
   isActive?: T;
   sortOrder?: T;
+  description?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1584,9 +1584,9 @@ export interface DocumentTypesSelect<T extends boolean = true> {
   slug?: T;
   description?: T;
   accessLevel?: T;
+  sortOrder?: T;
   required?: T;
   isActive?: T;
-  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1601,10 +1601,12 @@ export interface PropertyCustomFieldsSelect<T extends boolean = true> {
   fieldType?: T;
   status?: T;
   required?: T;
+  sortOrder?: T;
   defaultValue?: T;
   placeholder?: T;
   helpText?: T;
   unit?: T;
+  visibility?: T;
   options?:
     | T
     | {
@@ -1614,8 +1616,6 @@ export interface PropertyCustomFieldsSelect<T extends boolean = true> {
       };
   validationRules?: T;
   propertyTypes?: T;
-  visibility?: T;
-  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1627,10 +1627,10 @@ export interface AgentsSelect<T extends boolean = true> {
   name?: T;
   user?: T;
   licenseNumber?: T;
-  bio?: T;
-  photo?: T;
   phone?: T;
   email?: T;
+  photo?: T;
+  bio?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1917,18 +1917,18 @@ export interface PropertiesSelect<T extends boolean = true> {
  * via the `definition` "enquiries_select".
  */
 export interface EnquiriesSelect<T extends boolean = true> {
-  reference?: T;
-  customer?: T;
   guestName?: T;
   guestEmail?: T;
   guestPhone?: T;
+  preferredContactMethod?: T;
   property?: T;
   project?: T;
   message?: T;
-  preferredContactMethod?: T;
+  customer?: T;
+  assignedAgent?: T;
   status?: T;
   priority?: T;
-  assignedAgent?: T;
+  reference?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1938,16 +1938,16 @@ export interface EnquiriesSelect<T extends boolean = true> {
  * via the `definition` "viewing-requests_select".
  */
 export interface ViewingRequestsSelect<T extends boolean = true> {
-  reference?: T;
   customer?: T;
   property?: T;
   assignedAgent?: T;
   requestedDate?: T;
   status?: T;
   customerNotes?: T;
-  customerFeedback?: T;
   interestLevel?: T;
   nextAction?: T;
+  reference?: T;
+  customerFeedback?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2004,15 +2004,15 @@ export interface AgentApplicationsSelect<T extends boolean = true> {
   fullName?: T;
   email?: T;
   phone?: T;
-  licenseNumber?: T;
   agency?: T;
-  experienceYears?: T;
-  location?: T;
-  bio?: T;
   photo?: T;
-  agreeToTerms?: T;
+  location?: T;
+  licenseNumber?: T;
+  experienceYears?: T;
+  bio?: T;
   status?: T;
   reviewNotes?: T;
+  agreeToTerms?: T;
   submittedBy?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2057,11 +2057,11 @@ export interface FollowUpsSelect<T extends boolean = true> {
 export interface AgentAvailabilitySelect<T extends boolean = true> {
   agent?: T;
   kind?: T;
+  timezone?: T;
+  enabled?: T;
   dayOfWeek?: T;
   startTime?: T;
   endTime?: T;
-  timezone?: T;
-  enabled?: T;
   blockStart?: T;
   blockEnd?: T;
   blockReason?: T;

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { loginSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
+import { FormGrid } from '@/components/FormGrid'
 
 const EyeIcon = ({ open }: { open: boolean }) =>
   open ? (
@@ -105,44 +106,46 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <FormField label="Email" error={err('email')}>
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              value={values.email}
-              onChange={(e) => { setValues(s => ({...s, email: e.target.value})); revalidate('email') }}
-              onBlur={() => { touch('email'); revalidate('email') }}
-              aria-invalid={!!err('email')}
-              required
-            />
-          </FormField>
-
-          <FormField label="Password" error={err('password')}>
-            <div className="field-input-wrap">
-              <LockIcon className="field-lead" />
+          <FormGrid cols={2}>
+            <FormField label="Email" error={err('email')}>
               <input
-                name="password"
-                type={showPw ? 'text' : 'password'}
-                className="has-lead has-trail"
-                autoComplete="current-password"
-                value={values.password}
-                onChange={(e) => { setValues(s => ({...s, password: e.target.value})); revalidate('password') }}
-                onBlur={() => { touch('password'); revalidate('password') }}
-                aria-invalid={!!err('password')}
+                name="email"
+                type="email"
+                autoComplete="email"
+                value={values.email}
+                onChange={(e) => { setValues(s => ({...s, email: e.target.value})); revalidate('email') }}
+                onBlur={() => { touch('email'); revalidate('email') }}
+                aria-invalid={!!err('email')}
                 required
               />
-              <button
-                type="button"
-                className="field-toggle"
-                onClick={() => setShowPw((s) => !s)}
-                aria-label={showPw ? 'Hide password' : 'Show password'}
-                aria-pressed={showPw}
-              >
-                <EyeIcon open={showPw} />
-              </button>
-            </div>
-          </FormField>
+            </FormField>
+
+            <FormField label="Password" error={err('password')}>
+              <div className="field-input-wrap">
+                <LockIcon className="field-lead" />
+                <input
+                  name="password"
+                  type={showPw ? 'text' : 'password'}
+                  className="has-lead has-trail"
+                  autoComplete="current-password"
+                  value={values.password}
+                  onChange={(e) => { setValues(s => ({...s, password: e.target.value})); revalidate('password') }}
+                  onBlur={() => { touch('password'); revalidate('password') }}
+                  aria-invalid={!!err('password')}
+                  required
+                />
+                <button
+                  type="button"
+                  className="field-toggle"
+                  onClick={() => setShowPw((s) => !s)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPw}
+                >
+                  <EyeIcon open={showPw} />
+                </button>
+              </div>
+            </FormField>
+          </FormGrid>
 
           <div className="form-actions">
             <button

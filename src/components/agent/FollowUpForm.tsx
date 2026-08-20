@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { FormGrid } from '@/components/FormGrid'
 
 export const FollowUpForm = () => {
   const router = useRouter()
@@ -61,7 +62,7 @@ export const FollowUpForm = () => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-lg">
+    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-3xl">
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Title</span>
         <input
@@ -72,8 +73,8 @@ export const FollowUpForm = () => {
           maxLength={160}
         />
       </label>
-      <div className="flex gap-3">
-        <label className="form-control flex-1">
+      <FormGrid cols={3}>
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Priority</span>
           <select className="select select-bordered" value={priority} onChange={(e) => setPriority(e.target.value)}>
             <option value="low">Low</option>
@@ -82,7 +83,7 @@ export const FollowUpForm = () => {
             <option value="urgent">Urgent</option>
           </select>
         </label>
-        <label className="form-control flex-1">
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Due date</span>
           <input
             type="date"
@@ -92,11 +93,11 @@ export const FollowUpForm = () => {
             required
           />
         </label>
-        <label className="form-control flex-1">
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Time</span>
           <input type="time" className="input input-bordered" value={dueTime} onChange={(e) => setDueTime(e.target.value)} />
         </label>
-      </div>
+      </FormGrid>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Notes</span>
         <textarea className="textarea textarea-bordered" value={notes} onChange={(e) => setNotes(e.target.value)} />

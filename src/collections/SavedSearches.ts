@@ -30,72 +30,72 @@ export const SavedSearches: CollectionConfig = {
   },
   fields: [
     {
-      name: 'customer',
-      type: 'relationship',
-      relationTo: 'users',
-      required: true,
-      admin: { readOnly: true },
-      index: true,
-    },
-    {
-      name: 'name',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'purpose',
-      type: 'select',
-      options: [
-        { label: 'Sale', value: 'sale' },
-        { label: 'Rent', value: 'rent' },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Search',
+          fields: [
+            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true }, index: true },
+            {
+              type: 'row',
+              fields: [
+                { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
+                { name: 'purpose', type: 'select',
+                  options: [
+                    { label: 'Sale', value: 'sale' },
+                    { label: 'Rent', value: 'rent' },
+                  ],
+                  admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'propertyType', type: 'text', admin: { width: '50%' } },
+                { name: 'location', type: 'text', admin: { width: '50%' } },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Criteria',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'minPrice', type: 'number', min: 0, admin: { width: '50%' } },
+                { name: 'maxPrice', type: 'number', min: 0, admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'bedrooms', type: 'number', min: 0, admin: { width: '50%' } },
+                { name: 'bathrooms', type: 'number', min: 0, admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'minArea', type: 'number', min: 0, admin: { width: '50%' } },
+                { name: 'furnishing', type: 'select',
+                  options: [
+                    { label: 'Unfurnished', value: 'unfurnished' },
+                    { label: 'Semi Furnished', value: 'semi_furnished' },
+                    { label: 'Fully Furnished', value: 'fully_furnished' },
+                  ],
+                  admin: { width: '50%' } },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Alerts',
+          fields: [
+            { name: 'alertsEnabled', type: 'checkbox', defaultValue: false },
+          ],
+        },
       ],
-    },
-    {
-      name: 'propertyType',
-      type: 'text',
-    },
-    {
-      name: 'location',
-      type: 'text',
-    },
-    {
-      name: 'minPrice',
-      type: 'number',
-      min: 0,
-    },
-    {
-      name: 'maxPrice',
-      type: 'number',
-      min: 0,
-    },
-    {
-      name: 'bedrooms',
-      type: 'number',
-      min: 0,
-    },
-    {
-      name: 'bathrooms',
-      type: 'number',
-      min: 0,
-    },
-    {
-      name: 'minArea',
-      type: 'number',
-      min: 0,
-    },
-    {
-      name: 'furnishing',
-      type: 'select',
-      options: [
-        { label: 'Unfurnished', value: 'unfurnished' },
-        { label: 'Semi Furnished', value: 'semi_furnished' },
-        { label: 'Fully Furnished', value: 'fully_furnished' },
-      ],
-    },
-    {
-      name: 'alertsEnabled',
-      type: 'checkbox',
-      defaultValue: false,
     },
   ],
 }

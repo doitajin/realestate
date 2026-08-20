@@ -15,64 +15,60 @@ export const Locations: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
-      localized: true,
-    },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-    },
-    {
-      name: 'type',
-      type: 'select',
-      options: [
-        { label: 'Governorate', value: 'governorate' },
-        { label: 'Wilayat', value: 'wilayat' },
-        { label: 'City', value: 'city' },
-        { label: 'Area', value: 'area' },
-        { label: 'Neighborhood', value: 'neighborhood' },
-        { label: 'Landmark', value: 'landmark' },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Details',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' } },
+                { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'type', type: 'select',
+                  options: [
+                    { label: 'Governorate', value: 'governorate' },
+                    { label: 'Wilayat', value: 'wilayat' },
+                    { label: 'City', value: 'city' },
+                    { label: 'Area', value: 'area' },
+                    { label: 'Neighborhood', value: 'neighborhood' },
+                    { label: 'Landmark', value: 'landmark' },
+                  ],
+                  required: true,
+                  index: true,
+                  admin: { width: '50%' } },
+                { name: 'parent', type: 'relationship', relationTo: 'locations', index: true, admin: { width: '50%' } },
+              ],
+            },
+            { name: 'code', type: 'text' },
+          ],
+        },
+        {
+          label: 'Geo & Display',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'latitude', type: 'number', admin: { width: '50%' } },
+                { name: 'longitude', type: 'number', admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { width: '50%' } },
+                { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { width: '50%' } },
+              ],
+            },
+            { name: 'description', type: 'textarea', localized: true },
+          ],
+        },
       ],
-      required: true,
-      index: true,
-    },
-    {
-      name: 'parent',
-      type: 'relationship',
-      relationTo: 'locations',
-      index: true,
-    },
-    {
-      name: 'code',
-      type: 'text',
-    },
-    {
-      name: 'latitude',
-      type: 'number',
-    },
-    {
-      name: 'longitude',
-      type: 'number',
-    },
-    {
-      name: 'description',
-      type: 'textarea',
-      localized: true,
-    },
-    {
-      name: 'isActive',
-      type: 'checkbox',
-      defaultValue: true,
-    },
-    {
-      name: 'sortOrder',
-      type: 'number',
-      defaultValue: 0,
     },
   ],
 }

@@ -73,7 +73,7 @@ function ResetPasswordForm() {
           <span>Password updated. Redirecting to log in…</span>
         </div>
       ) : (
-        <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+        <form ref={formRef} onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate>
           <label className="form-control">
             <span className="label-text mb-1 font-semibold">New password</span>
             <input
@@ -103,7 +103,7 @@ function ResetPasswordForm() {
             <InlineError message={err('confirm')} />
           </label>
           <InlineError message={err('_')} />
-          <button type="submit" className="btn btn-primary" disabled={loading}>
+          <button type="submit" className="btn btn-primary sm:col-span-2" disabled={loading}>
             {loading ? 'Updating…' : 'Update password'}
           </button>
         </form>

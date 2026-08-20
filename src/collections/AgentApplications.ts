@@ -127,90 +127,64 @@ export const AgentApplications: CollectionConfig = {
   },
   fields: [
     {
-      name: 'fullName',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'email',
-      type: 'email',
-      required: true,
-      index: true,
-    },
-    {
-      name: 'phone',
-      type: 'text',
-    },
-    {
-      name: 'licenseNumber',
-      type: 'text',
-      label: 'Real estate license number',
-    },
-    {
-      name: 'agency',
-      type: 'text',
-      label: 'Agency / brokerage',
-    },
-    {
-      name: 'experienceYears',
-      type: 'number',
-      label: 'Years of experience',
-      min: 0,
-    },
-    {
-      name: 'location',
-      type: 'text',
-      label: 'Primary area of operation',
-    },
-    {
-      name: 'bio',
-      type: 'textarea',
-      label: 'About you',
-    },
-    {
-      name: 'photo',
-      type: 'upload',
-      relationTo: 'media',
-      label: 'Profile photo',
-    },
-    {
-      name: 'agreeToTerms',
-      type: 'checkbox',
-      required: true,
-      label: 'I agree to the agent terms and code of conduct',
-      access: {
-        update: fieldAdminOnly,
-      },
-    },
-    {
-      name: 'status',
-      type: 'select',
-      options: [
-        { label: 'Pending', value: 'pending' },
-        { label: 'Approved', value: 'approved' },
-        { label: 'Rejected', value: 'rejected' },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Applicant',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'fullName', type: 'text', required: true, admin: { width: '50%' } },
+                { name: 'email', type: 'email', required: true, index: true, admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'phone', type: 'text', admin: { width: '50%' } },
+                { name: 'agency', type: 'text', label: 'Agency / brokerage', admin: { width: '50%' } },
+              ],
+            },
+            { name: 'photo', type: 'upload', relationTo: 'media', label: 'Profile photo' },
+            { name: 'location', type: 'text', label: 'Primary area of operation' },
+          ],
+        },
+        {
+          label: 'Experience',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'licenseNumber', type: 'text', label: 'Real estate license number', admin: { width: '50%' } },
+                { name: 'experienceYears', type: 'number', label: 'Years of experience', min: 0, admin: { width: '50%' } },
+              ],
+            },
+            { name: 'bio', type: 'textarea', label: 'About you' },
+          ],
+        },
+        {
+          label: 'Review',
+          fields: [
+            { name: 'status', type: 'select',
+              options: [
+                { label: 'Pending', value: 'pending' },
+                { label: 'Approved', value: 'approved' },
+                { label: 'Rejected', value: 'rejected' },
+              ],
+              defaultValue: 'pending',
+              required: true,
+              index: true,
+              access: { update: fieldAdminOnly } },
+            { name: 'reviewNotes', type: 'textarea', label: 'Review notes (internal)',
+              access: { update: fieldAdminOnly, read: fieldAdminOnly } },
+            { name: 'agreeToTerms', type: 'checkbox', required: true,
+              label: 'I agree to the agent terms and code of conduct',
+              access: { update: fieldAdminOnly } },
+            { name: 'submittedBy', type: 'relationship', relationTo: 'users', label: 'Submitted by' },
+          ],
+        },
       ],
-      defaultValue: 'pending',
-      required: true,
-      index: true,
-      access: {
-        update: fieldAdminOnly,
-      },
-    },
-    {
-      name: 'reviewNotes',
-      type: 'textarea',
-      label: 'Review notes (internal)',
-      access: {
-        update: fieldAdminOnly,
-        read: fieldAdminOnly,
-      },
-    },
-    {
-      name: 'submittedBy',
-      type: 'relationship',
-      relationTo: 'users',
-      label: 'Submitted by',
     },
   ],
 }

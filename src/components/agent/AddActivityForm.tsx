@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { FormGrid } from '@/components/FormGrid'
 
 const TYPES = [
   { value: 'call', label: 'Call' },
@@ -82,9 +83,9 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-lg">
-      <div className="flex gap-3">
-        <label className="form-control flex-1">
+    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-3xl">
+      <FormGrid cols={2}>
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Type</span>
           <select className="select select-bordered" value={type} onChange={(e) => setType(e.target.value)}>
             {TYPES.map((t) => (
@@ -94,7 +95,7 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
             ))}
           </select>
         </label>
-        <label className="form-control flex-1">
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Call outcome</span>
           <select className="select select-bordered" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
             {OUTCOMES.map((o) => (
@@ -104,7 +105,7 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
             ))}
           </select>
         </label>
-      </div>
+      </FormGrid>
       <label className="form-control">
         <span className="label-text mb-1 font-semibold">Summary</span>
         <input
@@ -120,8 +121,8 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
         <span className="label-text mb-1 font-semibold">Notes</span>
         <textarea className="textarea textarea-bordered" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
-      <div className="flex gap-3">
-        <label className="form-control flex-1">
+      <FormGrid cols={2}>
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Duration (min)</span>
           <input
             type="number"
@@ -131,11 +132,11 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
             onChange={(e) => setDurationMinutes(e.target.value)}
           />
         </label>
-        <label className="form-control flex-1">
+        <label className="form-control">
           <span className="label-text mb-1 font-semibold">Next action</span>
           <input className="input input-bordered" value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
         </label>
-      </div>
+      </FormGrid>
       <div className="flex gap-2">
         <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
           {loading ? 'Saving…' : 'Save activity'}

@@ -937,6 +937,24 @@ h4 {
   grid-column: span 2;
 }
 
+/* 3-column variant for wide forms (e.g. "Become an agent"). */
+.form-grid--3 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.field.col-3 {
+  grid-column: span 2;
+}
+
+@media (min-width: 1280px) {
+  .form-grid--3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .field.col-3 {
+    grid-column: span 3;
+  }
+}
+
 .field label {
   font-size: 0.85rem;
   font-weight: 600;

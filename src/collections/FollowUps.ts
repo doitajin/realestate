@@ -51,66 +51,52 @@ export const FollowUps: CollectionConfig = {
   },
   fields: [
     {
-      name: 'lead',
-      type: 'relationship',
-      relationTo: 'enquiries',
-      index: true,
-    },
-    {
-      name: 'agent',
-      type: 'relationship',
-      relationTo: 'users',
-      index: true,
-      filterOptions: { role: { equals: 'agent' } },
-    },
-    {
-      name: 'title',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'priority',
-      type: 'select',
-      options: [
-        { label: 'Low', value: 'low' },
-        { label: 'Normal', value: 'normal' },
-        { label: 'High', value: 'high' },
-        { label: 'Urgent', value: 'urgent' },
+      type: 'row',
+      fields: [
+        { name: 'lead', type: 'relationship', relationTo: 'enquiries', index: true, admin: { width: '50%' } },
+        { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' } },
       ],
-      defaultValue: 'normal',
     },
     {
-      name: 'dueDate',
-      type: 'date',
-      required: true,
-      index: true,
-    },
-    {
-      name: 'dueTime',
-      type: 'text',
-    },
-    {
-      name: 'notes',
-      type: 'textarea',
-    },
-    {
-      name: 'status',
-      type: 'select',
-      options: [
-        { label: 'Pending', value: 'pending' },
-        { label: 'In Progress', value: 'in_progress' },
-        { label: 'Completed', value: 'completed' },
-        { label: 'Cancelled', value: 'cancelled' },
-        { label: 'Overdue', value: 'overdue' },
+      type: 'row',
+      fields: [
+        { name: 'title', type: 'text', required: true, admin: { width: '50%' } },
+        { name: 'priority', type: 'select',
+          options: [
+            { label: 'Low', value: 'low' },
+            { label: 'Normal', value: 'normal' },
+            { label: 'High', value: 'high' },
+            { label: 'Urgent', value: 'urgent' },
+          ],
+          defaultValue: 'normal',
+          admin: { width: '50%' } },
       ],
-      defaultValue: 'pending',
-      required: true,
-      index: true,
     },
     {
-      name: 'completedAt',
-      type: 'date',
-      admin: { readOnly: true },
+      type: 'row',
+      fields: [
+        { name: 'dueDate', type: 'date', required: true, index: true, admin: { width: '50%' } },
+        { name: 'dueTime', type: 'text', admin: { width: '50%' } },
+      ],
+    },
+    { name: 'notes', type: 'textarea' },
+    {
+      type: 'row',
+      fields: [
+        { name: 'status', type: 'select',
+          options: [
+            { label: 'Pending', value: 'pending' },
+            { label: 'In Progress', value: 'in_progress' },
+            { label: 'Completed', value: 'completed' },
+            { label: 'Cancelled', value: 'cancelled' },
+            { label: 'Overdue', value: 'overdue' },
+          ],
+          defaultValue: 'pending',
+          required: true,
+          index: true,
+          admin: { width: '50%' } },
+        { name: 'completedAt', type: 'date', admin: { readOnly: true, width: '50%' } },
+      ],
     },
   ],
 }

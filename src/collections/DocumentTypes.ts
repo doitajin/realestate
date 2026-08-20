@@ -15,51 +15,40 @@ export const DocumentTypes: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
-      localized: true,
-    },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-    },
-    {
-      name: 'description',
-      type: 'textarea',
-      localized: true,
-    },
-    {
-      name: 'accessLevel',
-      type: 'select',
-      options: [
-        { label: 'Public', value: 'public' },
-        { label: 'Customer', value: 'customer' },
-        { label: 'Agent', value: 'agent' },
-        { label: 'Manager', value: 'manager' },
-        { label: 'Admin', value: 'admin' },
-        { label: 'Super Admin', value: 'super_admin' },
+      type: 'row',
+      fields: [
+        { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' } },
+        { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' } },
       ],
-      defaultValue: 'admin',
-      required: true,
+    },
+    { name: 'description', type: 'textarea', localized: true },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'accessLevel',
+          type: 'select',
+          options: [
+            { label: 'Public', value: 'public' },
+            { label: 'Customer', value: 'customer' },
+            { label: 'Agent', value: 'agent' },
+            { label: 'Manager', value: 'manager' },
+            { label: 'Admin', value: 'admin' },
+            { label: 'Super Admin', value: 'super_admin' },
+          ],
+          defaultValue: 'admin',
+          required: true,
+          admin: { width: '50%' },
+        },
+        { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { width: '50%' } },
+      ],
     },
     {
-      name: 'required',
-      type: 'checkbox',
-      defaultValue: false,
-    },
-    {
-      name: 'isActive',
-      type: 'checkbox',
-      defaultValue: true,
-    },
-    {
-      name: 'sortOrder',
-      type: 'number',
-      defaultValue: 0,
+      type: 'row',
+      fields: [
+        { name: 'required', type: 'checkbox', defaultValue: false, admin: { width: '50%' } },
+        { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { width: '50%' } },
+      ],
     },
   ],
 }

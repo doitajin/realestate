@@ -5,6 +5,7 @@ import { viewingSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from './FormField'
+import { FormGrid } from './FormGrid'
 
 export const ViewingRequestForm = ({
   propertyId,
@@ -69,39 +70,41 @@ export const ViewingRequestForm = ({
   }
 
   return (
-    <form className="viewing-form flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
-      <FormField label="Date" error={err('date')}>
-        <input
-          type="date"
-          value={date}
-          min={today}
-          className="input input-bordered"
-          aria-invalid={!!err('date')}
-          onBlur={() => { touch('date'); revalidate('date') }}
-          onChange={(e) => { setDate(e.target.value); revalidate('date') }}
-        />
-      </FormField>
-      <FormField label="Time" error={err('time')}>
-        <input
-          type="time"
-          value={time}
-          className="input input-bordered"
-          aria-invalid={!!err('time')}
-          onBlur={() => { touch('time'); revalidate('time') }}
-          onChange={(e) => { setTime(e.target.value); revalidate('time') }}
-        />
-      </FormField>
-      <FormField label="Notes (optional)" error={err('customerNotes')}>
-        <textarea
-          value={notes}
-          placeholder="Anything we should know?"
-          className="textarea textarea-bordered"
-          aria-invalid={!!err('customerNotes')}
-          onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
-          onChange={(e) => { setNotes(e.target.value); revalidate('customerNotes') }}
-        />
-      </FormField>
-      <button type="submit" className="btn btn-primary" disabled={status === 'submitting'}>
+    <form className="viewing-form" onSubmit={handleSubmit} noValidate>
+      <FormGrid cols={2}>
+        <FormField label="Date" error={err('date')}>
+          <input
+            type="date"
+            value={date}
+            min={today}
+            className="input input-bordered"
+            aria-invalid={!!err('date')}
+            onBlur={() => { touch('date'); revalidate('date') }}
+            onChange={(e) => { setDate(e.target.value); revalidate('date') }}
+          />
+        </FormField>
+        <FormField label="Time" error={err('time')}>
+          <input
+            type="time"
+            value={time}
+            className="input input-bordered"
+            aria-invalid={!!err('time')}
+            onBlur={() => { touch('time'); revalidate('time') }}
+            onChange={(e) => { setTime(e.target.value); revalidate('time') }}
+          />
+        </FormField>
+        <FormField label="Notes (optional)" error={err('customerNotes')} full>
+          <textarea
+            value={notes}
+            placeholder="Anything we should know?"
+            className="textarea textarea-bordered"
+            aria-invalid={!!err('customerNotes')}
+            onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
+            onChange={(e) => { setNotes(e.target.value); revalidate('customerNotes') }}
+          />
+        </FormField>
+      </FormGrid>
+      <button type="submit" className="btn btn-primary mt-4" disabled={status === 'submitting'}>
         {status === 'submitting' ? 'Requesting...' : 'Request Viewing'}
       </button>
       <InlineError message={err('_')} />

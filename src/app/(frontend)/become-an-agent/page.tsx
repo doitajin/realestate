@@ -107,7 +107,7 @@ export default function BecomeAnAgentPage() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="form-section" style={{ border: 'none', marginTop: 0, paddingTop: 0 }}>
-            <div className="form-grid">
+            <div className="form-grid form-grid--3">
               <div className={`field${field('fullName') ? ' invalid' : ''}`}>
                 <label htmlFor="fullName">Full name</label>
                 <input
@@ -178,7 +178,7 @@ export default function BecomeAnAgentPage() {
 
           <div className="form-section">
             <h3 className="form-section-title">Brokerage details</h3>
-            <div className="form-grid">
+            <div className="form-grid form-grid--3">
               <div className={`field${field('agency') ? ' invalid' : ''}`}>
                 <label htmlFor="agency">Agency / brokerage</label>
                 <input
@@ -214,7 +214,7 @@ export default function BecomeAnAgentPage() {
                 <InlineError message={field('experienceYears')} />
               </div>
 
-              <div className={`field col-2${field('location') ? ' invalid' : ''}`}>
+              <div className={`field col-3${field('location') ? ' invalid' : ''}`}>
                 <label htmlFor="location">Primary area of operation</label>
                 <input
                   id="location"
@@ -235,7 +235,7 @@ export default function BecomeAnAgentPage() {
 
           <div className="form-section">
             <h3 className="form-section-title">About you</h3>
-            <div className={`field col-2${field('bio') ? ' invalid' : ''}`}>
+            <div className={`field col-3${field('bio') ? ' invalid' : ''}`}>
               <label htmlFor="bio">About you <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
               <textarea
                 id="bio"

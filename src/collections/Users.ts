@@ -48,155 +48,148 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'role',
-      type: 'select',
-      options: [
-        { label: 'Super Admin', value: 'super_admin' },
-        { label: 'Admin', value: 'admin' },
-        { label: 'Agent', value: 'agent' },
-        { label: 'Customer', value: 'customer' },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Profile',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
+                { name: 'email', type: 'email', required: true, admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'phone', type: 'text', admin: { width: '50%' } },
+                { name: 'preferredLanguage', type: 'select',
+                  options: [
+                    { label: 'English', value: 'en' },
+                    { label: 'Arabic', value: 'ar' },
+                  ],
+                  defaultValue: 'en',
+                  admin: { width: '50%' } },
+              ],
+            },
+            { name: 'avatar', type: 'upload', relationTo: 'media' },
+          ],
+        },
+        {
+          label: 'Role & Status',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'role', type: 'select',
+                  options: [
+                    { label: 'Super Admin', value: 'super_admin' },
+                    { label: 'Admin', value: 'admin' },
+                    { label: 'Agent', value: 'agent' },
+                    { label: 'Customer', value: 'customer' },
+                  ],
+                  defaultValue: 'customer',
+                  required: true,
+                  index: true,
+                  saveToJWT: true,
+                  access: { create: canAssignRole, update: canAssignRole },
+                  admin: { width: '50%' } },
+                { name: 'status', type: 'select',
+                  options: [
+                    { label: 'Pending', value: 'pending' },
+                    { label: 'Active', value: 'active' },
+                    { label: 'Suspended', value: 'suspended' },
+                    { label: 'Disabled', value: 'disabled' },
+                  ],
+                  defaultValue: 'active',
+                  required: true,
+                  index: true,
+                  access: { update: fieldAdminOnly },
+                  admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: 'Data scope',
+              admin: { initCollapsed: true },
+              fields: [
+                { name: 'dataScope', type: 'select',
+                  options: [
+                    { label: 'All assigned data', value: 'all' },
+                    { label: 'Assigned only', value: 'assigned_only' },
+                  ],
+                  defaultValue: 'all',
+                  admin: {
+                    description: 'Limits what records this user can see when their role would otherwise grant broader access.',
+                    condition: (data) => data?.role === 'agent' || data?.role === 'admin',
+                  } },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Preferences',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'buyRentPreference', type: 'select',
+                  label: 'Looking to',
+                  options: [
+                    { label: 'Buy', value: 'buy' },
+                    { label: 'Rent', value: 'rent' },
+                    { label: 'Either', value: 'either' },
+                  ],
+                  defaultValue: 'buy',
+                  admin: { width: '50%' } },
+                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'budgetMin', type: 'number', label: 'Budget (min, OMR)', min: 0, admin: { width: '50%' } },
+                { name: 'budgetMax', type: 'number', label: 'Budget (max, OMR)', min: 0, admin: { width: '50%' } },
+              ],
+            },
+            { name: 'preferredLocations', type: 'text', label: 'Preferred locations', hasMany: true },
+          ],
+        },
+        {
+          label: 'Internal / MFA',
+          fields: [
+            {
+              type: 'collapsible',
+              label: 'MFA',
+              admin: { initCollapsed: true },
+              fields: [
+                { name: 'mfaEnabled', type: 'checkbox', defaultValue: false, label: 'MFA Enabled',
+                  admin: { condition: (data) => data?.role === 'admin' || data?.role === 'super_admin' } },
+                { name: 'mfaSecret', type: 'text', label: 'MFA Secret (TOTP)',
+                  admin: {
+                    condition: (data) => data?.role === 'admin' || data?.role === 'super_admin',
+                    description: 'Base32 TOTP secret. Keep confidential.',
+                  },
+                  access: { read: fieldAdminOnly, update: fieldAdminOnly } },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: 'Verification & audit',
+              admin: { initCollapsed: true },
+              fields: [
+                { name: 'emailVerified', type: 'checkbox', defaultValue: false, label: 'Email verified', admin: { readOnly: true } },
+                { name: 'emailVerificationToken', type: 'text', admin: { readOnly: true, hidden: true },
+                  access: { read: fieldAdminOnly, update: fieldAdminOnly } },
+                { name: 'emailVerificationExpires', type: 'date', admin: { readOnly: true, hidden: true },
+                  access: { read: fieldAdminOnly, update: fieldAdminOnly } },
+                { name: 'lastLoginAt', type: 'date', admin: { readOnly: true }, access: { update: fieldAdminOnly } },
+              ],
+            },
+          ],
+        },
       ],
-      defaultValue: 'customer',
-      required: true,
-      index: true,
-      saveToJWT: true,
-      access: {
-        create: canAssignRole,
-        update: canAssignRole,
-      },
-    },
-    {
-      name: 'status',
-      type: 'select',
-      options: [
-        { label: 'Pending', value: 'pending' },
-        { label: 'Active', value: 'active' },
-        { label: 'Suspended', value: 'suspended' },
-        { label: 'Disabled', value: 'disabled' },
-      ],
-      defaultValue: 'active',
-      required: true,
-      index: true,
-      access: {
-        update: fieldAdminOnly,
-      },
-    },
-    {
-      name: 'phone',
-      type: 'text',
-    },
-    {
-      name: 'preferredLanguage',
-      type: 'select',
-      options: [
-        { label: 'English', value: 'en' },
-        { label: 'Arabic', value: 'ar' },
-      ],
-      defaultValue: 'en',
-    },
-    {
-      name: 'buyRentPreference',
-      type: 'select',
-      label: 'Looking to',
-      options: [
-        { label: 'Buy', value: 'buy' },
-        { label: 'Rent', value: 'rent' },
-        { label: 'Either', value: 'either' },
-      ],
-      defaultValue: 'buy',
-    },
-    {
-      name: 'budgetMin',
-      type: 'number',
-      label: 'Budget (min, OMR)',
-      min: 0,
-    },
-    {
-      name: 'budgetMax',
-      type: 'number',
-      label: 'Budget (max, OMR)',
-      min: 0,
-    },
-    {
-      name: 'preferredLocations',
-      type: 'text',
-      label: 'Preferred locations',
-      hasMany: true,
-    },
-    {
-      name: 'dataScope',
-      type: 'select',
-      options: [
-        { label: 'All assigned data', value: 'all' },
-        { label: 'Assigned only', value: 'assigned_only' },
-      ],
-      defaultValue: 'all',
-      admin: {
-        description: 'Limits what records this user can see when their role would otherwise grant broader access.',
-        condition: (data) => data?.role === 'agent' || data?.role === 'admin',
-      },
-    },
-    {
-      name: 'mfaEnabled',
-      type: 'checkbox',
-      defaultValue: false,
-      label: 'MFA Enabled',
-      admin: {
-        condition: (data) => data?.role === 'admin' || data?.role === 'super_admin',
-      },
-    },
-    {
-      name: 'mfaSecret',
-      type: 'text',
-      label: 'MFA Secret (TOTP)',
-      admin: {
-        condition: (data) => data?.role === 'admin' || data?.role === 'super_admin',
-        description: 'Base32 TOTP secret. Keep confidential.',
-      },
-      access: {
-        read: fieldAdminOnly,
-        update: fieldAdminOnly,
-      },
-    },
-    {
-      name: 'timezone',
-      type: 'text',
-      defaultValue: 'Asia/Muscat',
-    },
-    {
-      name: 'emailVerified',
-      type: 'checkbox',
-      defaultValue: false,
-      label: 'Email verified',
-      admin: { readOnly: true },
-    },
-    {
-      name: 'emailVerificationToken',
-      type: 'text',
-      admin: { readOnly: true, hidden: true },
-      access: { read: fieldAdminOnly, update: fieldAdminOnly },
-    },
-    {
-      name: 'emailVerificationExpires',
-      type: 'date',
-      admin: { readOnly: true, hidden: true },
-      access: { read: fieldAdminOnly, update: fieldAdminOnly },
-    },
-    {
-      name: 'avatar',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'lastLoginAt',
-      type: 'date',
-      admin: { readOnly: true },
-      access: { update: fieldAdminOnly },
     },
   ],
   hooks: {

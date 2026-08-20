@@ -31,84 +31,79 @@ export const AgentAvailability: CollectionConfig = {
   },
   fields: [
     {
-      name: 'agent',
-      type: 'relationship',
-      relationTo: 'users',
-      index: true,
-      filterOptions: { role: { equals: 'agent' } },
-    },
-    {
-      name: 'kind',
-      type: 'select',
-      options: [
-        { label: 'Recurring Hours', value: 'recurring' },
-        { label: 'Blocked Time', value: 'blocked' },
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Schedule',
+          fields: [
+            { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } } },
+            {
+              type: 'row',
+              fields: [
+                { name: 'kind', type: 'select',
+                  options: [
+                    { label: 'Recurring Hours', value: 'recurring' },
+                    { label: 'Blocked Time', value: 'blocked' },
+                  ],
+                  defaultValue: 'recurring',
+                  required: true,
+                  index: true,
+                  admin: { width: '50%' } },
+                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' } },
+              ],
+            },
+            { name: 'enabled', type: 'checkbox', defaultValue: true },
+          ],
+        },
+        {
+          label: 'Recurring Hours',
+          admin: { condition: (data) => data?.kind === 'recurring' },
+          fields: [
+            { name: 'dayOfWeek', type: 'select',
+              options: [
+                { label: 'Sunday', value: 'sunday' },
+                { label: 'Monday', value: 'monday' },
+                { label: 'Tuesday', value: 'tuesday' },
+                { label: 'Wednesday', value: 'wednesday' },
+                { label: 'Thursday', value: 'thursday' },
+                { label: 'Friday', value: 'friday' },
+                { label: 'Saturday', value: 'saturday' },
+              ],
+              admin: { condition: (data) => data?.kind === 'recurring' } },
+            {
+              type: 'row',
+              fields: [
+                { name: 'startTime', type: 'text',
+                  admin: { description: '24h time, e.g. 09:00', condition: (data) => data?.kind === 'recurring', width: '50%' } },
+                { name: 'endTime', type: 'text',
+                  admin: { description: '24h time, e.g. 17:00', condition: (data) => data?.kind === 'recurring', width: '50%' } },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Blocked Time',
+          admin: { condition: (data) => data?.kind === 'blocked' },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'blockStart', type: 'date', admin: { condition: (data) => data?.kind === 'blocked', width: '50%' } },
+                { name: 'blockEnd', type: 'date', admin: { condition: (data) => data?.kind === 'blocked', width: '50%' } },
+              ],
+            },
+            { name: 'blockReason', type: 'select',
+              options: [
+                { label: 'Leave', value: 'leave' },
+                { label: 'Meeting', value: 'meeting' },
+                { label: 'Personal', value: 'personal' },
+                { label: 'Training', value: 'training' },
+                { label: 'Other', value: 'other' },
+              ],
+              admin: { condition: (data) => data?.kind === 'blocked' } },
+          ],
+        },
       ],
-      defaultValue: 'recurring',
-      required: true,
-      index: true,
-    },
-    {
-      name: 'dayOfWeek',
-      type: 'select',
-      options: [
-        { label: 'Sunday', value: 'sunday' },
-        { label: 'Monday', value: 'monday' },
-        { label: 'Tuesday', value: 'tuesday' },
-        { label: 'Wednesday', value: 'wednesday' },
-        { label: 'Thursday', value: 'thursday' },
-        { label: 'Friday', value: 'friday' },
-        { label: 'Saturday', value: 'saturday' },
-      ],
-      admin: { condition: (data) => data?.kind === 'recurring' },
-    },
-    {
-      name: 'startTime',
-      type: 'text',
-      admin: {
-        description: '24h time, e.g. 09:00',
-        condition: (data) => data?.kind === 'recurring',
-      },
-    },
-    {
-      name: 'endTime',
-      type: 'text',
-      admin: {
-        description: '24h time, e.g. 17:00',
-        condition: (data) => data?.kind === 'recurring',
-      },
-    },
-    {
-      name: 'timezone',
-      type: 'text',
-      defaultValue: 'Asia/Muscat',
-    },
-    {
-      name: 'enabled',
-      type: 'checkbox',
-      defaultValue: true,
-    },
-    {
-      name: 'blockStart',
-      type: 'date',
-      admin: { condition: (data) => data?.kind === 'blocked' },
-    },
-    {
-      name: 'blockEnd',
-      type: 'date',
-      admin: { condition: (data) => data?.kind === 'blocked' },
-    },
-    {
-      name: 'blockReason',
-      type: 'select',
-      options: [
-        { label: 'Leave', value: 'leave' },
-        { label: 'Meeting', value: 'meeting' },
-        { label: 'Personal', value: 'personal' },
-        { label: 'Training', value: 'training' },
-        { label: 'Other', value: 'other' },
-      ],
-      admin: { condition: (data) => data?.kind === 'blocked' },
     },
   ],
 }

@@ -28,38 +28,26 @@ export const Agents: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
+      type: 'row',
+      fields: [
+        { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
+        { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true, admin: { width: '50%' } },
+      ],
     },
     {
-      name: 'user',
-      type: 'relationship',
-      relationTo: 'users',
-      required: true,
-      index: true,
+      type: 'row',
+      fields: [
+        { name: 'licenseNumber', type: 'text', admin: { width: '50%' } },
+        { name: 'phone', type: 'text', admin: { width: '50%' } },
+      ],
     },
     {
-      name: 'licenseNumber',
-      type: 'text',
+      type: 'row',
+      fields: [
+        { name: 'email', type: 'email', admin: { width: '50%' } },
+        { name: 'photo', type: 'upload', relationTo: 'media', admin: { width: '50%' } },
+      ],
     },
-    {
-      name: 'bio',
-      type: 'textarea',
-      localized: true,
-    },
-    {
-      name: 'photo',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'phone',
-      type: 'text',
-    },
-    {
-      name: 'email',
-      type: 'email',
-    },
+    { name: 'bio', type: 'textarea', localized: true },
   ],
 }

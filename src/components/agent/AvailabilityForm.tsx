@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { FormGrid } from '@/components/FormGrid'
 
 const DAYS = [
   { value: 'sunday', label: 'Sunday' },
@@ -92,8 +93,8 @@ export const AvailabilityForm = () => {
       </label>
 
       {kind === 'recurring' ? (
-        <div className="flex gap-3">
-          <label className="form-control flex-1">
+        <FormGrid cols={3}>
+          <label className="form-control">
             <span className="label-text mb-1 font-semibold">Day</span>
             <select className="select select-bordered" value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)}>
               {DAYS.map((d) => (
@@ -103,26 +104,26 @@ export const AvailabilityForm = () => {
               ))}
             </select>
           </label>
-          <label className="form-control flex-1">
+          <label className="form-control">
             <span className="label-text mb-1 font-semibold">Start</span>
             <input type="time" className="input input-bordered" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
           </label>
-          <label className="form-control flex-1">
+          <label className="form-control">
             <span className="label-text mb-1 font-semibold">End</span>
             <input type="time" className="input input-bordered" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
           </label>
-        </div>
+        </FormGrid>
       ) : (
-        <div className="flex gap-3">
-          <label className="form-control flex-1">
+        <FormGrid cols={3}>
+          <label className="form-control">
             <span className="label-text mb-1 font-semibold">From</span>
             <input type="date" className="input input-bordered" value={blockStart} onChange={(e) => setBlockStart(e.target.value)} />
           </label>
-          <label className="form-control flex-1">
+          <label className="form-control">
             <span className="label-text mb-1 font-semibold">To</span>
             <input type="date" className="input input-bordered" value={blockEnd} onChange={(e) => setBlockEnd(e.target.value)} />
           </label>
-          <label className="form-control flex-1">
+          <label className="form-control">
             <span className="label-text mb-1 font-semibold">Reason</span>
             <select className="select select-bordered" value={blockReason} onChange={(e) => setBlockReason(e.target.value)}>
               {BLOCK_REASONS.map((b) => (
@@ -132,7 +133,7 @@ export const AvailabilityForm = () => {
               ))}
             </select>
           </label>
-        </div>
+        </FormGrid>
       )}
 
       <div className="flex gap-2">

@@ -6,6 +6,7 @@ import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
+import { FormGrid } from '@/components/FormGrid'
 
 type Initial = {
   name: string
@@ -110,7 +111,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md" noValidate>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-2xl" noValidate>
       <FormField label="Name" error={err('name')}>
         <input
           className="input input-bordered"
@@ -174,7 +175,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
             <option value="either">Either</option>
           </select>
         </FormField>
-        <div className="grid grid-cols-2 gap-2 mt-2">
+        <FormGrid cols={2}>
           <FormField label="Budget min (OMR)" error={err('budgetMin')}>
             <input
               className="input input-bordered"
@@ -197,7 +198,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               onChange={(e) => { setBudgetMax(e.target.value); revalidate('budgetMax') }}
             />
           </FormField>
-        </div>
+        </FormGrid>
         <FormField label="Preferred locations (comma separated)">
           <input
             className="input input-bordered"
