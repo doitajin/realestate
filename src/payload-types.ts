@@ -2448,9 +2448,30 @@ export interface SiteSetting {
      */
     aiApiKey?: string | null;
     /**
-     * Leave blank to use the provider default (cost-first free model). Recommended free IDs: gemini-2.5-flash, gpt-4.1-mini, claude-haiku-4-5, mistral-small-latest, openrouter/auto, or any :free OpenRouter model.
+     * Leave as "(provider default)" to use the cost-first free model for the chosen provider. Super admins may upgrade to a paid model from the list.
      */
-    model?: string | null;
+    model?:
+      | (
+          | ''
+          | 'gemini-2.5-flash'
+          | 'gemini-2.5-flash-lite'
+          | 'gemini-3-flash'
+          | 'gemini-3.1-flash-lite'
+          | 'gpt-4.1-mini'
+          | 'gpt-4o-mini'
+          | 'claude-haiku-4-5'
+          | 'claude-sonnet-4-5'
+          | 'claude-opus-4-5'
+          | 'mistral-small-latest'
+          | 'mistral-large-latest'
+          | 'openrouter/auto'
+          | 'google/gemma-4-26b-a4b-it:free'
+          | 'openai/gpt-oss-20b:free'
+          | 'meta-llama/llama-4-scout:free'
+          | 'deepseek/deepseek-r1:free'
+          | 'qwen/qwen3-coder:free'
+        )
+      | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;

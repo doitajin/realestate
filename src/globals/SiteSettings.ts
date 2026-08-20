@@ -3,7 +3,7 @@ import { validateTheme } from '@/lib/themeValidation'
 import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
 import { encryptSecret, decryptSecret } from '@/lib/ai/crypto'
-import { isAIProvider, isKnownModel } from '@/lib/ai/models'
+import { isAIProvider, isKnownModel, FREE_MODELS, AIProvider } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
@@ -474,17 +474,42 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: 'model',
-                  type: 'text',
+                  type: 'select',
                   label: 'Model (optional)',
+                  required: false,
+                  // Full per-provider catalog; filterOptions narrows it to the
+                  // selected provider so the dropdown only shows valid models.
+                  options: [
+                    { label: '(provider default)', value: '' },
+                    ...Object.entries(FREE_MODELS).flatMap(([provider, models]) =>
+                      models.map((m) => ({
+                        label: `${m.label}${m.free ? ' · free' : ''}`,
+                        value: m.value,
+                      })),
+                    ),
+                  ],
+                  filterOptions: ({ siblingData }) => {
+                    const provider = (siblingData as any)?.ai?.provider as AIProvider | undefined
+                    if (!provider || !FREE_MODELS[provider]) {
+                      return [{ label: '(provider default)', value: '' }]
+                    }
+                    return [
+                      { label: '(provider default)', value: '' },
+                      ...FREE_MODELS[provider].map((m) => ({
+                        label: `${m.label}${m.free ? ' · free' : ''}`,
+                        value: m.value,
+                      })),
+                    ]
+                  },
                   validate: (val: unknown) => {
                     if (val === undefined || val === null || val === '') return true
                     if (typeof val === 'string' && isKnownModel(val)) return true
-                    return 'Unknown model ID. Use a value from the free model catalog (see docs Central-AI-Configuration-Plan.md §4), e.g. gemini-2.5-flash, gpt-4.1-mini, claude-haiku-4-5, mistral-small-latest, openrouter/auto.'
+                    return 'Unknown model ID. Pick a value from the dropdown for the selected provider.'
                   },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
                     description:
-                      'Leave blank to use the provider default (cost-first free model). Recommended free IDs: gemini-2.5-flash, gpt-4.1-mini, claude-haiku-4-5, mistral-small-latest, openrouter/auto, or any :free OpenRouter model.',
+                      'Leave as "(provider default)" to use the cost-first free model for the chosen provider. Super admins may upgrade to a paid model from the list.',
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
