@@ -1,10 +1,11 @@
 import React from 'react'
 
 /**
- * Inline admin notice shown on the Users edit form (super_admin only) when no
- * central AI provider key is configured. Surfaces the AI settings instead of
- * leaving them as a silent dead-end. Generation still works once any provider
- * key (central env var or a super_admin's per-account key) is present.
+ * Inline admin notice for when no central AI configuration is available
+ * (docs §23). Uses the central resolver semantics:
+ * - Super Admin: directed to configure AI under Site Settings → AI.
+ * - Other roles: a neutral "AI features are currently unavailable" message,
+ *   with no infrastructure details exposed.
  */
 export default function AINotConfiguredNotice() {
   return (
@@ -19,11 +20,8 @@ export default function AINotConfiguredNotice() {
         lineHeight: 1.5,
       }}
     >
-      <strong>AI assistant not fully configured.</strong> The AI Provider and AI API Key
-      fields are available below (super admin only), but generation will only work once a
-      provider key exists. Set <code>GOOGLE_GENERATIVE_AI_API_KEY</code> (or another provider
-      key) in your <code>.env</code> for a central org default, or enter a per-account key in
-      the field below.
+      <strong>AI features are currently unavailable.</strong> The central AI
+      provider is not configured.
     </div>
   )
 }

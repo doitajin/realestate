@@ -2,10 +2,18 @@ import type { GlobalConfig, FieldAccess } from 'payload'
 import { validateTheme } from '@/lib/themeValidation'
 import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
+import { encryptSecret, decryptSecret } from '@/lib/ai/crypto'
+import { isAIProvider } from '@/lib/ai/models'
+import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
 const storageSecretRead: FieldAccess = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
+
+// AI configuration is super_admin-only to configure (docs rule #11).
+const aiConfigWrite: FieldAccess = ({ req: { user } }) => user?.role === 'super_admin'
+// The API key field is readable only by super_admin (never exposed to agents/clients).
+const aiSecretRead: FieldAccess = ({ req: { user } }) => user?.role === 'super_admin'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -16,16 +24,52 @@ export const SiteSettings: GlobalConfig = {
   },
   hooks: {
     // Enforce brand guardrails (hex, saturation <=80%, no AI-purple, radius scale).
-    beforeChange: [({ data }) => {
-      validateTheme(data?.theme)
-      return data
-    }],
-    // Invalidate the cached storage config so provider switches take effect
-    // immediately (the adapter reads it per-request, but the cache has a TTL).
-    afterChange: [() => {
-      invalidateStorageConfig()
-      return undefined
-    }],
+    beforeChange: [
+      ({ data }) => {
+        validateTheme(data?.theme)
+        return data
+      },
+      // Validate + encrypt the central AI API key (docs §21 / rule #7).
+      ({ data, originalDoc }) => {
+        const ai = data?.ai
+        if (ai && typeof ai === 'object') {
+          if (ai.enabled !== false && ai.provider && !isAIProvider(ai.provider)) {
+            throw new Error(`Unsupported AI provider: ${ai.provider}`)
+          }
+          // aiApiKey arrives from the masked field as:
+          //  - '' (keep existing)  -> restore the previously stored value
+          //  - '__CLEAR__'         -> remove the key
+          //  - a plaintext string  -> encrypt and store
+          if (typeof ai.aiApiKey === 'string') {
+            if (ai.aiApiKey === '__CLEAR__') {
+              ai.aiApiKey = ''
+            } else if (ai.aiApiKey.length > 0) {
+              ai.aiApiKey = encryptSecret(ai.aiApiKey)
+            } else {
+              // Keep existing: copy the stored (encrypted) value back so it is
+              // not overwritten with an empty string.
+              const prev = (originalDoc as any)?.ai?.aiApiKey
+              if (typeof prev === 'string') ai.aiApiKey = prev
+            }
+          }
+        }
+        return data
+      },
+    ],
+    afterChange: [
+      // Keep the central AI resolver cache + env bridge in sync (docs §19 / §11).
+      ({ req }) => {
+        invalidateAICache()
+        syncAIEnv(req?.payload)
+        return
+      },
+      // Invalidate the cached storage config so provider switches take effect
+      // immediately (the adapter reads it per-request, but the cache has a TTL).
+      () => {
+        invalidateStorageConfig()
+        return undefined
+      },
+    ],
   },
   fields: [
     {
@@ -374,6 +418,71 @@ export const SiteSettings: GlobalConfig = {
                     { name: 'fontDisplay', type: 'text', defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif", label: 'Display font stack', admin: { width: '50%' } },
                     { name: 'fontBody', type: 'text', defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif", label: 'Body font stack', admin: { width: '50%' } },
                   ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'AI',
+          fields: [
+            {
+              type: 'group',
+              name: 'ai',
+              label: 'Central AI Configuration',
+              admin: {
+                description:
+                  'Central AI provider and credentials used by ALL AI features across the portal (property content generation, assistant, translation, and the customer chatbot). Configured by the super admin only.',
+              },
+              fields: [
+                {
+                  name: 'enabled',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'AI Enabled',
+                  access: { read: aiSecretRead, update: aiConfigWrite },
+                },
+                {
+                  name: 'provider',
+                  type: 'select',
+                  defaultValue: 'google',
+                  required: true,
+                  label: 'Provider',
+                  options: [
+                    { label: 'Google (Gemini)', value: 'google' },
+                    { label: 'OpenAI', value: 'openai' },
+                    { label: 'Anthropic (Claude)', value: 'anthropic' },
+                    { label: 'Mistral', value: 'mistral' },
+                    { label: 'OpenRouter', value: 'openrouter' },
+                  ],
+                  access: { read: aiSecretRead, update: aiConfigWrite },
+                },
+                {
+                  name: 'aiApiKey',
+                  type: 'text',
+                  label: 'API Key',
+                  required: false,
+                  access: { read: aiSecretRead, update: aiConfigWrite },
+                  admin: {
+                    condition: (data: any) => !!data?.ai?.provider,
+                    components: {
+                      Field: { path: '@/components/admin/AISecretField#default' },
+                    },
+                    description:
+                      'Central AI provider API key. Stored encrypted at rest. Never exposed to the browser, agents, or public APIs.',
+                  },
+                },
+                {
+                  name: 'model',
+                  type: 'text',
+                  label: 'Model (optional)',
+                  admin: {
+                    condition: (data: any) => !!data?.ai?.provider,
+                    description:
+                      'Leave blank to use the provider default (e.g. gemini-2.5-flash for Google).',
+                    width: '50%',
+                  },
+                  access: { read: aiSecretRead, update: aiConfigWrite },
                 },
               ],
             },

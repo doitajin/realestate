@@ -1,5 +1,3 @@
-import { AIApiKeyField as AIApiKeyField_9bc5ba0ba94cef620e04c74aadf9cea5 } from '@mvriu5/payload-ai/client'
-import { default as default_3df44b910395702612e8275a20703090 } from '@/components/admin/AINotConfiguredNotice'
 import { AIInput as AIInput_9bc5ba0ba94cef620e04c74aadf9cea5 } from '@mvriu5/payload-ai/client'
 import { GenerateField as GenerateField_9bc5ba0ba94cef620e04c74aadf9cea5 } from '@mvriu5/payload-ai/client'
 import { TranslateDocumentButton as TranslateDocumentButton_9bc5ba0ba94cef620e04c74aadf9cea5 } from '@mvriu5/payload-ai/client'
@@ -34,13 +32,12 @@ import { PropertyLocationPicker as PropertyLocationPicker_fe2077827b991dc147088b
 import { PermissionActionReorderClient as PermissionActionReorderClient_5f81c42974d0124cf31493820a53a6b4 } from '@zealamic/payload-plugin-rbac/client'
 import { PermissionFeatureReorderClient as PermissionFeatureReorderClient_5f81c42974d0124cf31493820a53a6b4 } from '@zealamic/payload-plugin-rbac/client'
 import { RolePermissionMatrixClient as RolePermissionMatrixClient_5f81c42974d0124cf31493820a53a6b4 } from '@zealamic/payload-plugin-rbac/client'
+import { default as default_d51398846d0db14e7d491d0e87b3ac4b } from '@/components/admin/AISecretField'
 import { Dashboard as Dashboard_9bc5ba0ba94cef620e04c74aadf9cea5 } from '@mvriu5/payload-ai/client'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
-  "@mvriu5/payload-ai/client#AIApiKeyField": AIApiKeyField_9bc5ba0ba94cef620e04c74aadf9cea5,
-  "@/components/admin/AINotConfiguredNotice#default": default_3df44b910395702612e8275a20703090,
   "@mvriu5/payload-ai/client#AIInput": AIInput_9bc5ba0ba94cef620e04c74aadf9cea5,
   "@mvriu5/payload-ai/client#GenerateField": GenerateField_9bc5ba0ba94cef620e04c74aadf9cea5,
   "@mvriu5/payload-ai/client#TranslateDocumentButton": TranslateDocumentButton_9bc5ba0ba94cef620e04c74aadf9cea5,
@@ -75,6 +72,7 @@ export const importMap = {
   "@zealamic/payload-plugin-rbac/client#PermissionActionReorderClient": PermissionActionReorderClient_5f81c42974d0124cf31493820a53a6b4,
   "@zealamic/payload-plugin-rbac/client#PermissionFeatureReorderClient": PermissionFeatureReorderClient_5f81c42974d0124cf31493820a53a6b4,
   "@zealamic/payload-plugin-rbac/client#RolePermissionMatrixClient": RolePermissionMatrixClient_5f81c42974d0124cf31493820a53a6b4,
+  "@/components/admin/AISecretField#default": default_d51398846d0db14e7d491d0e87b3ac4b,
   "@mvriu5/payload-ai/client#Dashboard": Dashboard_9bc5ba0ba94cef620e04c74aadf9cea5,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

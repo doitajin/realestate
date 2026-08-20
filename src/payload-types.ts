@@ -223,11 +223,6 @@ export interface User {
   emailVerificationToken?: string | null;
   emailVerificationExpires?: string | null;
   lastLoginAt?: string | null;
-  aiProvider?: ('claude' | 'google' | 'mistral' | 'openai' | 'openrouter') | null;
-  /**
-   * Optional. If empty, the plugin uses the provider API key from environment variables.
-   */
-  aiApiKey?: string | null;
   updatedAt: string;
   createdAt: string;
   resetPasswordToken?: string | null;
@@ -1467,8 +1462,6 @@ export interface UsersSelect<T extends boolean = true> {
   emailVerificationToken?: T;
   emailVerificationExpires?: T;
   lastLoginAt?: T;
-  aiProvider?: T;
-  aiApiKey?: T;
   updatedAt?: T;
   createdAt?: T;
   resetPasswordToken?: T;
@@ -2444,6 +2437,21 @@ export interface SiteSetting {
     fontDisplay?: string | null;
     fontBody?: string | null;
   };
+  /**
+   * Central AI provider and credentials used by ALL AI features across the portal (property content generation, assistant, translation, and the customer chatbot). Configured by the super admin only.
+   */
+  ai: {
+    enabled?: boolean | null;
+    provider: 'google' | 'openai' | 'anthropic' | 'mistral' | 'openrouter';
+    /**
+     * Central AI provider API key. Stored encrypted at rest. Never exposed to the browser, agents, or public APIs.
+     */
+    aiApiKey?: string | null;
+    /**
+     * Leave blank to use the provider default (e.g. gemini-2.5-flash for Google).
+     */
+    model?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2535,6 +2543,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         radiusCard?: T;
         fontDisplay?: T;
         fontBody?: T;
+      };
+  ai?:
+    | T
+    | {
+        enabled?: T;
+        provider?: T;
+        aiApiKey?: T;
+        model?: T;
       };
   updatedAt?: T;
   createdAt?: T;

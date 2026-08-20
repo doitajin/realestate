@@ -169,28 +169,25 @@ const mcpPluginInstance = mcpEnabled
   : undefined
 
 // ─────────────────────────────────────────────────────────────
-// Payload AI: admin assistant (per-user keys, super_admin only)
+// Payload AI: CENTRALIZED mode (docs/Central-AI-Configuration-Plan.md)
 // ─────────────────────────────────────────────────────────────
-// User-key mode: no `providers` array (managed mode OFF) so the plugin injects
-// `aiProvider` / `aiApiKey` fields onto the Users collection. A trailing plugin
-// (below) restricts those fields to super_admin via `access`. When a user's key
-// is blank, the endpoint falls back to the matching provider env var
-// (e.g. GOOGLE_GENERATIVE_AI_API_KEY), so AI still works org-wide by default.
-//
-// The plugin is instantiated unconditionally (not env-gated) so the AI key
-// settings are ALWAYS visible to super_admin — rather than silently vanishing
-// when no key is set. Actual generation only works once a provider key exists
-// (central env key or a super_admin's per-account key); the plugin surfaces a
-// clear "Configure an AI provider API key first" message in that case.
-const anyProviderKey =
-  process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-  process.env.OPENAI_API_KEY ||
-  process.env.ANTHROPIC_API_KEY ||
-  process.env.MISTRAL_API_KEY ||
-  process.env.OPENROUTER_API_KEY
-
+// We pass a `providers` array so the plugin runs in managed/centralized mode.
+// This forces `allowUserApiKeys=false` internally → the plugin does NOT inject
+// `aiProvider`/`aiApiKey` onto the Users collection (no per-user keys, rule #5).
+// The apiKey is left undefined so the plugin resolves it per-request from
+// `process.env.<PROVIDER>_API_KEY` (runtime.js). Our `syncAIEnv()` adapter (in
+// src/lib/ai/config.ts) copies the database `site-settings.ai` config into that
+// env var on boot (onInit) and on every settings change (afterChange), making
+// the database the live primary source with no redeploy (rules #2/#11/#12). The
+// `.env` AI_PROVIDER/AI_API_KEY/AI_MODEL values remain a safe fallback/bootstrap.
 const aiPlugin = payloadAiPlugin({
-  allowUserApiKeys: true,
+  providers: [
+    { id: 'google', label: 'Google (Gemini)', provider: 'google', apiKey: undefined, models: [{ label: 'Gemini 2.5 Flash', value: 'gemini-2.5-flash' }], defaultModel: process.env.GOOGLE_GENERATIVE_AI_MODEL || 'gemini-2.5-flash' },
+    { id: 'openai', label: 'OpenAI', provider: 'openai', apiKey: undefined, models: [{ label: 'GPT-4.1 Mini', value: 'gpt-4.1-mini' }], defaultModel: 'gpt-4.1-mini' },
+    { id: 'anthropic', label: 'Anthropic (Claude)', provider: 'claude', apiKey: undefined, models: [{ label: 'Claude Sonnet 4.5', value: 'claude-sonnet-4-5' }], defaultModel: 'claude-sonnet-4-5' },
+    { id: 'mistral', label: 'Mistral', provider: 'mistral', apiKey: undefined, models: [{ label: 'Mistral Large', value: 'mistral-large-latest' }], defaultModel: 'mistral-large-latest' },
+    { id: 'openrouter', label: 'OpenRouter', provider: 'openrouter', apiKey: undefined, models: [{ label: 'OpenRouter Auto', value: 'openrouter/auto' }], defaultModel: 'openrouter/auto' },
+  ],
   collections: {
     properties: { read: true, create: true, update: true, delete: false },
     projects: { read: true, create: true, update: true, delete: false },
@@ -231,39 +228,6 @@ const plugins = [
   ...(storagePlugin ? [storagePlugin] : []),
   ...(mcpPluginInstance ? [mcpPluginInstance] : []),
   ...(aiPlugin ? [aiPlugin] : []),
-  // Restrict the plugin-injected AI key fields to super_admin only. This plugin
-  // runs after payloadAiPlugin has injected `aiProvider`/`aiApiKey` onto Users,
-  // so we can lock their access without forking the plugin. When no central
-  // provider key is configured we also surface a notice to super_admin so the
-  // AI settings are discoverable instead of a silent dead-end.
-  (config: Config) => {
-    const userCollection = config.collections?.find((c) => c.slug === Users.slug)
-    if (userCollection?.fields) {
-      for (const field of userCollection.fields as Array<Record<string, any>>) {
-        // Only named, data-bearing fields carry `name` + `access`; skip collapsible/ui rows.
-        if (field.name === 'aiProvider' || field.name === 'aiApiKey') {
-          field.access = { read: isSuperAdmin, update: isSuperAdmin }
-        }
-      }
-      if (!anyProviderKey) {
-        userCollection.fields.push({
-          type: 'ui',
-          name: 'aiNotConfiguredNotice',
-          admin: {
-            condition: isSuperAdmin as any,
-            components: {
-              Field: {
-                // Inline notice rendered above the AI key fields.
-                export: 'default',
-                path: '@/components/admin/AINotConfiguredNotice',
-              } as any,
-            },
-          },
-        })
-      }
-    }
-    return config
-  },
 ]
 
 // S3 / MCP / AI plugins above are env-gated; when their env vars are unset the
@@ -335,4 +299,12 @@ export default buildConfig({
   }),
   sharp,
   plugins: plugins as any,
+  onInit: async (payload) => {
+    // Bridge the database AI configuration into process.env so the
+    // @mvriu5/payload-ai plugin (which reads <PROVIDER>_API_KEY per request)
+    // uses the live central config on boot. No redeploy required (rules #2/#12).
+    // Pass the live payload instance to avoid re-entrant initialization.
+    const { syncAIEnv } = await import('@/lib/ai/config')
+    syncAIEnv(payload)
+  },
 })

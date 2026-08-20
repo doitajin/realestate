@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { generateText } from 'ai'
-import { google } from '@ai-sdk/google'
+import { getAISettings, isAIConfigured } from '@/lib/ai/config'
+import { createProviderModel } from '@/lib/ai/provider'
+import { AIError, aiErrorResponse } from '@/lib/ai/errors'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -14,8 +16,20 @@ const SYSTEM_PROMPT =
   'Prices are in OMR. Do not invent listings, prices, or details.'
 
 export async function POST(req: NextRequest) {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return NextResponse.json({ error: 'AI assistant is not configured' }, { status: 503 })
+  // Central AI configuration (docs §13): resolve through the single resolver so
+  // this customer chatbot uses the exact same provider/key/model as every other
+  // AI feature. No hardcoded provider/key here.
+  const settings = await getAISettings()
+  if (!isAIConfigured(settings)) {
+    const status = !settings
+      ? 'AI_NOT_CONFIGURED'
+      : settings.enabled
+        ? 'AI_CONFIGURATION_INCOMPLETE'
+        : 'AI_DISABLED'
+    return NextResponse.json(
+      { error: 'AI assistant is not available right now.', code: status },
+      { status: 503 },
+    )
   }
 
   let question: unknown
@@ -54,14 +68,22 @@ export async function POST(req: NextRequest) {
 
   let answer: string
   try {
+    const model = await createProviderModel({
+      provider: settings!.provider,
+      apiKey: settings!.apiKey,
+      model: settings!.model,
+    })
     const { text } = await generateText({
-      model: google(process.env.GOOGLE_GENERATIVE_AI_MODEL || 'gemini-2.5-flash'),
+      model,
       system: SYSTEM_PROMPT,
       prompt: `Available listings:\n${context || '(none published)'}\n\nCustomer question: ${question}`,
       maxOutputTokens: 1200,
     })
     answer = text
   } catch (err) {
+    if (err instanceof AIError) {
+      return NextResponse.json(aiErrorResponse(err), { status: err.status })
+    }
     console.error('[ai/assistant] generation failed:', err)
     return NextResponse.json({ error: 'Failed to generate a response' }, { status: 502 })
   }
