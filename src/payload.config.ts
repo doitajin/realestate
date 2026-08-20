@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
-import { s3Storage } from '@payloadcms/storage-s3'
+import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin } from '@mvriu5/payload-ai'
 import { en as rbacEn } from './i18n/payload/en'
@@ -84,27 +84,14 @@ const emailAdapter = smtpConfigured
   : undefined
 
 // ─────────────────────────────────────────────────────────────
-// Storage: S3 (env-gated, local disk fallback)
+// Storage: multi-provider S3 driven by Site Settings (admin UI)
 // ─────────────────────────────────────────────────────────────
-const s3Enabled = Boolean(
-  process.env.S3_BUCKET && process.env.S3_ACCESS_KEY && process.env.S3_SECRET_KEY,
-)
-
-const storagePlugin = s3Enabled
-  ? s3Storage({
-      collections: { media: { prefix: 'media' } },
-      bucket: process.env.S3_BUCKET as string,
-      config: {
-        credentials: {
-          accessKeyId: process.env.S3_ACCESS_KEY as string,
-          secretAccessKey: process.env.S3_SECRET_KEY as string,
-        },
-        region: process.env.S3_REGION || 'us-east-1',
-        endpoint: process.env.S3_ENDPOINT || undefined,
-        forcePathStyle: Boolean(process.env.S3_ENDPOINT),
-      },
-    })
-  : undefined
+// The provider + credentials are configured in the `site-settings` global
+// (Storage tab). `multiProviderS3Plugin` binds a custom adapter on `media` with
+// local storage kept ON; the adapter pushes to S3 only when a provider is
+// configured, otherwise media stays on local disk (the project default).
+// See PHASED_PLAN_S3_STORAGE.md.
+const storagePlugin = multiProviderS3Plugin
 
 // ─────────────────────────────────────────────────────────────
 // MCP: read-only CMS resources for AI/MCP clients (env-gated)

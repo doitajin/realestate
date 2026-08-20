@@ -1,5 +1,11 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig, FieldAccess } from 'payload'
 import { validateTheme } from '@/lib/themeValidation'
+import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
+import { invalidateStorageConfig } from '@/lib/storageConfig'
+
+// Field-level: only super_admin (and admin) may read the storage credentials.
+const storageSecretRead: FieldAccess = ({ req: { user } }) =>
+  !!user && (user.role === 'super_admin' || user.role === 'admin')
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -13,6 +19,12 @@ export const SiteSettings: GlobalConfig = {
     beforeChange: [({ data }) => {
       validateTheme(data?.theme)
       return data
+    }],
+    // Invalidate the cached storage config so provider switches take effect
+    // immediately (the adapter reads it per-request, but the cache has a TTL).
+    afterChange: [() => {
+      invalidateStorageConfig()
+      return undefined
     }],
   },
   fields: [
@@ -173,6 +185,124 @@ export const SiteSettings: GlobalConfig = {
                 { name: 'currencyDecimalPlaces', type: 'number', defaultValue: 3, min: 0, max: 6 },
                 { name: 'currencyThousandSeparator', type: 'text', defaultValue: ',' },
                 { name: 'currencyDecimalSeparator', type: 'text', defaultValue: '.' },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Storage',
+          fields: [
+            {
+              name: 'storage',
+              type: 'group',
+              label: 'Media Storage',
+              admin: {
+                description:
+                  'Choose where uploaded media is stored. Leave the provider empty to keep using local disk (the default). When a provider is selected, media uploads go to that S3-compatible bucket.',
+              },
+              fields: [
+                {
+                  name: 'provider',
+                  type: 'select',
+                  defaultValue: '',
+                  label: 'Storage Provider',
+                  options: STORAGE_PROVIDER_OPTIONS,
+                  admin: {
+                    description:
+                      'Select an S3-compatible provider. "Local disk (default)" keeps media on the server as today.',
+                  },
+                },
+                {
+                  name: 'bucket',
+                  type: 'text',
+                  label: 'Bucket Name',
+                  required: true,
+                  admin: {
+                    width: '50%',
+                    condition: (data: any) => !!data?.storage?.provider,
+                  },
+                },
+                {
+                  name: 'region',
+                  type: 'text',
+                  label: 'Region',
+                  defaultValue: 'us-east-1',
+                  admin: {
+                    width: '50%',
+                    condition: (data: any) => !!data?.storage?.provider,
+                  },
+                },
+                {
+                  name: 'endpoint',
+                  type: 'text',
+                  label: 'Endpoint (optional)',
+                  admin: {
+                    width: '100%',
+                    condition: (data: any) =>
+                      ['minio', 'custom', 'cloudflare-r2', 'digitalocean', 'wasabi', 'backblaze-b2', 'linode'].includes(
+                        data?.storage?.provider,
+                      ),
+                    description:
+                      'Auto-derived from the provider + region when blank (e.g. https://<region>.digitaloceanspaces.com). Override for MinIO or a custom endpoint.',
+                  },
+                },
+                {
+                  name: 'accessKeyId',
+                  type: 'text',
+                  label: 'Access Key ID',
+                  access: { read: storageSecretRead },
+                  admin: {
+                    width: '50%',
+                    condition: (data: any) => !!data?.storage?.provider,
+                  },
+                },
+                {
+                  name: 'secretAccessKey',
+                  type: 'text',
+                  label: 'Secret Access Key',
+                  access: { read: storageSecretRead },
+                  admin: {
+                    width: '50%',
+                    condition: (data: any) => !!data?.storage?.provider,
+                    description: 'Stored in the database. Restricted to super_admin. Encrypt before production use.',
+                  },
+                },
+                {
+                  name: 'forcePathStyle',
+                  type: 'checkbox',
+                  label: 'Force Path-Style URLs',
+                  defaultValue: true,
+                  admin: {
+                    condition: (data: any) => !!data?.storage?.provider,
+                    description:
+                      'Required for most S3-compatible providers (R2, DO, Wasabi, etc). Leave on except for AWS S3.',
+                  },
+                },
+                {
+                  name: 'publicBaseUrl',
+                  type: 'text',
+                  label: 'Public Base URL (optional)',
+                  admin: {
+                    width: '100%',
+                    condition: (data: any) => !!data?.storage?.provider,
+                    description:
+                      'Optional CDN/CNAME in front of the bucket. Used to build public file URLs. Leave blank to use the endpoint.',
+                  },
+                },
+                {
+                  name: 'acl',
+                  type: 'select',
+                  label: 'Access Control',
+                  defaultValue: 'public-read',
+                  options: [
+                    { label: 'Public read', value: 'public-read' },
+                    { label: 'Private (signed URLs)', value: 'private' },
+                  ],
+                  admin: {
+                    condition: (data: any) => !!data?.storage?.provider,
+                    description: 'Private files are served via short-lived signed URLs.',
+                  },
+                },
               ],
             },
           ],

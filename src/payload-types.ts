@@ -279,6 +279,7 @@ export interface Media {
   alt?: string | null;
   caption?: string | null;
   type?: ('image' | 'floor_plan' | 'video' | 'brochure' | 'virtual_tour') | null;
+  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1492,6 +1493,7 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   type?: T;
+  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -2388,6 +2390,40 @@ export interface SiteSetting {
     currencyDecimalSeparator?: string | null;
   };
   /**
+   * Choose where uploaded media is stored. Leave the provider empty to keep using local disk (the default). When a provider is selected, media uploads go to that S3-compatible bucket.
+   */
+  storage?: {
+    /**
+     * Select an S3-compatible provider. "Local disk (default)" keeps media on the server as today.
+     */
+    provider?:
+      | ('' | 'aws' | 'cloudflare-r2' | 'digitalocean' | 'wasabi' | 'backblaze-b2' | 'linode' | 'minio' | 'custom')
+      | null;
+    bucket?: string | null;
+    region?: string | null;
+    /**
+     * Auto-derived from the provider + region when blank (e.g. https://<region>.digitaloceanspaces.com). Override for MinIO or a custom endpoint.
+     */
+    endpoint?: string | null;
+    accessKeyId?: string | null;
+    /**
+     * Stored in the database. Restricted to super_admin. Encrypt before production use.
+     */
+    secretAccessKey?: string | null;
+    /**
+     * Required for most S3-compatible providers (R2, DO, Wasabi, etc). Leave on except for AWS S3.
+     */
+    forcePathStyle?: boolean | null;
+    /**
+     * Optional CDN/CNAME in front of the bucket. Used to build public file URLs. Leave blank to use the endpoint.
+     */
+    publicBaseUrl?: string | null;
+    /**
+     * Private files are served via short-lived signed URLs.
+     */
+    acl?: ('public-read' | 'private') | null;
+  };
+  /**
    * All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.
    */
   theme: {
@@ -2466,6 +2502,19 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         currencyDecimalPlaces?: T;
         currencyThousandSeparator?: T;
         currencyDecimalSeparator?: T;
+      };
+  storage?:
+    | T
+    | {
+        provider?: T;
+        bucket?: T;
+        region?: T;
+        endpoint?: T;
+        accessKeyId?: T;
+        secretAccessKey?: T;
+        forcePathStyle?: T;
+        publicBaseUrl?: T;
+        acl?: T;
       };
   theme?:
     | T
