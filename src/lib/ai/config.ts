@@ -89,8 +89,9 @@ function envConfig(): {
   }
 }
 
-// Per-provider env var names, mirroring the @mvriu5/payload-ai plugin's runtime
-// (runtime.js) so the DB config and the plugin agree on the same backup sources.
+// Per-provider env var names, mirroring the @ai-stack/payloadcms plugin's runtime
+// (resolveProviderConfig) so the DB config and the plugin agree on the same
+// backup sources.
 const PROVIDER_ENV_KEY: Record<AIProvider, string> = {
   google: 'GOOGLE_GENERATIVE_AI_API_KEY',
   openai: 'OPENAI_API_KEY',
@@ -278,8 +279,8 @@ export async function getAIStatus(): Promise<{
 
 /**
  * Adapter bridge (docs §11 / this plan): copy a COMPLETE DB AI config into
- * process.env so the @mvriu5/payload-ai plugin (which reads <PROVIDER>_API_KEY
- * per request) uses the live database configuration without a redeploy.
+ * process.env so the @ai-stack/payloadcms plugin (which reads <PROVIDER>_API_KEY
+ * at boot) uses the database configuration on the next restart.
  *
  * Called from payload.config onInit AND from site-settings.afterChange, so the
  * database is the live primary source with zero redeploy (rule #12).

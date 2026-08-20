@@ -9,8 +9,7 @@ import { seoPlugin } from '@payloadcms/plugin-seo'
 import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
-import { payloadAiPlugin } from '@mvriu5/payload-ai'
-import { AI_PROVIDERS, AI_PROVIDER_LABELS, DEFAULT_MODELS } from '@/lib/ai/models'
+import { payloadAiPlugin, PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
 import nodemailer from 'nodemailer'
@@ -170,65 +169,37 @@ const mcpPluginInstance = mcpEnabled
   : undefined
 
 // ─────────────────────────────────────────────────────────────
-// Payload AI: CENTRALIZED mode (docs/Central-AI-Configuration-Plan.md)
+// Payload AI plugin (@ai-stack/payloadcms — ashbuilds/payload-ai)
 // ─────────────────────────────────────────────────────────────
-// Payload AI: CENTRALIZED mode (docs/Central-AI-Configuration-Plan.md)
-// ─────────────────────────────────────────────────────────────
-// Single source of truth = the `ai` group in the `site-settings` global
-// (provider + model + apiKey, super_admin only). The plugin runs in managed mode
-// with exactly ONE provider and ONE model resolved from the central config, so
-// the per-document AI UI shows no model picker — the central model applies to
-// every page automatically. The apiKey is left undefined so the plugin resolves
-// it per-request from `process.env.<PROVIDER>_API_KEY`, which `syncAIEnv()` keeps
-// in sync with the database global (live, no redeploy).
+// Field-level AI actions (Compose / Proofread / Translate / Rephrase / image
+// generation) for content collections. Provider keys are resolved from
+// process.env at boot (OPENAI_API_KEY, ANTHROPIC_API_KEY,
+// GOOGLE_GENERATIVE_AI_API_KEY, …) — syncAIEnv() keeps those in sync with the
+// central Site Settings → AI config, so saving the key there makes the plugin
+// active on the next boot. generatePromptOnInit seeds a default prompt per field
+// once (dev only, per the plugin's README) so the AI actions work out of the box;
+// production relies on admins configuring prompts per field via Settings.
 //
-// Central provider/model are read from the env bridge (AI_PROVIDER / AI_MODEL),
-// which `syncAIEnv` populates from site-settings.ai at onInit and on every save.
-// NOTE: the plugin uses `claude` for Anthropic, while our config uses `anthropic`.
-// Boot-time capture: the plugin's providers array (id + model) is fixed when the
-// config is built, so a provider/model change applies to this plugin on the next
-// boot; the API key is read per request from process.env.<PROVIDER>_API_KEY and
-// therefore applies live. The customer chatbot + assistant resolve through
-// getAISettings() and apply provider/model/key changes immediately.
-const CENTRAL_PROVIDER_MAP: Record<string, string> = {
-  google: 'google',
-  openai: 'openai',
-  anthropic: 'claude',
-  mistral: 'mistral',
-  openrouter: 'openrouter',
-}
-const centralProvider =
-  (process.env.AI_PROVIDER as (typeof AI_PROVIDERS)[number]) || 'google'
-const pluginProvider = CENTRAL_PROVIDER_MAP[centralProvider] || 'google'
-const centralModel = process.env.AI_MODEL || DEFAULT_MODELS[centralProvider]
-const centralLabel =
-  AI_PROVIDER_LABELS[centralProvider as (typeof AI_PROVIDERS)[number]] || centralProvider
-
+// NOTE: the plugin manages its own per-field model settings. To keep the "one
+// central model" rule (Site Settings → AI drives generation), the per-field
+// Settings menu item — which contains the model picker — is disabled for all
+// roles; generation uses the plugin's default model for the active provider.
 const aiPlugin = payloadAiPlugin({
-  // Managed mode: a single central provider/model. This hides any per-page model
-  // choice — model is selected ONLY in Site Settings → AI.
-  providers: [
-    {
-      id: centralProvider,
-      label: centralLabel,
-      provider: pluginProvider as any,
-      apiKey: undefined, // resolved per-request from process.env.<PROVIDER>_API_KEY
-      models: [{ label: centralModel, value: centralModel }],
-      defaultModel: centralModel,
-    },
-  ],
   collections: {
-    properties: { read: true, create: true, update: true, delete: false },
-    projects: { read: true, create: true, update: true, delete: false },
-    developers: { read: true, create: true, update: true, delete: false },
-    enquiries: { read: true, update: true, delete: false },
-    media: { read: true, update: true },
+    properties: true,
+    projects: true,
+    developers: true,
   },
-  generateFields: true,
-  aiInput: true,
-  translate: true,
-  maxOutputTokens: 1200,
-  maxTokenUsage: { type: 'user', perDay: 50_000, perWeek: 250_000 },
+  uploadCollectionSlug: 'media',
+  generatePromptOnInit: process.env.NODE_ENV !== 'production',
+  disableSponsorMessage: true,
+  access: {
+    generate: ({ req }) => {
+      const role = (req.user as { role?: string } | null)?.role
+      return Boolean(req.user) && (role === 'super_admin' || role === 'admin')
+    },
+    settings: () => false,
+  },
 })
 
 const plugins = [
@@ -330,8 +301,8 @@ export default buildConfig({
   plugins: plugins as any,
   onInit: async (payload) => {
     // Bridge the database AI configuration into process.env so the
-    // @mvriu5/payload-ai plugin (which reads <PROVIDER>_API_KEY per request)
-    // uses the live central config on boot. No redeploy required (rules #2/#12).
+    // @ai-stack/payloadcms plugin (which reads <PROVIDER>_API_KEY at boot)
+    // uses the central Site Settings → AI config on the next restart.
     // Pass the live payload instance to avoid re-entrant initialization.
     const { syncAIEnv } = await import('@/lib/ai/config')
     syncAIEnv(payload)

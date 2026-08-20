@@ -1005,11 +1005,7 @@ h1 {
    ============================================================
 
    The model is chosen ONLY in Site Settings → AI and applies to every
-   page automatically. The Payload AI plugin still renders a "Model"
-   dropdown inside its AI Assistant panel; hide it (CSS-module hashed
-   suffix "__settings" is stable across builds).
+   page automatically. The @ai-stack/payloadcms plugin's per-field Settings
+   menu item (which contains the model picker) is disabled via the plugin's
+   `access.settings` config, so no CSS rule is required.
    ============================================================ */
-
-[class*='AIInput-module'][class*='__settings'] {
-  display: none;
-}

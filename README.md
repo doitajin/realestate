@@ -76,13 +76,13 @@ When `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY` are set, the `media` coll
 
 The frontend serves sized variants (`card`, `thumbnail`, `large`) through `next/image` — see `src/lib/mediaUrl.ts`. The S3 bucket host is allow-listed in `next.config.ts` `images.remotePatterns` automatically when S3 is configured.
 
-### 2. AI assistant & content studio (`@mvriu5/payload-ai`)
+### 2. AI content studio (`@ai-stack/payloadcms`)
 
-Enabled when `GOOGLE_GENERATIVE_AI_API_KEY` is set. Uses Google Gemini (`GOOGLE_GENERATIVE_AI_MODEL`, default `gemini-2.5-flash`). Provides:
+Enabled when any provider key is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `ELEVENLABS_API_KEY`, `MINIMAX_API_KEY`). The plugin reads these keys at **boot** — restart the server after changing them. Provides field-level AI actions on `text`/`textarea`/`richText`/`upload` fields of the `properties`, `projects`, and `developers` collections:
 
-- Per-field **Generate** controls on `text`/`textarea`/`richText` fields (e.g. property `description`, `shortDescription`).
-- **Translate** action for localized (en/ar) fields — fills only empty Arabic fields from English source.
-- An embedded admin AI assistant with document context + mentions.
+- **Compose / Proofread / Rephrase / Simplify / Expand / Translate** (en/ar) controls.
+- **Image generation** on upload fields (output saved to `media`).
+- The per-field model picker is disabled via `access.settings` — the model comes from the central Site Settings → AI config, which also drives our own features below.
 
 A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/(frontend)/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages.
 

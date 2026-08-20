@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
 import {
   isPublic,
   permCreate,
@@ -92,6 +94,12 @@ export const Properties: CollectionConfig = {
               name: 'description',
               type: 'richText',
               localized: true,
+              editor: lexicalEditor({
+                features: ({ defaultFeatures }) => [
+                  ...defaultFeatures,
+                  PayloadAiPluginLexicalEditorFeature(),
+                ],
+              }),
             },
             {
               type: 'row',

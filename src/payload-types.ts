@@ -99,8 +99,7 @@ export interface Config {
     permissions: Permission;
     roles: Role;
     'roles-permissions': RolesPermission;
-    'payload-ai-auditlog': PayloadAiAuditlog;
-    'payload-ai-usage': PayloadAiUsage;
+    'plugin-ai-instructions': PluginAiInstruction;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -140,8 +139,7 @@ export interface Config {
     permissions: PermissionsSelect<false> | PermissionsSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     'roles-permissions': RolesPermissionsSelect<false> | RolesPermissionsSelect<true>;
-    'payload-ai-auditlog': PayloadAiAuditlogSelect<false> | PayloadAiAuditlogSelect<true>;
-    'payload-ai-usage': PayloadAiUsageSelect<false> | PayloadAiUsageSelect<true>;
+    'plugin-ai-instructions': PluginAiInstructionsSelect<false> | PluginAiInstructionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1165,69 +1163,76 @@ export interface RolesPermission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-ai-auditlog".
+ * via the `definition` "plugin-ai-instructions".
  */
-export interface PayloadAiAuditlog {
+export interface PluginAiInstruction {
   id: number;
-  title: string;
-  action: 'create' | 'update' | 'delete' | 'updateGlobal';
-  targetType: 'collection' | 'global';
-  collection?: string | null;
-  slug?: string | null;
-  documentID?: string | null;
-  targetURL?: string | null;
-  additions?: number | null;
-  removals?: number | null;
-  before?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  after?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  proposal?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
+  /**
+   * Please don't change this unless you're sure of what you're doing
+   */
+  'schema-path'?: string | null;
+  /**
+   * Please don't change this unless you're sure of what you're doing
+   */
+  'field-type'?: ('text' | 'textarea' | 'upload' | 'richText') | null;
+  'relation-to'?: string | null;
+  'model-id'?: ('Oai-text' | 'dall-e' | 'gpt-image-1' | 'tts' | 'Oai-object') | null;
+  /**
+   * Please reload your collection after applying the changes
+   */
+  disabled?: boolean | null;
+  /**
+   * Click 'Compose' to run this custom prompt and generate content
+   */
   prompt?: string | null;
-  inputTokens?: number | null;
-  outputTokens?: number | null;
-  totalTokens?: number | null;
-  aiResponse?: string | null;
-  userID?: string | null;
-  userLabel?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-ai-usage".
- */
-export interface PayloadAiUsage {
-  id: number;
-  userID: string;
-  provider: string;
-  model: string;
-  inputTokens?: number | null;
-  outputTokens?: number | null;
-  totalTokens: number;
-  recordedAt: string;
+  images?:
+    | {
+        /**
+         * Please make sure the image is publicly accessible.
+         */
+        image?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  system?: string | null;
+  layout?: string | null;
+  'Oai-text-settings'?: {
+    model?:
+      | ('gpt-5' | 'gpt-5-mini' | 'gpt-5-nano' | 'gpt-4.1' | 'gpt-4o' | 'gpt-4-turbo' | 'gpt-4o-mini' | 'gpt-3.5-turbo')
+      | null;
+    maxTokens?: number | null;
+    temperature?: number | null;
+    extractAttachments?: boolean | null;
+  };
+  'dalle-e-settings'?: {
+    version?: ('dall-e-3' | 'dall-e-2') | null;
+    size?: ('256x256' | '512x512' | '1024x1024' | '1792x1024' | '1024x1792') | null;
+    style?: ('vivid' | 'natural') | null;
+    'enable-prompt-optimization'?: boolean | null;
+  };
+  'gpt-image-1-settings'?: {
+    version?: 'gpt-image-1' | null;
+    size?: ('1024x1024' | '1024x1536' | '1536x1024' | 'auto') | null;
+    quality?: ('low' | 'medium' | 'high' | 'auto') | null;
+    output_format?: ('png' | 'jpeg' | 'webp') | null;
+    output_compression?: number | null;
+    background?: ('white' | 'transparent') | null;
+    moderation?: ('auto' | 'low') | null;
+  };
+  'Oai-tts-settings'?: {
+    voice?: ('alloy' | 'echo' | 'fable' | 'onyx' | 'nova' | 'shimmer') | null;
+    model?: ('tts-1' | 'tts-1-hd') | null;
+    response_format?: ('mp3' | 'opus' | 'aac' | 'flac' | 'wav' | 'pcm') | null;
+    speed?: number | null;
+  };
+  'Oai-object-settings'?: {
+    model?:
+      | ('gpt-5' | 'gpt-5-mini' | 'gpt-5-nano' | 'gpt-4.1' | 'gpt-4o' | 'gpt-4-turbo' | 'gpt-4o-mini' | 'gpt-3.5-turbo')
+      | null;
+    maxTokens?: number | null;
+    temperature?: number | null;
+    extractAttachments?: boolean | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1384,12 +1389,8 @@ export interface PayloadLockedDocument {
         value: number | RolesPermission;
       } | null)
     | ({
-        relationTo: 'payload-ai-auditlog';
-        value: number | PayloadAiAuditlog;
-      } | null)
-    | ({
-        relationTo: 'payload-ai-usage';
-        value: number | PayloadAiUsage;
+        relationTo: 'plugin-ai-instructions';
+        value: number | PluginAiInstruction;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2247,43 +2248,66 @@ export interface RolesPermissionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-ai-auditlog_select".
+ * via the `definition` "plugin-ai-instructions_select".
  */
-export interface PayloadAiAuditlogSelect<T extends boolean = true> {
-  title?: T;
-  action?: T;
-  targetType?: T;
-  collection?: T;
-  slug?: T;
-  documentID?: T;
-  targetURL?: T;
-  additions?: T;
-  removals?: T;
-  before?: T;
-  after?: T;
-  proposal?: T;
+export interface PluginAiInstructionsSelect<T extends boolean = true> {
+  'schema-path'?: T;
+  'field-type'?: T;
+  'relation-to'?: T;
+  'model-id'?: T;
+  disabled?: T;
   prompt?: T;
-  inputTokens?: T;
-  outputTokens?: T;
-  totalTokens?: T;
-  aiResponse?: T;
-  userID?: T;
-  userLabel?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-ai-usage_select".
- */
-export interface PayloadAiUsageSelect<T extends boolean = true> {
-  userID?: T;
-  provider?: T;
-  model?: T;
-  inputTokens?: T;
-  outputTokens?: T;
-  totalTokens?: T;
-  recordedAt?: T;
+  images?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
+  system?: T;
+  layout?: T;
+  'Oai-text-settings'?:
+    | T
+    | {
+        model?: T;
+        maxTokens?: T;
+        temperature?: T;
+        extractAttachments?: T;
+      };
+  'dalle-e-settings'?:
+    | T
+    | {
+        version?: T;
+        size?: T;
+        style?: T;
+        'enable-prompt-optimization'?: T;
+      };
+  'gpt-image-1-settings'?:
+    | T
+    | {
+        version?: T;
+        size?: T;
+        quality?: T;
+        output_format?: T;
+        output_compression?: T;
+        background?: T;
+        moderation?: T;
+      };
+  'Oai-tts-settings'?:
+    | T
+    | {
+        voice?: T;
+        model?: T;
+        response_format?: T;
+        speed?: T;
+      };
+  'Oai-object-settings'?:
+    | T
+    | {
+        model?: T;
+        maxTokens?: T;
+        temperature?: T;
+        extractAttachments?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
