@@ -2438,17 +2438,16 @@ export interface SiteSetting {
     fontBody?: string | null;
   };
   /**
-   * Central AI provider and credentials used by ALL AI features across the portal (property content generation, assistant, translation, and the customer chatbot). Configured by the super admin only.
+   * One provider + model powers EVERY AI feature on the portal (property content generation, translation, the listing assistant, and the customer chatbot). There are no per-page model settings. Provider and model are selected here only; if no API key is stored, the AI_API_KEY from the .env file is used as backup.
    */
   ai: {
     enabled?: boolean | null;
+    /**
+     * Which AI service powers all AI features (content generation, translation, assistant, chatbot).
+     */
     provider: 'google' | 'openai' | 'anthropic' | 'mistral' | 'openrouter';
     /**
-     * Central AI provider API key. Stored encrypted at rest. Never exposed to the browser, agents, or public APIs.
-     */
-    aiApiKey?: string | null;
-    /**
-     * Leave as "(provider default)" to use the cost-first free model for the chosen provider. Super admins may upgrade to a paid model from the list.
+     * Which specific AI model to use. Leave as "(automatic free default)" to use the provider’s free model. You normally never need to change this — it applies to every page automatically once set here.
      */
     model?:
       | (
@@ -2472,6 +2471,10 @@ export interface SiteSetting {
           | 'qwen/qwen3-coder:free'
         )
       | null;
+    /**
+     * The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.
+     */
+    aiApiKey?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2570,8 +2573,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         enabled?: T;
         provider?: T;
-        aiApiKey?: T;
         model?: T;
+        aiApiKey?: T;
       };
   updatedAt?: T;
   createdAt?: T;

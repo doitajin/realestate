@@ -998,3 +998,18 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* ============================================================
+   29. PAYLOAD AI — NO PER-PAGE MODEL SELECTOR
+   ============================================================
+
+   The model is chosen ONLY in Site Settings → AI and applies to every
+   page automatically. The Payload AI plugin still renders a "Model"
+   dropdown inside its AI Assistant panel; hide it (CSS-module hashed
+   suffix "__settings" is stable across builds).
+   ============================================================ */
+
+[class*='AIInput-module'][class*='__settings'] {
+  display: none;
+}

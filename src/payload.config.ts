@@ -10,7 +10,7 @@ import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin } from '@mvriu5/payload-ai'
-import { FREE_MODELS, DEFAULT_MODELS } from '@/lib/ai/models'
+import { AI_PROVIDERS, AI_PROVIDER_LABELS, DEFAULT_MODELS } from '@/lib/ai/models'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
 import nodemailer from 'nodemailer'
@@ -172,56 +172,49 @@ const mcpPluginInstance = mcpEnabled
 // ─────────────────────────────────────────────────────────────
 // Payload AI: CENTRALIZED mode (docs/Central-AI-Configuration-Plan.md)
 // ─────────────────────────────────────────────────────────────
-// We pass a `providers` array so the plugin runs in managed/centralized mode.
-// This forces `allowUserApiKeys=false` internally → the plugin does NOT inject
-// `aiProvider`/`aiApiKey` onto the Users collection (no per-user keys, rule #5).
-// The apiKey is left undefined so the plugin resolves it per-request from
-// `process.env.<PROVIDER>_API_KEY` (runtime.js). Our `syncAIEnv()` adapter (in
-// src/lib/ai/config.ts) copies the database `site-settings.ai` config into that
-// env var on boot (onInit) and on every settings change (afterChange), making
-// the database the live primary source with no redeploy (rules #2/#11/#12). The
-// `.env` AI_PROVIDER/AI_API_KEY/AI_MODEL values remain a safe fallback/bootstrap.
+// Payload AI: CENTRALIZED mode (docs/Central-AI-Configuration-Plan.md)
+// ─────────────────────────────────────────────────────────────
+// Single source of truth = the `ai` group in the `site-settings` global
+// (provider + model + apiKey, super_admin only). The plugin runs in managed mode
+// with exactly ONE provider and ONE model resolved from the central config, so
+// the per-document AI UI shows no model picker — the central model applies to
+// every page automatically. The apiKey is left undefined so the plugin resolves
+// it per-request from `process.env.<PROVIDER>_API_KEY`, which `syncAIEnv()` keeps
+// in sync with the database global (live, no redeploy).
+//
+// Central provider/model are read from the env bridge (AI_PROVIDER / AI_MODEL),
+// which `syncAIEnv` populates from site-settings.ai at onInit and on every save.
+// NOTE: the plugin uses `claude` for Anthropic, while our config uses `anthropic`.
+// Boot-time capture: the plugin's providers array (id + model) is fixed when the
+// config is built, so a provider/model change applies to this plugin on the next
+// boot; the API key is read per request from process.env.<PROVIDER>_API_KEY and
+// therefore applies live. The customer chatbot + assistant resolve through
+// getAISettings() and apply provider/model/key changes immediately.
+const CENTRAL_PROVIDER_MAP: Record<string, string> = {
+  google: 'google',
+  openai: 'openai',
+  anthropic: 'claude',
+  mistral: 'mistral',
+  openrouter: 'openrouter',
+}
+const centralProvider =
+  (process.env.AI_PROVIDER as (typeof AI_PROVIDERS)[number]) || 'google'
+const pluginProvider = CENTRAL_PROVIDER_MAP[centralProvider] || 'google'
+const centralModel = process.env.AI_MODEL || DEFAULT_MODELS[centralProvider]
+const centralLabel =
+  AI_PROVIDER_LABELS[centralProvider as (typeof AI_PROVIDERS)[number]] || centralProvider
+
 const aiPlugin = payloadAiPlugin({
+  // Managed mode: a single central provider/model. This hides any per-page model
+  // choice — model is selected ONLY in Site Settings → AI.
   providers: [
     {
-      id: 'google',
-      label: 'Google (Gemini)',
-      provider: 'google',
-      apiKey: undefined,
-      models: FREE_MODELS.google.map((m) => ({ label: m.label, value: m.value })),
-      defaultModel: process.env.GOOGLE_GENERATIVE_AI_MODEL || DEFAULT_MODELS.google,
-    },
-    {
-      id: 'openai',
-      label: 'OpenAI',
-      provider: 'openai',
-      apiKey: undefined,
-      models: FREE_MODELS.openai.map((m) => ({ label: m.label, value: m.value })),
-      defaultModel: DEFAULT_MODELS.openai,
-    },
-    {
-      id: 'anthropic',
-      label: 'Anthropic (Claude)',
-      provider: 'claude',
-      apiKey: undefined,
-      models: FREE_MODELS.anthropic.map((m) => ({ label: m.label, value: m.value })),
-      defaultModel: DEFAULT_MODELS.anthropic,
-    },
-    {
-      id: 'mistral',
-      label: 'Mistral',
-      provider: 'mistral',
-      apiKey: undefined,
-      models: FREE_MODELS.mistral.map((m) => ({ label: m.label, value: m.value })),
-      defaultModel: DEFAULT_MODELS.mistral,
-    },
-    {
-      id: 'openrouter',
-      label: 'OpenRouter',
-      provider: 'openrouter',
-      apiKey: undefined,
-      models: FREE_MODELS.openrouter.map((m) => ({ label: m.label, value: m.value })),
-      defaultModel: DEFAULT_MODELS.openrouter,
+      id: centralProvider,
+      label: centralLabel,
+      provider: pluginProvider as any,
+      apiKey: undefined, // resolved per-request from process.env.<PROVIDER>_API_KEY
+      models: [{ label: centralModel, value: centralModel }],
+      defaultModel: centralModel,
     },
   ],
   collections: {

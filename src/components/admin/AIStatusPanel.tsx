@@ -23,11 +23,28 @@ const LABELS: Record<AIStatus, { text: string; color: string }> = {
  * AI status indicator + Test Connection button for the Site Settings → AI tab
  * (docs §14 / §15). Super-admin only. Never displays the API key.
  */
-export default function AIStatusPanel({ canTest }: { canTest: boolean }) {
+export default function AIStatusPanel({ canTest = true }: { canTest?: boolean }) {
   const [status, setStatus] = useState<AIStatus | null>(null)
-  const [detail, setDetail] = useState<{ provider?: string; model?: string; source?: string; message?: string }>({})
+  const [detail, setDetail] = useState<{
+    provider?: string
+    model?: string
+    source?: string
+    keySource?: string
+    message?: string
+  }>({})
   const [testing, setTesting] = useState(false)
   const [testMsg, setTestMsg] = useState<string | null>(null)
+
+  const applyStatus = (data: any) => {
+    setStatus(data.status ?? null)
+    setDetail({
+      provider: data.provider,
+      model: data.model,
+      source: data.source,
+      keySource: data.keySource,
+      message: data.message,
+    })
+  }
 
   useEffect(() => {
     let active = true
@@ -35,14 +52,7 @@ export default function AIStatusPanel({ canTest }: { canTest: boolean }) {
       try {
         const res = await fetch('/api/ai/status').catch(() => null)
         if (!active || !res || !res.ok) return
-        const data = await res.json()
-        setStatus(data.status ?? null)
-        setDetail({
-          provider: data.provider,
-          model: data.model,
-          source: data.source,
-          message: data.message,
-        })
+        applyStatus(await res.json())
       } catch {
         /* ignore */
       }
@@ -50,21 +60,13 @@ export default function AIStatusPanel({ canTest }: { canTest: boolean }) {
     return () => {
       active = false
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const refresh = async () => {
     try {
       const res = await fetch('/api/ai/status').catch(() => null)
       if (!res || !res.ok) return
-      const data = await res.json()
-      setStatus(data.status ?? null)
-      setDetail({
-        provider: data.provider,
-        model: data.model,
-        source: data.source,
-        message: data.message,
-      })
+      applyStatus(await res.json())
     } catch {
       /* ignore */
     }
@@ -108,6 +110,13 @@ export default function AIStatusPanel({ canTest }: { canTest: boolean }) {
           Provider: <strong>{detail.provider}</strong>
           {detail.model ? ` · Model: ${detail.model}` : ''}
           {detail.source ? ` · Source: ${detail.source}` : ''}
+        </div>
+      )}
+      {detail.keySource && (
+        <div style={{ fontSize: '0.85rem', color: detail.keySource === 'env' ? '#92400e' : 'var(--text-muted, #6b7280)' }}>
+          {detail.keySource === 'env'
+            ? 'API key: .env backup (no key stored in the database)'
+            : 'API key: stored in the database'}
         </div>
       )}
       {detail.message && (

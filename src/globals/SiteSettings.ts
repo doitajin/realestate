@@ -3,7 +3,7 @@ import { validateTheme } from '@/lib/themeValidation'
 import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
 import { encryptSecret, decryptSecret } from '@/lib/ai/crypto'
-import { isAIProvider, isKnownModel, FREE_MODELS, AIProvider } from '@/lib/ai/models'
+import { isAIProvider, isKnownModel, FREE_MODELS, DEFAULT_MODELS, AIProvider } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
@@ -35,6 +35,16 @@ export const SiteSettings: GlobalConfig = {
         if (ai && typeof ai === 'object') {
           if (ai.enabled !== false && ai.provider && !isAIProvider(ai.provider)) {
             throw new Error(`Unsupported AI provider: ${ai.provider}`)
+          }
+          // When the provider changes, drop any model that isn't valid for it so
+          // the saved config never carries a stale model from another provider.
+          if (isAIProvider(ai.provider)) {
+            const provider = ai.provider as AIProvider
+            const prevProvider = (originalDoc as any)?.ai?.provider
+            if (provider !== prevProvider) {
+              const valid = FREE_MODELS[provider].some((m) => m.value === ai.model)
+              if (!valid) ai.model = DEFAULT_MODELS[provider]
+            }
           }
           // aiApiKey arrives from the masked field as:
           //  - '' (keep existing)  -> restore the previously stored value
@@ -432,7 +442,10 @@ export const SiteSettings: GlobalConfig = {
               label: 'Central AI Configuration',
               admin: {
                 description:
-                  'Central AI provider and credentials used by ALL AI features across the portal (property content generation, assistant, translation, and the customer chatbot). Configured by the super admin only.',
+                  'One provider + model powers EVERY AI feature on the portal (property content generation, translation, the listing assistant, and the customer chatbot). There are no per-page model settings. Provider and model are selected here only; if no API key is stored, the AI_API_KEY from the .env file is used as backup.',
+                components: {
+                  afterInput: [{ path: '@/components/admin/AIStatusPanel#default' }],
+                },
               },
               fields: [
                 {
@@ -447,7 +460,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'google',
                   required: true,
-                  label: 'Provider',
+                  label: 'AI Provider',
                   options: [
                     { label: 'Google (Gemini)', value: 'google' },
                     { label: 'OpenAI', value: 'openai' },
@@ -455,32 +468,20 @@ export const SiteSettings: GlobalConfig = {
                     { label: 'Mistral', value: 'mistral' },
                     { label: 'OpenRouter', value: 'openrouter' },
                   ],
-                  access: { read: aiSecretRead, update: aiConfigWrite },
-                },
-                {
-                  name: 'aiApiKey',
-                  type: 'text',
-                  label: 'API Key',
-                  required: false,
-                  access: { read: aiSecretRead, update: aiConfigWrite },
                   admin: {
-                    condition: (data: any) => !!data?.ai?.provider,
-                    components: {
-                      Field: { path: '@/components/admin/AISecretField#default' },
-                    },
-                    description:
-                      'Central AI provider API key. Stored encrypted at rest. Never exposed to the browser, agents, or public APIs.',
+                    description: 'Which AI service powers all AI features (content generation, translation, assistant, chatbot).',
                   },
+                  access: { read: aiSecretRead, update: aiConfigWrite },
                 },
                 {
                   name: 'model',
                   type: 'select',
-                  label: 'Model (optional)',
+                  label: 'AI Model',
                   required: false,
                   // Full per-provider catalog; filterOptions narrows it to the
                   // selected provider so the dropdown only shows valid models.
                   options: [
-                    { label: '(provider default)', value: '' },
+                    { label: '(automatic free default)', value: '' },
                     ...Object.entries(FREE_MODELS).flatMap(([provider, models]) =>
                       models.map((m) => ({
                         label: `${m.label}${m.free ? ' · free' : ''}`,
@@ -491,10 +492,10 @@ export const SiteSettings: GlobalConfig = {
                   filterOptions: ({ siblingData }) => {
                     const provider = (siblingData as any)?.ai?.provider as AIProvider | undefined
                     if (!provider || !FREE_MODELS[provider]) {
-                      return [{ label: '(provider default)', value: '' }]
+                      return [{ label: '(automatic free default)', value: '' }]
                     }
                     return [
-                      { label: '(provider default)', value: '' },
+                      { label: '(automatic free default)', value: '' },
                       ...FREE_MODELS[provider].map((m) => ({
                         label: `${m.label}${m.free ? ' · free' : ''}`,
                         value: m.value,
@@ -509,10 +510,25 @@ export const SiteSettings: GlobalConfig = {
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
                     description:
-                      'Leave as "(provider default)" to use the cost-first free model for the chosen provider. Super admins may upgrade to a paid model from the list.',
+                      'Which specific AI model to use. Leave as "(automatic free default)" to use the provider’s free model. You normally never need to change this — it applies to every page automatically once set here.',
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
+                },
+                {
+                  name: 'aiApiKey',
+                  type: 'text',
+                  label: 'Provider API Key',
+                  required: false,
+                  access: { read: aiSecretRead, update: aiConfigWrite },
+                  admin: {
+                    condition: (data: any) => !!data?.ai?.provider,
+                    components: {
+                      Field: { path: '@/components/admin/AISecretField#default' },
+                    },
+                    description:
+                      'The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.',
+                  },
                 },
               ],
             },

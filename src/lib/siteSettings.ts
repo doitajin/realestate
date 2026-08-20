@@ -52,5 +52,16 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   --font-display:${esc(t.fontDisplay)};
   --font-body:${esc(t.fontBody)};
   --font-sans:${esc(t.fontBody)};
+  /* Bridge to the bespoke token namespace consumed by styles.css so the
+     CMS theme reaches every component, not only daisyUI-classed ones. */
+  --primary:${t.primary};
+  --primary-600:${t.primaryDark};
+  --primary-700:${t.primaryDark};
+  --accent:${t.primaryLight};
+  --bg:${t.base200};
+  --surface:${t.base100};
+  --surface-2:${t.base200};
+  --text:${t.baseContent};
+  --border-color:${t.base300};
 }`
 }

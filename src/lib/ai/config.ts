@@ -1,9 +1,11 @@
 /**
  * Central AI configuration resolver (docs/Central-AI-Configuration-Plan.md §7, §18).
  *
- * Resolution order (NEVER merge partial configurations — rule #4):
- *   1. Database `site-settings.ai` when COMPLETE (provider + apiKey, enabled)
- *   2. Environment fallback (AI_PROVIDER / AI_API_KEY / AI_MODEL) when COMPLETE
+ * Resolution order (DB is the source of truth; .env is only a backup):
+ *   1. Database `site-settings.ai` with a valid provider → its own key wins;
+ *      when the key is missing the .env key is used as BACKUP (keySource 'env').
+ *   2. Environment fallback (AI_PROVIDER / AI_API_KEY / AI_MODEL) only when the
+ *      DB carries no AI configuration at all.
  *   3. Not configured
  *
  * The resolved apiKey is only used server-side and must never be returned to
@@ -23,12 +25,16 @@ import { AIError } from './errors'
 
 export type AISource = 'database' | 'environment' | 'none'
 
+export type AIKeySource = 'db' | 'env'
+
 export interface AISettings {
   enabled: boolean
   provider: AIProvider
   apiKey: string
   model: string
   source: AISource
+  /** Where the resolved apiKey came from. When 'env', the .env key is the backup. */
+  keySource: AIKeySource
 }
 
 const CACHE_TTL_MS = 30_000
@@ -83,9 +89,53 @@ function envConfig(): {
   }
 }
 
+// Per-provider env var names, mirroring the @mvriu5/payload-ai plugin's runtime
+// (runtime.js) so the DB config and the plugin agree on the same backup sources.
+const PROVIDER_ENV_KEY: Record<AIProvider, string> = {
+  google: 'GOOGLE_GENERATIVE_AI_API_KEY',
+  openai: 'OPENAI_API_KEY',
+  anthropic: 'ANTHROPIC_API_KEY',
+  mistral: 'MISTRAL_API_KEY',
+  openrouter: 'OPENROUTER_API_KEY',
+}
+
+const PROVIDER_ENV_MODEL: Record<AIProvider, string> = {
+  google: 'GOOGLE_GENERATIVE_AI_MODEL',
+  openai: 'OPENAI_MODEL',
+  anthropic: 'ANTHROPIC_MODEL',
+  mistral: 'MISTRAL_MODEL',
+  openrouter: 'OPENROUTER_MODEL',
+}
+
+/**
+ * Backup API key for a provider from the environment. Prefers the generic
+ * AI_API_KEY, then the provider-specific <PROVIDER>_API_KEY. Returns '' when
+ * neither is set. Used by the resolver and surfaced in the admin UI.
+ */
+export function envApiKeyFor(provider: AIProvider): string {
+  return process.env.AI_API_KEY || process.env[PROVIDER_ENV_KEY[provider]] || ''
+}
+
+/** Backup model for a provider: AI_MODEL, then <PROVIDER>_MODEL, then default. */
+export function envModelFor(provider: AIProvider): string {
+  return (
+    process.env.AI_MODEL ||
+    process.env[PROVIDER_ENV_MODEL[provider]] ||
+    DEFAULT_MODELS[provider]
+  )
+}
+
 /**
  * Resolve the active AI configuration following the strict priority rules.
- * Returns null when neither DB nor env supplies a COMPLETE configuration.
+ *
+ *  1. Database `site-settings.ai` when it sets a valid provider. Its own key is
+ *     used when present; otherwise the .env key is the BACKUP (keySource 'env').
+ *  2. Environment fallback (AI_PROVIDER / AI_API_KEY) only when the DB carries
+ *     no AI config at all.
+ *
+ * The DB always decides provider + model; .env only ever supplies a missing key
+ * (or a complete config when no DB config exists). Returns null when no complete
+ * configuration can be assembled.
  */
 export async function getAISettings(payloadArg?: any): Promise<AISettings | null> {
   if (cache && Date.now() - cache.at < CACHE_TTL_MS) {
@@ -93,48 +143,48 @@ export async function getAISettings(payloadArg?: any): Promise<AISettings | null
   }
 
   const db = await readDBAIConfig(payloadArg)
-  // DB wins only when COMPLETE and enabled.
-  const complete =
-    (c: { enabled: boolean; provider: unknown; apiKey: string } | null) =>
-      !!c &&
-      c.enabled &&
-      isAIProvider(c.provider) &&
-      typeof c.apiKey === 'string' &&
-      c.apiKey.length > 0
 
   let resolved: AISettings | null = null
-  if (complete(db)) {
-    resolved = {
-      enabled: true,
-      provider: db!.provider,
-      apiKey: db!.apiKey,
-      model: db!.model || DEFAULT_MODELS[db!.provider],
-      source: 'database',
-    }
-  } else if (db && isAIProvider(db.provider) && db.apiKey.length > 0) {
-    // DB has provider+key but disabled → treat as disabled, not env fallback.
-    if (!db.enabled) {
+
+  if (db && isAIProvider(db.provider)) {
+    // DB provider/model decide; .env supplies the key only as backup.
+    const key = db.apiKey || envApiKeyFor(db.provider)
+    const model = db.model || envModelFor(db.provider)
+    const keySource: AIKeySource = db.apiKey ? 'db' : 'env'
+    if (db.enabled && key.length > 0) {
+      resolved = {
+        enabled: true,
+        provider: db.provider,
+        apiKey: key,
+        model,
+        source: 'database',
+        keySource,
+      }
+    } else if (!db.enabled) {
+      // DB explicitly disabled → disabled, never silently env-backed.
       resolved = {
         enabled: false,
         provider: db.provider,
-        apiKey: db.apiKey,
-        model: db.model || DEFAULT_MODELS[db.provider],
+        apiKey: key,
+        model,
         source: 'database',
+        keySource,
       }
     }
-    // DB present but INCOMPLETE (e.g. provider set, key missing) → do NOT fall
-    // back to env (rule #4). resolved stays null below via the else branch.
+    // DB present, enabled, but no key in DB or .env → incomplete; resolved
+    // stays null and we do NOT fall back to an env provider (rule #4).
   }
 
   if (!resolved) {
     const env = envConfig()
-    if (complete(env)) {
+    if (env) {
       resolved = {
-        enabled: true,
-        provider: env!.provider,
-        apiKey: env!.apiKey,
-        model: env!.model || DEFAULT_MODELS[env!.provider],
+        enabled: env.enabled,
+        provider: env.provider,
+        apiKey: env.apiKey,
+        model: env.model || DEFAULT_MODELS[env.provider],
         source: 'environment',
+        keySource: 'env',
       }
     }
   }
@@ -164,6 +214,7 @@ export async function getAIStatus(): Promise<{
   provider?: AIProvider
   model?: string
   source?: AISource
+  keySource?: AIKeySource
   message?: string
 }> {
   const settings = await getAISettings()
@@ -171,12 +222,22 @@ export async function getAIStatus(): Promise<{
     // Distinguish "incomplete DB" from "nothing at all".
     const db = await readDBAIConfig()
     if (db && isAIProvider(db.provider) && !db.apiKey) {
-      return { status: 'incomplete', provider: db.provider, message: 'API key is missing.' }
+      return {
+        status: 'incomplete',
+        provider: db.provider,
+        message: 'API key is missing. Set one below or add AI_API_KEY to the .env file.',
+      }
     }
     return { status: 'not_configured' }
   }
   if (!settings.enabled) {
-    return { status: 'disabled', provider: settings.provider, source: settings.source }
+    return {
+      status: 'disabled',
+      provider: settings.provider,
+      model: settings.model,
+      source: settings.source,
+      keySource: settings.keySource,
+    }
   }
   // Lightweight provider reachable check.
   try {
@@ -191,6 +252,7 @@ export async function getAIStatus(): Promise<{
       provider: settings.provider,
       model: settings.model,
       source: settings.source,
+      keySource: settings.keySource,
     }
   } catch (err) {
     if (err instanceof AIError && err.code === 'AI_PROVIDER_SDK_MISSING') {
@@ -199,6 +261,7 @@ export async function getAIStatus(): Promise<{
         provider: settings.provider,
         model: settings.model,
         source: settings.source,
+        keySource: settings.keySource,
         message: 'Provider SDK not installed.',
       }
     }
@@ -207,6 +270,7 @@ export async function getAIStatus(): Promise<{
       provider: settings.provider,
       model: settings.model,
       source: settings.source,
+      keySource: settings.keySource,
       message: 'Unable to initialize the AI provider.',
     }
   }
@@ -227,9 +291,10 @@ export async function syncAIEnv(payloadArg?: any) {
   const settings = await getAISettings(payloadArg)
   if (!settings || !settings.enabled || !settings.apiKey) return
   const { provider, apiKey, model } = settings
-  const envKey = `${provider.toUpperCase()}_API_KEY`
-  process.env[envKey] = apiKey
-  if (model) process.env[`${provider.toUpperCase()}_MODEL`] = model
+  // Provider-specific vars the payload-ai plugin's runtime reads per request
+  // (runtime.js): <PROVIDER>_API_KEY / <PROVIDER>_MODEL.
+  process.env[PROVIDER_ENV_KEY[provider]] = apiKey
+  if (model) process.env[PROVIDER_ENV_MODEL[provider]] = model
   // Normalized aliases the rest of the app can read.
   process.env.AI_PROVIDER = provider
   process.env.AI_API_KEY = apiKey

@@ -21,7 +21,7 @@ export const DEFAULT_THEME = {
   primaryDark: '#0f4d42',
   primaryLight: '#1f8473',
   primaryContent: '#ffffff',
-  base100: '#b9c6c2',
+  base100: '#ffffff',
   base200: '#f5f7f7',
   base300: '#e7ecec',
   baseContent: '#1b2227',

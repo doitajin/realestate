@@ -16,12 +16,13 @@
   themes: realestate --default;
 }
 
-/* ── Real estate portal design system ────────────────────────────────
-   Vibe: editorial-luxury / trust-first real estate (Oman).
+/* ---------------------------------------------------------------------------
+   Real estate portal design system (v2)
+   Editorial-luxury / trust-first real estate (Oman).
    Fonts: Google Sans (display/headings) + Noto Sans (body/UI).
    One accent: pine/emerald green. Restrained type, professional radii (12/8px),
-   soft diffused shadows, motion via transform + opacity only.
-*/
+   soft hue-tinted shadows, motion via transform + opacity only.
+   --------------------------------------------------------------------------- */
 
 @theme {
   --font-display: 'Google Sans', ui-sans-serif, system-ui, -apple-system,
@@ -36,25 +37,27 @@
     0 20px 40px -18px rgba(15, 23, 32, 0.22);
   --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 8px 28px -12px rgba(15, 23, 32, 0.22);
+  --shadow-inner-line: inset 0 0 0 1px rgba(15, 23, 32, 0.04);
 
   /* signature easing */
   --ease-haptic: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
   --radius-card: 0.75rem; /* 12px */
   --radius-field: 0.5rem; /* 8px */
-  --radius-pill: 0.5rem; /* not pill — square-ish pro look */
+  --radius-pill: 999px; /* status pills only; square-ish look uses --radius-field */
 }
 
-/* daisyUI theme tokens — required keys, single teal accent + cool neutrals */
+/* daisyUI theme tokens -- required keys, single teal accent + cool neutrals */
 :root:not([data-theme]) {
   --color-base-100: #ffffff;
   --color-base-200: #f5f7f7;
   --color-base-300: #e7ecec;
   --color-base-content: #1b2227;
-  /* Pine / emerald — single green accent family (chosen green, dark + light variants) */
+  /* Pine / emerald -- single green accent family */
   --color-primary: #146356;
   --color-primary-content: #ffffff;
-  --color-secondary: #1f8473; /* light green variant */
+  --color-secondary: #1f8473;
   --color-secondary-content: #ffffff;
   --color-accent: #146356;
   --color-accent-content: #ffffff;
@@ -82,6 +85,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -99,17 +103,14 @@
     background-attachment: fixed;
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
     line-height: 1.12;
     color: var(--color-base-content);
   }
 
-  /* restrained type scale — headings inform, they don't scream */
+  /* restrained type scale */
   h1 {
     font-size: clamp(1.75rem, 3vw, 2.25rem);
     line-height: 1.1;
@@ -141,6 +142,7 @@
 
   ::selection {
     background: rgba(12, 97, 90, 0.16);
+    color: var(--color-base-content);
   }
 
   /* accessible focus ring everywhere */
@@ -148,6 +150,10 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
     border-radius: 4px;
+  }
+  /* Remove default focus ring when the element also has a focus ring utility */
+  :focus:not(:focus-visible) {
+    outline: none;
   }
 
   a {
@@ -185,10 +191,80 @@
     opacity: 0.022;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
+
+  /* Section eyebrow (uppercase, tracked, with leading dash) */
+  .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+    margin-bottom: 0.85rem;
+  }
+  .section-eyebrow::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  /* Editorial list (icon + title + description) */
+  .editorial-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .editorial-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    background: var(--color-base-100);
+    border: 1px solid var(--border-color, #e3e9e8);
+    border-radius: var(--radius-card, 0.75rem);
+    transition: border-color 0.2s var(--ease-haptic), transform 0.2s var(--ease-haptic);
+  }
+  .editorial-item:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-1px);
+  }
+  .editorial-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(12, 97, 90, 0.1);
+    color: var(--color-primary);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .editorial-title {
+    display: block;
+    font-weight: 600;
+    color: var(--color-base-content);
+    margin-bottom: 0.15rem;
+    font-family: var(--font-display);
+  }
+  .editorial-desc {
+    display: block;
+    color: var(--color-muted, #5b6770);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
 }
 
 @layer utilities {
-  /* Scroll-reveal base (paired with a tiny client component) */
+  /* Scroll-reveal base */
   .reveal {
     opacity: 0;
     transform: translateY(1rem);
@@ -222,7 +298,12 @@
   .tracking-tightest {
     letter-spacing: -0.03em;
   }
+
+  /* Subtle press affordance for any clickable */
+  .press {
+    transition: transform 0.15s var(--ease-haptic);
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
 }
-
-
-
