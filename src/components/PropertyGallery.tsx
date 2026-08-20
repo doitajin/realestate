@@ -1,6 +1,8 @@
 ﻿'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
+import { mediaUrl } from '@/lib/mediaUrl'
 
 export function PropertyGallery({ media, title }: { media: any[]; title: string }) {
   const [open, setOpen] = useState(false)
@@ -21,27 +23,42 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
     setOpen(true)
   }
 
+  const mainSrc = mediaUrl(media[0], 'large')
+  const lightboxSrc = mediaUrl(media[idx], 'large')
+
   return (
     <>
       <div className="gallery">
-        <img
-          src={media[0]?.url}
-          alt={media[0]?.alt ?? title}
-          className="gallery-main"
-          onClick={() => openLightbox(0)}
-          style={{ cursor: 'zoom-in' }}
-        />
+        {mainSrc ? (
+          <Image
+            src={mainSrc}
+            alt={media[0]?.alt ?? title}
+            fill
+            sizes="(max-width: 768px) 100vw, 2fr"
+            className="gallery-main-img"
+            onClick={() => openLightbox(0)}
+            style={{ cursor: 'zoom-in' }}
+          />
+        ) : (
+          <div className="gallery-placeholder">No image</div>
+        )}
         <div className="gallery-thumbs">
-          {media.slice(1, 5).map((m: any, i: number) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={m?.id ?? i}
-              src={m?.url}
-              alt={m?.alt ?? title}
-              onClick={() => openLightbox(i + 1)}
-              style={{ cursor: 'zoom-in' }}
-            />
-          ))}
+          {media.slice(1, 5).map((m: any, i: number) => {
+            const thumb = mediaUrl(m, 'thumbnail')
+            if (!thumb) return null
+            return (
+              <Image
+                key={m?.id ?? i}
+                src={thumb}
+                alt={m?.alt ?? title}
+                fill
+                sizes="(max-width: 768px) 50vw, 1fr"
+                className="gallery-thumb-img"
+                onClick={() => openLightbox(i + 1)}
+                style={{ cursor: 'zoom-in' }}
+              />
+            )
+          })}
         </div>
       </div>
 
@@ -50,8 +67,10 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
           <button className="lightbox-close" aria-label="Close preview" onClick={() => setOpen(false)}>
             ×
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={media[idx]?.url} alt={media[idx]?.alt ?? title} />
+          {lightboxSrc && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={lightboxSrc} alt={media[idx]?.alt ?? title} />
+          )}
         </div>
       )}
     </>

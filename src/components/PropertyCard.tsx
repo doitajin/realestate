@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { formatPrice } from '@/lib/format'
 import { FavoriteButton } from '@/components/FavoriteButton'
+import { mediaUrl } from '@/lib/mediaUrl'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
 export const PropertyCard = ({ property }: { property: PublicPropertyDTO }) => {
@@ -18,12 +20,19 @@ export const PropertyCard = ({ property }: { property: PublicPropertyDTO }) => {
   return (
     <article className="card">
       <Link href={`/properties/${property.slug}`} className="card-media">
-        {property.primaryImage?.url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={property.primaryImage.url} alt={property.primaryImage.alt || property.title} />
-        ) : (
-          <div className="card-media-placeholder">No image</div>
-        )}
+        {(() => {
+          const src = mediaUrl(property.primaryImage, 'card')
+          return src ? (
+            <Image
+              src={src}
+              alt={property.primaryImage?.alt || property.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 33vw"
+            />
+          ) : (
+            <div className="card-media-placeholder">No image</div>
+          )
+        })()}
         <span className="badge badge-top">
           {property.purpose === 'sale' ? 'For Sale' : 'For Rent'}
         </span>

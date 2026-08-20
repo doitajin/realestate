@@ -13,7 +13,32 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      {
+        // Local disk media served by Payload (used when S3 is not configured)
+        pathname: '/media/**',
+      },
     ],
+    remotePatterns: (() => {
+      const patterns: { protocol: 'https'; hostname: string }[] = []
+      // When S3 is configured, allow next/image to optimize absolute S3 URLs.
+      // Custom endpoint (MinIO/R2/Wasabi) uses its host; AWS S3 uses the bucket host.
+      if (process.env.S3_BUCKET) {
+        if (process.env.S3_ENDPOINT) {
+          try {
+            patterns.push({ protocol: 'https', hostname: new URL(process.env.S3_ENDPOINT).host })
+          } catch {
+            /* ignore malformed endpoint */
+          }
+        } else {
+          const region = process.env.S3_REGION || 'us-east-1'
+          patterns.push({
+            protocol: 'https',
+            hostname: `${process.env.S3_BUCKET}.s3.${region}.amazonaws.com`,
+          })
+        }
+      }
+      return patterns
+    })(),
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

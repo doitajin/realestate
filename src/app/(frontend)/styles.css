@@ -502,7 +502,8 @@ h4 {
   overflow: hidden;
 }
 
-.card-media img {
+.card-media img,
+.card-media :global(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -717,6 +718,13 @@ h4 {
   background: var(--surface-2);
 }
 
+/* next/image (fill) wrappers */
+.gallery-main-img,
+.gallery-thumb-img {
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
 .gallery-placeholder {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -735,7 +743,8 @@ h4 {
   gap: 0.6rem;
 }
 
-.gallery-thumbs img {
+.gallery-thumbs img,
+.gallery-thumb-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -876,6 +885,61 @@ h4 {
   border-radius: var(--radius);
   padding: 1.25rem;
   box-shadow: var(--shadow-soft);
+}
+
+/* ── AI Listing Assistant ───────────────────────────────────────────── */
+.assistant-box {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.listing-assistant h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.listing-assistant-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.listing-assistant-input {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.listing-assistant-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.listing-assistant .btn {
+  margin-top: 0.6rem;
+}
+
+.listing-assistant-error {
+  margin-top: 0.6rem;
+  color: var(--error, #b91c1c);
+  font-size: 0.85rem;
+}
+
+.listing-assistant-answer {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.92rem;
+  white-space: pre-wrap;
 }
 
 .agent-name {

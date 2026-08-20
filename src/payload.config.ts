@@ -158,6 +158,8 @@ const aiPlugin = aiEnabled
       generateFields: true,
       aiInput: true,
       translate: true,
+      maxOutputTokens: 1200,
+      maxTokenUsage: { type: 'user', perDay: 50_000, perWeek: 250_000 },
     })
   : undefined
 

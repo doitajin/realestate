@@ -10,6 +10,7 @@ import { ViewingRequestForm } from '@/components/ViewingRequestForm'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { ShareButtons } from '@/components/ShareButtons'
 import { PropertyGallery } from '@/components/PropertyGallery'
+import { ListingAssistant } from '@/components/ListingAssistant'
 import { MapView } from '@/components/map/MapView'
 import { getMapSettings } from '@/lib/map/settings'
 
@@ -182,6 +183,10 @@ export default async function PropertyPage({
           <div className="enquiry-box sticky-enquiry">
             <h3>Enquire about this property</h3>
             <EnquiryForm propertyId={p.id} authenticated={Boolean(user)} />
+          </div>
+
+          <div className="assistant-box">
+            <ListingAssistant />
           </div>
         </aside>
       </div>

@@ -2210,9 +2210,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SiteSetting {
   id: number;
   companyName: string;
+  defaultLanguage?: ('en' | 'ar') | null;
   logo?: (number | null) | Media;
   favicon?: (number | null) | Media;
-  defaultLanguage?: ('en' | 'ar') | null;
   phone?: string | null;
   whatsapp?: string | null;
   email?: string | null;
@@ -2301,9 +2301,9 @@ export interface SeoSetting {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   companyName?: T;
+  defaultLanguage?: T;
   logo?: T;
   favicon?: T;
-  defaultLanguage?: T;
   phone?: T;
   whatsapp?: T;
   email?: T;
