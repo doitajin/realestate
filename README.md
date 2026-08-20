@@ -65,3 +65,41 @@ That's it! The Docker instance will help you get up and running quickly while al
 ## Questions
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+
+## Plugins & Integrations
+
+This project uses three Payload plugins, all gated behind environment variables so the app runs unchanged with defaults (local disk media, no AI, no MCP).
+
+### 1. S3 media storage (`@payloadcms/storage-s3`)
+
+When `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY` are set, the `media` collection uploads to S3 (with optional `S3_ENDPOINT` for MinIO/R2/Wasabi and `S3_REGION`). When unset, Payload uses local disk storage.
+
+The frontend serves sized variants (`card`, `thumbnail`, `large`) through `next/image` — see `src/lib/mediaUrl.ts`. The S3 bucket host is allow-listed in `next.config.ts` `images.remotePatterns` automatically when S3 is configured.
+
+### 2. AI assistant & content studio (`@mvriu5/payload-ai`)
+
+Enabled when `GOOGLE_GENERATIVE_AI_API_KEY` is set. Uses Google Gemini (`GOOGLE_GENERATIVE_AI_MODEL`, default `gemini-2.5-flash`). Provides:
+
+- Per-field **Generate** controls on `text`/`textarea`/`richText` fields (e.g. property `description`, `shortDescription`).
+- **Translate** action for localized (en/ar) fields — fills only empty Arabic fields from English source.
+- An embedded admin AI assistant with document context + mentions.
+
+A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/(frontend)/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages.
+
+> Note: `/api/ai/assistant` is currently unauthenticated. Add a rate-limit or auth gate before public production exposure.
+
+### 3. MCP — read-only listing intelligence (`@payloadcms/plugin-mcp`)
+
+Enabled when `MCP_ENABLED=true`. Mounts an MCP server at `/api/mcp` (Streamable HTTP). An API-keys collection is auto-created to issue client credentials.
+
+Exposed (read-only):
+- Collections: the slugs listed in `MCP_COLLECTIONS` (default `properties,projects,developers,enquiries,media,users`), `find` only.
+- Globals: `site-settings`, `seo-settings` (`find` only).
+- A custom resource `market://snapshot` — live counts of published properties grouped by location and purpose.
+
+No write/delete or experimental tools are enabled.
+
+**Connecting an MCP client** (Claude Desktop, ChatGPT desktop, etc.):
+1. Start the app and open Admin → create an API key in the auto-generated `api-keys` collection.
+2. Point your MCP client at `http://localhost:3000/api/mcp` using the Streamable HTTP transport with that key.
+3. The client can then read the collections/globals above and query the `market-snapshot` resource.

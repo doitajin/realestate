@@ -99,6 +99,8 @@ export interface Config {
     permissions: Permission;
     roles: Role;
     'roles-permissions': RolesPermission;
+    'payload-ai-auditlog': PayloadAiAuditlog;
+    'payload-ai-usage': PayloadAiUsage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -138,6 +140,8 @@ export interface Config {
     permissions: PermissionsSelect<false> | PermissionsSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     'roles-permissions': RolesPermissionsSelect<false> | RolesPermissionsSelect<true>;
+    'payload-ai-auditlog': PayloadAiAuditlogSelect<false> | PayloadAiAuditlogSelect<true>;
+    'payload-ai-usage': PayloadAiUsageSelect<false> | PayloadAiUsageSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -219,6 +223,11 @@ export interface User {
   emailVerificationToken?: string | null;
   emailVerificationExpires?: string | null;
   lastLoginAt?: string | null;
+  aiProvider?: ('claude' | 'google' | 'mistral' | 'openai' | 'openrouter') | null;
+  /**
+   * Optional. If empty, the plugin uses the provider API key from environment variables.
+   */
+  aiApiKey?: string | null;
   updatedAt: string;
   createdAt: string;
   resetPasswordToken?: string | null;
@@ -1160,6 +1169,74 @@ export interface RolesPermission {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-ai-auditlog".
+ */
+export interface PayloadAiAuditlog {
+  id: number;
+  title: string;
+  action: 'create' | 'update' | 'delete' | 'updateGlobal';
+  targetType: 'collection' | 'global';
+  collection?: string | null;
+  slug?: string | null;
+  documentID?: string | null;
+  targetURL?: string | null;
+  additions?: number | null;
+  removals?: number | null;
+  before?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  after?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  proposal?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  prompt?: string | null;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  totalTokens?: number | null;
+  aiResponse?: string | null;
+  userID?: string | null;
+  userLabel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-ai-usage".
+ */
+export interface PayloadAiUsage {
+  id: number;
+  userID: string;
+  provider: string;
+  model: string;
+  inputTokens?: number | null;
+  outputTokens?: number | null;
+  totalTokens: number;
+  recordedAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1309,6 +1386,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'roles-permissions';
         value: number | RolesPermission;
+      } | null)
+    | ({
+        relationTo: 'payload-ai-auditlog';
+        value: number | PayloadAiAuditlog;
+      } | null)
+    | ({
+        relationTo: 'payload-ai-usage';
+        value: number | PayloadAiUsage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1381,6 +1466,8 @@ export interface UsersSelect<T extends boolean = true> {
   emailVerificationToken?: T;
   emailVerificationExpires?: T;
   lastLoginAt?: T;
+  aiProvider?: T;
+  aiApiKey?: T;
   updatedAt?: T;
   createdAt?: T;
   resetPasswordToken?: T;
@@ -2160,6 +2247,48 @@ export interface RolesPermissionsSelect<T extends boolean = true> {
   role?: T;
   permission?: T;
   enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-ai-auditlog_select".
+ */
+export interface PayloadAiAuditlogSelect<T extends boolean = true> {
+  title?: T;
+  action?: T;
+  targetType?: T;
+  collection?: T;
+  slug?: T;
+  documentID?: T;
+  targetURL?: T;
+  additions?: T;
+  removals?: T;
+  before?: T;
+  after?: T;
+  proposal?: T;
+  prompt?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  totalTokens?: T;
+  aiResponse?: T;
+  userID?: T;
+  userLabel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-ai-usage_select".
+ */
+export interface PayloadAiUsageSelect<T extends boolean = true> {
+  userID?: T;
+  provider?: T;
+  model?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  totalTokens?: T;
+  recordedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
