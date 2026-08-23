@@ -575,15 +575,103 @@ export interface Project {
   reference?: string | null;
   developer?: (number | null) | Developer;
   location: number | Location;
+  projectType?: ('residential' | 'commercial' | 'mixed_use' | 'resort_hospitality') | null;
+  shortDescription?: string | null;
   description?: string | null;
+  /**
+   * Minimum unit starting price in OMR
+   */
+  startingPrice?: number | null;
+  /**
+   * Maximum unit price
+   */
+  priceRangeMax?: number | null;
+  totalUnits?: number | null;
+  availableUnits?: number | null;
+  ownershipType?: ('freehold' | 'gcc_only' | 'citizen_only' | 'leasehold') | null;
+  currency?: 'OMR' | null;
   status: 'draft' | 'planning' | 'active' | 'completed' | 'archived';
   completionStatus?: ('ready' | 'under_construction' | 'off_plan') | null;
-  latitude?: number | null;
-  longitude?: number | null;
+  /**
+   * e.g. Q4 2026 or December 2026
+   */
+  expectedCompletionDate?: string | null;
+  /**
+   * Completion percentage (0 to 100)
+   */
+  constructionProgress?: number | null;
   featured?: boolean | null;
   publishedAt?: string | null;
+  milestones?:
+    | {
+        /**
+         * e.g. Phase 1
+         */
+        phase?: string | null;
+        /**
+         * e.g. Structural Superstructure
+         */
+        title: string;
+        status?: ('completed' | 'in_progress' | 'upcoming') | null;
+        /**
+         * e.g. Completed Q1 2025
+         */
+        timeframe?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   heroImage?: (number | null) | Media;
+  /**
+   * Official PDF brochure for instant download
+   */
+  brochure?: (number | null) | Media;
+  /**
+   * Master site plan high-res image/document
+   */
+  masterPlan?: (number | null) | Media;
+  /**
+   * Matterport or 360 virtual tour URL
+   */
+  virtualTourUrl?: string | null;
   gallery?: (number | Media)[] | null;
+  floorPlans?:
+    | {
+        /**
+         * e.g. 2-Bedroom Luxury Suite (Type A)
+         */
+        title: string;
+        planImage?: (number | null) | Media;
+        bedrooms?: number | null;
+        bathrooms?: number | null;
+        /**
+         * Area in sqm
+         */
+        builtUpArea?: number | null;
+        /**
+         * Starting price in OMR
+         */
+        startingPrice?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  amenities?: (number | Amenity)[] | null;
+  features?: (number | Feature)[] | null;
+  customHighlights?:
+    | {
+        title: string;
+        /**
+         * Icon name (water, tree, shield, city)
+         */
+        icon?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  mapZoom?: number | null;
+  addressLine?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1672,15 +1760,61 @@ export interface ProjectsSelect<T extends boolean = true> {
   reference?: T;
   developer?: T;
   location?: T;
+  projectType?: T;
+  shortDescription?: T;
   description?: T;
+  startingPrice?: T;
+  priceRangeMax?: T;
+  totalUnits?: T;
+  availableUnits?: T;
+  ownershipType?: T;
+  currency?: T;
   status?: T;
   completionStatus?: T;
-  latitude?: T;
-  longitude?: T;
+  expectedCompletionDate?: T;
+  constructionProgress?: T;
   featured?: T;
   publishedAt?: T;
+  milestones?:
+    | T
+    | {
+        phase?: T;
+        title?: T;
+        status?: T;
+        timeframe?: T;
+        description?: T;
+        id?: T;
+      };
   heroImage?: T;
+  brochure?: T;
+  masterPlan?: T;
+  virtualTourUrl?: T;
   gallery?: T;
+  floorPlans?:
+    | T
+    | {
+        title?: T;
+        planImage?: T;
+        bedrooms?: T;
+        bathrooms?: T;
+        builtUpArea?: T;
+        startingPrice?: T;
+        id?: T;
+      };
+  amenities?: T;
+  features?: T;
+  customHighlights?:
+    | T
+    | {
+        title?: T;
+        icon?: T;
+        description?: T;
+        id?: T;
+      };
+  latitude?: T;
+  longitude?: T;
+  mapZoom?: T;
+  addressLine?: T;
   meta?:
     | T
     | {
