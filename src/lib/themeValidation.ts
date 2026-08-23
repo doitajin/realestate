@@ -31,6 +31,12 @@ export const DEFAULT_THEME = {
   info: '#1f6feb',
   radiusField: '0.5rem',
   radiusCard: '0.75rem',
+  radiusSelector: '0.5rem',
+  sizeSelector: '0.45rem',
+  sizeField: '0.45rem',
+  borderWidth: '1px',
+  depth: '1',
+  noise: '0',
   fontDisplay: "'Google Sans', ui-sans-serif, system-ui, sans-serif",
   fontBody: "'Noto Sans', ui-sans-serif, system-ui, sans-serif",
 } as const
@@ -72,17 +78,38 @@ export function hexToHsl(hex: string): { h: number; s: number; l: number } {
 export function validateThemeField(name: string, value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null
 
-  const isColor = name !== 'radiusField' && name !== 'radiusCard' && name !== 'fontDisplay' && name !== 'fontBody'
-  const isRadius = name === 'radiusField' || name === 'radiusCard'
+  const isColor =
+    name !== 'radiusField' &&
+    name !== 'radiusCard' &&
+    name !== 'radiusSelector' &&
+    name !== 'sizeSelector' &&
+    name !== 'sizeField' &&
+    name !== 'borderWidth' &&
+    name !== 'depth' &&
+    name !== 'noise' &&
+    name !== 'fontDisplay' &&
+    name !== 'fontBody'
+  const isRadius = name === 'radiusField' || name === 'radiusCard' || name === 'radiusSelector'
+  const isSize = name === 'sizeSelector' || name === 'sizeField'
 
   if (isColor) {
     if (typeof value !== 'string' || !HEX_RE.test(value))
       return `${name} must be a hex color (e.g. #146356).`
-    if (name === 'primary' || name === 'primaryDark' || name === 'primaryLight' || name === 'primaryContent') {
+    if (
+      name === 'primary' ||
+      name === 'primaryDark' ||
+      name === 'primaryLight' ||
+      name === 'primaryContent'
+    ) {
       const { h, s } = hexToHsl(value)
-      if (s > 80) return `${name} is too saturated (max 80%). Pick a more muted green.`
+      if (s > 80)
+        return `${name} is too saturated (max 80%). Pick a more muted green.`
       // AI-purple / violet band — reject for the brand accent.
-      if ((name === 'primary' || name === 'primaryDark' || name === 'primaryLight') && h >= 270 && h <= 290)
+      if (
+        (name === 'primary' || name === 'primaryDark' || name === 'primaryLight') &&
+        h >= 270 &&
+        h <= 290
+      )
         return `${name} is in the AI-purple band and not allowed.`
     }
     return null
@@ -94,8 +121,24 @@ export function validateThemeField(name: string, value: unknown): string | null 
     return null
   }
 
+  if (isSize) {
+    // Clamp size-related tokens between 0.1875rem (3px) and 0.3125rem (5px)
+    if (typeof value !== 'string') return `${name} must be a string.`
+    const val = parseFloat(value)
+    if (isNaN(val) || val < 0.1875 || val > 0.3125)
+      return `${name} must be between 0.1875rem (3px) and 0.3125rem (5px).`
+    return null
+  }
+
+  if (name === 'depth' || name === 'noise') {
+    if (typeof value !== 'string' || (value !== '0' && value !== '1'))
+      return `${name} must be '0' or '1'.`
+    return null
+  }
+
   // font stacks: just require a non-empty string
-  if (typeof value !== 'string' || value.trim().length === 0) return `${name} must be a non-empty font stack.`
+  if (typeof value !== 'string' || value.trim().length === 0)
+    return `${name} must be a non-empty font stack.`
   return null
 }
 

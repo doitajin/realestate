@@ -2,7 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
-import type { Config, SanitizedCollectionConfig } from 'payload'
+import type { Config, SanitizedConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
@@ -263,7 +263,7 @@ const plugins = [
 // S3 / MCP / AI plugins above are env-gated; when their env vars are unset the
 // project keeps its current local-only behavior (local disk media, no MCP, no AI).
 
-export default buildConfig({
+export default buildConfigWithRbacTweaks({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
   email: emailAdapter,
   admin: {
@@ -330,3 +330,22 @@ export default buildConfig({
   sharp,
   plugins: plugins as any,
 })
+
+// The RBAC plugin injects an `isSuperAdmin` checkbox at the top of the Users
+// form. It is `readOnly` and auto-synced by the plugin from the user's Primary
+// role, so exposing it as an editable-looking control is misleading. Hide it
+// from the editor UI (the value is still stored and honored by the plugin's
+// access layer); super-admin access in the app is driven by `role`, not this
+// flag.
+async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfig> {
+  const sanitized = await buildConfig(config)
+  const users = (sanitized.collections || []).find((c) => c.slug === (config.admin?.user || 'users'))
+  if (users) {
+    for (const f of users.fields) {
+      if ('name' in f && f.name === 'isSuperAdmin') {
+        f.admin = { ...(f.admin ?? {}), hidden: true }
+      }
+    }
+  }
+  return sanitized
+}

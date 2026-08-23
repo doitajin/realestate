@@ -90,6 +90,12 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   --color-info:${t.info};
   --radius-field:${t.radiusField};
   --radius-box:${t.radiusCard};
+  --radius-selector:${t.radiusSelector};
+  --size-selector:${t.sizeSelector};
+  --size-field:${t.sizeField};
+  --border:${t.borderWidth};
+  --depth:${t.depth};
+  --noise:${t.noise};
   --font-display:${esc(t.fontDisplay)};
   --font-body:${esc(t.fontBody)};
   --font-sans:${esc(t.fontBody)};

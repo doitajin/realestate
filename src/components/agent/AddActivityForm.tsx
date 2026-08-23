@@ -85,57 +85,57 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
   return (
     <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-3xl">
       <FormGrid cols={2}>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Type</span>
-          <select className="select select-bordered" value={type} onChange={(e) => setType(e.target.value)}>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Type</legend>
+          <select className="select select-bordered w-full" value={type} onChange={(e) => setType(e.target.value)}>
             {TYPES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
             ))}
           </select>
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Call outcome</span>
-          <select className="select select-bordered" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Call outcome</legend>
+          <select className="select select-bordered w-full" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
             {OUTCOMES.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>
             ))}
           </select>
-        </label>
+        </fieldset>
       </FormGrid>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Summary</span>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend font-semibold">Summary</legend>
         <input
-          className="input input-bordered"
+          className="input input-bordered w-full"
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           placeholder="e.g. Called customer about 3BR villa"
           required
           maxLength={200}
         />
-      </label>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Notes</span>
-        <textarea className="textarea textarea-bordered" value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </label>
+      </fieldset>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend font-semibold">Notes</legend>
+        <textarea className="textarea textarea-bordered w-full" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </fieldset>
       <FormGrid cols={2}>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Duration (min)</span>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Duration (min)</legend>
           <input
             type="number"
             min={0}
-            className="input input-bordered"
+            className="input input-bordered w-full"
             value={durationMinutes}
             onChange={(e) => setDurationMinutes(e.target.value)}
           />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Next action</span>
-          <input className="input input-bordered" value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
-        </label>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Next action</legend>
+          <input className="input input-bordered w-full" value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
+        </fieldset>
       </FormGrid>
       <div className="flex gap-2">
         <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>

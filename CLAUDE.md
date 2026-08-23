@@ -1,7 +1,9 @@
 # Claude Code
 
-This project uses the Payload CMS skill at `.claude/skills/payload/`.
+This project uses the Payload CMS skill at `.claude/skills/payload/` and the daisyUI skill for all UI components.
+
 Start with `.claude/skills/payload/SKILL.md` for a quick reference, then see `.claude/skills/payload/reference/` for detailed docs.
+Always use `.agents/skills/daisyui/` to guide UI component selection and implementation.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

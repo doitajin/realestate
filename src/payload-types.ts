@@ -199,6 +199,9 @@ export interface User {
   phone?: string | null;
   preferredLanguage?: ('en' | 'ar') | null;
   avatar?: (number | null) | Media;
+  /**
+   * Platform role used for access control and the dashboard. Distinct from the "Roles" (permission groups) field above.
+   */
   role: 'super_admin' | 'admin' | 'agent' | 'customer';
   status: 'pending' | 'active' | 'suspended' | 'disabled';
   /**
@@ -2354,6 +2357,12 @@ export interface SiteSetting {
      * How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.
      */
     radiusCard?: string | null;
+    radiusSelector?: string | null;
+    sizeSelector?: string | null;
+    sizeField?: string | null;
+    borderWidth?: string | null;
+    depth?: ('0' | '1') | null;
+    noise?: ('0' | '1') | null;
     /**
      * Font used for page titles and headings.
      */
@@ -2491,6 +2500,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         info?: T;
         radiusField?: T;
         radiusCard?: T;
+        radiusSelector?: T;
+        sizeSelector?: T;
+        sizeField?: T;
+        borderWidth?: T;
+        depth?: T;
+        noise?: T;
         fontDisplay?: T;
         fontBody?: T;
       };

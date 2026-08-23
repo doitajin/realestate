@@ -197,6 +197,7 @@ export default async function SuperAdminDashboard({
                 <UserRow
                   key={u.id}
                   u={u}
+                  canEdit={user.role === 'super_admin' || user.role === 'admin'}
                   onToggle={toggleUserStatus}
                   perms={getEffectivePermissions(payload, u)}
                 />
@@ -281,10 +282,12 @@ export default async function SuperAdminDashboard({
 
 async function UserRow({
   u,
+  canEdit,
   onToggle,
   perms,
 }: {
   u: any
+  canEdit: boolean
   onToggle: (id: number, next: 'active' | 'suspended') => Promise<void>
   perms: Promise<{ roleSlugs: string[]; permissions: string[] }>
 }) {
@@ -322,7 +325,19 @@ async function UserRow({
         </details>
       </td>
       <td style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>
-        <UserStatusToggle userId={Number(u.id)} currentStatus={u.status} onToggle={onToggle} />
+        <div style={{ display: 'flex', gap: '0.4rem', justifyContent: 'flex-end', alignItems: 'center' }}>
+          {canEdit && (
+            <Link
+              href={`/admin/collections/users/${u.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-xs btn-ghost"
+            >
+              Edit
+            </Link>
+          )}
+          <UserStatusToggle userId={Number(u.id)} currentStatus={u.status} onToggle={onToggle} />
+        </div>
       </td>
     </tr>
   )

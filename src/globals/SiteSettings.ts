@@ -432,6 +432,22 @@ export const SiteSettings: GlobalConfig = {
                 {
                   type: 'row',
                   fields: [
+                    { name: 'radiusSelector', type: 'text', defaultValue: '0.5rem', label: 'Corner roundness — selectors', admin: { width: '33%' } },
+                    { name: 'sizeSelector', type: 'text', defaultValue: '0.45rem', label: 'Size — selectors', admin: { width: '33%' } },
+                    { name: 'sizeField', type: 'text', defaultValue: '0.45rem', label: 'Size — fields', admin: { width: '33%' } },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'borderWidth', type: 'text', defaultValue: '1px', label: 'Border width', admin: { width: '33%' } },
+                    { name: 'depth', type: 'select', defaultValue: '1', label: 'Depth (shadow intensity)', options: [{label: 'None', value: '0'}, {label: 'Standard', value: '1'}], admin: { width: '33%' } },
+                    { name: 'noise', type: 'select', defaultValue: '0', label: 'Noise (grain intensity)', options: [{label: 'None', value: '0'}, {label: 'Subtle', value: '1'}], admin: { width: '33%' } },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
                     { name: 'fontDisplay', type: 'text', defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif", label: 'Headings font', admin: { width: '50%', description: 'Font used for page titles and headings.' } },
                     { name: 'fontBody', type: 'text', defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif", label: 'Body text font', admin: { width: '50%', description: 'Font used for paragraphs and general text.' } },
                   ],
