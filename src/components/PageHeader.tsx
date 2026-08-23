@@ -15,18 +15,19 @@ export function PageHeader({
   return (
     <header className="page-header">
       {breadcrumb && breadcrumb.length > 0 && (
-        <nav className="breadcrumb" aria-label="Breadcrumb">
-          {breadcrumb.map((b, i) => (
-            <React.Fragment key={i}>
-              {b.href ? (
-                <Link href={b.href}>{b.label}</Link>
-              ) : (
-                <span>{b.label}</span>
-              )}
-              {i < breadcrumb.length - 1 ? ' / ' : ''}
-            </React.Fragment>
-          ))}
-        </nav>
+        <div className="breadcrumbs text-sm" aria-label="Breadcrumb">
+          <ul>
+            {breadcrumb.map((b, i) => (
+              <li key={i}>
+                {b.href ? (
+                  <Link href={b.href}>{b.label}</Link>
+                ) : (
+                  <span>{b.label}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       <div className="page-header-row">
         <div>

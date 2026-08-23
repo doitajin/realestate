@@ -59,14 +59,20 @@ export default async function HomePage() {
   return (
     <div className="home">
       {/* ── Hero (asymmetric, image-led) ── */}
-      <section className="hero">
-        <div className="hero-badge">
-          <span className="dot" /> Live · Verified Homes Added Daily
+      <section className="hero bg-base-100 min-h-[40vh] py-16">
+        <div className="hero-content text-center">
+          <div className="max-w-2xl flex flex-col items-center gap-4">
+            <div className="badge badge-soft">
+              <span className="w-2 h-2 rounded-full bg-primary mr-2" /> Live · Verified Homes Added Daily
+            </div>
+            <span className="text-xs uppercase tracking-widest text-primary font-bold">Luxury & Verified Properties in Oman</span>
+            <h1 className="text-5xl font-bold">Find Your Perfect Place in Oman</h1>
+            <p className="text-lg text-base-content/80">Buy, rent, and invest in verified villas, apartments, and master-planned communities across Muscat and the Sultanate.</p>
+            <div className="w-full">
+              <SearchBar locations={searchLocations} />
+            </div>
+          </div>
         </div>
-        <span className="hero-eyebrow">Luxury & Verified Properties in Oman</span>
-        <h1>Find Your Perfect Place in Oman</h1>
-        <p>Buy, rent, and invest in verified villas, apartments, and master-planned communities across Muscat and the Sultanate.</p>
-        <SearchBar locations={searchLocations} />
       </section>
 
       {/* ── Browse by location ── */}

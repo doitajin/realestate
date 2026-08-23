@@ -333,16 +333,18 @@ export default buildConfigWithRbacTweaks({
 
 // The RBAC plugin injects an `isSuperAdmin` checkbox at the top of the Users
 // form. It is `readOnly` and auto-synced by the plugin from the user's Primary
-// role, so exposing it as an editable-looking control is misleading. Hide it
-// from the editor UI (the value is still stored and honored by the plugin's
-// access layer); super-admin access in the app is driven by `role`, not this
-// flag.
+// The RBAC plugin injects `isSuperAdmin` and `roles` fields at the top of the
+// Users form. Both are read-only/auto-managed and the plugin is currently
+// inactive (targetCollections: [], and Users.access overrides the plugin's
+// checks), so the app's access is driven entirely by the `role` field. Exposing
+// these as editable-looking controls is misleading — hide them from the editor
+// UI. The values are still stored; `role` remains the single source of truth.
 async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfig> {
   const sanitized = await buildConfig(config)
   const users = (sanitized.collections || []).find((c) => c.slug === (config.admin?.user || 'users'))
   if (users) {
     for (const f of users.fields) {
-      if ('name' in f && f.name === 'isSuperAdmin') {
+      if ('name' in f && (f.name === 'isSuperAdmin' || f.name === 'roles')) {
         f.admin = { ...(f.admin ?? {}), hidden: true }
       }
     }

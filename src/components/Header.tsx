@@ -54,70 +54,64 @@ export const Header = ({
   }, [open])
 
   return (
-    <header className="site-header">
-      <div className="site-header-inner">
-        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+    <header className="navbar bg-base-100/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+      <div className="navbar-start">
+        <Link href="/" className="btn btn-ghost text-xl" onClick={() => setOpen(false)}>
           {logoUrl ? (
             <img
               src={logoUrl}
               alt="Site logo"
-              className="brand-logo"
-              style={{ height: '1.6rem', width: 'auto', objectFit: 'contain' }}
+              className="h-8 w-auto object-contain"
             />
           ) : (
-            <span>{companyName || 'Real Estate'}</span>
+            companyName || 'Real Estate'
           )}
         </Link>
+      </div>
 
-        <nav className={`site-nav ${open ? 'open' : ''}`} aria-label="Primary">
+      <div className="navbar-center hidden lg:flex">
+        <nav className="menu menu-horizontal px-1 gap-2" aria-label="Primary">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={isActive(pathname, item.href) ? 'is-active' : undefined}
+              className={`${isActive(pathname, item.href) ? 'bg-base-200' : ''} btn btn-ghost btn-sm`}
               onClick={() => setOpen(false)}
             >
               {item.label}
             </Link>
           ))}
         </nav>
+      </div>
 
-        <div
-          className={`nav-backdrop${open ? ' show' : ''}`}
-          aria-hidden
-          onClick={() => setOpen(false)}
-        />
-
-        <div className="site-header-actions">
-          {user ? (
-            <div className="dropdown dropdown-end">
-              <button type="button" tabIndex={0} className="btn btn-ghost btn-sm">
-                {user.name || 'Account'} ▾
-              </button>
-              <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                <li>
-                  <Link href={dashboardHref(user.role)}>Dashboard</Link>
-                </li>
-                <li>
-                  <LogoutButton />
-                </li>
-              </ul>
-            </div>
-          ) : (
-            <>
-              <Link href="/login" className="btn btn-ghost btn-sm">
-                Login
-              </Link>
-              <Link href="/register" className="btn btn-primary btn-sm">
-                Sign up
-              </Link>
-            </>
-          )}
-        </div>
-
+      <div className="navbar-end gap-2">
+        {user ? (
+          <div className="dropdown dropdown-end">
+            <button type="button" tabIndex={0} className="btn btn-ghost btn-sm">
+              {user.name || 'Account'} ▾
+            </button>
+            <ul tabIndex={0} className="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow">
+              <li>
+                <Link href={dashboardHref(user.role)}>Dashboard</Link>
+              </li>
+              <li>
+                <LogoutButton />
+              </li>
+            </ul>
+          </div>
+        ) : (
+          <>
+            <Link href="/login" className="btn btn-ghost btn-sm">
+              Login
+            </Link>
+            <Link href="/register" className="btn btn-primary btn-sm">
+              Sign up
+            </Link>
+          </>
+        )}
         <button
           type="button"
-          className="nav-toggle"
+          className="btn btn-ghost lg:hidden"
           aria-label="Toggle navigation"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -131,6 +125,24 @@ export const Header = ({
           </svg>
         </button>
       </div>
+      
+      {/* Mobile nav drawer content - simplified for now */}
+      {open && (
+        <div className="absolute top-full left-0 w-full bg-base-100 p-4 lg:hidden shadow-lg border-t border-base-200">
+           <nav className="menu flex flex-col gap-2">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${isActive(pathname, item.href) ? 'bg-base-200' : ''} btn btn-ghost justify-start`}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      )}
     </header>
   )
 }

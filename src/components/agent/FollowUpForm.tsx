@@ -63,45 +63,45 @@ export const FollowUpForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-3xl">
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Title</span>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend font-semibold">Title</legend>
         <input
-          className="input input-bordered"
+          className="input input-bordered w-full"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
           maxLength={160}
         />
-      </label>
+      </fieldset>
       <FormGrid cols={3}>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Priority</span>
-          <select className="select select-bordered" value={priority} onChange={(e) => setPriority(e.target.value)}>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Priority</legend>
+          <select className="select select-bordered w-full" value={priority} onChange={(e) => setPriority(e.target.value)}>
             <option value="low">Low</option>
             <option value="normal">Normal</option>
             <option value="high">High</option>
             <option value="urgent">Urgent</option>
           </select>
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Due date</span>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Due date</legend>
           <input
             type="date"
-            className="input input-bordered"
+            className="input input-bordered w-full"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
             required
           />
-        </label>
-        <label className="form-control">
-          <span className="label-text mb-1 font-semibold">Time</span>
-          <input type="time" className="input input-bordered" value={dueTime} onChange={(e) => setDueTime(e.target.value)} />
-        </label>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">Time</legend>
+          <input type="time" className="input input-bordered w-full" value={dueTime} onChange={(e) => setDueTime(e.target.value)} />
+        </fieldset>
       </FormGrid>
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Notes</span>
-        <textarea className="textarea textarea-bordered" value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </label>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend font-semibold">Notes</legend>
+        <textarea className="textarea textarea-bordered w-full" value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </fieldset>
       <div className="flex gap-2">
         <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
           {loading ? 'Saving…' : 'Save'}

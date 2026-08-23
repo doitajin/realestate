@@ -93,7 +93,7 @@ export const Users: CollectionConfig = {
         {
           label: 'Role & Status',
           description:
-            'The fields above this tab ("Roles" = permission groups, and Manager) are RBAC controls managed by the Roles & Permissions system. "Primary role" below is this user’s platform role — it drives login access, the admin dashboard, and what they can see across the portal.',
+            'The Super Admin flag, "Roles" (permission groups), and Manager above are RBAC controls managed by the Roles & Permissions system and are hidden from this form. "Primary role" below is this user’s platform role — it drives login access, the admin dashboard, and what they can see across the portal.',
           fields: [
             {
               type: 'row',

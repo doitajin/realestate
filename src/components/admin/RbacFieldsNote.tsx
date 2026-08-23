@@ -20,10 +20,11 @@ export const RbacFieldsNote = () => {
         color: '#475569',
       }}
     >
-      <strong style={{ color: '#0f172a' }}>RBAC controls (above)</strong> — the{' '}
-      <em>Roles</em> field (permission groups) and <em>Manager</em> are managed by the
-      Roles &amp; Permissions system and grant this user’s granular access. The tabs below
-      hold the user’s profile, platform <em>Primary role</em>, preferences, and MFA.
+      <strong style={{ color: '#0f172a' }}>RBAC controls</strong> — the Super Admin flag, the{' '}
+      <em>Roles</em> (permission groups) field, and <em>Manager</em> are managed by the
+      Roles &amp; Permissions system and are hidden from this form. User access here is
+      driven entirely by the platform <em>Primary role</em> below (Customer / Agent / Admin /
+      Super Admin), which routes each user to their own dashboard.
     </div>
   )
 }

@@ -84,55 +84,55 @@ export const AvailabilityForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-lg">
-      <label className="form-control">
-        <span className="label-text mb-1 font-semibold">Type</span>
-        <select className="select select-bordered" value={kind} onChange={(e) => setKind(e.target.value)}>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend font-semibold">Type</legend>
+        <select className="select select-bordered w-full" value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="recurring">Recurring hours</option>
           <option value="blocked">Blocked time</option>
         </select>
-      </label>
+      </fieldset>
 
       {kind === 'recurring' ? (
         <FormGrid cols={3}>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Day</span>
-            <select className="select select-bordered" value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)}>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend font-semibold">Day</legend>
+            <select className="select select-bordered w-full" value={dayOfWeek} onChange={(e) => setDayOfWeek(e.target.value)}>
               {DAYS.map((d) => (
                 <option key={d.value} value={d.value}>
                   {d.label}
                 </option>
               ))}
             </select>
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Start</span>
-            <input type="time" className="input input-bordered" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">End</span>
-            <input type="time" className="input input-bordered" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-          </label>
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend font-semibold">Start</legend>
+            <input type="time" className="input input-bordered w-full" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend font-semibold">End</legend>
+            <input type="time" className="input input-bordered w-full" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+          </fieldset>
         </FormGrid>
       ) : (
         <FormGrid cols={3}>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">From</span>
-            <input type="date" className="input input-bordered" value={blockStart} onChange={(e) => setBlockStart(e.target.value)} />
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">To</span>
-            <input type="date" className="input input-bordered" value={blockEnd} onChange={(e) => setBlockEnd(e.target.value)} />
-          </label>
-          <label className="form-control">
-            <span className="label-text mb-1 font-semibold">Reason</span>
-            <select className="select select-bordered" value={blockReason} onChange={(e) => setBlockReason(e.target.value)}>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend font-semibold">From</legend>
+            <input type="date" className="input input-bordered w-full" value={blockStart} onChange={(e) => setBlockStart(e.target.value)} />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend font-semibold">To</legend>
+            <input type="date" className="input input-bordered w-full" value={blockEnd} onChange={(e) => setBlockEnd(e.target.value)} />
+          </fieldset>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend font-semibold">Reason</legend>
+            <select className="select select-bordered w-full" value={blockReason} onChange={(e) => setBlockReason(e.target.value)}>
               {BLOCK_REASONS.map((b) => (
                 <option key={b.value} value={b.value}>
                   {b.label}
                 </option>
               ))}
             </select>
-          </label>
+          </fieldset>
         </FormGrid>
       )}
 
