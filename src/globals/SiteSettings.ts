@@ -383,57 +383,57 @@ export const SiteSettings: GlobalConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'primary', type: 'text', defaultValue: '#146356', required: true, label: 'Primary (brand accent)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'primaryDark', type: 'text', defaultValue: '#0f4d42', label: 'Primary — dark variant (hover/active)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primary', type: 'text', defaultValue: '#146356', required: true, label: 'Brand color (main)', admin: { width: '50%', description: 'The main color used for buttons, links and key highlights across the site.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryDark', type: 'text', defaultValue: '#0f4d42', label: 'Brand color (darker — hover & pressed)', admin: { width: '50%', description: 'A darker shade of the brand color, used when buttons are hovered or pressed.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'primaryLight', type: 'text', defaultValue: '#1f8473', label: 'Primary — light variant (focus rings)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'primaryContent', type: 'text', defaultValue: '#ffffff', label: 'Text on primary', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryLight', type: 'text', defaultValue: '#1f8473', label: 'Brand color (lighter — focus ring)', admin: { width: '50%', description: 'A lighter shade of the brand color, used for input focus outlines.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryContent', type: 'text', defaultValue: '#ffffff', label: 'Text color on brand buttons', admin: { width: '50%', description: 'The color of text and icons placed on top of the brand color.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'base100', type: 'text', defaultValue: '#ffffff', label: 'Surface (base 100)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: 'Subtle surface (base 200)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base100', type: 'text', defaultValue: '#ffffff', label: 'Page background', admin: { width: '50%', description: 'The main background color of the site (e.g. white).', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: 'Card & panel background', admin: { width: '50%', description: 'A slightly tinted background used for cards, panels and soft sections.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: 'Border / divider (base 300)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: 'Body text (base content)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: 'Borders & dividers', admin: { width: '50%', description: 'The color of lines, borders and dividers between elements.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: 'Body text color', admin: { width: '50%', description: 'The default color of reading text on the page.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'success', type: 'text', defaultValue: '#12815a', label: 'Success', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'warning', type: 'text', defaultValue: '#b45309', label: 'Warning', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'success', type: 'text', defaultValue: '#12815a', label: 'Success messages', admin: { width: '50%', description: 'Color for confirmation and success notices (e.g. "Saved").', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'warning', type: 'text', defaultValue: '#b45309', label: 'Warning messages', admin: { width: '50%', description: 'Color for caution and warning notices.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'error', type: 'text', defaultValue: '#b42318', label: 'Error', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'info', type: 'text', defaultValue: '#1f6feb', label: 'Info', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'error', type: 'text', defaultValue: '#b42318', label: 'Error messages', admin: { width: '50%', description: 'Color for errors and invalid input.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'info', type: 'text', defaultValue: '#1f6feb', label: 'Info messages', admin: { width: '50%', description: 'Color for neutral information and links.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'radiusField', type: 'text', defaultValue: '0.5rem', label: 'Field radius (8px)', admin: { width: '50%' } },
-                    { name: 'radiusCard', type: 'text', defaultValue: '0.75rem', label: 'Card radius (12px)', admin: { width: '50%' } },
+                    { name: 'radiusField', type: 'text', defaultValue: '0.5rem', label: 'Corner roundness — inputs & buttons', admin: { width: '50%', description: 'How rounded small elements (buttons, fields) are. 0.5rem ≈ 8px.' } },
+                    { name: 'radiusCard', type: 'text', defaultValue: '0.75rem', label: 'Corner roundness — cards & panels', admin: { width: '50%', description: 'How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.' } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'fontDisplay', type: 'text', defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif", label: 'Display font stack', admin: { width: '50%' } },
-                    { name: 'fontBody', type: 'text', defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif", label: 'Body font stack', admin: { width: '50%' } },
+                    { name: 'fontDisplay', type: 'text', defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif", label: 'Headings font', admin: { width: '50%', description: 'Font used for page titles and headings.' } },
+                    { name: 'fontBody', type: 'text', defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif", label: 'Body text font', admin: { width: '50%', description: 'Font used for paragraphs and general text.' } },
                   ],
                 },
               ],

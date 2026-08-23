@@ -2298,21 +2298,69 @@ export interface SiteSetting {
    * All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.
    */
   theme: {
+    /**
+     * The main color used for buttons, links and key highlights across the site.
+     */
     primary: string;
+    /**
+     * A darker shade of the brand color, used when buttons are hovered or pressed.
+     */
     primaryDark?: string | null;
+    /**
+     * A lighter shade of the brand color, used for input focus outlines.
+     */
     primaryLight?: string | null;
+    /**
+     * The color of text and icons placed on top of the brand color.
+     */
     primaryContent?: string | null;
+    /**
+     * The main background color of the site (e.g. white).
+     */
     base100?: string | null;
+    /**
+     * A slightly tinted background used for cards, panels and soft sections.
+     */
     base200?: string | null;
+    /**
+     * The color of lines, borders and dividers between elements.
+     */
     base300?: string | null;
+    /**
+     * The default color of reading text on the page.
+     */
     baseContent?: string | null;
+    /**
+     * Color for confirmation and success notices (e.g. "Saved").
+     */
     success?: string | null;
+    /**
+     * Color for caution and warning notices.
+     */
     warning?: string | null;
+    /**
+     * Color for errors and invalid input.
+     */
     error?: string | null;
+    /**
+     * Color for neutral information and links.
+     */
     info?: string | null;
+    /**
+     * How rounded small elements (buttons, fields) are. 0.5rem ≈ 8px.
+     */
     radiusField?: string | null;
+    /**
+     * How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.
+     */
     radiusCard?: string | null;
+    /**
+     * Font used for page titles and headings.
+     */
     fontDisplay?: string | null;
+    /**
+     * Font used for paragraphs and general text.
+     */
     fontBody?: string | null;
   };
   /**
