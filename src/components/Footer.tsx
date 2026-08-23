@@ -1,12 +1,14 @@
 import React from 'react'
 import Link from 'next/link'
+import { getSiteBrand } from '@/lib/siteSettings'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 
 export const Footer = async () => {
+  const { companyName, logoUrl } = await getSiteBrand()
+  const company = companyName ?? 'Real Estate'
   const payload = await getPayload({ config: await config })
   const settings = (await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)) as any
-  const company = settings?.companyName ?? 'Real Estate'
   const phone = settings?.phone
   const email = settings?.email
   const address = settings?.address
@@ -16,7 +18,15 @@ export const Footer = async () => {
       <div className="site-footer-grid">
         <div>
           <p className="brand" style={{ marginBottom: '0.5rem' }}>
-            RealEstate<span>.om</span>
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={company}
+                style={{ height: '1.6rem', width: 'auto', objectFit: 'contain' }}
+              />
+            ) : (
+              <span>{company}</span>
+            )}
           </p>
           <p style={{ color: '#334155', fontSize: '0.88rem', lineHeight: 1.5, maxWidth: '32ch', margin: '0 0 0.75rem' }}>
             The Sultanate of Oman&apos;s premier verified real estate portal. Connecting discerning buyers and tenants with vetted properties and licensed advisors.

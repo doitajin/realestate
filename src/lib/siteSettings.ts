@@ -24,6 +24,40 @@ export async function getSiteSettings(): Promise<any | null> {
   }
 }
 
+export interface SiteBrand {
+  companyName: string
+  logoUrl: string | null
+  faviconUrl: string | null
+}
+
+/**
+ * Read the brand fields (company name + logo + favicon media) from
+ * site-settings. `depth: 1` so the `logo`/`favicon` upload relations resolve
+ * to their media documents (we only need `.url`). Never throws.
+ */
+export async function getSiteBrand(): Promise<SiteBrand> {
+  try {
+    const payload = await getPayload({ config: await config })
+    const settings = (await payload
+      .findGlobal({ slug: 'site-settings', depth: 1 })
+      .catch(() => null)) as any
+    const mediaUrl = (m: any) => (m && typeof m === 'object' && m.url ? m.url : null)
+    return {
+      companyName: settings?.companyName ?? 'Real Estate',
+      logoUrl: mediaUrlFrom(settings?.logo),
+      faviconUrl: mediaUrl(settings?.favicon),
+    }
+  } catch {
+    return { companyName: 'Real Estate', logoUrl: null, faviconUrl: null }
+  }
+}
+
+function mediaUrlFrom(m: any): string | null {
+  if (!m) return null
+  if (typeof m === 'object') return m.url ?? null
+  return null
+}
+
 /**
  * Build a `:root { --color-*: … }` string from a theme object.
  * Missing values fall back to DEFAULT_THEME (so the static CSS is the backup).
@@ -32,7 +66,13 @@ export async function getSiteSettings(): Promise<any | null> {
 export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   const t = { ...DEFAULT_THEME, ...(theme ?? {}) }
   const esc = (v: string) => v.replace(/</g, '\\3c ').replace(/>/g, '\\3e ')
-  return `:root{
+  // Selector specificity (0,2,0): matches the static fallback block
+  // `:root:not([data-theme])` in globals.css so these runtime vars win over
+  // daisyUI's default theme tokens for every `--color-*` utility class.
+  // `:root:root:not([data-theme])` keeps the pseudo-class (so it only applies
+  // when no explicit theme is set) while doubling the element part to clear
+  // the pseudo-class's specificity contribution.
+  return `:root:root:not([data-theme]){
   --color-primary:${t.primary};
   --color-primary-content:${t.primaryContent};
   --color-secondary:${t.primaryLight};

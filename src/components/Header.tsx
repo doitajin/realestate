@@ -32,7 +32,15 @@ const isActive = (pathname: string, href: string) => {
   return pathname === base || pathname.startsWith(base + '/')
 }
 
-export const Header = ({ user }: { user: HeaderUser }) => {
+export const Header = ({
+  user,
+  logoUrl,
+  companyName,
+}: {
+  user: HeaderUser
+  logoUrl?: string | null
+  companyName?: string | null
+}) => {
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
 
@@ -49,7 +57,16 @@ export const Header = ({ user }: { user: HeaderUser }) => {
     <header className="site-header">
       <div className="site-header-inner">
         <Link href="/" className="brand" onClick={() => setOpen(false)}>
-          RealEstate<span>.om</span>
+          {logoUrl ? (
+            <img
+              src={logoUrl}
+              alt="Site logo"
+              className="brand-logo"
+              style={{ height: '1.6rem', width: 'auto', objectFit: 'contain' }}
+            />
+          ) : (
+            <span>{companyName || 'Real Estate'}</span>
+          )}
         </Link>
 
         <nav className={`site-nav ${open ? 'open' : ''}`} aria-label="Primary">

@@ -9,7 +9,8 @@ import MaintenanceGate from '@/components/MaintenanceGate'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
-import { getSiteSettings, themeToCssVars } from '@/lib/siteSettings'
+import { getSiteSettings, getSiteBrand, themeToCssVars } from '@/lib/siteSettings'
+import { loadCurrencyConfig } from '@/lib/format'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -34,6 +35,9 @@ export const metadata: Metadata = {
   },
 }
 
+// Make price formatting currency-aware for this whole request.
+loadCurrencyConfig()
+
 // themeColor is driven by the backend theme (fallback pine/emerald).
 export async function generateViewport(): Promise<Viewport> {
   const settings = await getSiteSettings()
@@ -51,14 +55,19 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
 
-  // Backend-driven theme: override the static daisyUI tokens at runtime.
+  // Backend-driven theme + brand: override the static daisyUI tokens and render
+  // the CMS logo/favicon at runtime.
   const settings = await getSiteSettings()
   const themeStyle = themeToCssVars(settings?.theme)
+  const brand = await getSiteBrand()
 
   return (
     <html lang="en" dir="ltr">
       <head>
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
+        {brand.faviconUrl && (
+          <link rel="icon" href={brand.faviconUrl} />
+        )}
       </head>
       <body className="grain">
         <a href="#main" className="skip-link">
@@ -67,7 +76,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <ExtensionHydrationFix />
         <MaintenanceGate>
           <ToastProvider>
-            <Header user={user ?? null} />
+            <Header user={user ?? null} logoUrl={brand.logoUrl} companyName={brand.companyName} />
             <main id="main" className="container">
               {children}
             </main>
