@@ -59,10 +59,12 @@ export default async function HomePage() {
     <div className="home">
       {/* ── Hero (asymmetric, image-led) ── */}
       <section className="hero">
-        <span className="hero-badge"><span className="dot" /> Live · new homes added daily</span>
-        <span className="hero-eyebrow">Oman property, verified</span>
-        <h1>Find your place in Oman</h1>
-        <p>Buy, rent, and discover verified homes, villas, and communities across Muscat and beyond.</p>
+        <div className="hero-badge">
+          <span className="dot" /> Live · Verified Homes Added Daily
+        </div>
+        <span className="hero-eyebrow">Luxury & Verified Properties in Oman</span>
+        <h1>Find Your Perfect Place in Oman</h1>
+        <p>Buy, rent, and invest in verified villas, apartments, and master-planned communities across Muscat and the Sultanate.</p>
         <SearchBar locations={searchLocations} />
       </section>
 
@@ -70,8 +72,8 @@ export default async function HomePage() {
       <section className="section">
         <Reveal>
           <SectionHeader
-            title="Browse by location"
-            link={{ href: '/locations', label: 'All locations' }}
+            title="Explore Prime Locations"
+            link={{ href: '/locations', label: 'View all locations →' }}
           />
         </Reveal>
         <div className="chips">
@@ -81,6 +83,10 @@ export default async function HomePage() {
               className="chip"
               href={`/properties/search?location=${loc.id}`}
             >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline', marginRight: '4px', verticalAlign: '-1px' }}>
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
               {loc.name?.en ?? loc.name}
             </Link>
           ))}
@@ -91,8 +97,8 @@ export default async function HomePage() {
       <section className="section">
         <Reveal>
           <SectionHeader
-            title="Featured properties"
-            link={{ href: '/properties', label: 'View all' }}
+            title="Featured Residences"
+            link={{ href: '/properties', label: 'Explore all properties →' }}
           />
         </Reveal>
         <div className="property-grid">
@@ -101,7 +107,7 @@ export default async function HomePage() {
               <PropertyCard property={p} />
             </Reveal>
           ))}
-          {featured.length === 0 && <p className="muted">No featured properties yet.</p>}
+          {featured.length === 0 && <p className="muted">No featured properties available at the moment.</p>}
         </div>
       </section>
 
@@ -109,37 +115,39 @@ export default async function HomePage() {
       <section className="section">
         <div className="editorial-split">
           <Reveal>
-            <span className="section-eyebrow">
-              Why RealEstate.om
+            <span className="hero-eyebrow" style={{ color: 'var(--primary)', marginBottom: '0.5rem' }}>
+              The RealEstate.om Standard
             </span>
-            <h2>A calmer way to find a home in Oman</h2>
+            <h2>A Calmer, Verified Way to Find a Home in Oman</h2>
             <p className="section-lead">
-              Every listing is verified, every agent is vetted, and every neighbourhood is mapped.
-              Search without noise, tour with confidence, and move in sooner.
+              Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped.
+              Search without noise, tour with confidence, and secure your new home with complete peace of mind.
             </p>
-            <ul className="editorial-list">
+            <ul className="editorial-list" style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem' }}>
               {[
-                ['Verified listings', 'Each property is checked before it goes live.'],
-                ['Local agents', 'Talk directly to agents who know the area.'],
-                ['Saved searches', 'Get alerted the moment a match appears.'],
+                ['100% Verified Listings', 'Each property is vetted for title authenticity and pricing accuracy before going live.'],
+                ['Licensed Local Advisors', 'Connect directly with certified property specialists with in-depth neighbourhood expertise.'],
+                ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
               ].map(([t, d]) => (
-                <li key={t} className="editorial-item">
-                  <span aria-hidden className="editorial-icon">✓</span>
+                <li key={t} className="editorial-item" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', alignItems: 'flex-start' }}>
+                  <span aria-hidden style={{ color: 'var(--primary)', background: 'rgba(20, 99, 86, 0.1)', padding: '0.2rem 0.45rem', borderRadius: '50%', fontWeight: 800, fontSize: '0.85rem' }}>✓</span>
                   <span>
-                    <strong className="editorial-title">{t}</strong>
-                    <span className="editorial-desc">
+                    <strong className="editorial-title" style={{ display: 'block', color: 'var(--text)', fontSize: '1rem', fontWeight: 600 }}>{t}</strong>
+                    <span className="editorial-desc" style={{ color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
                       {d}
                     </span>
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="editorial-counter">
-              <span className="counter">{totalListings.toLocaleString()}+</span>
-              <span className="muted">verified listings across Oman</span>
+            <div className="editorial-counter" style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', margin: '0 0 1.5rem' }}>
+              <span className="counter" style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-display)' }}>
+                {totalListings.toLocaleString()}+
+              </span>
+              <span className="muted" style={{ fontWeight: 500 }}>verified properties active across Oman</span>
             </div>
-            <Link href="/properties" className="btn btn-primary editorial-action">
-              Explore properties
+            <Link href="/properties" className="btn btn-primary">
+              Explore Available Properties →
             </Link>
           </Reveal>
           <Reveal delay={120}>
@@ -156,8 +164,8 @@ export default async function HomePage() {
       <section className="section">
         <Reveal>
           <SectionHeader
-            title="Latest listings"
-            link={{ href: '/properties', label: 'View all' }}
+            title="Latest Arrivals"
+            link={{ href: '/properties', label: 'View full collection →' }}
           />
         </Reveal>
         <div className="property-grid">
@@ -166,7 +174,7 @@ export default async function HomePage() {
               <PropertyCard property={p} />
             </Reveal>
           ))}
-          {latest.length === 0 && <p className="muted">No listings yet.</p>}
+          {latest.length === 0 && <p className="muted">No listings added yet.</p>}
         </div>
       </section>
 
@@ -174,12 +182,12 @@ export default async function HomePage() {
       <section className="section">
         <Reveal>
           <div className="neighbourhood-band">
-            <h2>Explore Muscat, neighbourhood by neighbourhood</h2>
+            <h2>Explore Muscat, Neighbourhood by Neighbourhood</h2>
             <p>
-              From the marina at Al Mouj to the hills of Qurum, find the area that fits how you live.
+              From the vibrant marina at Al Mouj to the serene hills of Qurum and coastal luxury at Jebel Sifah, find the area that fits your lifestyle.
             </p>
-            <Link href="/locations" className="btn btn-primary">
-              Browse locations
+            <Link href="/locations" className="btn btn-primary" style={{ background: '#ffffff', color: 'var(--primary)' }}>
+              Browse Neighbourhood Guides →
             </Link>
           </div>
         </Reveal>

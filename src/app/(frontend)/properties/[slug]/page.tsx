@@ -70,7 +70,11 @@ export default async function PropertyPage({
   return (
     <article className="property-detail">
       <nav className="breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/properties">Properties</Link> / <span>{title}</span>
+        <Link href="/">Home</Link>
+        <span>/</span>
+        <Link href="/properties">Properties</Link>
+        <span>/</span>
+        <span style={{ color: 'var(--text)', fontWeight: 500 }}>{title}</span>
       </nav>
 
       <PropertyGallery media={media} title={title} />
@@ -79,58 +83,73 @@ export default async function PropertyPage({
         <div className="property-main">
           <div className="property-title-row">
             <div>
+              <span className={`purpose-tag ${p.purpose}`} style={{ marginBottom: '0.75rem', display: 'inline-block' }}>
+                {p.purpose === 'sale' ? 'For Sale' : 'For Rent'}
+              </span>
               <h1>{title}</h1>
-              <p className="property-location">{locationName}</p>
+              <p className="property-location">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: 'var(--primary)' }}>
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                {locationName}
+              </p>
             </div>
-            <span className={`purpose-tag ${p.purpose}`}>
-              {p.purpose === 'sale' ? 'For Sale' : 'For Rent'}
-            </span>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <FavoriteButton propertyId={property.id} />
+              <ShareButtons url={`/properties/${slug}`} title={title} />
+            </div>
           </div>
 
           <p className="property-price">{priceLabel}</p>
 
           <section className="facts">
-            <div>
+            <div className="fact-item">
               <span className="fact-label">Bedrooms</span>
               <span className="fact-value">{p.bedrooms ?? '—'}</span>
             </div>
-            <div>
+            <div className="fact-item">
               <span className="fact-label">Bathrooms</span>
               <span className="fact-value">{p.bathrooms ?? '—'}</span>
             </div>
-            <div>
-              <span className="fact-label">Area</span>
+            <div className="fact-item">
+              <span className="fact-label">Built-up Area</span>
               <span className="fact-value">{p.area ? `${p.area} sqm` : '—'}</span>
             </div>
-            <div>
-              <span className="fact-label">Type</span>
+            <div className="fact-item">
+              <span className="fact-label">Property Type</span>
               <span className="fact-value">
                 {p.propertyType?.name ? (p.propertyType.name as any)?.en ?? p.propertyType.name : '—'}
               </span>
             </div>
           </section>
 
-          {shortDescription && <p className="property-short">{shortDescription}</p>}
+          {shortDescription && <p className="property-short" style={{ fontSize: '1.1rem', color: 'var(--text)', lineHeight: 1.6 }}>{shortDescription}</p>}
 
-          <section>
-            <h2>Description</h2>
-            <div className="richtext">{description}</div>
+          <section style={{ margin: '2.5rem 0' }}>
+            <h2 style={{ marginBottom: '1rem' }}>Property Overview</h2>
+            <div className="richtext" style={{ lineHeight: 1.7, fontSize: '1.02rem', color: 'var(--text)' }}>
+              {description}
+            </div>
           </section>
 
           {amenities.length > 0 && (
-            <section>
-              <h2>Amenities</h2>
+            <section style={{ margin: '2.5rem 0' }}>
+              <h2 style={{ marginBottom: '1rem' }}>Key Amenities & Features</h2>
               <ul className="amenity-list">
                 {amenities.map((a: any) => (
-                  <li key={a?.id}>{a?.name ? (a.name as any)?.en ?? a.name : ''}</li>
+                  <li key={a?.id} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <span style={{ color: 'var(--primary)', fontWeight: 700 }}>✓</span>
+                    <span>{a?.name ? (a.name as any)?.en ?? a.name : ''}</span>
+                  </li>
                 ))}
               </ul>
             </section>
           )}
 
           {p.latitude && p.longitude && (
-            <section>
-              <h2>Location</h2>
+            <section style={{ margin: '2.5rem 0' }}>
+              <h2 style={{ marginBottom: '1rem' }}>Location & Surroundings</h2>
               <MapView
                 lat={Number(p.latitude)}
                 lng={Number(p.longitude)}
@@ -140,12 +159,13 @@ export default async function PropertyPage({
                 maplibreStyleUrl={mapSettings.maplibreStyleUrl}
               />
               <a
-                href={`https://www.openstreetmap.org/?mlat=${p.latitude}&mlon=${p.longitude}#map=15/${p.latitude}/${p.longitude}`}
+                href={`https://www.google.com/maps/search/?api=1&query=${p.latitude},${p.longitude}`}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-sm btn-outline mt-2"
+                className="btn btn-ghost btn-sm"
+                style={{ marginTop: '0.75rem' }}
               >
-                Open in maps
+                Open in Google Maps ↗
               </a>
             </section>
           )}
@@ -153,35 +173,44 @@ export default async function PropertyPage({
         </div>
         <aside className="property-sidebar">
           {p.assignedAgent && (
-            <div className="agent-card">
-              <h3>Listed by</h3>
-              <p className="agent-name">
-                {typeof p.assignedAgent.name === 'string'
-                  ? p.assignedAgent.name
-                  : (p.assignedAgent.name as any)?.en ?? ''}
-              </p>
-              {p.assignedAgent.phone && <p>{p.assignedAgent.phone}</p>}
+            <div className="agent-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <span className="hero-eyebrow" style={{ color: 'var(--primary)', margin: 0 }}>Verified Listing Agent</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <div style={{ width: '52px', height: '52px', borderRadius: '50%', background: 'rgba(20, 99, 86, 0.12)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '1.1rem' }}>
+                  {typeof p.assignedAgent.name === 'string' ? p.assignedAgent.name.slice(0, 2).toUpperCase() : 'AG'}
+                </div>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: '1.1rem' }}>
+                    {typeof p.assignedAgent.name === 'string'
+                      ? p.assignedAgent.name
+                      : (p.assignedAgent.name as any)?.en ?? 'Real Estate Agent'}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--muted)' }}>Licensed Property Advisor</p>
+                </div>
+              </div>
+              {p.assignedAgent.phone && (
+                <a
+                  href={`https://wa.me/${p.assignedAgent.phone.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary"
+                  style={{ width: '100%', marginTop: '0.5rem' }}
+                >
+                  Chat on WhatsApp
+                </a>
+              )}
             </div>
           )}
 
-          <div className="action-card">
-            <h3>Actions</h3>
-            <FavoriteButton propertyId={p.id} />
-            <div className="mt-3">
-              <ShareButtons
-                url={`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/properties/${p.slug}`}
-                title={title}
-              />
-            </div>
-          </div>
-
           <div className="viewing-box">
-            <h3>Schedule a viewing</h3>
+            <h3>Schedule a Private Viewing</h3>
+            <p style={{ color: 'var(--muted)', fontSize: '0.88rem', margin: '0.25rem 0 1rem' }}>Choose your preferred date and our advisor will accompany you.</p>
             <ViewingRequestForm propertyId={p.id} authenticated={Boolean(user)} />
           </div>
 
-          <div className="enquiry-box sticky-enquiry">
-            <h3>Enquire about this property</h3>
+          <div className="enquiry-box">
+            <h3>Direct Enquiry</h3>
+            <p style={{ color: 'var(--muted)', fontSize: '0.88rem', margin: '0.25rem 0 1rem' }}>Request official property brochure or pricing details.</p>
             <EnquiryForm propertyId={p.id} authenticated={Boolean(user)} />
           </div>
 

@@ -25,27 +25,25 @@
    --------------------------------------------------------------------------- */
 
 @theme {
-  --font-display: 'Google Sans', ui-sans-serif, system-ui, -apple-system,
-    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: var(--font-display, 'Google Sans', ui-sans-serif, system-ui, -apple-system, sans-serif);
+  --font-sans: var(--font-sans, 'Noto Sans', ui-sans-serif, system-ui, -apple-system, sans-serif);
 
   /* soft, hue-tinted shadows (never pure black) */
-  --shadow-soft: 0 1px 2px rgba(15, 23, 32, 0.04),
-    0 10px 28px -14px rgba(15, 23, 32, 0.18);
-  --shadow-lift: 0 2px 4px rgba(15, 23, 32, 0.05),
-    0 20px 40px -18px rgba(15, 23, 32, 0.22);
-  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 28px -12px rgba(15, 23, 32, 0.22);
-  --shadow-inner-line: inset 0 0 0 1px rgba(15, 23, 32, 0.04);
+  --shadow-soft: 0 1px 3px rgba(15, 23, 32, 0.04),
+    0 12px 30px -14px rgba(15, 23, 32, 0.14);
+  --shadow-lift: 0 4px 8px rgba(15, 23, 32, 0.05),
+    0 24px 48px -18px rgba(15, 23, 32, 0.18);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 10px 32px -12px rgba(15, 23, 32, 0.18);
+  --shadow-inner-line: inset 0 0 0 1px rgba(15, 23, 32, 0.05);
 
-  /* signature easing */
+  /* signature spring easing */
   --ease-haptic: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
-  --radius-card: 0.75rem; /* 12px */
-  --radius-field: 0.5rem; /* 8px */
-  --radius-pill: 999px; /* status pills only; square-ish look uses --radius-field */
+  --radius-card: var(--radius-box, 0.875rem);
+  --radius-field: var(--radius-field, 0.5rem);
+  --radius-pill: 9999px;
 }
 
 /* daisyUI theme tokens -- required keys, single teal accent + cool neutrals */

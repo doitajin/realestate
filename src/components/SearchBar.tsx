@@ -43,35 +43,54 @@ export const SearchBar = ({
           className={`btn btn-sm ${tab === 'sale' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setTab('sale')}
         >
-          Buy
+          Buy Properties
         </button>
         <button
           type="button"
           className={`btn btn-sm ${tab === 'rent' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setTab('rent')}
         >
-          Rent
+          Rent Properties
         </button>
       </div>
       <div className="search-fields">
-        <select name="location" defaultValue={initial?.location ?? ''} className="select select-bordered">
-          <option value="">Any location</option>
-          {locations.map((l) => (
-            <option key={l.id} value={l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
-        <input name="minPrice" type="number" placeholder="Min price" defaultValue={initial?.minPrice ?? ''} className="input input-bordered" />
-        <input name="maxPrice" type="number" placeholder="Max price" defaultValue={initial?.maxPrice ?? ''} className="input input-bordered" />
+        <div style={{ position: 'relative', flex: '1 1 180px', display: 'flex', alignItems: 'center' }}>
+          <select name="location" defaultValue={initial?.location ?? ''} className="select select-bordered" style={{ width: '100%' }}>
+            <option value="">All Locations in Oman</option>
+            {locations.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <input
+          name="minPrice"
+          type="number"
+          placeholder="Min Price (OMR)"
+          defaultValue={initial?.minPrice ?? ''}
+          className="input input-bordered"
+        />
+        <input
+          name="maxPrice"
+          type="number"
+          placeholder="Max Price (OMR)"
+          defaultValue={initial?.maxPrice ?? ''}
+          className="input input-bordered"
+        />
         <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''} className="select select-bordered">
-          <option value="">Any beds</option>
-          <option value="1">1+</option>
-          <option value="2">2+</option>
-          <option value="3">3+</option>
-          <option value="4">4+</option>
+          <option value="">Any Bedrooms</option>
+          <option value="1">1+ Bedroom</option>
+          <option value="2">2+ Bedrooms</option>
+          <option value="3">3+ Bedrooms</option>
+          <option value="4">4+ Bedrooms</option>
+          <option value="5">5+ Bedrooms</option>
         </select>
         <button type="submit" className="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
           Search
         </button>
       </div>
