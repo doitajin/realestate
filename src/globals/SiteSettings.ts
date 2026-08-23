@@ -383,43 +383,43 @@ export const SiteSettings: GlobalConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'primary', type: 'text', defaultValue: '#146356', required: true, label: 'Primary (brand accent)', admin: { width: '50%' } },
-                    { name: 'primaryDark', type: 'text', defaultValue: '#0f4d42', label: 'Primary — dark variant (hover/active)', admin: { width: '50%' } },
+                    { name: 'primary', type: 'text', defaultValue: '#146356', required: true, label: 'Primary (brand accent)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryDark', type: 'text', defaultValue: '#0f4d42', label: 'Primary — dark variant (hover/active)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'primaryLight', type: 'text', defaultValue: '#1f8473', label: 'Primary — light variant (focus rings)', admin: { width: '50%' } },
-                    { name: 'primaryContent', type: 'text', defaultValue: '#ffffff', label: 'Text on primary', admin: { width: '50%' } },
+                    { name: 'primaryLight', type: 'text', defaultValue: '#1f8473', label: 'Primary — light variant (focus rings)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryContent', type: 'text', defaultValue: '#ffffff', label: 'Text on primary', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'base100', type: 'text', defaultValue: '#ffffff', label: 'Surface (base 100)', admin: { width: '50%' } },
-                    { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: 'Subtle surface (base 200)', admin: { width: '50%' } },
+                    { name: 'base100', type: 'text', defaultValue: '#ffffff', label: 'Surface (base 100)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: 'Subtle surface (base 200)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: 'Border / divider (base 300)', admin: { width: '50%' } },
-                    { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: 'Body text (base content)', admin: { width: '50%' } },
+                    { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: 'Border / divider (base 300)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: 'Body text (base content)', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'success', type: 'text', defaultValue: '#12815a', label: 'Success', admin: { width: '50%' } },
-                    { name: 'warning', type: 'text', defaultValue: '#b45309', label: 'Warning', admin: { width: '50%' } },
+                    { name: 'success', type: 'text', defaultValue: '#12815a', label: 'Success', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'warning', type: 'text', defaultValue: '#b45309', label: 'Warning', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'error', type: 'text', defaultValue: '#b42318', label: 'Error', admin: { width: '50%' } },
-                    { name: 'info', type: 'text', defaultValue: '#1f6feb', label: 'Info', admin: { width: '50%' } },
+                    { name: 'error', type: 'text', defaultValue: '#b42318', label: 'Error', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'info', type: 'text', defaultValue: '#1f6feb', label: 'Info', admin: { width: '50%', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
