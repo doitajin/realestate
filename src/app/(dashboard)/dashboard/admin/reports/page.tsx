@@ -4,6 +4,9 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { PageHeader } from '@/components/PageHeader'
+import { StatCard, StatGrid } from '@/components/StatCard'
+
 export const dynamic = 'force-dynamic'
 
 type Tally = Record<string, number>
@@ -18,15 +21,6 @@ async function tally(payload: any, collection: string, statusField: string): Pro
     out[key] = (out[key] ?? 0) + 1
   }
   return out
-}
-
-function StatCard({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="stat bg-base-100 shadow rounded-box">
-      <div className="stat-title">{label}</div>
-      <div className="stat-value text-2xl">{value}</div>
-    </div>
-  )
 }
 
 export default async function ReportsPage() {
@@ -47,65 +41,77 @@ export default async function ReportsPage() {
   const viewTotal = Object.values(viewings).reduce((a, b) => a + b, 0)
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Reports &amp; Analytics</h1>
-        <a href="/dashboard/admin" className="btn btn-sm btn-ghost">
-          ← Control Center
-        </a>
-      </div>
+    <div className="dashboard">
+      <PageHeader
+        title="Reports & Analytics"
+        description="Comprehensive metrics across properties, leads, viewings, and users"
+        actions={
+          <a href="/dashboard/admin" className="btn btn-ghost btn-sm">
+            ← Back to Control Center
+          </a>
+        }
+      />
 
-      <section>
-        <h2 className="text-lg font-semibold mb-2">Properties</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatCard label="Total" value={propTotal} />
-          <StatCard label="Published" value={props.published ?? 0} />
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Property Inventory ({propTotal})</h2>
+        </div>
+        <StatGrid>
+          <StatCard label="Total Properties" value={propTotal} accent="primary" />
+          <StatCard label="Published" value={props.published ?? 0} accent="info" />
           <StatCard label="Sold" value={props.sold ?? 0} />
           <StatCard label="Rented" value={props.rented ?? 0} />
           <StatCard label="Reserved" value={props.reserved ?? 0} />
           <StatCard label="Draft" value={props.draft ?? 0} />
-          <StatCard label="Pending Review" value={props.pending_review ?? 0} />
+          <StatCard label="Pending Review" value={props.pending_review ?? 0} accent="warn" />
           <StatCard label="Archived" value={props.archived ?? 0} />
-        </div>
+        </StatGrid>
       </section>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-2">Leads</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatCard label="Total" value={leadTotal} />
-          <StatCard label="New" value={leads.new ?? 0} />
-          <StatCard label="Contacted" value={leads.contacted ?? 0} />
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Lead Pipeline ({leadTotal})</h2>
+        </div>
+        <StatGrid>
+          <StatCard label="Total Leads" value={leadTotal} accent="primary" />
+          <StatCard label="New" value={leads.new ?? 0} accent="warn" />
+          <StatCard label="Contacted" value={leads.contacted ?? 0} accent="info" />
           <StatCard label="Qualified" value={leads.qualified ?? 0} />
           <StatCard label="Viewing Req." value={leads.viewing_requested ?? 0} />
           <StatCard label="Negotiating" value={leads.negotiating ?? 0} />
-          <StatCard label="Converted" value={leads.converted ?? 0} />
-          <StatCard label="Lost" value={leads.lost ?? 0} />
-        </div>
+          <StatCard label="Converted" value={leads.converted ?? 0} accent="primary" />
+          <StatCard label="Lost" value={leads.lost ?? 0} accent="alert" />
+        </StatGrid>
       </section>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-2">Viewings</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatCard label="Total" value={viewTotal} />
-          <StatCard label="Requested" value={viewings.requested ?? 0} />
-          <StatCard label="Confirmed" value={viewings.confirmed ?? 0} />
-          <StatCard label="Completed" value={viewings.completed ?? 0} />
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Viewing Requests ({viewTotal})</h2>
+        </div>
+        <StatGrid>
+          <StatCard label="Total Viewings" value={viewTotal} accent="primary" />
+          <StatCard label="Requested" value={viewings.requested ?? 0} accent="warn" />
+          <StatCard label="Confirmed" value={viewings.confirmed ?? 0} accent="info" />
+          <StatCard label="Completed" value={viewings.completed ?? 0} accent="primary" />
           <StatCard label="Cancelled" value={viewings.cancelled ?? 0} />
-          <StatCard label="No Show" value={viewings.no_show ?? 0} />
+          <StatCard label="No Show" value={viewings.no_show ?? 0} accent="alert" />
           <StatCard label="Rescheduled" value={viewings.rescheduled ?? 0} />
           <StatCard label="Pending Conf." value={viewings.pending_confirmation ?? 0} />
-        </div>
+        </StatGrid>
       </section>
 
-      <section>
-        <h2 className="text-lg font-semibold mb-2">Users by Role</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatCard label="Customers" value={users.customer ?? 0} />
-          <StatCard label="Agents" value={users.agent ?? 0} />
-          <StatCard label="Admins" value={users.admin ?? 0} />
-          <StatCard label="Super Admins" value={users.super_admin ?? 0} />
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>User Accounts by Role</h2>
         </div>
+        <StatGrid>
+          <StatCard label="Customers" value={users.customer ?? 0} />
+          <StatCard label="Agents" value={users.agent ?? 0} accent="info" />
+          <StatCard label="Admins" value={users.admin ?? 0} accent="primary" />
+          <StatCard label="Super Admins" value={users.super_admin ?? 0} accent="primary" />
+        </StatGrid>
       </section>
     </div>
   )
 }
+

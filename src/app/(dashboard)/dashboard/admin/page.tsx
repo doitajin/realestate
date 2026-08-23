@@ -121,42 +121,75 @@ export default async function SuperAdminDashboard({
   const perms = await getEffectivePermissions(payload, user)
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="dashboard">
       <PageHeader
-        title="Super Admin — Control Center"
-        description={`Signed in as ${user.role.replace('_', ' ')}`}
+        title="Control Center"
+        description={`Super Admin overview · Signed in as ${user.role.replace('_', ' ')}`}
       />
+
       <StatGrid>
-        <StatCard label="Total users" value={totalUsers} />
-        <StatCard label="Active admins" value={activeAdmins} />
+        <StatCard label="Total users" value={totalUsers} accent="primary" />
+        <StatCard label="Active admins" value={activeAdmins} accent="info" />
         <StatCard label="Audit entries" value={audit.length} />
         <StatCard label="Your grants" value={perms.permissions.length} />
       </StatGrid>
 
+      {/* Quick Action Matrix */}
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Admin Management Tools</h2>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+          <Link href="/admin/collections/roles" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            👥 Roles Matrix
+          </Link>
+          <Link href="/admin/collections/permissions" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            🛡️ Permissions
+          </Link>
+          <Link href="/dashboard/admin/reports" className="btn btn-primary btn-sm">
+            📊 Reports & Analytics
+          </Link>
+          <Link href="/admin/globals/site-settings" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            ⚙️ Site Settings
+          </Link>
+          <Link href="/admin/collections/feature-flags" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            🚩 Feature Flags
+          </Link>
+          <Link href="/dashboard/mfa" className="btn btn-ghost btn-sm">
+            🔐 MFA Settings
+          </Link>
+          <Link href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            📋 Audit Logs
+          </Link>
+        </div>
+      </section>
+
       {/* User Management */}
-      <section className="card bg-base-100 shadow p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold">Users</h2>
-          <div className="flex gap-2">
-            <Link href="/dashboard/mfa" className="btn btn-sm btn-outline">
-              MFA Settings
-            </Link>
-            <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-              Open in CMS
+      <section className="dashboard-section">
+        <div className="section-head">
+          <div>
+            <h2>User Management</h2>
+            <p className="muted" style={{ margin: '0.2rem 0 0', fontSize: '0.85rem' }}>
+              {totalUsers} registered users across all roles
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+              Open in CMS ↗
             </a>
           </div>
         </div>
-        <div className="overflow-x-auto">
-          <table className="table table-zebra">
+
+        <div className="table-responsive" style={{ overflowX: 'auto', width: '100%' }}>
+          <table className="dashboard-data-table" style={{ width: '100%', minWidth: '780px', borderCollapse: 'separate', borderSpacing: 0 }}>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Last login</th>
-                <th>Effective Permissions</th>
-                <th>Action</th>
+                <th style={{ textAlign: 'left', padding: '0.75rem 1rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>User</th>
+                <th style={{ textAlign: 'left', padding: '0.75rem 1rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Role</th>
+                <th style={{ textAlign: 'left', padding: '0.75rem 1rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Status</th>
+                <th style={{ textAlign: 'left', padding: '0.75rem 1rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Last login</th>
+                <th style={{ textAlign: 'left', padding: '0.75rem 1rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Permissions</th>
+                <th style={{ textAlign: 'right', padding: '0.75rem 1rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -174,24 +207,24 @@ export default async function SuperAdminDashboard({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between mt-4 text-sm">
-            <span className="opacity-60">
-              Page {page} of {totalPages} · {totalUsers} users
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid var(--border-color)' }}>
+            <span style={{ fontSize: '0.85rem', color: '#64748b' }}>
+              Page {page} of {totalPages} ({totalUsers} total users)
             </span>
-            <div className="flex gap-2">
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
               <Link
                 href={`/dashboard/admin?page=${page - 1}`}
-                className="btn btn-sm btn-outline"
+                className="btn btn-ghost btn-sm"
                 aria-disabled={page <= 1}
-                style={page <= 1 ? { pointerEvents: 'none', opacity: 0.5 } : undefined}
+                style={page <= 1 ? { pointerEvents: 'none', opacity: 0.4 } : undefined}
               >
                 ← Prev
               </Link>
               <Link
                 href={`/dashboard/admin?page=${page + 1}`}
-                className="btn btn-sm btn-outline"
+                className="btn btn-ghost btn-sm"
                 aria-disabled={page >= totalPages}
-                style={page >= totalPages ? { pointerEvents: 'none', opacity: 0.5 } : undefined}
+                style={page >= totalPages ? { pointerEvents: 'none', opacity: 0.4 } : undefined}
               >
                 Next →
               </Link>
@@ -200,58 +233,44 @@ export default async function SuperAdminDashboard({
         )}
       </section>
 
-      {/* Roles & Permissions */}
-      <section className="card bg-base-100 shadow p-4">
-        <h2 className="text-lg font-semibold mb-2">Roles &amp; Permissions</h2>
-        <p className="muted text-sm mb-3">
-          The permission matrix is managed in Payload Admin (provided by the RBAC plugin).
-        </p>
-        <div className="flex gap-2">
-          <Link href="/admin/collections/roles" target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
-            Roles
-          </Link>
-          <Link href="/admin/collections/permissions" target="_blank" rel="noreferrer" className="btn btn-sm btn-primary">
-            Permissions
-          </Link>
-          <Link href="/dashboard/admin/reports" className="btn btn-sm btn-accent">
-            Reports
-          </Link>
-          <Link href="/admin/globals/site-settings" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-            Site Settings
-          </Link>
-          <Link href="/admin/collections/feature-flags" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-            Feature Flags
-          </Link>
-          <Link href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-            Audit Logs (CMS)
-          </Link>
-        </div>
-      </section>
-
       {/* Security Center */}
-      <section className="card bg-base-100 shadow p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold">Security Center</h2>
+      <section className="dashboard-section">
+        <div className="section-head">
+          <div>
+            <h2>Security & Audit Center</h2>
+            <p className="muted" style={{ margin: '0.2rem 0 0', fontSize: '0.85rem' }}>
+              Account verification, active grants, and event monitoring
+            </p>
+          </div>
           <span className="badge badge-info">{activeAdmins} active admins</span>
         </div>
-        <p className="text-sm mb-2">
-          <span className="font-medium">Your account:</span> {user.role.replace('_', ' ')} ·
-          last login {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
-        </p>
-        <p className="text-sm mb-3">
-          Your effective permissions: <span className="badge badge-ghost">{perms.permissions.length}</span> grants
-          across roles [{perms.roleSlugs.join(', ') || '—'}]
-        </p>
-        <h3 className="font-medium text-sm mb-2">Recent security events</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
+          <div style={{ background: 'var(--surface-2)', padding: '1rem', borderRadius: 'var(--radius-sm)' }}>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Current Account</p>
+            <p style={{ margin: '0.25rem 0 0', fontWeight: 700, color: '#0f172a' }}>{user.role.replace('_', ' ')}</p>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#64748b' }}>
+              Last login: {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
+            </p>
+          </div>
+          <div style={{ background: 'var(--surface-2)', padding: '1rem', borderRadius: 'var(--radius-sm)' }}>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>Effective RBAC Scope</p>
+            <p style={{ margin: '0.25rem 0 0', fontWeight: 700, color: '#0f172a' }}>{perms.permissions.length} active grants</p>
+            <p style={{ margin: '0.25rem 0 0', fontSize: '0.8rem', color: '#64748b' }}>
+              Roles: [{perms.roleSlugs.join(', ') || 'none'}]
+            </p>
+          </div>
+        </div>
+
+        <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.75rem' }}>Recent Security Events</h3>
         <SecurityFeed events={securityEvents} />
       </section>
 
       {/* Audit Log */}
-      <section className="card bg-base-100 shadow p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold">Audit Log</h2>
-          <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-sm btn-outline">
-            View all
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Recent Activity Audit Log</h2>
+          <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            View All in CMS ↗
           </a>
         </div>
         <AuditTable rows={audit} />
@@ -271,28 +290,30 @@ async function UserRow({
 }) {
   const p = await perms
   return (
-    <tr>
-      <td>{u.name || '—'}</td>
-      <td>{u.email}</td>
-      <td>
+    <tr style={{ borderBottom: '1px solid var(--border-color)' }}>
+      <td style={{ padding: '0.85rem 1rem' }}>
+        <div style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.9rem' }}>{u.name || '—'}</div>
+        <div style={{ fontSize: '0.82rem', color: '#64748b' }}>{u.email}</div>
+      </td>
+      <td style={{ padding: '0.85rem 1rem' }}>
         <span className={`badge ${roleBadge[u.role] ?? 'badge-ghost'}`}>{u.role}</span>
       </td>
-      <td>
+      <td style={{ padding: '0.85rem 1rem' }}>
         <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>
       </td>
-      <td className="whitespace-nowrap text-sm">
-        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—'}
+      <td style={{ padding: '0.85rem 1rem', whiteSpace: 'nowrap', fontSize: '0.84rem', color: '#475569' }}>
+        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—'}
       </td>
-      <td>
+      <td style={{ padding: '0.85rem 1rem' }}>
         <details>
-          <summary className="cursor-pointer text-sm text-primary">
-            {p.permissions.length} permissions
+          <summary style={{ cursor: 'pointer', fontSize: '0.84rem', color: 'var(--primary)', fontWeight: 600 }}>
+            {p.permissions.length} permissions ▾
           </summary>
-          <div className="mt-2 flex flex-col gap-1">
-            <span className="text-xs opacity-60">Roles: {p.roleSlugs.join(', ') || '—'}</span>
-            <div className="flex flex-wrap gap-1 max-w-md">
+          <div style={{ marginTop: '0.5rem', display: 'flex', flexDirection: 'column', gap: '0.35rem', maxWidth: '340px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>Roles: {p.roleSlugs.join(', ') || '—'}</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem' }}>
               {p.permissions.map((perm) => (
-                <span key={perm} className="badge badge-sm badge-ghost font-mono text-[10px]">
+                <span key={perm} style={{ display: 'inline-block', padding: '0.15rem 0.35rem', background: 'var(--surface-2)', borderRadius: '3px', fontSize: '0.72rem', fontFamily: 'var(--font-mono, monospace)', color: '#334155' }}>
                   {perm}
                 </span>
               ))}
@@ -300,7 +321,7 @@ async function UserRow({
           </div>
         </details>
       </td>
-      <td>
+      <td style={{ padding: '0.85rem 1rem', textAlign: 'right' }}>
         <UserStatusToggle userId={Number(u.id)} currentStatus={u.status} onToggle={onToggle} />
       </td>
     </tr>
@@ -308,30 +329,34 @@ async function UserRow({
 }
 
 function AuditTable({ rows }: { rows: any[] }) {
-  if (!rows.length) return <p className="text-sm opacity-60">No audit entries yet.</p>
+  if (!rows.length) return <p style={{ color: '#64748b', fontSize: '0.9rem' }}>No audit entries yet.</p>
   return (
-    <div className="overflow-x-auto">
-      <table className="table table-sm">
+    <div style={{ overflowX: 'auto', width: '100%' }}>
+      <table style={{ width: '100%', minWidth: '600px', borderCollapse: 'separate', borderSpacing: 0 }}>
         <thead>
           <tr>
-            <th>Action</th>
-            <th>Resource</th>
-            <th>By</th>
-            <th>When</th>
+            <th style={{ textAlign: 'left', padding: '0.65rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Action</th>
+            <th style={{ textAlign: 'left', padding: '0.65rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>Resource</th>
+            <th style={{ textAlign: 'left', padding: '0.65rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>By</th>
+            <th style={{ textAlign: 'right', padding: '0.65rem 0.85rem', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#64748b', background: 'var(--surface-2)', borderBottom: '1px solid var(--border-color)' }}>When</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((a) => (
-            <tr key={a.id}>
-              <td>
-                <span className="badge badge-sm badge-outline">{a.action}</span>
+            <tr key={a.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+              <td style={{ padding: '0.7rem 0.85rem' }}>
+                <span className="badge badge-primary">{a.action}</span>
               </td>
-              <td>
+              <td style={{ padding: '0.7rem 0.85rem', fontSize: '0.88rem', color: '#0f172a' }}>
                 {a.resource}
                 {a.resourceId ? ` #${a.resourceId}` : ''}
               </td>
-              <td>{a.actor?.name || a.actor?.email || 'system'}</td>
-              <td>{new Date(a.createdAt).toLocaleString()}</td>
+              <td style={{ padding: '0.7rem 0.85rem', fontSize: '0.88rem', color: '#64748b' }}>
+                {a.actor?.name || a.actor?.email || 'system'}
+              </td>
+              <td style={{ padding: '0.7rem 0.85rem', fontSize: '0.84rem', color: '#64748b', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                {new Date(a.createdAt).toLocaleString()}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -341,19 +366,23 @@ function AuditTable({ rows }: { rows: any[] }) {
 }
 
 function SecurityFeed({ events }: { events: any[] }) {
-  if (!events.length) return <p className="text-sm opacity-60">No recent security events.</p>
+  if (!events.length) return <p style={{ color: '#64748b', fontSize: '0.9rem' }}>No recent security events.</p>
   return (
-    <ul className="menu bg-base-200 rounded-box text-sm">
-      {events.slice(0, 10).map((e) => (
-        <li key={e.id}>
-          <span>
-            <span className="badge badge-sm badge-warning">{e.action}</span>
-            {e.resource}
-            {e.resourceId ? ` #${e.resourceId}` : ''} — by {e.actor?.name || 'system'} ·{' '}
-            {new Date(e.createdAt).toLocaleString()}
+    <ul className="simple-list">
+      {events.slice(0, 8).map((e) => (
+        <li key={e.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <span className="badge badge-warning">{e.action}</span>
+            <span style={{ fontSize: '0.88rem', color: '#0f172a', fontWeight: 600 }}>
+              {e.resource}{e.resourceId ? ` #${e.resourceId}` : ''}
+            </span>
+          </div>
+          <span style={{ fontSize: '0.82rem', color: '#64748b', whiteSpace: 'nowrap' }}>
+            by {e.actor?.name || 'system'} · {new Date(e.createdAt).toLocaleDateString()}
           </span>
         </li>
       ))}
     </ul>
   )
 }
+

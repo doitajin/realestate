@@ -3,6 +3,9 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { PageHeader } from '@/components/PageHeader'
+import { EmptyState } from '@/components/EmptyState'
+
 export const dynamic = 'force-dynamic'
 
 export default async function AgentCustomersPage() {
@@ -50,27 +53,68 @@ export default async function AgentCustomersPage() {
 
   return (
     <div className="dashboard">
-      <h1>Customers</h1>
-      <p className="muted">Customers connected to your assigned leads.</p>
+      <PageHeader
+        title="My Clients"
+        description="Clients and contacts connected to your active leads and viewings"
+      />
 
       {enriched.length === 0 ? (
-        <p className="muted mt-4">No customers yet.</p>
+        <EmptyState
+          title="No connected clients"
+          description="When customers send enquiries on your listings, they will appear here."
+        />
       ) : (
-        <ul className="simple-list card bg-base-100 shadow-sm p-4 divide-y mt-4">
-          {enriched.map((c: any) => (
-            <li key={c.id} className="py-3">
-              <div className="font-semibold">{c.name}</div>
-              <div className="muted text-sm">
-                {c.email ?? '—'} {c.phone ? `· ${c.phone}` : ''}
-              </div>
-              <div className="muted text-sm">
-                Leads: {c._leads} · Interested properties: {c._props}
-              </div>
-              {c._lastMsg ? <div className="muted text-sm">Latest: {c._lastMsg}</div> : null}
-            </li>
-          ))}
-        </ul>
+        <div className="table-responsive">
+          <table className="dashboard-data-table">
+            <thead>
+              <tr>
+                <th>Customer Name</th>
+                <th>Contact Details</th>
+                <th>Enquiries</th>
+                <th>Interested Properties</th>
+                <th>Latest Message / Notes</th>
+                <th style={{ textAlign: 'right' }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {enriched.map((c: any) => (
+                <tr key={c.id}>
+                  <td>
+                    <div className="table-cell-title">{c.name || 'Anonymous Customer'}</div>
+                  </td>
+                  <td>
+                    <div style={{ color: '#0f172a', fontWeight: 500 }}>{c.email ?? '—'}</div>
+                    {c.phone && <div className="table-cell-sub">{c.phone}</div>}
+                  </td>
+                  <td>
+                    <span className="badge badge-primary">{c._leads} leads</span>
+                  </td>
+                  <td>
+                    <span style={{ fontWeight: 600, color: '#0f172a' }}>{c._props} properties</span>
+                  </td>
+                  <td style={{ maxWidth: '280px' }}>
+                    {c._lastMsg ? (
+                      <div className="table-cell-sub" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        &ldquo;{c._lastMsg}&rdquo;
+                      </div>
+                    ) : (
+                      <span className="table-cell-muted">—</span>
+                    )}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    {c.email && (
+                      <a href={`mailto:${c.email}`} className="btn btn-ghost btn-sm">
+                        Email
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )
 }
+

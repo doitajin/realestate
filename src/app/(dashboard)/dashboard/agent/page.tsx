@@ -152,7 +152,7 @@ export default async function AgentDashboard() {
         ) : (
           <ul className="simple-list">
             {todaysFollowUps.slice(0, 8).map((f: any) => (
-              <li key={f.id} className="py-2 border-b border-base-300">
+              <li key={f.id}>
                 <span className="font-semibold">{f.title}</span>
                 <span className="muted text-sm">
                   {' '}
@@ -164,7 +164,7 @@ export default async function AgentDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section mt-6">
+      <section className="dashboard-section">
         <div className="section-head">
           <h2>Today&apos;s Viewings ({todaysViewings.length})</h2>
           <Link href="/dashboard/agent/calendar" className="btn btn-ghost btn-sm">
@@ -176,7 +176,7 @@ export default async function AgentDashboard() {
         ) : (
           <ul className="simple-list">
             {todaysViewings.slice(0, 8).map((v: any) => (
-              <li key={v.id} className="py-2 border-b border-base-300">
+              <li key={v.id}>
                 <span className="font-semibold">
                   {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
                   <span className="status-pill">{v.status}</span>

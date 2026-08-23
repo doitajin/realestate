@@ -57,8 +57,11 @@ export default async function CustomerDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section mt-4">
-        <h2>My Enquiries</h2>
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>My Enquiries</h2>
+          <Link href="/dashboard/customer/enquiries">View all</Link>
+        </div>
         {enquiries.totalDocs === 0 ? (
           <EmptyState
             title="No enquiries yet"
@@ -77,7 +80,7 @@ export default async function CustomerDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section mt-4">
+      <section className="dashboard-section">
         <div className="section-head">
           <h2>My Viewing Requests</h2>
           <Link href="/dashboard/customer/viewings">View all</Link>

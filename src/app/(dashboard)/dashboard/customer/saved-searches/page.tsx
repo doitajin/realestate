@@ -6,6 +6,9 @@ import { redirect } from 'next/navigation'
 import { SaveSearchForm } from '@/components/SaveSearchForm'
 import { SavedSearchDeleteButton } from '@/components/SavedSearchDeleteButton'
 
+import { PageHeader } from '@/components/PageHeader'
+import { EmptyState } from '@/components/EmptyState'
+
 export const dynamic = 'force-dynamic'
 
 export default async function SavedSearchesPage() {
@@ -28,37 +31,68 @@ export default async function SavedSearchesPage() {
 
   return (
     <div className="dashboard">
-      <h1>Saved Searches</h1>
-      <p className="muted">Get alerted when new properties match your saved criteria.</p>
+      <PageHeader
+        title="Saved Searches & Alerts"
+        description="Receive automatic notifications whenever new matching properties are listed"
+      />
 
-      <section className="dashboard-section card bg-base-100 shadow-sm p-4">
-        <h2>Save current search</h2>
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Create New Alert</h2>
+        </div>
         <SaveSearchForm />
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow-sm p-4 mt-4">
-        <h2>Your saved searches</h2>
+      <section className="dashboard-section">
+        <div className="section-head">
+          <h2>Your Saved Searches ({searches.length})</h2>
+        </div>
         {searches.length === 0 ? (
-          <p className="muted">No saved searches yet.</p>
+          <EmptyState
+            title="No saved search alerts"
+            description="Save your preferred filters to get notified when new homes hit the market."
+          />
         ) : (
-          <ul className="simple-list">
-            {searches.map((s: any) => (
-              <li key={s.id} className="saved-search-row flex items-center justify-between">
-                <div>
-                  <strong>{s.name}</strong>
-                  <div className="muted">
-                    {[s.purpose, s.location, s.minPrice ? `min ${s.minPrice}` : '', s.maxPrice ? `max ${s.maxPrice}` : '']
-                      .filter(Boolean)
-                      .join(' · ') || 'Any criteria'}
-                    {s.alertsEnabled ? ' · alerts on' : ' · alerts off'}
-                  </div>
-                </div>
-                <SavedSearchDeleteButton id={Number(s.id)} />
-              </li>
-            ))}
-          </ul>
+          <div className="table-responsive">
+            <table className="dashboard-data-table">
+              <thead>
+                <tr>
+                  <th>Search Name</th>
+                  <th>Filter Criteria</th>
+                  <th>Alerts</th>
+                  <th style={{ textAlign: 'right' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {searches.map((s: any) => {
+                  const criteria = [s.purpose, s.location, s.minPrice ? `Min OMR ${s.minPrice}` : '', s.maxPrice ? `Max OMR ${s.maxPrice}` : '']
+                    .filter(Boolean)
+                    .join(' · ') || 'Any property'
+                  return (
+                    <tr key={s.id}>
+                      <td>
+                        <span className="table-cell-title">{s.name}</span>
+                      </td>
+                      <td className="table-cell-muted">
+                        {criteria}
+                      </td>
+                      <td>
+                        <span className={`badge ${s.alertsEnabled ? 'badge-success' : 'badge-ghost'}`}>
+                          {s.alertsEnabled ? '🔔 Instant Alerts' : '🔕 Inactive'}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <SavedSearchDeleteButton id={Number(s.id)} />
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>
   )
 }
+

@@ -5,6 +5,9 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { formatPrice } from '@/lib/format'
 
+import { PageHeader } from '@/components/PageHeader'
+import { EmptyState } from '@/components/EmptyState'
+
 export const dynamic = 'force-dynamic'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -44,17 +47,22 @@ export default async function AgentPropertiesPage({
 
   return (
     <div className="dashboard">
-      <div className="section-head">
-        <h1>My Properties</h1>
-        <span className="muted">{result.totalDocs} assigned</span>
-      </div>
+      <PageHeader
+        title="My Properties"
+        description={`${result.totalDocs} assigned property listings`}
+        actions={
+          <Link href="/admin/collections/properties/create" target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
+            + New Listing
+          </Link>
+        }
+      />
 
-      <form className="filter-panel mb-4" method="get">
-        <div className="filter-body" style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1', minWidth: 140 }}>
-            <label>Status</label>
-            <select name="status" defaultValue={status} className="select select-bordered select-sm">
-              <option value="">All</option>
+      <div className="dashboard-section" style={{ padding: '1rem 1.25rem' }}>
+        <form method="get" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div style={{ flex: '1', minWidth: 160 }}>
+            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</label>
+            <select name="status" defaultValue={status} className="select" style={{ width: '100%', height: '38px' }}>
+              <option value="">All Statuses</option>
               {Object.entries(STATUS_LABELS).map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
@@ -62,48 +70,88 @@ export default async function AgentPropertiesPage({
               ))}
             </select>
           </div>
-          <div style={{ flex: '1', minWidth: 140 }}>
-            <label>Purpose</label>
-            <select name="purpose" defaultValue={purpose} className="select select-bordered select-sm">
-              <option value="">All</option>
-              <option value="sale">Sale</option>
-              <option value="rent">Rent</option>
+          <div style={{ flex: '1', minWidth: 160 }}>
+            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Purpose</label>
+            <select name="purpose" defaultValue={purpose} className="select" style={{ width: '100%', height: '38px' }}>
+              <option value="">All Purposes</option>
+              <option value="sale">For Sale</option>
+              <option value="rent">For Rent</option>
             </select>
           </div>
-          <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-            <button type="submit" className="btn btn-primary btn-sm">
+          <div>
+            <button type="submit" className="btn btn-primary" style={{ height: '38px', padding: '0 1.25rem' }}>
               Filter
             </button>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
 
       {result.totalDocs === 0 ? (
-        <p className="muted">No assigned properties.</p>
+        <EmptyState
+          title="No properties assigned"
+          description="You currently have no properties assigned under this filter."
+        />
       ) : (
-        <ul className="simple-list card bg-base-100 shadow-sm p-4 divide-y">
-          {result.docs.map((p: any) => (
-            <li key={p.id} className="flex items-center justify-between py-3">
-              <div>
-                <Link href={`/properties/${p.slug}`} className="font-semibold">
-                  {p.title?.en ?? p.title}
-                </Link>
-                <div className="muted text-sm">
-                  {p.purpose === 'rent' ? 'Rent' : 'Sale'} ·{' '}
-                  {p.location?.name ?? '—'} · {formatPrice(p.price, p.currency)}
-                  {p.propertyType?.name ? ` · ${p.propertyType.name}` : ''}
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="status-pill">{STATUS_LABELS[p.status] ?? p.status}</span>
-                <div className="muted text-xs mt-1">
-                  Updated {new Date(p.updatedAt).toLocaleDateString('en-GB')}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="table-responsive">
+          <table className="dashboard-data-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Type & Purpose</th>
+                <th>Location</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th style={{ textAlign: 'right' }}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.docs.map((p: any) => (
+                <tr key={p.id}>
+                  <td>
+                    <Link href={`/properties/${p.slug}`} className="table-cell-title">
+                      {p.title?.en ?? p.title}
+                    </Link>
+                  </td>
+                  <td>
+                    <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                      {p.purpose === 'rent' ? 'For Rent' : 'For Sale'}
+                    </div>
+                    {p.propertyType?.name && (
+                      <div className="table-cell-sub">{p.propertyType.name}</div>
+                    )}
+                  </td>
+                  <td className="table-cell-muted">
+                    {p.location?.name?.en ?? p.location?.name ?? '—'}
+                  </td>
+                  <td>
+                    <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
+                      {formatPrice(p.price, p.currency)}
+                    </span>
+                  </td>
+                  <td>
+                    <span className={`badge ${p.status}`}>{STATUS_LABELS[p.status] ?? p.status}</span>
+                  </td>
+                  <td className="table-cell-muted">
+                    {new Date(p.updatedAt).toLocaleDateString('en-GB')}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <div style={{ display: 'inline-flex', gap: '0.35rem' }}>
+                      <Link href={`/properties/${p.slug}`} className="btn btn-ghost btn-sm">
+                        View
+                      </Link>
+                      <a href={`/admin/collections/properties/${p.id}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+                        Edit ↗
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   )
 }
+
