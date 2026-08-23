@@ -10,6 +10,7 @@ import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin, PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
+import { centralGenerationModels } from '@/lib/ai/pluginModel'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
 import nodemailer from 'nodemailer'
@@ -52,7 +53,10 @@ const dirname = path.dirname(filename)
 // Payload init never throws in local dev / CI (the .env.example reserves
 // SMTP_*/WHATSAPP_*/MAP_* for runtime configuration).
 const smtpConfigured = Boolean(
-  process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD && process.env.SMTP_FROM,
+  process.env.SMTP_HOST &&
+  process.env.SMTP_USER &&
+  process.env.SMTP_PASSWORD &&
+  process.env.SMTP_FROM,
 )
 
 const emailAdapter = smtpConfigured
@@ -101,7 +105,9 @@ const mcpEnabled = process.env.MCP_ENABLED === 'true'
 const mcpCollections = (process.env.MCP_COLLECTIONS || '')
   .split(',')
   .map((s) => s.trim())
-  .filter(Boolean) as Array<'properties' | 'projects' | 'developers' | 'enquiries' | 'media' | 'users'>
+  .filter(Boolean) as Array<
+  'properties' | 'projects' | 'developers' | 'enquiries' | 'media' | 'users'
+>
 
 const mcpPluginInstance = mcpEnabled
   ? mcpPlugin({
@@ -130,7 +136,11 @@ const mcpPluginInstance = mcpEnabled
               if (!payload) {
                 return {
                   contents: [
-                    { uri: 'market://snapshot', text: JSON.stringify({ error: 'payload unavailable' }), mimeType: 'application/json' },
+                    {
+                      uri: 'market://snapshot',
+                      text: JSON.stringify({ error: 'payload unavailable' }),
+                      mimeType: 'application/json',
+                    },
                   ],
                 }
               }
@@ -158,7 +168,11 @@ const mcpPluginInstance = mcpEnabled
               }
               return {
                 contents: [
-                  { uri: 'market://snapshot', text: JSON.stringify(body, null, 2), mimeType: 'application/json' },
+                  {
+                    uri: 'market://snapshot',
+                    text: JSON.stringify(body, null, 2),
+                    mimeType: 'application/json',
+                  },
                 ],
               }
             },
@@ -183,24 +197,40 @@ const mcpPluginInstance = mcpEnabled
 // NOTE: the plugin manages its own per-field model settings. To keep the "one
 // central model" rule (Site Settings → AI drives generation), the per-field
 // Settings menu item — which contains the model picker — is disabled for all
-// roles; generation uses the plugin's default model for the active provider.
-const aiPlugin = payloadAiPlugin({
-  collections: {
-    properties: true,
-    projects: true,
-    developers: true,
-  },
-  uploadCollectionSlug: 'media',
-  generatePromptOnInit: process.env.NODE_ENV !== 'production',
-  disableSponsorMessage: true,
-  access: {
-    generate: ({ req }) => {
-      const role = (req.user as { role?: string } | null)?.role
-      return Boolean(req.user) && (role === 'super_admin' || role === 'admin')
-    },
-    settings: () => false,
-  },
-})
+// roles; generation uses the CENTRAL model (injected via generationModels).
+const aiConfigured = Boolean(
+  process.env.AI_API_KEY ||
+  process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+  process.env.OPENAI_API_KEY ||
+  process.env.ANTHROPIC_API_KEY ||
+  process.env.MISTRAL_API_KEY ||
+  process.env.OPENROUTER_API_KEY,
+)
+
+const aiPlugin = aiConfigured
+  ? payloadAiPlugin({
+      collections: {
+        properties: true,
+        projects: true,
+        developers: true,
+      },
+      uploadCollectionSlug: 'media',
+      generatePromptOnInit: process.env.NODE_ENV !== 'production',
+      disableSponsorMessage: true,
+      // generationModels injects the CENTRAL Site Settings → AI model (resolved live
+      // per request) ahead of the plugin's default models, so all field-level text
+      // generation follows the central provider/model instead of the plugin's
+      // hardcoded defaults (see src/lib/ai/pluginModel.ts).
+      generationModels: centralGenerationModels,
+      access: {
+        generate: ({ req }) => {
+          const role = (req.user as { role?: string } | null)?.role
+          return Boolean(req.user) && (role === 'super_admin' || role === 'admin')
+        },
+        settings: () => false,
+      },
+    })
+  : undefined
 
 const plugins = [
   seoPlugin({
@@ -295,16 +325,8 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
-    push: process.env.NODE_ENV !== 'production',
+    push: process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_DB_PUSH === 'true',
   }),
   sharp,
   plugins: plugins as any,
-  onInit: async (payload) => {
-    // Bridge the database AI configuration into process.env so the
-    // @ai-stack/payloadcms plugin (which reads <PROVIDER>_API_KEY at boot)
-    // uses the central Site Settings → AI config on the next restart.
-    // Pass the live payload instance to avoid re-entrant initialization.
-    const { syncAIEnv } = await import('@/lib/ai/config')
-    syncAIEnv(payload)
-  },
 })
