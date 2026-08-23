@@ -262,6 +262,22 @@
 }
 
 @layer utilities {
+  .carousel {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    scrollbar-width: none;
+  }
+  .carousel::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel > * {
+    scroll-snap-align: start;
+    flex: 0 0 300px;
+  }
+
   /* Scroll-reveal base */
   .reveal {
     opacity: 0;

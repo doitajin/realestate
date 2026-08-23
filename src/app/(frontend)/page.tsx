@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { searchProperties } from '@/services/property.service'
 import { PropertyCard } from '@/components/PropertyCard'
+import { EmptyState } from '@/components/EmptyState'
 import { SearchBar } from '@/components/SearchBar'
 import { Reveal } from '@/components/Reveal'
 import type { PublicPropertyDTO } from '@/services/property.types'
@@ -101,14 +102,27 @@ export default async function HomePage() {
             link={{ href: '/properties', label: 'Explore all properties →' }}
           />
         </Reveal>
-        <div className="property-grid">
-          {featured.map((p, i) => (
-            <Reveal key={p.id} delay={i * 60}>
-              <PropertyCard property={p} />
-            </Reveal>
-          ))}
-          {featured.length === 0 && <p className="muted">No featured properties available at the moment.</p>}
-        </div>
+        {featured.length === 0 ? (
+          <EmptyState
+            title="No featured properties"
+            description="No featured properties available at the moment."
+            icon={
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="m3 9 18 0" />
+                <path d="m9 21 0-12" />
+              </svg>
+            }
+          />
+        ) : (
+          <div className="carousel">
+            {featured.map((p, i) => (
+              <Reveal key={p.id} delay={i * 60}>
+                <PropertyCard property={p} />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ── Editorial split: why us + lifestyle image ── */}
@@ -168,14 +182,27 @@ export default async function HomePage() {
             link={{ href: '/properties', label: 'View full collection →' }}
           />
         </Reveal>
-        <div className="property-grid">
-          {latest.map((p, i) => (
-            <Reveal key={p.id} delay={i * 60}>
-              <PropertyCard property={p} />
-            </Reveal>
-          ))}
-          {latest.length === 0 && <p className="muted">No listings added yet.</p>}
-        </div>
+        {latest.length === 0 ? (
+          <EmptyState
+            title="No listings yet"
+            description="No listings added yet."
+            icon={
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="m3 9 18 0" />
+                <path d="m9 21 0-12" />
+              </svg>
+            }
+          />
+        ) : (
+          <div className="carousel">
+            {latest.map((p, i) => (
+              <Reveal key={p.id} delay={i * 60}>
+                <PropertyCard property={p} />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ── Neighbourhoods band (image-led) ── */}

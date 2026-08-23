@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { PropertyCard } from '@/components/PropertyCard'
+import { EmptyState } from '@/components/EmptyState'
 import { LocationCard } from '@/components/LocationCard'
 import { searchProperties } from '@/services/property.service'
 
@@ -135,9 +136,19 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
           <Link href={`/properties/search?location=${location.id}`}>View all</Link>
         </div>
         {properties.length === 0 ? (
-          <p className="empty">No listings in this area yet.</p>
+          <EmptyState
+            title="No listings yet"
+            description="There are no listings available in this area at the moment."
+            icon={
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="m3 9 18 0" />
+                <path d="m9 21 0-12" />
+              </svg>
+            }
+          />
         ) : (
-          <div className="property-grid">
+          <div className="carousel">
             {properties.map((p) => (
               <PropertyCard key={p.id} property={p} />
             ))}
