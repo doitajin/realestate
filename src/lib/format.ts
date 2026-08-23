@@ -38,6 +38,12 @@ interface ResolvedCurrency {
 let cachedCurrency: ResolvedCurrency | null = null
 let pendingCurrency: Promise<ResolvedCurrency> | null = null
 
+/** Force the next read to re-fetch from the DB (call after site-settings change). */
+export function invalidateCurrencyConfig(): void {
+  cachedCurrency = null
+  pendingCurrency = null
+}
+
 const FALLBACK: ResolvedCurrency = {
   code: 'OMR',
   symbol: '',
@@ -97,7 +103,11 @@ export async function loadCurrencyConfig(): Promise<ResolvedCurrency> {
  */
 export function formatPrice(amount: number, currency?: string, locale = 'en'): string {
   const cfg = cachedCurrency ?? FALLBACK
-  const code = currency || cfg.code
+  // The global site-settings currency is authoritative. The per-property
+  // `currency` field is a read-only OMR-only select (see Properties collection),
+  // so it must NOT shadow the CMS-configured default code — use it only as a
+  // last-resort fallback when the resolved config has no code.
+  const code = cfg.code || currency || 'OMR'
   try {
     const parts = new Intl.NumberFormat(locale === 'ar' ? 'ar-OM' : 'en-OM', {
       minimumFractionDigits: cfg.decimals,

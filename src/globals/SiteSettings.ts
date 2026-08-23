@@ -2,6 +2,7 @@ import type { GlobalConfig, FieldAccess } from 'payload'
 import { validateTheme } from '@/lib/themeValidation'
 import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
+import { invalidateCurrencyConfig } from '@/lib/format'
 import { encryptSecret, decryptSecret } from '@/lib/ai/crypto'
 import { isAIProvider, isKnownModel, FREE_MODELS, DEFAULT_MODELS, AIProvider } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
@@ -77,6 +78,12 @@ export const SiteSettings: GlobalConfig = {
       // immediately (the adapter reads it per-request, but the cache has a TTL).
       () => {
         invalidateStorageConfig()
+        return undefined
+      },
+      // Invalidate the cached currency config so CMS currency changes (code,
+      // symbol, decimals, separators) take effect without a server restart.
+      () => {
+        invalidateCurrencyConfig()
         return undefined
       },
     ],
