@@ -1,13 +1,14 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { DeveloperCard } from '@/components/DeveloperCard'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  title: 'Developers — Real Estate Portal Oman',
+export const metadata = await buildPageMetadata({
+  title: 'Developers',
   description: 'Meet the developers building Oman’s next communities.',
-}
+})
 
 export default async function DevelopersPage() {
   const payload = await getPayload({ config: await config })

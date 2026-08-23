@@ -10,6 +10,7 @@
  */
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import type { Metadata } from 'next'
 import { DEFAULT_THEME, type ThemeValues } from '@/lib/themeValidation'
 
 export type SiteSettingsTheme = ThemeValues
@@ -104,4 +105,95 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   --text:${t.baseContent};
   --border-color:${t.base300};
 }`
+}
+
+/**
+ * Read the SEO Settings global. Falls back gracefully (null) so callers can
+ * supply their own defaults. `depth: 1` resolves the `defaultOGImage` media
+ * upload to its document (we only need `.url`). Never throws.
+ */
+export async function getSeo(): Promise<any | null> {
+  try {
+    const payload = await getPayload({ config: await config })
+    return await payload
+      .findGlobal({ slug: 'seo-settings', depth: 1 })
+      .catch(() => null)
+  } catch {
+    return null
+  }
+}
+
+const mediaUrl = (m: any): string | null => {
+  if (!m) return null
+  if (typeof m === 'object' && m.url) return m.url as string
+  return null
+}
+
+/**
+ * Merge page/entity-level SEO over the site-wide SEO Settings global.
+ *
+ * Rules (per the user requirement):
+ *  - Use the entity's own `title` / `description` / `image` when provided.
+ *  - Otherwise fall back to the `seo-settings` global defaults
+ *    (defaultTitle / defaultDescription / defaultOGImage).
+ *  - The global `robots` directive is always applied.
+ *  - `openGraph` + `twitter` cards are emitted, and `metadataBase` keeps
+ *    relative image paths absolute.
+ *
+ * Returns a Next.js `Metadata` object ready to be returned from
+ * `generateMetadata` or a static `metadata` export.
+ */
+export async function buildPageMetadata(input: {
+  title?: string
+  description?: string
+  image?: string | null
+  path?: string
+} = {}): Promise<Metadata> {
+  const seo = await getSeo().catch(() => null)
+  const siteName = (seo?.defaultTitle as string) || 'RealEstate.om'
+  const fallbackTitle = (seo?.defaultTitle as string) || 'RealEstate.om'
+  const fallbackDesc =
+    (seo?.defaultDescription as string) ||
+    'Buy, rent, and discover verified properties, projects, and developers across Muscat and Oman.'
+  const fallbackImage = mediaUrl(seo?.defaultOGImage) || '/images/hero-villa.png'
+  const robots = (seo?.robots as string) || 'index, follow'
+
+  const title = input.title || fallbackTitle
+  const description = input.description || fallbackDesc
+  const image = input.image || fallbackImage
+
+  const metadataBase = new URL(
+    process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+  )
+
+  return {
+    // When a page supplies its own title (leaf page), return it as a string so
+    // the root layout's `template` appends the site name once. When no title is
+    // given (the root layout itself), establish the default + template so child
+    // pages that set nothing still get branded titles.
+    title: input.title
+      ? title
+      : {
+          default: fallbackTitle,
+          template: `%s — ${siteName}`,
+        },
+    description,
+    robots,
+    metadataBase,
+    alternates: input.path ? { canonical: input.path } : undefined,
+    openGraph: {
+      title,
+      description,
+      url: input.path,
+      siteName,
+      type: 'website',
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
+  }
 }

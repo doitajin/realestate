@@ -1,6 +1,8 @@
-export const metadata = {
-  title: 'Privacy Policy — Real Estate Portal Oman',
-}
+import { buildPageMetadata } from '@/lib/siteSettings'
+
+export const metadata = await buildPageMetadata({
+  title: 'Privacy Policy',
+})
 
 export default function PrivacyPage() {
   return (

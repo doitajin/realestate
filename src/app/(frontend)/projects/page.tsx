@@ -1,13 +1,14 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { ProjectCard } from '@/components/ProjectCard'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  title: 'Projects — Real Estate Portal Oman',
+export const metadata = await buildPageMetadata({
+  title: 'Projects',
   description: 'Discover residential and commercial projects across Oman.',
-}
+})
 
 export default async function ProjectsPage() {
   const payload = await getPayload({ config: await config })

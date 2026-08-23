@@ -1,13 +1,14 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import Link from 'next/link'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  title: 'About Us — Real Estate Portal Oman',
+export const metadata = await buildPageMetadata({
+  title: 'About Us',
   description: 'Learn more about our real estate portal and the team behind it.',
-}
+})
 
 export default async function AboutPage() {
   const payload = await getPayload({ config: await config })

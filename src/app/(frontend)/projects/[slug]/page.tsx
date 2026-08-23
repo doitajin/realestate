@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import { PropertyCard } from '@/components/PropertyCard'
 import { EmptyState } from '@/components/EmptyState'
 import { searchProperties } from '@/services/property.service'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,11 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     locale: 'en',
   })
   const project = docs[0]
-  if (!project) return { title: 'Project not found' }
-  return {
-    title: `${locText(project.name)} — Projects | Real Estate Oman`,
-    description: locText(project.description)?.slice(0, 160),
-  }
+  if (!project) return buildPageMetadata({ title: 'Project not found' })
+  const name = locText((project as any).name) || 'Project'
+  return buildPageMetadata({
+    title: name,
+    description: locText((project as any).description)?.slice(0, 160) || undefined,
+    path: `/projects/${slug}`,
+  })
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {

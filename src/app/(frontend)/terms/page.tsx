@@ -1,6 +1,8 @@
-export const metadata = {
-  title: 'Terms of Service — Real Estate Portal Oman',
-}
+import { buildPageMetadata } from '@/lib/siteSettings'
+
+export const metadata = await buildPageMetadata({
+  title: 'Terms of Service',
+})
 
 export default function TermsPage() {
   return (

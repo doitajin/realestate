@@ -1,13 +1,14 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { LocationCard } from '@/components/LocationCard'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = {
-  title: 'Locations — Real Estate Portal Oman',
+export const metadata = await buildPageMetadata({
+  title: 'Locations',
   description: 'Browse properties across Oman by area.',
-}
+})
 
 function locText(value: unknown): string {
   if (typeof value === 'string') return value

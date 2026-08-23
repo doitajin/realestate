@@ -7,6 +7,7 @@ import { PropertyCard } from '@/components/PropertyCard'
 import { EmptyState } from '@/components/EmptyState'
 import { LocationCard } from '@/components/LocationCard'
 import { searchProperties } from '@/services/property.service'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,11 +40,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     locale: 'en',
   })
   const location = docs[0]
-  if (!location) return { title: 'Location not found' }
-  return {
-    title: `Properties in ${locText(location.name)} — Real Estate Oman`,
-    description: locText(location.description)?.slice(0, 160),
-  }
+  if (!location) return buildPageMetadata({ title: 'Location not found' })
+  const name = locText((location as any).name) || 'Location'
+  return buildPageMetadata({
+    title: `Properties in ${name}`,
+    description: locText((location as any).description)?.slice(0, 160) || undefined,
+    path: `/locations/${slug}`,
+  })
 }
 
 export default async function LocationPage({ params }: { params: Promise<{ slug: string }> }) {

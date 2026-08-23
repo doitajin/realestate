@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ProjectCard } from '@/components/ProjectCard'
+import { buildPageMetadata } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,11 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     locale: 'en',
   })
   const developer = docs[0]
-  if (!developer) return { title: 'Developer not found' }
-  return {
-    title: `${developer.name} — Developers | Real Estate Oman`,
-    description: locText(developer.description)?.slice(0, 160),
-  }
+  if (!developer) return buildPageMetadata({ title: 'Developer not found' })
+  const name = (developer as any).name ?? 'Developer'
+  return buildPageMetadata({
+    title: name,
+    description: locText((developer as any).description)?.slice(0, 160) || undefined,
+    path: `/developers/${slug}`,
+  })
 }
 
 export default async function DeveloperPage({ params }: { params: Promise<{ slug: string }> }) {
