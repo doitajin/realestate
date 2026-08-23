@@ -1,12 +1,34 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import type { Metadata } from 'next'
+import { authenticate } from '@/lib/auth'
+import { formatPrice } from '@/lib/format'
 import { PropertyCard } from '@/components/PropertyCard'
 import { EmptyState } from '@/components/EmptyState'
+import { ShareButtons } from '@/components/ShareButtons'
+import { ProjectGallery } from '@/components/ProjectGallery'
+import { ProjectTimeline } from '@/components/ProjectTimeline'
+import { ProjectEnquiryCard } from '@/components/ProjectEnquiryCard'
+import { ProjectMobileBar } from '@/components/ProjectMobileBar'
+import { MapView } from '@/components/map/MapView'
+import { getMapSettings } from '@/lib/map/settings'
 import { searchProperties } from '@/services/property.service'
 import { buildPageMetadata } from '@/lib/siteSettings'
+import {
+  FaLocationDot,
+  FaBuilding,
+  FaShieldHalved,
+  FaTree,
+  FaWater,
+  FaArrowsToEye,
+  FaCompass,
+  FaHandshake,
+  FaLayerGroup,
+  FaCity,
+} from 'react-icons/fa6'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +41,11 @@ function locText(value: unknown): string {
   return ''
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
   const { slug } = await params
   const payload = await getPayload({ config: await config })
   const { docs } = await payload.find({
@@ -39,9 +65,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   })
 }
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function ProjectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = await params
   const payload = await getPayload({ config: await config })
+  const { user } = await authenticate(payload, await headers())
 
   const { docs } = await payload.find({
     collection: 'projects',
@@ -53,108 +84,514 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const project = docs[0] as any
   if (!project) notFound()
 
-  const name = locText(project.name)
+  const mapSettings = await getMapSettings()
+
+  const name = locText(project.name) || 'Exclusive Development'
   const description = locText(project.description)
-  const locationName = locText(project.location?.name)
+  const locationName = locText(project.location?.name) || 'Oman'
   const developerName =
     project.developer && typeof project.developer.name === 'string'
       ? project.developer.name
       : (project.developer?.name as any)?.en ?? ''
+  const developerSlug = project.developer?.slug
+  const developerLogo = project.developer?.logo?.url
+  const developerBio = locText(project.developer?.description)
+  const developerWebsite = project.developer?.website
 
+  // Query units / properties belonging to this project
   const { docs: properties } = await searchProperties(
     payload,
     { project: project.id, sort: 'newest', limit: 12 },
     'en',
   ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 12 }))
 
-  const gallery = Array.isArray(project.gallery) ? project.gallery : []
+  // Calculate project aggregate metrics
+  const prices = properties
+    .map((p) => (typeof p.price === 'number' && p.price > 0 ? p.price : null))
+    .filter((p): p is number => p !== null)
+  const minPrice = prices.length > 0 ? Math.min(...prices) : null
+  const startingPriceLabel = minPrice ? formatPrice(minPrice, properties[0]?.currency ?? 'OMR') : null
+
+  const bedCounts = properties
+    .map((p) => (typeof p.bedrooms === 'number' && p.bedrooms > 0 ? p.bedrooms : null))
+    .filter((b): b is number => b !== null)
+  const minBeds = bedCounts.length > 0 ? Math.min(...bedCounts) : null
+  const maxBeds = bedCounts.length > 0 ? Math.max(...bedCounts) : null
+  const bedRangeLabel =
+    minBeds && maxBeds
+      ? minBeds === maxBeds
+        ? `${minBeds} Bed Residences`
+        : `${minBeds} to ${maxBeds} Bed Residences`
+      : 'Luxury Residential Units'
+
+  const completionStatusLabel = project.completionStatus
+    ? project.completionStatus.replace(/_/g, ' ')
+    : 'Under Development'
 
   return (
-    <article>
-      <nav className="breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/projects">Projects</Link> / <span>{name}</span>
+    <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8">
+      {/* 1. Breadcrumbs Navigation */}
+      <nav className="breadcrumbs text-xs text-base-content/70" aria-label="Breadcrumbs">
+        <ul>
+          <li>
+            <Link href="/" className="hover:text-primary transition-colors">
+              Home
+            </Link>
+          </li>
+          <li>
+            <Link href="/projects" className="hover:text-primary transition-colors">
+              Projects
+            </Link>
+          </li>
+          {project.location?.slug && (
+            <li>
+              <Link href={`/locations/${project.location.slug}`} className="hover:text-primary transition-colors">
+                {locationName}
+              </Link>
+            </li>
+          )}
+          <li className="font-semibold text-base-content">{name}</li>
+        </ul>
       </nav>
 
-      {project.heroImage?.url && <img src={project.heroImage.url} alt={name} className="project-hero" />}
+      {/* 2. Hero Cinematic Visual Gallery Showcase */}
+      <ProjectGallery
+        heroImage={project.heroImage}
+        gallery={project.gallery}
+        title={name}
+        locationName={locationName}
+        completionStatus={completionStatusLabel}
+        status={project.status}
+        featured={project.featured}
+      />
 
-      <div className="project-header">
-        <h1>{name}</h1>
-        <p className="property-location">{locationName}</p>
-      </div>
+      {/* 3. Project Header & Fast Insight Bar */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-base-200">
+        <div className="flex flex-col gap-2 max-w-3xl">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="section-eyebrow mb-0">Master Development</span>
+            {project.reference && (
+              <span className="badge badge-sm badge-ghost font-mono text-[11px] text-base-content/60">
+                Ref: {project.reference}
+              </span>
+            )}
+          </div>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-base-content tracking-tight leading-tight">
+            {name}
+          </h1>
+          <div className="flex items-center gap-2 text-sm text-base-content/70">
+            <FaLocationDot className="text-primary flex-shrink-0" />
+            {project.location?.slug ? (
+              <Link
+                href={`/locations/${project.location.slug}`}
+                className="hover:text-primary font-medium underline underline-offset-4 decoration-base-300"
+              >
+                {locationName}
+              </Link>
+            ) : (
+              <span>{locationName}</span>
+            )}
+            {developerName && (
+              <>
+                <span className="text-base-300">•</span>
+                <span>By {developerName}</span>
+              </>
+            )}
+          </div>
+        </div>
 
-      <div className="property-detail-grid">
-        <div className="property-main">
-          {description && (
-            <section>
-              <h2>Overview</h2>
-              <p>{description}</p>
-            </section>
+        {/* Quick Pricing / Inquire Top Card */}
+        <div className="flex flex-col items-start md:items-end gap-2 flex-shrink-0">
+          {startingPriceLabel && (
+            <div className="flex flex-col md:items-end">
+              <span className="text-xs uppercase tracking-wider font-semibold text-base-content/60">
+                Starting Price
+              </span>
+              <span className="text-2xl sm:text-3xl font-display font-bold text-primary">
+                {startingPriceLabel}
+              </span>
+            </div>
           )}
+          <div className="flex items-center gap-2">
+            <ShareButtons url={`/projects/${slug}`} title={name} />
+          </div>
+        </div>
+      </header>
 
-          {gallery.length > 0 && (
-            <section>
-              <h2>Gallery</h2>
-              <div className="gallery-thumbs gallery-row">
-                {gallery.map((m: any, i: number) => (
-                  <img key={m?.id ?? i} src={m?.url} alt={m?.alt ?? name} loading="lazy" />
-                ))}
+      {/* 4. Key Stats Strip (daisyUI Stats) */}
+      <section aria-label="Project Quick Metrics" className="w-full">
+        <div className="stats stats-vertical sm:stats-horizontal shadow-soft bg-base-100 border border-base-200 w-full rounded-2xl">
+          <div className="stat px-6 py-4">
+            <div className="stat-figure text-primary">
+              <FaBuilding className="text-2xl opacity-80" />
+            </div>
+            <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+              Development Phase
+            </div>
+            <div className="stat-value text-xl font-display capitalize text-base-content">
+              {completionStatusLabel}
+            </div>
+            <div className="stat-desc text-xs text-base-content/60 font-medium">
+              Verified Masterplan
+            </div>
+          </div>
+
+          <div className="stat px-6 py-4">
+            <div className="stat-figure text-primary">
+              <FaLayerGroup className="text-2xl opacity-80" />
+            </div>
+            <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+              Unit Collection
+            </div>
+            <div className="stat-value text-xl font-display text-base-content">
+              {properties.length > 0 ? `${properties.length} Available` : 'VIP Release'}
+            </div>
+            <div className="stat-desc text-xs text-base-content/60 font-medium">{bedRangeLabel}</div>
+          </div>
+
+          <div className="stat px-6 py-4">
+            <div className="stat-figure text-primary">
+              <FaCompass className="text-2xl opacity-80" />
+            </div>
+            <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+              Prime Location
+            </div>
+            <div className="stat-value text-xl font-display text-base-content">{locationName}</div>
+            <div className="stat-desc text-xs text-base-content/60 font-medium">Sultanate of Oman</div>
+          </div>
+
+          <div className="stat px-6 py-4">
+            <div className="stat-figure text-primary">
+              <FaShieldHalved className="text-2xl opacity-80" />
+            </div>
+            <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
+              Ownership
+            </div>
+            <div className="stat-value text-xl font-display text-base-content">Freehold / GCC</div>
+            <div className="stat-desc text-xs text-base-content/60 font-medium">Title Deed Guaranteed</div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Main Content Grid (8 cols Main, 4 cols Sticky Sidebar) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Main Content Area */}
+        <div className="lg:col-span-8 flex flex-col gap-12">
+          {/* Architectural Overview */}
+          {description && (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <span className="section-eyebrow">Vision &amp; Concept</span>
+                <h2 className="text-2xl font-bold font-display text-base-content">
+                  Architectural Masterpiece
+                </h2>
+              </div>
+              <div className="prose prose-base max-w-none text-base-content/80 leading-relaxed whitespace-pre-line text-justify">
+                {description}
               </div>
             </section>
           )}
+
+          {/* Master Community Highlights & Amenities */}
+          <section className="flex flex-col gap-6">
+            <div className="flex flex-col gap-1">
+              <span className="section-eyebrow">Lifestyle &amp; Amenities</span>
+              <h2 className="text-2xl font-bold font-display text-base-content">
+                World-Class Community Features
+              </h2>
+              <p className="text-sm text-base-content/70">
+                Thoughtfully integrated resort-style amenities engineered for elevated coastal and urban living.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                  <FaWater className="text-base" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm font-display text-base-content">
+                    Resort Swimming Pools &amp; Deck
+                  </h3>
+                  <p className="text-xs text-base-content/70 mt-0.5">
+                    Temperature-controlled infinity pools with private cabanas and sun loungers.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                  <FaTree className="text-base" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm font-display text-base-content">
+                    Lush Landscaped Parks &amp; Trails
+                  </h3>
+                  <p className="text-xs text-base-content/70 mt-0.5">
+                    Continuous green corridors, jogging tracks, and serene Zen botanical gardens.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                  <FaShieldHalved className="text-base" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm font-display text-base-content">
+                    24/7 Gated Security &amp; Concierge
+                  </h3>
+                  <p className="text-xs text-base-content/70 mt-0.5">
+                    Smart biometric access, CCTV surveillance, and personalized resident concierge services.
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                  <FaCity className="text-base" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm font-display text-base-content">
+                    Retail Promenade &amp; Dining
+                  </h3>
+                  <p className="text-xs text-base-content/70 mt-0.5">
+                    Artisan cafés, gourmet dining, health spas, and boutique convenience grocers.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Construction Progress & Milestones */}
+          <section className="flex flex-col gap-6">
+            <div className="flex flex-col gap-1">
+              <span className="section-eyebrow">Development Status</span>
+              <h2 className="text-2xl font-bold font-display text-base-content">
+                Construction Timeline &amp; Progress
+              </h2>
+              <p className="text-sm text-base-content/70">
+                Track engineering milestones from ground breaking to scheduled key handover.
+              </p>
+            </div>
+
+            <ProjectTimeline
+              completionStatus={project.completionStatus}
+              status={project.status}
+            />
+          </section>
+
+          {/* Interactive Map & Neighborhood Section */}
+          {project.latitude && project.longitude && (
+            <section className="flex flex-col gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                  <span className="section-eyebrow">Location &amp; Connectivity</span>
+                  <h2 className="text-2xl font-bold font-display text-base-content">
+                    Masterplan Coordinates
+                  </h2>
+                  <p className="text-sm text-base-content/70">
+                    Situated in the heart of {locationName}, offering seamless arterial highway connectivity.
+                  </p>
+                </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${project.latitude},${project.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline btn-sm rounded-xl gap-1.5 self-start sm:self-auto text-xs font-semibold"
+                >
+                  <span>Open in Google Maps</span>
+                  <span>↗</span>
+                </a>
+              </div>
+
+              <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft overflow-hidden">
+                <div className="rounded-[calc(1.5rem-0.375rem)] overflow-hidden">
+                  <MapView
+                    lat={Number(project.latitude)}
+                    lng={Number(project.longitude)}
+                    zoom={14}
+                    height={360}
+                    provider={mapSettings.provider}
+                    googleMapsApiKey={mapSettings.googleMapsApiKey}
+                    maplibreStyleUrl={mapSettings.maplibreStyleUrl}
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Available Units & Properties in this Project */}
+          <section className="flex flex-col gap-6 pt-4 border-t border-base-200">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="flex flex-col gap-1">
+                <span className="section-eyebrow">Inventory Collection</span>
+                <h2 className="text-2xl font-bold font-display text-base-content">
+                  Available Residences in {name}
+                </h2>
+                <p className="text-sm text-base-content/70">
+                  Select your preferred floor plan, orientation, and unit configuration.
+                </p>
+              </div>
+              {properties.length > 0 && (
+                <Link
+                  href={`/properties/search?project=${project.id}`}
+                  className="btn btn-ghost btn-sm rounded-xl text-primary font-semibold self-start sm:self-auto"
+                >
+                  View all listings ({properties.length}) ↗
+                </Link>
+              )}
+            </div>
+
+            {properties.length === 0 ? (
+              <EmptyState
+                title="VIP Release Coming Soon"
+                description="Specific unit inventory is currently in allocation. Inquire directly to receive off-market unit releases and pre-launch prices."
+                icon={
+                  <svg
+                    width="48"
+                    height="48"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <path d="m3 9 18 0" />
+                    <path d="m9 21 0-12" />
+                  </svg>
+                }
+              />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {properties.map((p) => (
+                  <PropertyCard key={p.id} property={p} />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
 
-        <aside className="property-sidebar">
-          <div className="agent-card">
-            <h3>Developer</h3>
-            {project.developer?.slug ? (
-              <p className="agent-name">
-                <Link href={`/developers/${project.developer.slug}`}>{developerName}</Link>
-              </p>
-            ) : (
-              <p className="agent-name">{developerName}</p>
-            )}
+        {/* Sticky Sidebar Area */}
+        <aside className="lg:col-span-4 flex flex-col gap-6 sticky top-24">
+          {/* Developer Card */}
+          {developerName && (
+            <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft">
+              <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-4 border border-base-200">
+                <div className="flex items-center gap-3.5">
+                  {developerLogo ? (
+                    <div className="w-14 h-14 rounded-2xl overflow-hidden bg-base-200 border border-base-300 flex items-center justify-center p-1 flex-shrink-0">
+                      <img
+                        src={developerLogo}
+                        alt={developerName}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary font-display font-bold text-xl flex items-center justify-center flex-shrink-0">
+                      {developerName.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      Master Developer
+                    </span>
+                    {developerSlug ? (
+                      <Link
+                        href={`/developers/${developerSlug}`}
+                        className="text-base font-bold font-display text-base-content hover:text-primary transition-colors truncate"
+                      >
+                        {developerName}
+                      </Link>
+                    ) : (
+                      <h3 className="text-base font-bold font-display text-base-content truncate">
+                        {developerName}
+                      </h3>
+                    )}
+                    <span className="text-xs text-base-content/60">Verified Developer Partner</span>
+                  </div>
+                </div>
+
+                {developerBio && (
+                  <p className="text-xs text-base-content/70 line-clamp-3 leading-relaxed">
+                    {developerBio}
+                  </p>
+                )}
+
+                {developerSlug && (
+                  <Link
+                    href={`/developers/${developerSlug}`}
+                    className="btn btn-outline btn-sm rounded-xl w-full text-xs font-semibold"
+                  >
+                    View Developer Portfolio ↗
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Project VIP Enquiry & Brochure Form */}
+          <div id="project-inquiry">
+            <ProjectEnquiryCard
+              projectId={project.id}
+              projectName={name}
+              developerName={developerName}
+              developerWebsite={developerWebsite}
+              authenticated={Boolean(user)}
+            />
           </div>
-          <div className="agent-card">
-            <h3>Details</h3>
-            <p>
-              Status: <span className="status-pill">{project.status}</span>
-            </p>
-            {project.completionStatus && <p>Delivery: {project.completionStatus.replace(/_/g, ' ')}</p>}
-            {project.location?.slug && (
-              <p>
-                Location:{' '}
-                <Link href={`/locations/${project.location.slug}`}>{locationName}</Link>
-              </p>
-            )}
+
+          {/* Project Details Specifications Sheet */}
+          <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft">
+            <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-3.5 border border-base-200 text-xs">
+              <h3 className="text-sm font-bold font-display text-base-content">
+                Project Information Sheet
+              </h3>
+
+              <div className="flex justify-between py-2 border-b border-base-200/60">
+                <span className="text-base-content/60">Project Name</span>
+                <span className="font-semibold text-base-content">{name}</span>
+              </div>
+
+              <div className="flex justify-between py-2 border-b border-base-200/60">
+                <span className="text-base-content/60">Reference Code</span>
+                <span className="font-mono font-medium text-base-content">
+                  {project.reference || `PRJ-${project.id}`}
+                </span>
+              </div>
+
+              <div className="flex justify-between py-2 border-b border-base-200/60">
+                <span className="text-base-content/60">Status</span>
+                <span className="badge badge-sm badge-outline font-semibold capitalize">
+                  {project.status}
+                </span>
+              </div>
+
+              <div className="flex justify-between py-2 border-b border-base-200/60">
+                <span className="text-base-content/60">Handover Phase</span>
+                <span className="font-semibold text-primary capitalize">
+                  {completionStatusLabel}
+                </span>
+              </div>
+
+              <div className="flex justify-between py-2">
+                <span className="text-base-content/60">Location</span>
+                <span className="font-semibold text-base-content">{locationName}</span>
+              </div>
+            </div>
           </div>
         </aside>
       </div>
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Properties in {name}</h2>
-          <Link href={`/properties/search?project=${project.id}`}>View all</Link>
-        </div>
-        {properties.length === 0 ? (
-          <EmptyState
-            title="No listings yet"
-            description="There are no listings available in this project at the moment."
-            icon={
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="2" />
-                <path d="m3 9 18 0" />
-                <path d="m9 21 0-12" />
-              </svg>
-            }
-          />
-        ) : (
-          <div className="carousel">
-            {properties.map((p) => (
-              <PropertyCard key={p.id} property={p} />
-            ))}
-          </div>
-        )}
-      </section>
+      {/* 6. Sticky Mobile Action Bar */}
+      <ProjectMobileBar
+        projectName={name}
+        startingPriceLabel={startingPriceLabel ?? undefined}
+        statusLabel={completionStatusLabel}
+      />
     </article>
   )
 }
