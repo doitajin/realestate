@@ -105,7 +105,6 @@ export default async function PropertyPage({
               {p.reference && <span className="property-ref">Ref: {p.reference}</span>}
               <span className="property-header-actions">
                 <FavoriteButton propertyId={String(property.id)} />
-                <ShareButtons url={`/properties/${slug}`} title={title} />
               </span>
             </div>
 
@@ -237,8 +236,18 @@ export default async function PropertyPage({
           <div className="assistant-box">
             <ListingAssistant />
           </div>
+
+          <div className="sidebar-share">
+            <span className="sidebar-share-label">Share this listing</span>
+            <ShareButtons url={`/properties/${slug}`} title={title} />
+          </div>
         </aside>
       </div>
+
+      <section className="property-share-bottom">
+        <span className="property-share-label">Share this property</span>
+        <ShareButtons url={`/properties/${slug}`} title={title} />
+      </section>
 
       <MobileEnquiryBar priceLabel={priceLabel} pricePeriodLabel={pricePeriodLabel} />
     </article>

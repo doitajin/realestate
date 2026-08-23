@@ -1242,6 +1242,74 @@ p {
   box-shadow: var(--shadow-soft);
 }
 
+/* ── Inline Share (sidebar + bottom of page) ────────────────────────── */
+.sidebar-share,
+.property-share-bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.sidebar-share {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.property-share-bottom {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.property-share-label,
+.sidebar-share-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+/* ── Icon Share Buttons ─────────────────────────────────────────────── */
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.share-icon {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: #475569;
+  font-size: 1.05rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.share-icon:hover {
+  color: #ffffff;
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.share-icon:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* ── Amenities Matrix ────────────────────────────────────────────────── */
 .amenity-grid {
   display: grid;
@@ -1405,10 +1473,10 @@ p {
 
 .action-tabs-nav {
   display: flex;
-  background: var(--surface-2);
+  background: transparent;
   border-bottom: 1px solid var(--border-color);
-  padding: 0.35rem;
-  gap: 0.35rem;
+  padding: 0;
+  gap: 0;
 }
 
 .action-tab-btn {
@@ -1417,26 +1485,28 @@ p {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  padding: 0.6rem 0.75rem;
+  padding: 0.85rem 0.75rem;
   font-size: 0.84rem;
   font-weight: 700;
   border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: #64748b;
-  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .action-tab-btn:hover {
   color: #0f172a;
-  background: rgba(255, 255, 255, 0.6);
+  background: transparent;
 }
 
 .action-tab-btn.is-active {
-  background: #ffffff;
   color: var(--primary);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  border-bottom-color: var(--primary);
+  background: transparent;
+  box-shadow: none;
 }
 
 .action-tab-content {

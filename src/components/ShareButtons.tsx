@@ -1,6 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import {
+  FaWhatsapp,
+  FaFacebookF,
+  FaXTwitter,
+  FaEnvelope,
+  FaLink,
+} from 'react-icons/fa6'
 
 const SHARE_TEXT = 'Check out this property on RealEstate Oman'
 
@@ -10,25 +17,25 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
   const encodedUrl = encodeURIComponent(url)
   const encodedTitle = encodeURIComponent(title || SHARE_TEXT)
 
-  const links = [
+  const items = [
     {
       key: 'whatsapp',
-      label: 'WhatsApp',
+      label: 'Share on WhatsApp',
       href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
     },
     {
       key: 'facebook',
-      label: 'Facebook',
+      label: 'Share on Facebook',
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
     },
     {
       key: 'x',
-      label: 'X',
+      label: 'Share on X',
       href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
     },
     {
       key: 'email',
-      label: 'Email',
+      label: 'Share by Email',
       href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
     },
   ]
@@ -44,20 +51,38 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
   }
 
   return (
-    <div className="share-buttons flex flex-wrap gap-2 items-center">
-      {links.map((l) => (
-        <a
-          key={l.key}
-          href={l.href}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-sm btn-outline"
-        >
-          {l.label}
-        </a>
-      ))}
-      <button type="button" className="btn btn-sm btn-outline" onClick={copy}>
-        {copied ? 'Copied!' : 'Copy link'}
+    <div className="share-buttons" aria-label="Share this property">
+      {items.map((item) => {
+        const Icon =
+          item.key === 'whatsapp'
+            ? FaWhatsapp
+            : item.key === 'facebook'
+              ? FaFacebookF
+              : item.key === 'x'
+                ? FaXTwitter
+                : FaEnvelope
+        return (
+          <a
+            key={item.key}
+            href={item.href}
+            target="_blank"
+            rel="noreferrer"
+            className="share-icon"
+            aria-label={item.label}
+            title={item.label}
+          >
+            <Icon />
+          </a>
+        )
+      })}
+      <button
+        type="button"
+        className="share-icon"
+        onClick={copy}
+        aria-label={copied ? 'Link copied' : 'Copy link'}
+        title={copied ? 'Link copied!' : 'Copy link'}
+      >
+        {copied ? <FaLink className="share-icon-check" /> : <FaLink />}
       </button>
     </div>
   )
