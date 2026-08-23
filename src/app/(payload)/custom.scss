@@ -1009,3 +1009,223 @@ h1 {
    menu item (which contains the model picker) is disabled via the plugin's
    `access.settings` config, so no CSS rule is required.
    ============================================================ */
+
+
+/* ============================================================
+   30. AUTH TEMPLATES — Login, Forgot Password, Create First User
+   ============================================================
+
+   Payload renders its own login / forgot-password / create-first-user
+   views using built-in components. These overrides:
+   - Wrap the form in a premium card that matches the site palette
+   - Replace the default logo area with a branded mark
+   - Tighten the layout and add subtle depth
+
+   Class names observed from Payload v3 admin build output:
+     .template-minimal       — page wrapper
+     .template-minimal__wrap — inner centering column
+     .login, .forgot-password, .create-first-user — page-level wrappers
+   ============================================================ */
+
+/* ── Page wrapper — use the blueprint grid background ──────────────── */
+
+.template-minimal {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background:
+    repeating-linear-gradient(0deg,
+      rgba(44, 74, 110, 0.035) 0px,
+      rgba(44, 74, 110, 0.035) 1px,
+      transparent 1px,
+      transparent 48px),
+    repeating-linear-gradient(90deg,
+      rgba(44, 74, 110, 0.035) 0px,
+      rgba(44, 74, 110, 0.035) 1px,
+      transparent 1px,
+      transparent 48px),
+    #{$background};
+}
+
+.template-minimal__wrap {
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ── Auth card ─────────────────────────────────────────────────────── */
+
+.template-minimal__wrap > form,
+.login__form,
+.forgot-password__form,
+.create-first-user__form,
+[class*="template-minimal"] [class*="__content"],
+.login > form,
+.forgot-password > form,
+.create-first-user > form {
+  background: #ffffff;
+  border: 1px solid #{$border-soft};
+  border-radius: var(--style-radius-l);
+  padding: 2.25rem 2rem;
+  box-shadow: var(--admin-shadow-large);
+}
+
+/* ── Brand mark above the card ─────────────────────────────────────── */
+
+.payload-icon,
+.logo,
+[class*="__header"] img,
+.graphic__adminIcon {
+  display: none !important; /* hide default Payload logo */
+}
+
+.template-minimal__wrap::before {
+  content: 'Site Office';
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--admin-accent);
+  text-align: center;
+  margin-bottom: 0.5rem;
+  padding: 0.4rem 0;
+  border-top: 2px solid var(--admin-accent);
+  border-bottom: 2px solid var(--admin-accent);
+  width: 120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.template-minimal__wrap::after {
+  content: 'Admin Portal';
+  display: block;
+  font-family: var(--font-body);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #{$text};
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Page headings inside the auth forms ───────────────────────────── */
+
+.login h1,
+.forgot-password h1,
+.create-first-user h1,
+.template-minimal h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #{$text};
+  letter-spacing: -0.02em;
+  margin-bottom: 0.25rem;
+}
+
+.login p.intro,
+.forgot-password p.intro,
+.create-first-user p.intro,
+.template-minimal p {
+  color: #{$text-secondary};
+  font-size: 0.88rem;
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+
+/* ── Submit button — full width copper ─────────────────────────────── */
+
+.login .form-submit .btn,
+.forgot-password .form-submit .btn,
+.create-first-user .form-submit .btn,
+.template-minimal .form-submit .btn {
+  width: 100%;
+  height: 44px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  border-radius: var(--style-radius-s);
+  background: var(--admin-accent);
+  border-color: var(--admin-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(181, 101, 29, 0.25);
+  transition:
+    background-color 0.16s $ease,
+    box-shadow 0.16s $ease,
+    transform 0.16s $ease;
+}
+
+.login .form-submit .btn:hover,
+.forgot-password .form-submit .btn:hover,
+.create-first-user .form-submit .btn:hover,
+.template-minimal .form-submit .btn:hover {
+  background: var(--admin-accent-hover);
+  border-color: var(--admin-accent-hover);
+  box-shadow: 0 4px 14px rgba(181, 101, 29, 0.32);
+  transform: translateY(-1px);
+}
+
+/* ── Back / help links below form ──────────────────────────────────── */
+
+.login__controls,
+.forgot-password__controls,
+.create-first-user__controls,
+[class*="__controls"] {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 0.82rem;
+}
+
+.login__controls a,
+.forgot-password__controls a,
+.create-first-user__controls a,
+[class*="__controls"] a {
+  color: var(--admin-blueprint);
+  font-weight: 500;
+  transition: color 0.14s $ease;
+}
+
+.login__controls a:hover,
+.forgot-password__controls a:hover,
+.create-first-user__controls a:hover,
+[class*="__controls"] a:hover {
+  color: var(--admin-accent);
+}
+
+/* ── Dark mode overrides for auth pages ────────────────────────────── */
+
+[data-theme='dark'] .template-minimal {
+  background:
+    repeating-linear-gradient(0deg,
+      rgba(127, 163, 201, 0.05) 0px,
+      rgba(127, 163, 201, 0.05) 1px,
+      transparent 1px,
+      transparent 48px),
+    repeating-linear-gradient(90deg,
+      rgba(127, 163, 201, 0.05) 0px,
+      rgba(127, 163, 201, 0.05) 1px,
+      transparent 1px,
+      transparent 48px),
+    var(--theme-bg);
+}
+
+[data-theme='dark'] .template-minimal__wrap > form,
+[data-theme='dark'] .login > form,
+[data-theme='dark'] .forgot-password > form,
+[data-theme='dark'] .create-first-user > form {
+  background: #241d16;
+  border-color: rgba(214, 154, 92, 0.12);
+}
+
+[data-theme='dark'] .template-minimal__wrap::after {
+  color: #efe7d9;
+}
+
+[data-theme='dark'] .login h1,
+[data-theme='dark'] .forgot-password h1,
+[data-theme='dark'] .create-first-user h1,
+[data-theme='dark'] .template-minimal h1 {
+  color: #efe7d9;
+}

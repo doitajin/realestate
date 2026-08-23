@@ -96,7 +96,7 @@ export default async function PropertyPage({
               </p>
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-              <FavoriteButton propertyId={property.id} />
+              <FavoriteButton propertyId={String(property.id)} />
               <ShareButtons url={`/properties/${slug}`} title={title} />
             </div>
           </div>
