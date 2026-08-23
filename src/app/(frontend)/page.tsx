@@ -115,7 +115,7 @@ export default async function HomePage() {
       <section className="section">
         <div className="editorial-split">
           <Reveal>
-            <span className="hero-eyebrow" style={{ color: 'var(--primary)', marginBottom: '0.5rem' }}>
+            <span className="hero-eyebrow" style={{ color: 'var(--primary)', fontWeight: 800 }}>
               The RealEstate.om Standard
             </span>
             <h2>A Calmer, Verified Way to Find a Home in Oman</h2>
@@ -123,28 +123,28 @@ export default async function HomePage() {
               Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped.
               Search without noise, tour with confidence, and secure your new home with complete peace of mind.
             </p>
-            <ul className="editorial-list" style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem' }}>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem' }}>
               {[
                 ['100% Verified Listings', 'Each property is vetted for title authenticity and pricing accuracy before going live.'],
                 ['Licensed Local Advisors', 'Connect directly with certified property specialists with in-depth neighbourhood expertise.'],
                 ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
               ].map(([t, d]) => (
-                <li key={t} className="editorial-item" style={{ display: 'flex', gap: '0.75rem', marginBottom: '1.25rem', alignItems: 'flex-start' }}>
-                  <span aria-hidden style={{ color: 'var(--primary)', background: 'rgba(20, 99, 86, 0.1)', padding: '0.2rem 0.45rem', borderRadius: '50%', fontWeight: 800, fontSize: '0.85rem' }}>✓</span>
+                <li key={t} style={{ display: 'flex', gap: '0.65rem', marginBottom: '0.85rem', alignItems: 'flex-start' }}>
+                  <span aria-hidden style={{ color: '#ffffff', background: 'var(--primary)', padding: '0.15rem 0.4rem', borderRadius: '50%', fontWeight: 800, fontSize: '0.75rem', lineHeight: 1, marginTop: '2px' }}>✓</span>
                   <span>
-                    <strong className="editorial-title" style={{ display: 'block', color: 'var(--text)', fontSize: '1rem', fontWeight: 600 }}>{t}</strong>
-                    <span className="editorial-desc" style={{ color: 'var(--muted)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                    <strong style={{ display: 'block', color: '#0f172a', fontSize: '0.92rem', fontWeight: 700 }}>{t}</strong>
+                    <span style={{ color: '#334155', fontSize: '0.85rem', lineHeight: 1.45 }}>
                       {d}
                     </span>
                   </span>
                 </li>
               ))}
             </ul>
-            <div className="editorial-counter" style={{ display: 'flex', alignItems: 'baseline', gap: '0.75rem', margin: '0 0 1.5rem' }}>
-              <span className="counter" style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-display)' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', margin: '0 0 1.15rem' }}>
+              <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-display)', lineHeight: 1 }}>
                 {totalListings.toLocaleString()}+
               </span>
-              <span className="muted" style={{ fontWeight: 500 }}>verified properties active across Oman</span>
+              <span style={{ fontWeight: 600, color: '#334155', fontSize: '0.88rem' }}>verified properties active across Oman</span>
             </div>
             <Link href="/properties" className="btn btn-primary">
               Explore Available Properties →
