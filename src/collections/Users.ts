@@ -133,25 +133,20 @@ export const Users: CollectionConfig = {
               ],
             },
             {
-              type: 'collapsible',
+              name: 'dataScope',
+              type: 'select',
               label: 'Data scope',
-              admin: { initCollapsed: true },
-              fields: [
-                {
-                  name: 'dataScope',
-                  type: 'select',
-                  options: [
-                    { label: 'All assigned data', value: 'all' },
-                    { label: 'Assigned only', value: 'assigned_only' },
-                  ],
-                  defaultValue: 'all',
-                  admin: {
-                    description:
-                      'Limits what records this user can see when their role would otherwise grant broader access.',
-                    condition: (data) => data?.role === 'agent' || data?.role === 'admin',
-                  },
-                },
+              options: [
+                { label: 'All assigned data', value: 'all' },
+                { label: 'Assigned only', value: 'assigned_only' },
               ],
+              defaultValue: 'all',
+              admin: {
+                width: '100%',
+                description:
+                  'Agents only: "Assigned only" limits this user to records where they are the assigned agent. Ignored for other roles.',
+                condition: (data) => data?.role === 'agent' || data?.role === 'admin',
+              },
             },
           ],
         },

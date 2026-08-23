@@ -205,7 +205,7 @@ export interface User {
   role: 'super_admin' | 'admin' | 'agent' | 'customer';
   status: 'pending' | 'active' | 'suspended' | 'disabled';
   /**
-   * Limits what records this user can see when their role would otherwise grant broader access.
+   * Agents only: "Assigned only" limits this user to records where they are the assigned agent. Ignored for other roles.
    */
   dataScope?: ('all' | 'assigned_only') | null;
   buyRentPreference?: ('buy' | 'rent' | 'either') | null;

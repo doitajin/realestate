@@ -21,20 +21,20 @@ export const Pagination = ({
   }
 
   return (
-    <nav className="pagination" aria-label="Pagination">
+    <div className="join" aria-label="Pagination">
       {page > 1 && (
-        <Link href={build(page - 1)} className="btn btn-ghost btn-sm">
-          ← Prev
+        <Link href={build(page - 1)} className="join-item btn btn-outline btn-sm">
+          « Prev
         </Link>
       )}
-      <span className="pagination-info">
+      <button className="join-item btn btn-sm btn-disabled">
         Page {page} of {totalPages}
-      </span>
+      </button>
       {page < totalPages && (
-        <Link href={build(page + 1)} className="btn btn-ghost btn-sm">
-          Next →
+        <Link href={build(page + 1)} className="join-item btn btn-outline btn-sm">
+          Next »
         </Link>
       )}
-    </nav>
+    </div>
   )
 }

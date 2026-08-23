@@ -23,13 +23,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     }, 4000)
   }, [])
 
+  const getAlertClass = (type: ToastType) => {
+    switch (type) {
+      case 'success': return 'alert-success'
+      case 'error': return 'alert-error'
+      default: return 'alert-info'
+    }
+  }
+
   return (
     <ToastContext.Provider value={push}>
       {children}
-      <div className="toast-stack" role="status" aria-live="polite">
+      <div className="toast toast-end toast-bottom z-50">
         {toasts.map((t) => (
-          <div key={t.id} className={`toast toast-${t.type}`}>
-            {t.message}
+          <div key={t.id} className={`alert ${getAlertClass(t.type)} shadow-lg`}>
+            <span>{t.message}</span>
           </div>
         ))}
       </div>
