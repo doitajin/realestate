@@ -23,11 +23,16 @@ import {
   FaShieldHalved,
   FaTree,
   FaWater,
-  FaArrowsToEye,
   FaCompass,
-  FaHandshake,
   FaLayerGroup,
   FaCity,
+  FaFilePdf,
+  FaBed,
+  FaBath,
+  FaRulerCombined,
+  FaPhone,
+  FaEnvelope,
+  FaGlobe,
 } from 'react-icons/fa6'
 
 export const dynamic = 'force-dynamic'
@@ -88,6 +93,7 @@ export default async function ProjectPage({
 
   const name = locText(project.name) || 'Exclusive Development'
   const description = locText(project.description)
+  const shortDescription = locText(project.shortDescription)
   const locationName = locText(project.location?.name) || 'Oman'
   const developerName =
     project.developer && typeof project.developer.name === 'string'
@@ -97,6 +103,9 @@ export default async function ProjectPage({
   const developerLogo = project.developer?.logo?.url
   const developerBio = locText(project.developer?.description)
   const developerWebsite = project.developer?.website
+  const developerPhone = project.developer?.phone
+  const developerEmail = project.developer?.email
+  const brochureUrl = project.brochure?.url
 
   // Query units / properties belonging to this project
   const { docs: properties } = await searchProperties(
@@ -105,12 +114,15 @@ export default async function ProjectPage({
     'en',
   ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 12 }))
 
-  // Calculate project aggregate metrics
+  // Calculate pricing
   const prices = properties
     .map((p) => (typeof p.price === 'number' && p.price > 0 ? p.price : null))
     .filter((p): p is number => p !== null)
-  const minPrice = prices.length > 0 ? Math.min(...prices) : null
-  const startingPriceLabel = minPrice ? formatPrice(minPrice, properties[0]?.currency ?? 'OMR') : null
+  const calculatedMinPrice = prices.length > 0 ? Math.min(...prices) : null
+  const startingPrice = project.startingPrice ?? calculatedMinPrice
+  const startingPriceLabel = startingPrice
+    ? formatPrice(startingPrice, project.currency ?? properties[0]?.currency ?? 'OMR')
+    : null
 
   const bedCounts = properties
     .map((p) => (typeof p.bedrooms === 'number' && p.bedrooms > 0 ? p.bedrooms : null))
@@ -127,6 +139,18 @@ export default async function ProjectPage({
   const completionStatusLabel = project.completionStatus
     ? project.completionStatus.replace(/_/g, ' ')
     : 'Under Development'
+
+  const ownershipLabels: Record<string, string> = {
+    freehold: 'Freehold (All Nationalities)',
+    gcc_only: 'GCC Nationals Only',
+    citizen_only: 'Omani Citizens Only',
+    leasehold: 'Leasehold (Usufruct)',
+  }
+  const ownershipLabel = ownershipLabels[project.ownershipType] || 'Freehold Ownership'
+
+  const amenitiesList = Array.isArray(project.amenities) ? project.amenities : []
+  const customHighlights = Array.isArray(project.customHighlights) ? project.customHighlights : []
+  const floorPlansList = Array.isArray(project.floorPlans) ? project.floorPlans : []
 
   return (
     <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 flex flex-col gap-8">
@@ -154,7 +178,7 @@ export default async function ProjectPage({
         </ul>
       </nav>
 
-      {/* 2. Hero Cinematic Visual Gallery Showcase */}
+      {/* 2. Hero Visual Gallery Showcase */}
       <ProjectGallery
         heroImage={project.heroImage}
         gallery={project.gallery}
@@ -173,6 +197,11 @@ export default async function ProjectPage({
             {project.reference && (
               <span className="badge badge-sm badge-ghost font-mono text-[11px] text-base-content/60">
                 Ref: {project.reference}
+              </span>
+            )}
+            {project.expectedCompletionDate && (
+              <span className="badge badge-sm badge-outline text-[11px] font-semibold text-primary">
+                Handover: {project.expectedCompletionDate}
               </span>
             )}
           </div>
@@ -213,6 +242,17 @@ export default async function ProjectPage({
             </div>
           )}
           <div className="flex items-center gap-2">
+            {brochureUrl && (
+              <a
+                href={brochureUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-sm btn-outline rounded-xl text-xs font-semibold gap-1.5"
+              >
+                <FaFilePdf className="text-error text-sm" />
+                <span>Download Brochure</span>
+              </a>
+            )}
             <ShareButtons url={`/projects/${slug}`} title={name} />
           </div>
         </div>
@@ -232,7 +272,7 @@ export default async function ProjectPage({
               {completionStatusLabel}
             </div>
             <div className="stat-desc text-xs text-base-content/60 font-medium">
-              Verified Masterplan
+              {project.expectedCompletionDate ? `Est. ${project.expectedCompletionDate}` : 'Verified Masterplan'}
             </div>
           </div>
 
@@ -244,7 +284,11 @@ export default async function ProjectPage({
               Unit Collection
             </div>
             <div className="stat-value text-xl font-display text-base-content">
-              {properties.length > 0 ? `${properties.length} Available` : 'VIP Release'}
+              {project.totalUnits
+                ? `${project.totalUnits} Units`
+                : properties.length > 0
+                  ? `${properties.length} Available`
+                  : 'VIP Release'}
             </div>
             <div className="stat-desc text-xs text-base-content/60 font-medium">{bedRangeLabel}</div>
           </div>
@@ -267,8 +311,10 @@ export default async function ProjectPage({
             <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
               Ownership
             </div>
-            <div className="stat-value text-xl font-display text-base-content">Freehold / GCC</div>
-            <div className="stat-desc text-xs text-base-content/60 font-medium">Title Deed Guaranteed</div>
+            <div className="stat-value text-xl font-display text-base-content capitalize">
+              {project.ownershipType ? project.ownershipType.replace(/_/g, ' ') : 'Freehold'}
+            </div>
+            <div className="stat-desc text-xs text-base-content/60 font-medium">{ownershipLabel}</div>
           </div>
         </div>
       </section>
@@ -278,7 +324,7 @@ export default async function ProjectPage({
         {/* Main Content Area */}
         <div className="lg:col-span-8 flex flex-col gap-12">
           {/* Architectural Overview */}
-          {description && (
+          {(description || shortDescription) && (
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Vision &amp; Concept</span>
@@ -286,8 +332,93 @@ export default async function ProjectPage({
                   Architectural Masterpiece
                 </h2>
               </div>
-              <div className="prose prose-base max-w-none text-base-content/80 leading-relaxed whitespace-pre-line text-justify">
-                {description}
+              {shortDescription && (
+                <p className="text-lg font-medium text-base-content leading-relaxed">
+                  {shortDescription}
+                </p>
+              )}
+              {description && (
+                <div className="prose prose-base max-w-none text-base-content/80 leading-relaxed whitespace-pre-line text-justify">
+                  {description}
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Unit Floor Plans Section (if floor plans exist in CMS) */}
+          {floorPlansList.length > 0 && (
+            <section className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <span className="section-eyebrow">Floor Plans &amp; Layouts</span>
+                <h2 className="text-2xl font-bold font-display text-base-content">
+                  Architectural Unit Blueprints
+                </h2>
+                <p className="text-sm text-base-content/70">
+                  Detailed spatial specifications, room configurations, and dimension layouts.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {floorPlansList.map((plan: any, idx: number) => {
+                  const planImg = plan.planImage?.url
+                  return (
+                    <div
+                      key={plan.id ?? idx}
+                      className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft flex flex-col"
+                    >
+                      <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-4 border border-base-200 flex-1 justify-between">
+                        {planImg ? (
+                          <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-base-200 border border-base-200 flex items-center justify-center p-2">
+                            <img
+                              src={planImg}
+                              alt={plan.title}
+                              className="w-full h-full object-contain"
+                              loading="lazy"
+                            />
+                          </div>
+                        ) : (
+                          <div className="aspect-[4/3] w-full rounded-2xl bg-base-200/60 border border-base-200 flex flex-col items-center justify-center text-base-content/50 gap-2">
+                            <FaRulerCombined className="text-3xl opacity-60" />
+                            <span className="text-xs font-semibold">Layout Blueprint</span>
+                          </div>
+                        )}
+
+                        <div className="flex flex-col gap-2">
+                          <h3 className="font-bold text-base font-display text-base-content">
+                            {plan.title}
+                          </h3>
+
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-base-content/70 font-medium">
+                            {typeof plan.bedrooms === 'number' && (
+                              <span className="flex items-center gap-1.5">
+                                <FaBed className="text-primary" /> {plan.bedrooms} Beds
+                              </span>
+                            )}
+                            {typeof plan.bathrooms === 'number' && (
+                              <span className="flex items-center gap-1.5">
+                                <FaBath className="text-primary" /> {plan.bathrooms} Baths
+                              </span>
+                            )}
+                            {typeof plan.builtUpArea === 'number' && (
+                              <span className="flex items-center gap-1.5">
+                                <FaRulerCombined className="text-primary" /> {plan.builtUpArea} m²
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {typeof plan.startingPrice === 'number' && (
+                          <div className="pt-3 border-t border-base-200 flex justify-between items-center text-xs">
+                            <span className="text-base-content/60">Starting From</span>
+                            <span className="font-bold font-display text-primary text-sm">
+                              {formatPrice(plan.startingPrice, project.currency ?? 'OMR')}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </section>
           )}
@@ -304,63 +435,109 @@ export default async function ProjectPage({
               </p>
             </div>
 
+            {/* Render custom highlights or standard defaults */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <FaWater className="text-base" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm font-display text-base-content">
-                    Resort Swimming Pools &amp; Deck
-                  </h3>
-                  <p className="text-xs text-base-content/70 mt-0.5">
-                    Temperature-controlled infinity pools with private cabanas and sun loungers.
-                  </p>
-                </div>
-              </div>
+              {customHighlights.length > 0 ? (
+                customHighlights.map((highlight: any, i: number) => (
+                  <div
+                    key={highlight.id ?? i}
+                    className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <FaTree className="text-base" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm font-display text-base-content">
+                        {highlight.title}
+                      </h3>
+                      {highlight.description && (
+                        <p className="text-xs text-base-content/70 mt-0.5">
+                          {highlight.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <>
+                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <FaWater className="text-base" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm font-display text-base-content">
+                        Resort Swimming Pools &amp; Deck
+                      </h3>
+                      <p className="text-xs text-base-content/70 mt-0.5">
+                        Temperature-controlled infinity pools with private cabanas and sun loungers.
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <FaTree className="text-base" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm font-display text-base-content">
-                    Lush Landscaped Parks &amp; Trails
-                  </h3>
-                  <p className="text-xs text-base-content/70 mt-0.5">
-                    Continuous green corridors, jogging tracks, and serene Zen botanical gardens.
-                  </p>
-                </div>
-              </div>
+                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <FaTree className="text-base" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm font-display text-base-content">
+                        Lush Landscaped Parks &amp; Trails
+                      </h3>
+                      <p className="text-xs text-base-content/70 mt-0.5">
+                        Continuous green corridors, jogging tracks, and serene Zen botanical gardens.
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <FaShieldHalved className="text-base" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm font-display text-base-content">
-                    24/7 Gated Security &amp; Concierge
-                  </h3>
-                  <p className="text-xs text-base-content/70 mt-0.5">
-                    Smart biometric access, CCTV surveillance, and personalized resident concierge services.
-                  </p>
-                </div>
-              </div>
+                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <FaShieldHalved className="text-base" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm font-display text-base-content">
+                        24/7 Gated Security &amp; Concierge
+                      </h3>
+                      <p className="text-xs text-base-content/70 mt-0.5">
+                        Smart biometric access, CCTV surveillance, and personalized resident concierge services.
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <FaCity className="text-base" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm font-display text-base-content">
-                    Retail Promenade &amp; Dining
-                  </h3>
-                  <p className="text-xs text-base-content/70 mt-0.5">
-                    Artisan cafés, gourmet dining, health spas, and boutique convenience grocers.
-                  </p>
-                </div>
-              </div>
+                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <FaCity className="text-base" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-sm font-display text-base-content">
+                        Retail Promenade &amp; Dining
+                      </h3>
+                      <p className="text-xs text-base-content/70 mt-0.5">
+                        Artisan cafés, gourmet dining, health spas, and boutique convenience grocers.
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
+
+            {/* If CMS amenities relationship is attached */}
+            {amenitiesList.length > 0 && (
+              <div className="pt-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-base-content/70 mb-3">
+                  Included Amenities &amp; Services
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {amenitiesList.map((a: any) => (
+                    <span
+                      key={a.id}
+                      className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
+                    >
+                      <span className="text-primary">✓</span>
+                      <span>{locText(a.name) || a.name}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Construction Progress & Milestones */}
@@ -378,6 +555,8 @@ export default async function ProjectPage({
             <ProjectTimeline
               completionStatus={project.completionStatus}
               status={project.status}
+              milestones={project.milestones}
+              constructionProgress={project.constructionProgress}
             />
           </section>
 
@@ -410,7 +589,7 @@ export default async function ProjectPage({
                   <MapView
                     lat={Number(project.latitude)}
                     lng={Number(project.longitude)}
-                    zoom={14}
+                    zoom={project.mapZoom || 14}
                     height={360}
                     provider={mapSettings.provider}
                     googleMapsApiKey={mapSettings.googleMapsApiKey}
@@ -521,6 +700,39 @@ export default async function ProjectPage({
                   </p>
                 )}
 
+                {/* Developer contact shortcuts */}
+                <div className="flex flex-col gap-1.5 pt-2 border-t border-base-200 text-xs text-base-content/70">
+                  {developerPhone && (
+                    <a
+                      href={`tel:${developerPhone}`}
+                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                    >
+                      <FaPhone className="text-primary text-xs" />
+                      <span>{developerPhone}</span>
+                    </a>
+                  )}
+                  {developerEmail && (
+                    <a
+                      href={`mailto:${developerEmail}`}
+                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                    >
+                      <FaEnvelope className="text-primary text-xs" />
+                      <span>{developerEmail}</span>
+                    </a>
+                  )}
+                  {developerWebsite && (
+                    <a
+                      href={developerWebsite}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                    >
+                      <FaGlobe className="text-primary text-xs" />
+                      <span>{developerWebsite.replace(/^https?:\/\//, '')}</span>
+                    </a>
+                  )}
+                </div>
+
                 {developerSlug && (
                   <Link
                     href={`/developers/${developerSlug}`}
@@ -539,7 +751,10 @@ export default async function ProjectPage({
               projectId={project.id}
               projectName={name}
               developerName={developerName}
+              developerPhone={developerPhone}
+              developerEmail={developerEmail}
               developerWebsite={developerWebsite}
+              brochureUrl={brochureUrl}
               authenticated={Boolean(user)}
             />
           </div>
@@ -577,6 +792,20 @@ export default async function ProjectPage({
                 </span>
               </div>
 
+              <div className="flex justify-between py-2 border-b border-base-200/60">
+                <span className="text-base-content/60">Ownership</span>
+                <span className="font-semibold text-base-content capitalize">
+                  {project.ownershipType ? project.ownershipType.replace(/_/g, ' ') : 'Freehold'}
+                </span>
+              </div>
+
+              {typeof project.totalUnits === 'number' && (
+                <div className="flex justify-between py-2 border-b border-base-200/60">
+                  <span className="text-base-content/60">Total Residences</span>
+                  <span className="font-semibold text-base-content">{project.totalUnits} Units</span>
+                </div>
+              )}
+
               <div className="flex justify-between py-2">
                 <span className="text-base-content/60">Location</span>
                 <span className="font-semibold text-base-content">{locationName}</span>
@@ -591,6 +820,7 @@ export default async function ProjectPage({
         projectName={name}
         startingPriceLabel={startingPriceLabel ?? undefined}
         statusLabel={completionStatusLabel}
+        developerPhone={developerPhone}
       />
     </article>
   )

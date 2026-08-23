@@ -87,7 +87,7 @@ export const Enquiries: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: 'Property & Message',
+              label: 'Property, Project & Message',
               fields: [
                 {
                   type: 'row',
@@ -96,12 +96,46 @@ export const Enquiries: CollectionConfig = {
                       name: 'property',
                       type: 'relationship',
                       relationTo: 'properties',
-                      required: true,
+                      index: true,
+                      admin: { width: '50%' },
                     },
                     {
                       name: 'project',
                       type: 'relationship',
                       relationTo: 'projects',
+                      index: true,
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'enquiryType',
+                      type: 'select',
+                      options: [
+                        { label: 'General Inquiry', value: 'general' },
+                        { label: 'Brochure Download', value: 'brochure_download' },
+                        { label: 'Site Visit / Tour', value: 'site_visit' },
+                        { label: 'Investment Consultation', value: 'investment_consultation' },
+                      ],
+                      defaultValue: 'general',
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'unitInterest',
+                      type: 'select',
+                      options: [
+                        { label: 'Any / All Layouts', value: 'any' },
+                        { label: '1 Bedroom', value: '1bed' },
+                        { label: '2 Bedrooms', value: '2bed' },
+                        { label: '3+ Bedrooms / Penthouse', value: '3bed+' },
+                        { label: 'Villa / Townhouse', value: 'villa' },
+                        { label: 'Full Floor / Investor Package', value: 'investment' },
+                      ],
+                      defaultValue: 'any',
+                      admin: { width: '50%' },
                     },
                   ],
                 },

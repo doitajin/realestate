@@ -2,60 +2,102 @@
 
 import React from 'react'
 
+export interface ProjectMilestone {
+  phase?: string
+  title: string
+  status?: 'completed' | 'in_progress' | 'upcoming' | string
+  timeframe?: string
+  description?: string
+}
+
 export interface ProjectTimelineProps {
   completionStatus?: 'ready' | 'under_construction' | 'off_plan' | string
   status?: string
+  milestones?: ProjectMilestone[]
+  constructionProgress?: number
 }
 
-export function ProjectTimeline({ completionStatus = 'under_construction', status }: ProjectTimelineProps) {
-  // Determine current active milestone index (0 to 3)
-  let currentStep = 1
-  if (completionStatus === 'off_plan') currentStep = 0
-  else if (completionStatus === 'under_construction') currentStep = 1
-  else if (completionStatus === 'ready' || status === 'completed') currentStep = 3
+export function ProjectTimeline({
+  completionStatus = 'under_construction',
+  status,
+  milestones,
+  constructionProgress,
+}: ProjectTimelineProps) {
+  // If custom milestones exist in CMS, render them
+  const hasCustomMilestones = Array.isArray(milestones) && milestones.length > 0
 
-  const steps = [
+  // Default fallback milestones
+  let defaultStep = 1
+  if (completionStatus === 'off_plan') defaultStep = 0
+  else if (completionStatus === 'under_construction') defaultStep = 1
+  else if (completionStatus === 'ready' || status === 'completed') defaultStep = 3
+
+  const defaultSteps: ProjectMilestone[] = [
     {
       title: 'Planning & Master Design',
       phase: 'Phase 1',
       description: 'Architectural approvals, environmental compliance, and site prep.',
       timeframe: 'Completed',
+      status: 'completed',
     },
     {
       title: 'Ground Breaking & Structural Works',
       phase: 'Phase 2',
       description: 'Foundation, concrete superstructure, and core engineering.',
-      timeframe: currentStep > 1 ? 'Completed' : currentStep === 1 ? 'In Progress' : 'Upcoming',
+      timeframe: defaultStep > 1 ? 'Completed' : defaultStep === 1 ? 'In Progress' : 'Upcoming',
+      status: defaultStep > 1 ? 'completed' : defaultStep === 1 ? 'in_progress' : 'upcoming',
     },
     {
       title: 'Façade & Interior Fitout',
       phase: 'Phase 3',
       description: 'Luxury glazing, MEP services, smart home fittings, and landscaping.',
-      timeframe: currentStep > 2 ? 'Completed' : currentStep === 2 ? 'In Progress' : 'Upcoming',
+      timeframe: defaultStep > 2 ? 'Completed' : defaultStep === 2 ? 'In Progress' : 'Upcoming',
+      status: defaultStep > 2 ? 'completed' : defaultStep === 2 ? 'in_progress' : 'upcoming',
     },
     {
       title: 'Handover & Ready for Occupation',
       phase: 'Phase 4',
       description: 'Municipality snagging, title deed issuance, and resident keys handover.',
-      timeframe: currentStep >= 3 ? 'Ready' : 'Estimated Completion',
+      timeframe: defaultStep >= 3 ? 'Ready' : 'Estimated Completion',
+      status: defaultStep >= 3 ? 'completed' : 'upcoming',
     },
   ]
 
+  const activeSteps = hasCustomMilestones ? milestones : defaultSteps
+
   return (
-    <div className="w-full py-2">
+    <div className="w-full flex flex-col gap-6 py-2">
+      {typeof constructionProgress === 'number' && (
+        <div className="flex flex-col gap-2 p-4 rounded-2xl bg-base-100 border border-base-200 shadow-xs">
+          <div className="flex justify-between items-center text-xs">
+            <span className="font-bold text-base-content uppercase tracking-wider">
+              Overall Construction Progress
+            </span>
+            <span className="font-bold text-primary font-mono text-sm">
+              {constructionProgress}%
+            </span>
+          </div>
+          <div className="w-full bg-base-200 h-2.5 rounded-full overflow-hidden">
+            <div
+              className="bg-primary h-full rounded-full transition-all duration-1000 ease-out"
+              style={{ width: `${Math.min(100, Math.max(0, constructionProgress))}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       <ul className="timeline timeline-vertical lg:timeline-horizontal w-full">
-        {steps.map((step, idx) => {
-          const isDone = idx < currentStep
-          const isCurrent = idx === currentStep
-          const isPending = idx > currentStep
+        {activeSteps.map((step, idx) => {
+          const isDone = step.status === 'completed'
+          const isCurrent = step.status === 'in_progress'
 
           return (
-            <li key={step.phase} className="flex-1">
+            <li key={step.phase || step.title || idx} className="flex-1">
               {idx > 0 && (
                 <hr className={isDone || isCurrent ? 'bg-primary' : 'bg-base-300'} />
               )}
               <div className="timeline-start text-xs font-mono text-base-content/60 font-semibold mb-1">
-                {step.phase}
+                {step.phase || `Phase ${idx + 1}`}
               </div>
               <div className="timeline-middle">
                 {isDone ? (
@@ -97,26 +139,30 @@ export function ProjectTimeline({ completionStatus = 'under_construction', statu
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span
-                    className={`badge badge-sm font-semibold ${
-                      isDone
-                        ? 'badge-success text-white'
-                        : isCurrent
-                          ? 'badge-primary text-white'
-                          : 'badge-ghost text-base-content/60'
-                    }`}
-                  >
-                    {step.timeframe}
-                  </span>
+                  {step.timeframe && (
+                    <span
+                      className={`badge badge-sm font-semibold ${
+                        isDone
+                          ? 'badge-success text-white'
+                          : isCurrent
+                            ? 'badge-primary text-white'
+                            : 'badge-ghost text-base-content/60'
+                      }`}
+                    >
+                      {step.timeframe}
+                    </span>
+                  )}
                 </div>
                 <h4 className="text-sm font-bold font-display text-base-content leading-snug">
                   {step.title}
                 </h4>
-                <p className="text-xs text-base-content/70 mt-1 leading-relaxed">
-                  {step.description}
-                </p>
+                {step.description && (
+                  <p className="text-xs text-base-content/70 mt-1 leading-relaxed">
+                    {step.description}
+                  </p>
+                )}
               </div>
-              {idx < steps.length - 1 && (
+              {idx < activeSteps.length - 1 && (
                 <hr className={isDone ? 'bg-primary' : 'bg-base-300'} />
               )}
             </li>

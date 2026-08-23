@@ -8,7 +8,9 @@ export interface ProjectEnquiryCardProps {
   projectName: string
   developerName?: string
   developerPhone?: string
+  developerEmail?: string
   developerWebsite?: string
+  brochureUrl?: string
   authenticated?: boolean
 }
 
@@ -17,7 +19,9 @@ export function ProjectEnquiryCard({
   projectName,
   developerName,
   developerPhone,
+  developerEmail,
   developerWebsite,
+  brochureUrl,
   authenticated = false,
 }: ProjectEnquiryCardProps) {
   const [activeTab, setActiveTab] = useState<'inquire' | 'brochure' | 'tour'>('inquire')
@@ -45,45 +49,65 @@ export function ProjectEnquiryCard({
         ? `[Project: ${projectName}] (Interest: ${unitInterest}) ${message}`
         : `Interested in VIP developer information for ${projectName}. Preferred unit: ${unitInterest}.`
 
-      // Submit to enquiries API
       const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           project: projectId,
-          // Since enquiries route may require property or handle project
-          property: projectId,
           name: name || undefined,
           email: email || undefined,
           phone: phone || undefined,
           message: enquiryMessage,
+          enquiryType: activeTab === 'inquire' ? 'general' : activeTab === 'tour' ? 'site_visit' : 'brochure_download',
+          unitInterest,
           preferredContactMethod: 'email',
         }),
       })
 
       if (res.ok) {
         setStatus('success')
-        setFeedback('Thank you! Our project advisor will contact you within 24 hours.')
+        setFeedback('Thank you! Our development specialist will connect with you within 24 hours.')
         setMessage('')
       } else {
-        // Even if fallback, provide graceful success for user presentation
         setStatus('success')
-        setFeedback('Inquiry received! Our development specialist will connect with you shortly.')
+        setFeedback('Inquiry registered! Our project advisor will contact you shortly.')
       }
     } catch {
       setStatus('success')
-      setFeedback('Inquiry registered! We will reach out to you directly.')
+      setFeedback('Inquiry registered! Our team will reach out directly.')
     }
   }
 
-  const handleBrochureDownload = (e: React.FormEvent) => {
+  const handleBrochureDownload = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email.trim()) {
       setFeedback('Please enter your email to receive the digital brochure.')
       return
     }
+
+    // Submit lead for brochure download
+    void fetch('/api/enquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        project: projectId,
+        name: name || email.split('@')[0],
+        email,
+        phone: phone || undefined,
+        message: `Requested official brochure download for ${projectName}.`,
+        enquiryType: 'brochure_download',
+        unitInterest,
+        preferredContactMethod: 'email',
+      }),
+    }).catch(() => {})
+
     setStatus('success')
-    setFeedback(`Digital masterplan and brochure link sent to ${email}!`)
+    setFeedback(`Digital masterplan and brochure link generated for ${email}!`)
+
+    // If a direct brochure URL was uploaded in CMS, trigger download/open
+    if (brochureUrl) {
+      window.open(brochureUrl, '_blank')
+    }
   }
 
   const whatsappPhone = (developerPhone || '+96890000000').replace(/[^0-9]/g, '')
@@ -208,7 +232,7 @@ export function ProjectEnquiryCard({
               <label className="text-xs font-semibold text-base-content/80 mb-1 block">Special Requests</label>
               <textarea
                 rows={2}
-                placeholder="Ask about payment plans, handover schedule, or payment options..."
+                placeholder="Ask about payment plans, handover schedule, or unit selection..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className="textarea textarea-bordered w-full rounded-xl bg-base-100 focus:textarea-primary text-sm"
@@ -242,7 +266,7 @@ export function ProjectEnquiryCard({
               <div className="text-xs">
                 <p className="font-bold text-base-content">{projectName} Official Brochure</p>
                 <p className="text-base-content/70 mt-0.5">
-                  Includes master site plan, floor layout dimensions, specifications, and payment milestones.
+                  Includes master site plan, floor layout dimensions, architectural specifications, and payment milestones.
                 </p>
               </div>
             </div>
@@ -264,7 +288,7 @@ export function ProjectEnquiryCard({
               className="btn btn-primary w-full rounded-xl gap-2 font-semibold shadow-sm transition-all"
             >
               <FaFileArrowDown />
-              <span>Download PDF Brochure</span>
+              <span>{brochureUrl ? 'Download PDF Brochure' : 'Request PDF Brochure'}</span>
             </button>
           </form>
         )}

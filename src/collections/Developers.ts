@@ -15,23 +15,37 @@ export const Developers: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
+      type: 'row',
+      fields: [
+        {
+          name: 'name',
+          type: 'text',
+          required: true,
+          admin: { width: '50%' },
+        },
+        {
+          name: 'slug',
+          type: 'text',
+          unique: true,
+          admin: { width: '50%' },
+        },
+      ],
     },
     {
-      name: 'slug',
-      type: 'text',
-      unique: true,
-    },
-    {
-      name: 'logo',
-      type: 'upload',
-      relationTo: 'media',
-    },
-    {
-      name: 'website',
-      type: 'text',
+      type: 'row',
+      fields: [
+        {
+          name: 'website',
+          type: 'text',
+          admin: { width: '50%' },
+        },
+        {
+          name: 'logo',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { width: '50%' },
+        },
+      ],
     },
     {
       name: 'description',

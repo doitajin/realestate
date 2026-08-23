@@ -554,8 +554,8 @@ export interface Developer {
   id: number;
   name: string;
   slug?: string | null;
-  logo?: (number | null) | Media;
   website?: string | null;
+  logo?: (number | null) | Media;
   description?: string | null;
   meta?: {
     title?: string | null;
@@ -575,13 +575,13 @@ export interface Project {
   reference?: string | null;
   developer?: (number | null) | Developer;
   location: number | Location;
-  status: 'draft' | 'active' | 'completed' | 'archived';
+  description?: string | null;
+  status: 'draft' | 'planning' | 'active' | 'completed' | 'archived';
   completionStatus?: ('ready' | 'under_construction' | 'off_plan') | null;
   latitude?: number | null;
   longitude?: number | null;
   featured?: boolean | null;
   publishedAt?: string | null;
-  description?: string | null;
   heroImage?: (number | null) | Media;
   gallery?: (number | Media)[] | null;
   meta?: {
@@ -876,8 +876,10 @@ export interface Enquiry {
   guestEmail?: string | null;
   guestPhone?: string | null;
   preferredContactMethod?: ('email' | 'phone' | 'whatsapp') | null;
-  property: number | Property;
+  property?: (number | null) | Property;
   project?: (number | null) | Project;
+  enquiryType?: ('general' | 'brochure_download' | 'site_visit' | 'investment_consultation') | null;
+  unitInterest?: ('any' | '1bed' | '2bed' | '3bed+' | 'villa' | 'investment') | null;
   message: string;
   customer?: (number | null) | User;
   assignedAgent?: (number | null) | User;
@@ -1648,8 +1650,8 @@ export interface AgentsSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
-  logo?: T;
   website?: T;
+  logo?: T;
   description?: T;
   meta?:
     | T
@@ -1670,13 +1672,13 @@ export interface ProjectsSelect<T extends boolean = true> {
   reference?: T;
   developer?: T;
   location?: T;
+  description?: T;
   status?: T;
   completionStatus?: T;
   latitude?: T;
   longitude?: T;
   featured?: T;
   publishedAt?: T;
-  description?: T;
   heroImage?: T;
   gallery?: T;
   meta?:
@@ -1930,6 +1932,8 @@ export interface EnquiriesSelect<T extends boolean = true> {
   preferredContactMethod?: T;
   property?: T;
   project?: T;
+  enquiryType?: T;
+  unitInterest?: T;
   message?: T;
   customer?: T;
   assignedAgent?: T;
