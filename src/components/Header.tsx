@@ -77,7 +77,7 @@ export const Header = ({ user }: { user: HeaderUser }) => {
               <button type="button" tabIndex={0} className="btn btn-ghost btn-sm">
                 {user.name || 'Account'} ▾
               </button>
-              <ul className="dropdown-content menu bg-base-100 rounded-box z-50 w-52 p-2 shadow">
+              <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
                   <Link href={dashboardHref(user.role)}>Dashboard</Link>
                 </li>
