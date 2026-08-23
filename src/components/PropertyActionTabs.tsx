@@ -33,6 +33,7 @@ export function PropertyActionTabs({
         </button>
         <button
           type="button"
+          id="tab-enquiry"
           role="tab"
           aria-selected={activeTab === 'enquiry'}
           className={`action-tab-btn ${activeTab === 'enquiry' ? 'is-active' : ''}`}
