@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
 import { AddActivityForm } from '@/components/agent/AddActivityForm'
+import { formatPrice } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -133,7 +134,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         <h2 className="mt-4">Interested property</h2>
         <p>
           {lead.property?.title?.en ?? lead.property?.title ?? '—'}{' '}
-          {lead.property?.price ? `· ${lead.property.price} ${lead.property.currency ?? 'OMR'}` : ''}
+          {lead.property?.price ? `· ${formatPrice(lead.property.price, lead.property.currency)}` : ''}
         </p>
 
         <h2 className="mt-4">Requirements</h2>

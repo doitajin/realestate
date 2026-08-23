@@ -3,8 +3,10 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { searchProperties } from '@/services/property.service'
 import { PropertyCard } from '@/components/PropertyCard'
+import { LocationCard } from '@/components/LocationCard'
 import { EmptyState } from '@/components/EmptyState'
 import { SearchBar } from '@/components/SearchBar'
+import { getSiteSettings, getSiteBrand } from '@/lib/siteSettings'
 import { Reveal } from '@/components/Reveal'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
@@ -12,13 +14,14 @@ export const dynamic = 'force-dynamic'
 
 const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }
 
-function SectionHeader({ title, link }: { title: string; link?: { href: string; label: string } }) {
+function SectionHeader({ title, link, eyebrow }: { title: string; link?: { href: string; label: string }; eyebrow?: string }) {
   return (
     <div className="section-head">
       <div data-impeccable-variants="b4f7cba4" data-impeccable-variant-count="1" style={{ display: "contents" }}>
         {/* impeccable-variants-start b4f7cba4 */}
         {/* Original */}
         <div data-impeccable-variant="original">
+          {eyebrow ? <span className="section-eyebrow">{eyebrow}</span> : null}
           <h2>{title}</h2>
         </div>
         {/* Variants: insert below this line */}
@@ -38,9 +41,10 @@ export default async function HomePage() {
     payload
       .find({
         collection: 'locations',
-        where: { isActive: { equals: true }, type: { in: ['area', 'city', 'neighborhood'] } },
-        limit: 12,
-        depth: 0,
+        where: { isActive: { equals: true }, type: { in: ['area', 'city', 'neighborhood', 'governorate'] } },
+        limit: 8,
+        depth: 1,
+        sort: 'sortOrder',
       })
       .catch(() => ({ docs: [] as any[] })),
     payload.find({ collection: 'properties', where: { status: { equals: 'published' } }, limit: 1, depth: 0 }).then((r: any) => r.totalDocs).catch(() => 0),
@@ -53,23 +57,30 @@ export default async function HomePage() {
     id: loc.id,
     name: loc.name?.en ?? loc.name,
   }))
-  const areas = locationsRes.docs.filter((loc: any) => loc.type === 'area')
+  const areas = locationsRes.docs.filter((loc: any) => ['area', 'city', 'neighborhood', 'governorate'].includes(loc.type))
   const totalListings: number = countRes
+
+  // Currency code from site settings, so the search bar shows the configured
+  // currency (e.g. AED/USD) instead of a hardcoded OMR.
+  const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
+  const brand = await getSiteBrand()
 
   return (
     <div className="home">
       {/* ── Hero (asymmetric, image-led) ── */}
-      <section className="hero bg-base-100 min-h-[40vh] py-16">
-        <div className="hero-content text-center">
-          <div className="max-w-2xl flex flex-col items-center gap-4">
-            <div className="badge badge-soft">
-              <span className="w-2 h-2 rounded-full bg-primary mr-2" /> Live · Verified Homes Added Daily
+      <section className="hero bg-base-100">
+        <div className="hero-content text-left p-0 max-w-4xl">
+          <div className="flex flex-col items-start gap-3">
+            <div className="hero-badge">
+              <span className="dot" /> Verified Omani Luxury & Residential Portfolios
             </div>
-            <span className="text-xs uppercase tracking-widest text-primary font-bold">Luxury & Verified Properties in Oman</span>
-            <h1 className="text-5xl font-bold">Find Your Perfect Place in Oman</h1>
-            <p className="text-lg text-base-content/80">Buy, rent, and invest in verified villas, apartments, and master-planned communities across Muscat and the Sultanate.</p>
-            <div className="w-full">
-              <SearchBar locations={searchLocations} />
+            <span className="hero-eyebrow">Excellence in Real Estate</span>
+            <h1>Find Your Sanctuary in the Sultanate</h1>
+            <p>
+              Discover hand-picked villas, beachfront estates, and prime developments across Muscat and Oman with absolute transparency.
+            </p>
+            <div className="w-full mt-2">
+              <SearchBar locations={searchLocations} currencyCode={currencyCode} />
             </div>
           </div>
         </div>
@@ -83,21 +94,26 @@ export default async function HomePage() {
             link={{ href: '/locations', label: 'View all locations →' }}
           />
         </Reveal>
-        <div className="chips">
-          {areas.map((loc: any) => (
-            <Link
-              key={loc.id}
-              className="chip"
-              href={`/properties/search?location=${loc.id}`}
-            >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display: 'inline', marginRight: '4px', verticalAlign: '-1px' }}>
+        {areas.length === 0 ? (
+          <EmptyState
+            title="No locations found"
+            description="No prime locations available at the moment."
+            icon={
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              {loc.name?.en ?? loc.name}
-            </Link>
-          ))}
-        </div>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {areas.map((loc: any, i: number) => (
+              <Reveal key={loc.id} delay={i * 50}>
+                <LocationCard location={loc} />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* ── Featured properties ── */}
@@ -124,7 +140,7 @@ export default async function HomePage() {
           <div className="carousel">
             {featured.map((p, i) => (
               <Reveal key={p.id} delay={i * 60}>
-                <PropertyCard property={p} />
+                <PropertyCard property={p} brand={brand} />
               </Reveal>
             ))}
           </div>
@@ -171,11 +187,26 @@ export default async function HomePage() {
             </Link>
           </Reveal>
           <Reveal delay={120}>
-            <img
-              src="/images/interior-living.png"
-              alt="Bright minimalist living room in a modern Oman apartment with sea views"
-              className="editorial-image"
-            />
+            {(() => {
+              const editorialImgUrl = '/images/interior-living.png'
+              const hasImage = Boolean(editorialImgUrl)
+              return hasImage ? (
+                <img
+                  src={editorialImgUrl}
+                  alt="Bright minimalist living room in a modern Oman apartment with sea views"
+                  className="editorial-image"
+                />
+              ) : (
+                <div className="editorial-image flex flex-col items-center justify-center bg-gradient-to-br from-primary/15 via-base-200 to-base-300 text-primary p-8 text-center rounded-xl min-h-[340px]">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3 opacity-70">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                  <span className="text-sm font-bold tracking-wider uppercase opacity-80">RealEstate.om Standard</span>
+                  <span className="text-xs text-base-content/60 mt-1">Verified Living Standards in Oman</span>
+                </div>
+              )
+            })()}
           </Reveal>
         </div>
       </section>
@@ -184,8 +215,9 @@ export default async function HomePage() {
       <section className="section">
         <Reveal>
           <SectionHeader
-            title="Latest Arrivals"
-            link={{ href: '/properties', label: 'View full collection →' }}
+            title="Newly Listed"
+            eyebrow="Just Added"
+            link={{ href: '/properties', label: 'View all properties →' }}
           />
         </Reveal>
         {latest.length === 0 ? (
@@ -201,10 +233,10 @@ export default async function HomePage() {
             }
           />
         ) : (
-          <div className="carousel">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {latest.map((p, i) => (
               <Reveal key={p.id} delay={i * 60}>
-                <PropertyCard property={p} />
+                <PropertyCard property={p} brand={brand} />
               </Reveal>
             ))}
           </div>

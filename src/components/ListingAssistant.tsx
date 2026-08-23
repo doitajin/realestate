@@ -37,7 +37,7 @@ export function ListingAssistant() {
     <div className="listing-assistant">
       <h3>Ask about our listings</h3>
       <p className="listing-assistant-hint">
-        e.g. “Any 2-bed apartments for sale in Muscat under 100k OMR?”
+        e.g. “Any 2-bed apartments for sale in Muscat under 100k?”
       </p>
       <textarea
         className="listing-assistant-input"

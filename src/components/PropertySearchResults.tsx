@@ -71,13 +71,13 @@ export async function PropertySearchResults({
 
   const activeFilters: { label: string; param: string }[] = []
   if (getRaw('purpose')) activeFilters.push({ label: activePurpose === 'rent' ? 'For Rent' : 'For Sale', param: 'purpose' })
-  if (getRaw('location')) activeFilters.push({ label: `Area: ${locName(getRaw('location'))}`, param: 'location' })
-  if (getRaw('minPrice')) activeFilters.push({ label: `Min ${formatPrice(Number(getRaw('minPrice')), 'OMR')}`, param: 'minPrice' })
-  if (getRaw('maxPrice')) activeFilters.push({ label: `Max ${formatPrice(Number(getRaw('maxPrice')), 'OMR')}`, param: 'maxPrice' })
-  if (getRaw('bedrooms')) activeFilters.push({ label: `${getRaw('bedrooms')}+ beds`, param: 'bedrooms' })
-  if (getRaw('bathrooms')) activeFilters.push({ label: `${getRaw('bathrooms')}+ baths`, param: 'bathrooms' })
+  if (getRaw('location')) activeFilters.push({ label: 'Area: ' + locName(getRaw('location')), param: 'location' })
+  if (getRaw('minPrice')) activeFilters.push({ label: 'Min ' + formatPrice(Number(getRaw('minPrice'))), param: 'minPrice' })
+  if (getRaw('maxPrice')) activeFilters.push({ label: 'Max ' + formatPrice(Number(getRaw('maxPrice'))), param: 'maxPrice' })
+  if (getRaw('bedrooms')) activeFilters.push({ label: getRaw('bedrooms') + '+ beds', param: 'bedrooms' })
+  if (getRaw('bathrooms')) activeFilters.push({ label: getRaw('bathrooms') + '+ baths', param: 'bathrooms' })
   if (getRaw('propertyType')) activeFilters.push({ label: 'Type set', param: 'propertyType' })
-  if (getRaw('furnished')) activeFilters.push({ label: `Furnished: ${getRaw('furnished')}`, param: 'furnished' })
+  if (getRaw('furnished')) activeFilters.push({ label: 'Furnished: ' + getRaw('furnished'), param: 'furnished' })
 
   const removeParam = (key: string) => {
     const out = new URLSearchParams()
@@ -110,7 +110,7 @@ export async function PropertySearchResults({
               <span className="filter-chip" key={f.param}>
                 {f.label}
                 <Link href={removeParam(f.param)} aria-label={`Remove ${f.label}`}>
-                  ×
+                  &times;
                 </Link>
               </span>
             ))}

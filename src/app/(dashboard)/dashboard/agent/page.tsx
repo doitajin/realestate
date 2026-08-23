@@ -7,6 +7,7 @@ import { ReviewProperty } from '@/components/ReviewProperty'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
 import { EmptyState } from '@/components/EmptyState'
+import { formatPrice } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -124,7 +125,7 @@ export default async function AgentDashboard() {
                       <strong>{p.title?.en ?? p.title}</strong>{' '}
                       <span className="badge">{p.status}</span>
                       <div className="muted">
-                        {p.price ? `${p.price} ${p.currency ?? 'OMR'}` : ''} ·{' '}
+                        {p.price ? formatPrice(p.price, p.currency) : ''} ·{' '}
                         {p.assignedAgent?.name ?? 'No agent'}
                       </div>
                       {p.status === 'rejected' && p.rejectionReason && (

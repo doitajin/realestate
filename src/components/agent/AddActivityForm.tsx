@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { FormGrid } from '@/components/FormGrid'
 
 const TYPES = [
@@ -27,6 +27,7 @@ const OUTCOMES = [
 
 export const AddActivityForm = ({ leadId }: { leadId: number }) => {
   const router = useRouter()
+  const modalRef = useRef<HTMLDialogElement>(null)
   const [type, setType] = useState('call')
   const [summary, setSummary] = useState('')
   const [notes, setNotes] = useState('')
@@ -35,7 +36,6 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
   const [nextAction, setNextAction] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [open, setOpen] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -65,7 +65,7 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
       setOutcome('')
       setDurationMinutes('')
       setNextAction('')
-      setOpen(false)
+      modalRef.current?.close()
       router.refresh()
     } catch {
       setError('Something went wrong.')
@@ -74,78 +74,84 @@ export const AddActivityForm = ({ leadId }: { leadId: number }) => {
     }
   }
 
-  if (!open) {
-    return (
-      <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>
+  return (
+    <>
+      <button type="button" className="btn btn-primary btn-sm" onClick={() => modalRef.current?.showModal()}>
         + Add activity
       </button>
-    )
-  }
 
-  return (
-    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-3xl">
-      <FormGrid cols={2}>
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend font-semibold">Type</legend>
-          <select className="select select-bordered w-full" value={type} onChange={(e) => setType(e.target.value)}>
-            {TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </fieldset>
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend font-semibold">Call outcome</legend>
-          <select className="select select-bordered w-full" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
-            {OUTCOMES.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </fieldset>
-      </FormGrid>
-      <fieldset className="fieldset">
-        <legend className="fieldset-legend font-semibold">Summary</legend>
-        <input
-          className="input input-bordered w-full"
-          value={summary}
-          onChange={(e) => setSummary(e.target.value)}
-          placeholder="e.g. Called customer about 3BR villa"
-          required
-          maxLength={200}
-        />
-      </fieldset>
-      <fieldset className="fieldset">
-        <legend className="fieldset-legend font-semibold">Notes</legend>
-        <textarea className="textarea textarea-bordered w-full" value={notes} onChange={(e) => setNotes(e.target.value)} />
-      </fieldset>
-      <FormGrid cols={2}>
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend font-semibold">Duration (min)</legend>
-          <input
-            type="number"
-            min={0}
-            className="input input-bordered w-full"
-            value={durationMinutes}
-            onChange={(e) => setDurationMinutes(e.target.value)}
-          />
-        </fieldset>
-        <fieldset className="fieldset">
-          <legend className="fieldset-legend font-semibold">Next action</legend>
-          <input className="input input-bordered w-full" value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
-        </fieldset>
-      </FormGrid>
-      <div className="flex gap-2">
-        <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
-          {loading ? 'Saving…' : 'Save activity'}
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
-          Cancel
-        </button>
-      </div>
-      {error && <p className="text-sm text-error">{error}</p>}
-    </form>
+      <dialog ref={modalRef} className="modal">
+        <div className="modal-box max-w-3xl">
+          <h3 className="font-bold text-lg mb-4">Add Activity</h3>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+            <FormGrid cols={2}>
+              <fieldset className="fieldset">
+                <legend className="fieldset-legend font-semibold">Type</legend>
+                <select className="select select-bordered w-full" value={type} onChange={(e) => setType(e.target.value)}>
+                  {TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </fieldset>
+              <fieldset className="fieldset">
+                <legend className="fieldset-legend font-semibold">Call outcome</legend>
+                <select className="select select-bordered w-full" value={outcome} onChange={(e) => setOutcome(e.target.value)}>
+                  {OUTCOMES.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </fieldset>
+            </FormGrid>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend font-semibold">Summary</legend>
+              <input
+                className="input input-bordered w-full"
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="e.g. Called customer about 3BR villa"
+                required
+                maxLength={200}
+              />
+            </fieldset>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend font-semibold">Notes</legend>
+              <textarea className="textarea textarea-bordered w-full" value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </fieldset>
+            <FormGrid cols={2}>
+              <fieldset className="fieldset">
+                <legend className="fieldset-legend font-semibold">Duration (min)</legend>
+                <input
+                  type="number"
+                  min={0}
+                  className="input input-bordered w-full"
+                  value={durationMinutes}
+                  onChange={(e) => setDurationMinutes(e.target.value)}
+                />
+              </fieldset>
+              <fieldset className="fieldset">
+                <legend className="fieldset-legend font-semibold">Next action</legend>
+                <input className="input input-bordered w-full" value={nextAction} onChange={(e) => setNextAction(e.target.value)} />
+              </fieldset>
+            </FormGrid>
+            <div className="flex gap-2 modal-action">
+              <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+                {loading ? 'Saving…' : 'Save activity'}
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => modalRef.current?.close()}>
+                Cancel
+              </button>
+            </div>
+            {error && <p className="text-sm text-error">{error}</p>}
+          </form>
+        </div>
+        <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+        </form>
+      </dialog>
+    </>
   )
 }

@@ -8,6 +8,7 @@ import { SavedSearchDeleteButton } from '@/components/SavedSearchDeleteButton'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { getSiteSettings } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,6 +29,10 @@ export default async function SavedSearchesPage() {
     .catch(() => ({ docs: [] as any[] }))
 
   const searches: any[] = result.docs
+
+  // Currency code from site settings, so the saved-search criteria use the
+  // configured currency instead of a hardcoded OMR.
+  const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
 
   return (
     <div className="dashboard">
@@ -65,7 +70,7 @@ export default async function SavedSearchesPage() {
               </thead>
               <tbody>
                 {searches.map((s: any) => {
-                  const criteria = [s.purpose, s.location, s.minPrice ? `Min OMR ${s.minPrice}` : '', s.maxPrice ? `Max OMR ${s.maxPrice}` : '']
+                  const criteria = [s.purpose, s.location, s.minPrice ? `Min ${currencyCode} ${s.minPrice}` : '', s.maxPrice ? `Max ${currencyCode} ${s.maxPrice}` : '']
                     .filter(Boolean)
                     .join(' · ') || 'Any property'
                   return (

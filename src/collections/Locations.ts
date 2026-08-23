@@ -66,6 +66,7 @@ export const Locations: CollectionConfig = {
               ],
             },
             { name: 'description', type: 'textarea', localized: true },
+            { name: 'image', type: 'upload', relationTo: 'media' },
           ],
         },
       ],

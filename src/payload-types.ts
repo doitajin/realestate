@@ -367,6 +367,7 @@ export interface Location {
   isActive?: boolean | null;
   sortOrder?: number | null;
   description?: string | null;
+  image?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -1510,6 +1511,7 @@ export interface LocationsSelect<T extends boolean = true> {
   isActive?: T;
   sortOrder?: T;
   description?: T;
+  image?: T;
   updatedAt?: T;
   createdAt?: T;
 }

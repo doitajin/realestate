@@ -5,15 +5,16 @@ import { generateText } from 'ai'
 import { getAISettings, isAIConfigured } from '@/lib/ai/config'
 import { createProviderModel } from '@/lib/ai/provider'
 import { AIError, aiErrorResponse } from '@/lib/ai/errors'
+import { getSiteSettings } from '@/lib/siteSettings'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-const SYSTEM_PROMPT =
+const SYSTEM_PROMPT_BASE =
   'You are a polite, professional real-estate assistant for an Oman property portal. ' +
   'Answer ONLY using the listings provided in the context. If no listing matches the question, ' +
   'say so honestly and suggest the customer browse all properties. Keep answers concise and helpful. ' +
-  'Prices are in OMR. Do not invent listings, prices, or details.'
+  'Prices are shown in the platform currency. Do not invent listings, prices, or details.'
 
 export async function POST(req: NextRequest) {
   // Central AI configuration (docs §13): resolve through the single resolver so
@@ -49,6 +50,10 @@ export async function POST(req: NextRequest) {
 
   const payload = await getPayload({ config: await config })
 
+  // Platform currency (from site settings) so the assistant states prices in
+  // the configured currency instead of a hardcoded OMR.
+  const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
+
   const { docs } = await payload.find({
     collection: 'properties',
     where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
@@ -62,7 +67,7 @@ export async function POST(req: NextRequest) {
       const title = typeof p.title === 'string' ? p.title : p.title?.en ?? 'Untitled'
       const short = typeof p.shortDescription === 'string' ? p.shortDescription : p.shortDescription?.en ?? ''
       const location = p.location?.name ? (typeof p.location.name === 'string' ? p.location.name : p.location.name?.en) : 'Oman'
-      return `- ${title}: ${short} (${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? 'OMR'}, ${location})`
+      return `- ${title}: ${short} (${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location})`
     })
     .join('\n')
 
@@ -75,7 +80,7 @@ export async function POST(req: NextRequest) {
     })
     const { text } = await generateText({
       model,
-      system: SYSTEM_PROMPT,
+      system: SYSTEM_PROMPT_BASE + ` The platform currency is ${currencyCode}.`,
       prompt: `Available listings:\n${context || '(none published)'}\n\nCustomer question: ${question}`,
       maxOutputTokens: 1200,
     })

@@ -11,10 +11,13 @@ export const SearchBar = ({
   purpose = 'sale',
   initial,
   locations = [],
+  currencyCode = 'OMR',
 }: {
   purpose?: 'sale' | 'rent'
   initial?: Record<string, string>
   locations?: SearchBarLocation[]
+  /** Currency code from site settings (e.g. OMR, AED, USD). Defaults to OMR. */
+  currencyCode?: string
 }) => {
   const router = useRouter()
   const [tab, setTab] = useState<'sale' | 'rent'>(purpose)
@@ -67,14 +70,14 @@ export const SearchBar = ({
         <input
           name="minPrice"
           type="number"
-          placeholder="Min Price (OMR)"
+          placeholder={`Min Price (${currencyCode})`}
           defaultValue={initial?.minPrice ?? ''}
           className="input input-bordered"
         />
         <input
           name="maxPrice"
           type="number"
-          placeholder="Max Price (OMR)"
+          placeholder={`Max Price (${currencyCode})`}
           defaultValue={initial?.maxPrice ?? ''}
           className="input input-bordered"
         />
