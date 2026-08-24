@@ -17,7 +17,7 @@ export function ProjectMobileBar({
   developerPhone,
 }: ProjectMobileBarProps) {
   const phone = (developerPhone || '+96890000000').replace(/[^0-9]/g, '')
-  const whatsappUrl = `https://wa.me/${phone}?text=${encodeURIComponent(
+  const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(
     `Hello, I am interested in learning more about ${projectName}.`,
   )}`
 

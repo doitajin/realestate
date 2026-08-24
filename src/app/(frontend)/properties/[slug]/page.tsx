@@ -883,7 +883,7 @@ export default async function PropertyPage({
 
                 {agentPhone && (
                   <a
-                    href={`https://wa.me/${agentPhone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(agentName)},%20I%20am%20interested%20in%20${encodeURIComponent(title)}%20(Ref:%20${p.reference || ''})`}
+                    href={`https://api.whatsapp.com/send?phone=${agentPhone.replace(/[^0-9]/g, '')}&text=Hi%20${encodeURIComponent(agentName)},%20I%20am%20interested%20in%20${encodeURIComponent(title)}%20(Ref:%20${p.reference || ''})`}
                     target="_blank"
                     rel="noreferrer"
                     className="btn btn-primary btn-sm rounded-xl w-full font-semibold text-xs gap-1.5"

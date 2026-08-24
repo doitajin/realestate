@@ -19,13 +19,54 @@ const nextConfig: NextConfig = {
       },
     ],
     remotePatterns: (() => {
-      const patterns: { protocol: 'https'; hostname: string }[] = []
+      const patterns: Array<{
+        protocol?: 'http' | 'https'
+        hostname: string
+        port?: string
+        pathname?: string
+      }> = [
+        {
+          protocol: 'http',
+          hostname: 'localhost',
+        },
+        {
+          protocol: 'https',
+          hostname: 'localhost',
+        },
+        {
+          protocol: 'http',
+          hostname: '127.0.0.1',
+        },
+        {
+          protocol: 'https',
+          hostname: '127.0.0.1',
+        },
+      ]
+
+      if (process.env.NEXT_PUBLIC_SERVER_URL) {
+        try {
+          const serverUrl = new URL(process.env.NEXT_PUBLIC_SERVER_URL)
+          patterns.push({
+            protocol: (serverUrl.protocol.replace(':', '') as 'http' | 'https') || 'http',
+            hostname: serverUrl.hostname,
+            ...(serverUrl.port ? { port: serverUrl.port } : {}),
+          })
+        } catch {
+          /* ignore malformed URL */
+        }
+      }
+
       // When S3 is configured, allow next/image to optimize absolute S3 URLs.
       // Custom endpoint (MinIO/R2/Wasabi) uses its host; AWS S3 uses the bucket host.
       if (process.env.S3_BUCKET) {
         if (process.env.S3_ENDPOINT) {
           try {
-            patterns.push({ protocol: 'https', hostname: new URL(process.env.S3_ENDPOINT).host })
+            const endpointUrl = new URL(process.env.S3_ENDPOINT)
+            patterns.push({
+              protocol: (endpointUrl.protocol.replace(':', '') as 'http' | 'https') || 'https',
+              hostname: endpointUrl.hostname,
+              ...(endpointUrl.port ? { port: endpointUrl.port } : {}),
+            })
           } catch {
             /* ignore malformed endpoint */
           }

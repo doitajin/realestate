@@ -21,7 +21,7 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
     {
       key: 'whatsapp',
       label: 'Share on WhatsApp',
-      href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
+      href: `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`,
     },
     {
       key: 'facebook',

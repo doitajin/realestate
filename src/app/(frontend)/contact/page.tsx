@@ -50,7 +50,7 @@ export default async function ContactPage() {
             <h3>WhatsApp</h3>
             <p>
               <a
-                href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, '')}`}
+                href={`https://api.whatsapp.com/send?phone=${whatsapp.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

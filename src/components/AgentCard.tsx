@@ -44,7 +44,7 @@ export const AgentCard = ({ agent }: { agent: any }) => {
       <div className="w-full flex flex-col gap-2.5 mt-auto">
         {phone && (
           <a
-            href={`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(name)},%20I%20found%20your%20profile%20on%20RealEstate%20Portal.`}
+            href={`https://api.whatsapp.com/send?phone=${phone.replace(/[^0-9]/g, '')}&text=Hi%20${encodeURIComponent(name)},%20I%20found%20your%20profile%20on%20RealEstate%20Portal.`}
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary btn-sm rounded-xl text-xs font-semibold gap-1.5 w-full shadow-xs"

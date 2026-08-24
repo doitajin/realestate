@@ -111,7 +111,7 @@ export function ProjectEnquiryCard({
   }
 
   const whatsappPhone = (developerPhone || '+96890000000').replace(/[^0-9]/g, '')
-  const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
+  const whatsappUrl = `https://api.whatsapp.com/send?phone=${whatsappPhone}&text=${encodeURIComponent(
     `Hello, I would like more information and pricing details regarding ${projectName}.`,
   )}`
 

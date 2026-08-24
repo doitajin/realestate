@@ -93,7 +93,7 @@ export function ProjectGallery({
     )
   }
 
-  const mainSrc = mediaUrl(currentMedia, 'large') || currentMedia.url
+  const mainSrc = mediaUrl(currentMedia, 'large') || mediaUrl(currentMedia)
 
   return (
     <div className="relative w-full flex flex-col gap-3">
@@ -226,7 +226,7 @@ export function ProjectGallery({
       {count > 1 && (
         <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none px-1">
           {allMedia.map((m, i) => {
-            const thumb = mediaUrl(m, 'thumbnail') || mediaUrl(m, 'card') || m.url
+            const thumb = mediaUrl(m, 'thumbnail') || mediaUrl(m, 'card') || mediaUrl(m)
             if (!thumb) return null
             const isActive = i === activeIdx
             return (
