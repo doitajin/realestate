@@ -104,7 +104,7 @@ export const FilterPanel = ({
             )}
             <button
               type="button"
-              className="lg:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
+              className="md:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
               onClick={() => setOpen(false)}
             >
               ✕
@@ -200,8 +200,8 @@ export const FilterPanel = ({
                     key={opt.value}
                     type="button"
                     className={`flex-1 min-w-[42px] py-2 px-2 text-xs font-bold rounded-lg border transition-all ${isSelected
-                        ? 'bg-primary text-white border-primary shadow-xs'
-                        : 'bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50'
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50'
                       }`}
                     onClick={() => apply({ bedrooms: opt.value })}
                   >
