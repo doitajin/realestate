@@ -22,22 +22,14 @@ export const Properties: CollectionConfig = {
     read: ({ req: { user } }) => {
       if (!user) return { status: { equals: 'published' }, visibility: { equals: 'public' } }
       if (user.role === 'super_admin' || user.role === 'admin') return true
-      if (user.role === 'agent') {
-        return {
-          or: [{ assignedAgent: { equals: user.id } }, { assignedAgent: { exists: false } }],
-        } as any
-      }
+      if (user.role === 'agent') return { assignedAgent: { equals: user.id } } as any
       return false
     },
     create: isAdminOrAgent,
     update: ({ req: { user } }) => {
       if (!user) return false
       if (user.role === 'super_admin' || user.role === 'admin') return true
-      if (user.role === 'agent') {
-        return {
-          or: [{ assignedAgent: { equals: user.id } }, { assignedAgent: { exists: false } }],
-        } as any
-      }
+      if (user.role === 'agent') return { assignedAgent: { equals: user.id } } as any
       return false
     },
     delete: deleteSuperAdminOnly,

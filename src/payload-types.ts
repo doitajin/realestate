@@ -521,6 +521,10 @@ export interface Developer {
   id: number;
   name: string;
   slug?: string | null;
+  /**
+   * Agent who manages this developer record. Agents see and edit only developers assigned to them.
+   */
+  assignedAgent?: (number | null) | User;
   website?: string | null;
   logo?: (number | null) | Media;
   description?: string | null;
@@ -2198,6 +2202,7 @@ export interface AgentsSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  assignedAgent?: T;
   website?: T;
   logo?: T;
   description?: T;

@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import {
-  assignedOrCommonRead,
-  assignedOrCommonWrite,
+  agentOwnedRead,
+  agentOwnedWrite,
   isAdminOrAgent,
   deleteSuperAdminOnly,
 } from '@/access'
@@ -19,9 +19,9 @@ export const Projects: CollectionConfig = {
     defaultColumns: ['name', 'developer', 'assignedAgent', 'location', 'status', 'completionStatus', 'startingPrice'],
   },
   access: {
-    read: assignedOrCommonRead('assignedAgent'),
+    read: agentOwnedRead('assignedAgent'),
     create: isAdminOrAgent,
-    update: assignedOrCommonWrite('assignedAgent'),
+    update: agentOwnedWrite('assignedAgent'),
     delete: deleteSuperAdminOnly,
   },
   hooks: {

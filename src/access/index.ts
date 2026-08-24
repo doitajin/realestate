@@ -293,37 +293,26 @@ export const mediaRead: Access = ({ req: { user } }) => {
 }
 
 /**
- * LIST read for agent-owned catalog records (properties, projects). An agent
- * sees records assigned to them PLUS unassigned ("common") records, but never
- * another agent's records. Admins/super admins see all; anonymous (public
- * frontend) pass through to the caller's published filter.
+ * LIST/WRITE access for agent-owned catalog records (properties, projects,
+ * developers). An agent sees/edits ONLY records assigned to them (strictly
+ * own) — never another agent's and never unassigned "common" records.
+ * Admins/super admins see all; anonymous (public frontend) pass through to the
+ * caller's published filter.
  */
-export const assignedOrCommonRead =
+export const agentOwnedRead =
   (relationField: string): Access =>
   ({ req: { user } }) => {
     if (!user) return true
     if (user.role === 'super_admin' || user.role === 'admin') return true
-    if (user.role === 'agent') {
-      return {
-        or: [{ [relationField]: { equals: user.id } }, { [relationField]: { exists: false } }],
-      } as any
-    }
+    if (user.role === 'agent') return { [relationField]: { equals: user.id } } as any
     return false
   }
 
-/**
- * WRITE access matching `assignedOrCommonRead`: agents may edit their own
- * records and unassigned common records, but not another agent's.
- */
-export const assignedOrCommonWrite =
+export const agentOwnedWrite =
   (relationField: string): Access =>
   ({ req: { user } }) => {
     if (!user) return false
     if (user.role === 'super_admin' || user.role === 'admin') return true
-    if (user.role === 'agent') {
-      return {
-        or: [{ [relationField]: { equals: user.id } }, { [relationField]: { exists: false } }],
-      } as any
-    }
+    if (user.role === 'agent') return { [relationField]: { equals: user.id } } as any
     return false
   }

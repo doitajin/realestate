@@ -1,5 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly, isAdminOrAgent } from '@/access'
+import {
+  agentOwnedRead,
+  agentOwnedWrite,
+  isAdminOrAgent,
+  deleteSuperAdminOnly,
+} from '@/access'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
@@ -8,10 +13,18 @@ export const Developers: CollectionConfig = {
     group: 'Listings',
   },
   access: {
-    read: isPublic,
+    read: agentOwnedRead('assignedAgent'),
     create: isAdminOrAgent,
-    update: isAdminOrAgent,
+    update: agentOwnedWrite('assignedAgent'),
     delete: deleteSuperAdminOnly,
+  },
+  hooks: {
+    beforeChange: [
+      ({ req, data }) => {
+        if (req.user && !data.assignedAgent) data.assignedAgent = req.user.id
+        return data
+      },
+    ],
   },
   fields: [
     {
@@ -30,6 +43,17 @@ export const Developers: CollectionConfig = {
           admin: { width: '50%' },
         },
       ],
+    },
+    {
+      name: 'assignedAgent',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Assigned Agent',
+      index: true,
+      filterOptions: { role: { equals: 'agent' } },
+      admin: {
+        description: 'Agent who manages this developer record. Agents see and edit only developers assigned to them.',
+      },
     },
     {
       type: 'row',
