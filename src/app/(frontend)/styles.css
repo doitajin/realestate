@@ -1484,10 +1484,7 @@ p {
 
 .property-action-box {
   background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: var(--shadow-soft);
 }
 
 .action-tabs-nav {
@@ -1529,7 +1526,7 @@ p {
 }
 
 .action-tab-content {
-  padding: 1.25rem;
+  padding: 1.25rem 0;
 }
 
 .assistant-box {
