@@ -5,7 +5,7 @@ export const Developers: CollectionConfig = {
   slug: 'developers',
   admin: {
     useAsTitle: 'name',
-    group: 'Master Data',
+    group: 'Listings',
   },
   access: {
     read: isPublic,

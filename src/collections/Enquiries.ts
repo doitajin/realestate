@@ -10,7 +10,7 @@ export const Enquiries: CollectionConfig = {
   slug: 'enquiries',
   admin: {
     useAsTitle: 'id',
-    group: 'CRM',
+    group: 'CRM & Leads',
     defaultColumns: ['customer', 'property', 'status', 'assignedAgent', 'createdAt'],
   },
   access: {

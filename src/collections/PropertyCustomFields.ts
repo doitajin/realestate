@@ -5,7 +5,7 @@ export const PropertyCustomFields: CollectionConfig = {
   slug: 'property-custom-fields',
   admin: {
     useAsTitle: 'name',
-    group: 'Master Data',
+    group: 'Catalog & Taxonomies',
   },
   access: {
     read: isPublic,

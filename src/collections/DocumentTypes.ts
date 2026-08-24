@@ -5,7 +5,7 @@ export const DocumentTypes: CollectionConfig = {
   slug: 'document-types',
   admin: {
     useAsTitle: 'name',
-    group: 'Master Data',
+    group: 'Catalog & Taxonomies',
   },
   access: {
     read: isPublic,

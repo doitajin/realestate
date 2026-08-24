@@ -17,7 +17,7 @@ export const Properties: CollectionConfig = {
   slug: 'properties',
   admin: {
     useAsTitle: 'title',
-    group: 'Inventory',
+    group: 'Listings',
     defaultColumns: ['title', 'status', 'purpose', 'price', 'location', 'assignedAgent'],
   },
   access: {

@@ -5,7 +5,7 @@ export const Favorites: CollectionConfig = {
   slug: 'favorites',
   admin: {
     useAsTitle: 'id',
-    group: 'CRM',
+    group: 'Customer Engagement',
   },
   access: {
     read: ({ req: { user } }) => {

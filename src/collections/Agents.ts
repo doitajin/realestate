@@ -5,7 +5,7 @@ export const Agents: CollectionConfig = {
   slug: 'agents',
   admin: {
     useAsTitle: 'name',
-    group: 'Operations',
+    group: 'Agency Operations',
   },
   access: {
     read: isPublic,

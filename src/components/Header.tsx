@@ -14,7 +14,6 @@ const NAV = [
   { href: '/developers', label: 'Developers' },
   { href: '/locations', label: 'Locations' },
   { href: '/agents', label: 'Agents' },
-  { href: '/favorites', label: 'Favorites' },
 ]
 
 const dashboardHref = (role?: string) => {

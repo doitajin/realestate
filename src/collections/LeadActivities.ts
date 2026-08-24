@@ -19,7 +19,7 @@ export const LeadActivities: CollectionConfig = {
   slug: 'lead-activities',
   admin: {
     useAsTitle: 'summary',
-    group: 'CRM',
+    group: 'CRM & Leads',
     defaultColumns: ['lead', 'agent', 'type', 'createdAt'],
   },
   access: {

@@ -113,7 +113,7 @@ export const AgentApplications: CollectionConfig = {
   slug: 'agent-applications',
   admin: {
     useAsTitle: 'fullName',
-    group: 'CRM',
+    group: 'CRM & Leads',
     defaultColumns: ['fullName', 'email', 'status', 'createdAt'],
   },
   access: {

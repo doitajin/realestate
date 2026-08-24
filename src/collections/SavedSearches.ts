@@ -11,7 +11,7 @@ export const SavedSearches: CollectionConfig = {
   slug: 'saved-searches',
   admin: {
     useAsTitle: 'name',
-    group: 'CRM',
+    group: 'Customer Engagement',
     defaultColumns: ['name', 'location', 'purpose', 'maxPrice', 'alertsEnabled'],
   },
   access: {

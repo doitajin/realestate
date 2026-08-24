@@ -3,6 +3,10 @@ import { isPublic, isAuthenticated, permUpdate, deleteSuperAdminOnly } from '@/a
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  admin: {
+    useAsTitle: 'alt',
+    group: 'Listings',
+  },
   upload: {
     staticDir: 'media',
     adminThumbnail: 'thumbnail',

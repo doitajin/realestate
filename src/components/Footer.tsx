@@ -47,7 +47,7 @@ export const Footer = async () => {
         <div className="flex flex-col gap-3">
           <h6 className="font-bold text-xs uppercase tracking-widest text-primary">Explore</h6>
           <Link href="/locations" className="text-sm text-base-content/80 hover:text-primary transition-colors">Governorates & Areas</Link>
-          <Link href="/developers" className="text-sm text-base-content/80 hover:text-primary transition-colors">Master Developers</Link>
+          <Link href="/developers" className="text-sm text-base-content/80 hover:text-primary transition-colors">Developers</Link>
           <Link href="/agents" className="text-sm text-base-content/80 hover:text-primary transition-colors">Licensed Agents</Link>
           <Link href="/become-an-agent" className="text-sm text-base-content/80 hover:text-primary transition-colors">Partner With Us</Link>
         </div>

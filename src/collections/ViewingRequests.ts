@@ -10,7 +10,7 @@ export const ViewingRequests: CollectionConfig = {
   slug: 'viewing-requests',
   admin: {
     useAsTitle: 'id',
-    group: 'CRM',
+    group: 'CRM & Leads',
     defaultColumns: ['customer', 'property', 'requestedDate', 'status', 'assignedAgent'],
   },
   access: {

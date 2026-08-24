@@ -38,7 +38,7 @@ export const Users: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    group: 'System',
+    group: 'System & Settings',
   },
   access: {
     read: readOwnOrAdmin,

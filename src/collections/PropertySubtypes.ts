@@ -5,7 +5,7 @@ export const PropertySubtypes: CollectionConfig = {
   slug: 'property-subtypes',
   admin: {
     useAsTitle: 'name',
-    group: 'Master Data',
+    group: 'Catalog & Taxonomies',
   },
   access: {
     read: isPublic,

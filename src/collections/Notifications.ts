@@ -11,7 +11,7 @@ export const Notifications: CollectionConfig = {
   slug: 'notifications',
   admin: {
     useAsTitle: 'title',
-    group: 'CRM',
+    group: 'Customer Engagement',
     defaultColumns: ['title', 'type', 'user', 'readAt'],
   },
   access: {

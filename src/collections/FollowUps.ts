@@ -19,7 +19,7 @@ export const FollowUps: CollectionConfig = {
   slug: 'follow-ups',
   admin: {
     useAsTitle: 'title',
-    group: 'CRM',
+    group: 'CRM & Leads',
     defaultColumns: ['lead', 'agent', 'dueDate', 'status', 'priority'],
   },
   access: {

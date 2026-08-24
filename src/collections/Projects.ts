@@ -10,7 +10,7 @@ export const Projects: CollectionConfig = {
   slug: 'projects',
   admin: {
     useAsTitle: 'name',
-    group: 'Inventory',
+    group: 'Listings',
     defaultColumns: ['name', 'developer', 'location', 'status', 'completionStatus', 'startingPrice'],
   },
   access: {

@@ -12,7 +12,7 @@ export const AgentAvailability: CollectionConfig = {
   slug: 'agent-availability',
   admin: {
     useAsTitle: 'agent',
-    group: 'Operations',
+    group: 'Agency Operations',
     defaultColumns: ['agent', 'kind', 'dayOfWeek', 'startTime', 'enabled'],
   },
   access: {

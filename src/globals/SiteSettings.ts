@@ -19,6 +19,9 @@ const aiSecretRead: FieldAccess = ({ req: { user } }) => user?.role === 'super_a
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site Settings',
+  admin: {
+    group: 'System & Settings',
+  },
   access: {
     read: () => true,
     update: ({ req: { user } }) => !!user && (user.role === 'super_admin' || user.role === 'admin'),

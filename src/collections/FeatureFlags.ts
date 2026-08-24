@@ -7,7 +7,7 @@ export const FeatureFlags: CollectionConfig = {
   slug: 'feature-flags',
   admin: {
     useAsTitle: 'key',
-    group: 'System',
+    group: 'System & Settings',
     defaultColumns: ['key', 'enabled', 'environment', 'updatedAt'],
   },
   access: {

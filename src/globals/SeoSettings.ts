@@ -3,6 +3,9 @@ import type { GlobalConfig } from 'payload'
 export const SeoSettings: GlobalConfig = {
   slug: 'seo-settings',
   label: 'SEO Settings',
+  admin: {
+    group: 'System & Settings',
+  },
   access: {
     read: () => true,
     update: ({ req: { user } }) => !!user && (user.role === 'admin' || user.role === 'super_admin'),

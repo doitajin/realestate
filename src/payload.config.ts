@@ -349,5 +349,14 @@ async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfi
       }
     }
   }
+
+  // Ensure RBAC collections from the plugin appear cleanly under 'System & Settings'
+  const rbacSlugs = ['roles', 'permissions', 'permission-features', 'permission-actions', 'roles-permissions']
+  for (const c of sanitized.collections || []) {
+    if (rbacSlugs.includes(c.slug)) {
+      c.admin = { ...(c.admin ?? {}), group: 'System & Settings' }
+    }
+  }
+
   return sanitized
 }

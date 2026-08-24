@@ -6,7 +6,7 @@ export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
   admin: {
     useAsTitle: 'action',
-    group: 'System',
+    group: 'System & Settings',
     defaultColumns: ['action', 'actor', 'resource', 'resourceId', 'createdAt'],
     listSearchableFields: ['action', 'resource', 'resourceId'],
   },

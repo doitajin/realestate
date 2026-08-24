@@ -5,7 +5,7 @@ export const Amenities: CollectionConfig = {
   slug: 'amenities',
   admin: {
     useAsTitle: 'name',
-    group: 'Master Data',
+    group: 'Catalog & Taxonomies',
   },
   access: {
     read: isPublic,

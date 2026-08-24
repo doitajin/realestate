@@ -5,6 +5,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ProjectCard } from '@/components/ProjectCard'
 import { buildPageMetadata } from '@/lib/siteSettings'
+import { FaBuilding, FaGlobe, FaPhone, FaEnvelope, FaShieldHalved } from 'react-icons/fa6'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,6 +53,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
   if (!developer) notFound()
 
   const description = locText(developer.description)
+  const logoUrl = developer.logo?.url
 
   const { docs: projects } = await payload
     .find({
@@ -64,38 +66,112 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
     .catch(() => ({ docs: [] as any[] }))
 
   return (
-    <article>
-      <nav className="breadcrumb">
-        <Link href="/">Home</Link> / <Link href="/developers">Developers</Link> /{' '}
-        <span>{developer.name}</span>
+    <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col gap-10">
+      {/* Breadcrumb */}
+      <nav className="breadcrumbs text-xs text-base-content/70" aria-label="Breadcrumb">
+        <ul>
+          <li>
+            <Link href="/" className="hover:text-primary transition-colors">
+              Home
+            </Link>
+          </li>
+          <li>
+            <Link href="/developers" className="hover:text-primary transition-colors">
+              Developers
+            </Link>
+          </li>
+          <li className="font-semibold text-base-content">{developer.name}</li>
+        </ul>
       </nav>
 
-      <div className="project-header">
-        <h1>{developer.name}</h1>
-        {developer.website && (
-          <p>
-            <a href={developer.website} target="_blank" rel="noopener noreferrer">
-              {developer.website.replace(/^https?:\/\//, '')}
-            </a>
-          </p>
-        )}
-      </div>
+      {/* Developer Header Banner */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-base-200">
+        <div className="flex items-start sm:items-center gap-5">
+          {logoUrl ? (
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-base-100 border border-base-200 shadow-sm flex items-center justify-center p-3 flex-shrink-0">
+              <img src={logoUrl} alt={developer.name} className="w-full h-full object-contain" />
+            </div>
+          ) : (
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-primary/10 text-primary font-display font-bold text-2xl flex items-center justify-center flex-shrink-0">
+              {developer.name?.slice(0, 2).toUpperCase()}
+            </div>
+          )}
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <span className="badge badge-sm badge-outline text-xs font-semibold text-primary gap-1">
+                <FaShieldHalved className="text-[10px]" /> Verified Master Developer
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-display font-bold text-base-content tracking-tight">
+              {developer.name}
+            </h1>
+            <p className="text-sm text-base-content/60">
+              {projects.length} Active {projects.length === 1 ? 'Community Project' : 'Community Projects'} in Oman
+            </p>
+          </div>
+        </div>
 
+        {/* Quick Contact Actions */}
+        <div className="flex flex-wrap items-center gap-3">
+          {developer.phone && (
+            <a
+              href={`tel:${developer.phone}`}
+              className="btn btn-sm sm:btn-md btn-outline rounded-xl text-xs sm:text-sm font-semibold gap-2"
+            >
+              <FaPhone className="text-primary" />
+              <span>{developer.phone}</span>
+            </a>
+          )}
+          {developer.email && (
+            <a
+              href={`mailto:${developer.email}`}
+              className="btn btn-sm sm:btn-md btn-outline rounded-xl text-xs sm:text-sm font-semibold gap-2"
+            >
+              <FaEnvelope className="text-primary" />
+              <span>Email Partner</span>
+            </a>
+          )}
+          {developer.website && (
+            <a
+              href={developer.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-sm sm:btn-md btn-primary rounded-xl text-xs sm:text-sm font-semibold gap-2"
+            >
+              <FaGlobe className="text-white" />
+              <span>Visit Website ↗</span>
+            </a>
+          )}
+        </div>
+      </header>
+
+      {/* About Section */}
       {description && (
-        <section className="section">
-          <h2>About</h2>
-          <p>{description}</p>
+        <section className="bg-base-100 border border-base-200 rounded-3xl p-6 sm:p-8 shadow-2xs">
+          <h2 className="text-xl font-bold font-display text-base-content mb-3">About {developer.name}</h2>
+          <div className="text-base text-base-content/80 leading-relaxed whitespace-pre-line max-w-4xl">
+            {description}
+          </div>
         </section>
       )}
 
-      <section className="section">
-        <div className="section-head">
-          <h2>Projects by {developer.name}</h2>
+      {/* Projects Section */}
+      <section className="flex flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold font-display text-base-content">Projects by {developer.name}</h2>
+            <p className="text-sm text-base-content/60 mt-1">Explore available residential communities and real estate portfolios</p>
+          </div>
         </div>
+
         {projects.length === 0 ? (
-          <p className="empty">No projects listed yet.</p>
+          <div className="py-16 text-center flex flex-col items-center justify-center gap-3 bg-base-100 border border-base-200 rounded-3xl">
+            <FaBuilding className="text-3xl text-base-content/30" />
+            <h3 className="font-bold text-base text-base-content">No active projects listed</h3>
+            <p className="text-xs text-base-content/60">New master developments will appear here upon release.</p>
+          </div>
         ) : (
-          <div className="property-grid">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projects.map((p: any) => (
               <ProjectCard key={p.id} project={p} />
             ))}
