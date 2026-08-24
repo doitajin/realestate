@@ -685,11 +685,29 @@ export interface Project {
  */
 export interface Property {
   id: number;
+  /**
+   * The main headline shown to buyers and renters on the website. Make it descriptive — e.g. "Spacious 3-Bedroom Villa with Sea View in Muscat Hills".
+   */
   title: string;
+  /**
+   * A shorter version used in search result cards and listing grids. Keep it under 40 characters.
+   */
   shortTitle?: string | null;
+  /**
+   * Auto-generated from the title. Forms the web address for this listing (e.g. /properties/luxury-villa-muscat). Leave blank to auto-fill.
+   */
   slug: string;
+  /**
+   * Your agency internal code or portal ID (e.g. ORN12345, PROP-2024-001).
+   */
   externalReference?: string | null;
+  /**
+   * 1-2 sentence overview shown in search results and listing cards. This is the first text a buyer or renter reads — make it compelling.
+   */
   shortDescription?: string | null;
+  /**
+   * Detailed write-up for the property dedicated page. Include highlights, features, location benefits, and any special selling points. Use the AI button to help draft or improve the text.
+   */
   description?: {
     root: {
       type: string;
@@ -705,12 +723,33 @@ export interface Property {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Is this property being sold, rented out, or offered on a long-term lease?
+   */
   purpose: 'sale' | 'rent' | 'lease';
+  /**
+   * The broad category this property falls under. This controls which additional fields appear on other tabs.
+   */
   category?: ('residential' | 'commercial' | 'land') | null;
+  /**
+   * Choose a specific property type (e.g. Apartment, Villa, Townhouse, Office, Shop). Types are managed in Catalog.
+   */
   propertyType: number | PropertyType;
+  /**
+   * A more specific classification (e.g. Studio, Penthouse, Corner Unit). Options update based on the selected Property Type above.
+   */
   propertySubtype?: (number | null) | PropertySubtype;
+  /**
+   * Controls how prominently this listing is displayed. Featured and Premium listings appear higher in search results.
+   */
   listingCategory?: ('standard' | 'featured' | 'premium' | 'new_launch') | null;
+  /**
+   * Records where this listing originated. Useful for tracking which channels generate the most listings.
+   */
   listingSource?: ('website' | 'agent' | 'import' | 'portal') | null;
+  /**
+   * The current stage of this listing in the workflow. Only admins can change the status. Start with "Draft" and submit for review.
+   */
   status:
     | 'draft'
     | 'pending_review'
@@ -724,200 +763,656 @@ export interface Property {
     | 'expired'
     | 'rejected'
     | 'archived';
+  /**
+   * Set to "Private" to hide this listing from the public website while keeping it accessible internally.
+   */
   visibility: 'public' | 'private';
+  /**
+   * An internal nickname or code used by staff only — never shown publicly. Useful for quick identification in the admin panel.
+   */
   internalTitle?: string | null;
+  /**
+   * The listed sale or rent price in Omani Rials. For rentals, this is the price per period (see "Price is Per" below).
+   */
   price: number;
+  /**
+   * Is the asking price firm, or is there room to negotiate? "On Request" hides the price and prompts buyers to contact the agent.
+   */
   priceType?: ('fixed' | 'negotiable' | 'on_request') | null;
+  /**
+   * For rentals — is the price above per month, per year, etc.? For sales, keep as "Total".
+   */
   pricePeriod?: ('total' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'half_yearly' | 'yearly') | null;
+  /**
+   * The price before any reduction. If set, the website may show a "Price Reduced" badge or strikethrough original price.
+   */
   originalPrice?: number | null;
+  /**
+   * The lowest price the seller or agent will accept. This is internal — never shown publicly. Used by agents during negotiations.
+   */
   minimumPrice?: number | null;
+  /**
+   * The refundable security deposit amount required, typically for rental properties.
+   */
   depositAmount?: number | null;
+  /**
+   * Yearly community or building service fee charged to the owner — covers shared area maintenance, security, landscaping etc.
+   */
   serviceCharge?: number | null;
+  /**
+   * Annual fee paid to building management for maintaining common areas and facilities.
+   */
   maintenanceFee?: number | null;
+  /**
+   * Annual HOA or community management fee. Covers shared amenities management in gated communities and master developments.
+   */
   hoaFee?: number | null;
+  /**
+   * The commission earned by the agent on this listing. Visible to staff only — never shown publicly.
+   */
   commissionAmount?: number | null;
+  /**
+   * Is the commission a fixed OMR amount or a percentage of the sale/rent price?
+   */
   commissionType?: ('fixed' | 'percent') | null;
   /**
-   * Global currency is configured in Site Settings.
+   * The currency for all prices on this listing. Currently fixed to OMR. Change the global currency in Site Settings.
    */
   currency: 'OMR';
+  /**
+   * Select the general area or district where this property is located. Locations are managed in the Catalog section.
+   */
   location: number | Location;
   address?: {
+    /**
+     * e.g. Oman
+     */
     country?: string | null;
+    /**
+     * e.g. Muscat, Dhofar, North Al Batinah
+     */
     governorate?: string | null;
+    /**
+     * e.g. Seeb, Mutrah, Bawshar
+     */
     wilayat?: string | null;
+    /**
+     * e.g. Muscat, Salalah, Sohar
+     */
     city?: string | null;
+    /**
+     * e.g. Madinat Al Sultan Qaboos, Al Khuwair, Qurum
+     */
     area?: string | null;
+    /**
+     * A more specific local area within the neighbourhood
+     */
     neighborhood?: string | null;
+    /**
+     * Road or street name the property is on
+     */
     street?: string | null;
+    /**
+     * e.g. Al Mouj Tower, Muscat Hills Residences
+     */
     buildingName?: string | null;
+    /**
+     * Official building or villa number
+     */
     buildingNumber?: string | null;
+    /**
+     * Which floor the unit is on (e.g. Floor 5, Ground, Mezzanine)
+     */
     floorNumber?: string | null;
+    /**
+     * The specific apartment or office unit number (e.g. Apt 302, Unit B-12)
+     */
     unitNumber?: string | null;
+    /**
+     * Postal code or P.O. Box number if applicable
+     */
     postalCode?: string | null;
+    /**
+     * Well-known nearby place to help locate the property (e.g. Near Al Araimi Boulevard)
+     */
     landmark?: string | null;
+    /**
+     * The complete address written as one readable line — shown on the property page.
+     */
     addressLine?: string | null;
   };
+  /**
+   * GPS latitude coordinate — the North/South position (e.g. 23.588). Use the map picker below to fill this automatically.
+   */
   latitude?: number | null;
+  /**
+   * GPS longitude coordinate — the East/West position (e.g. 58.382). Use the map picker below to fill this automatically.
+   */
   longitude?: number | null;
+  /**
+   * How close the map zooms in on the property pin. 14 = street level (recommended), 10 = city level, 17 = building level.
+   */
   mapZoom?: number | null;
+  /**
+   * Controls whether the exact property location is shown to the public. Use "Approximate" for privacy-sensitive listings.
+   */
   locationPrecision?: ('exact' | 'approximate' | 'hidden') | null;
+  /**
+   * The total land area including garden, yard, and outdoor space — the overall footprint of the property.
+   */
   area?: number | null;
+  /**
+   * All indoor enclosed space including walls and corridors. This is the most commonly advertised size.
+   */
   builtUpArea?: number | null;
+  /**
+   * The actual indoor area you can walk on — excludes wall thickness. This is the usable living space.
+   */
   carpetArea?: number | null;
+  /**
+   * The area used to calculate the price. May include a proportional share of common areas in some buildings.
+   */
   saleableArea?: number | null;
+  /**
+   * The size of the land parcel only — without any buildings on it. Mainly relevant for villas, townhouses, and land listings.
+   */
   plotArea?: number | null;
+  /**
+   * Total area of all balconies attached to this unit.
+   */
   balconyArea?: number | null;
+  /**
+   * Area of any terrace or rooftop outdoor space included with this property.
+   */
   terraceArea?: number | null;
+  /**
+   * Are all the sizes above in square metres or square feet? This applies to all area fields on this tab.
+   */
   areaUnit?: ('sqm' | 'sqft') | null;
+  /**
+   * Total number of bedrooms. Enter 0 for studios.
+   */
   bedrooms?: number | null;
+  /**
+   * Number of bedrooms that have their own attached bathroom.
+   */
   masterBedrooms?: number | null;
+  /**
+   * Total number of full bathrooms (with shower or bathtub).
+   */
   bathrooms?: number | null;
+  /**
+   * Half-bathrooms or WC-only rooms for guests (no shower or bath).
+   */
   guestBathrooms?: number | null;
+  /**
+   * Number of living, lounge, or sitting rooms.
+   */
   livingRooms?: number | null;
+  /**
+   * Number of separate formal dining rooms.
+   */
   diningRooms?: number | null;
+  /**
+   * Number of kitchen spaces (main kitchen + additional if any).
+   */
   kitchens?: number | null;
+  /**
+   * Number of separate maid's or helper accommodation rooms.
+   */
   maidRooms?: number | null;
+  /**
+   * Number of bathrooms attached to the maid's room(s).
+   */
   maidBathrooms?: number | null;
+  /**
+   * Dedicated study or home office rooms.
+   */
   studyRooms?: number | null;
+  /**
+   * Number of dedicated storage, utility, or storerooms.
+   */
   storageRooms?: number | null;
+  /**
+   * Separate laundry or utility rooms (not laundry areas within bathrooms).
+   */
   laundryRooms?: number | null;
+  /**
+   * Number of dedicated parking bays or garage spaces included with this property unit.
+   */
   parkingSpaces?: number | null;
+  /**
+   * Number of enclosed private office rooms.
+   */
   officeRooms?: number | null;
+  /**
+   * Total retail or shop floor space available to customers.
+   */
   retailArea?: number | null;
+  /**
+   * Total warehouse or back-of-house storage space.
+   */
   warehouseArea?: number | null;
+  /**
+   * Dedicated showroom or display floor space.
+   */
   showroomArea?: number | null;
+  /**
+   * Number of truck or van loading bays for deliveries.
+   */
   loadingBays?: number | null;
+  /**
+   * Clear internal ceiling height in metres — important for warehouses and showrooms.
+   */
   ceilingHeight?: number | null;
+  /**
+   * Available electrical supply capacity in kilowatts. Important for factories, restaurants, and data-intensive businesses.
+   */
   powerCapacity?: number | null;
+  /**
+   * The official government-assigned plot or parcel number from the title deed.
+   */
   plotNumber?: string | null;
+  /**
+   * What the land is officially approved and zoned for by the municipality.
+   */
   landUse?: ('residential' | 'commercial' | 'industrial' | 'agricultural' | 'mixed_use') | null;
+  /**
+   * Town planning zone code assigned by the municipality (e.g. R1, C2, I3).
+   */
   zoning?: string | null;
+  /**
+   * Width of the plot along the road frontage. Wider frontage is generally more valuable.
+   */
   frontage?: number | null;
+  /**
+   * Depth of the land measured from front to back (perpendicular to the road).
+   */
   depth?: number | null;
+  /**
+   * Width of the road or street directly adjacent to the plot.
+   */
   roadWidth?: number | null;
+  /**
+   * How many sides of the plot face a public road. Corner plots facing 2+ roads are typically more valuable.
+   */
   numberOfRoads?: number | null;
+  /**
+   * Tick if this plot sits on a street corner (two road-facing sides). Corner plots command a premium.
+   */
   cornerPlot?: boolean | null;
+  /**
+   * The area of the plot you are actually permitted to build on (after setbacks and municipality restrictions).
+   */
   buildableArea?: number | null;
+  /**
+   * The ratio of total built-up area allowed vs. the plot size — set by the municipality. e.g. FAR 2 on 500sqm = you can build 1,000sqm total.
+   */
   far?: number | null;
+  /**
+   * The maximum number of floors (storeys) that the planning authority allows on this plot.
+   */
   allowedFloors?: number | null;
+  /**
+   * How many floors does the entire building have (not just this unit)?
+   */
   numberOfFloors?: number | null;
+  /**
+   * Total number of apartments, offices, or units across the whole building.
+   */
   numberOfUnits?: number | null;
+  /**
+   * Total parking capacity across the entire building (not just for this unit).
+   */
   numberOfParkingSpaces?: number | null;
+  /**
+   * The overall physical state and maintenance condition of the building.
+   */
   buildingCondition?: ('excellent' | 'good' | 'fair' | 'poor') | null;
+  /**
+   * Total number of elevators or lifts serving the building.
+   */
   elevatorCount?: number | null;
+  /**
+   * The year the building was completed and handed over (e.g. 2018).
+   */
   yearBuilt?: number | null;
+  /**
+   * The year of the most recent major renovation or refurbishment.
+   */
   yearRenovated?: number | null;
+  /**
+   * The current construction or development stage of this property.
+   */
   constructionStatus?: ('ready' | 'under_construction' | 'off_plan' | 'renovation') | null;
+  /**
+   * Overall quality of the interior finishes, materials, and fittings.
+   */
   constructionQuality?: ('standard' | 'high' | 'luxury') | null;
+  /**
+   * Name of the architect or architectural firm that designed the building.
+   */
   architect?: string | null;
+  /**
+   * Is the property being offered with or without furniture?
+   */
   furnishing?: ('unfurnished' | 'semi_furnished' | 'fully_furnished') | null;
+  /**
+   * Brief description of what furniture and appliances are included (e.g. "Fully equipped kitchen, king-size bed, sofa set, TV").
+   */
   furnishingDescription?: string | null;
+  /**
+   * Which floor is this specific unit on? (e.g. 1 = ground floor, 5 = fifth floor). Use 0 for basement.
+   */
   floorNumberLevel?: number | null;
+  /**
+   * Total number of storeys in the building — for quick reference on this tab.
+   */
   totalFloors?: number | null;
+  /**
+   * For multi-tower developments — specify which tower or wing (e.g. Tower A, East Wing, Marina Tower).
+   */
   tower?: string | null;
+  /**
+   * Block number or development phase within a master community (e.g. Block 3, Phase 2).
+   */
   buildingBlock?: string | null;
+  /**
+   * Tick this if a floor plan document or image is available to share with buyers. Upload the actual file in the "Photos, Videos & Files" tab.
+   */
   floorPlanAvailable?: boolean | null;
+  /**
+   * Which compass direction does the main facade or entrance of the unit face?
+   */
   orientation?:
     ('north' | 'south' | 'east' | 'west' | 'north_east' | 'north_west' | 'south_east' | 'south_west') | null;
+  /**
+   * What can be seen from this unit's main windows or balcony? Select all that apply.
+   */
   viewType?: ('sea' | 'mountain' | 'garden' | 'pool' | 'city' | 'street' | 'community' | 'park')[] | null;
+  /**
+   * Select all shared facilities and amenities available to residents (e.g. Swimming Pool, Gym, Sauna, Concierge, Kids Play Area). Managed in Catalog → Amenities.
+   */
   amenities?: (number | Amenity)[] | null;
+  /**
+   * Select specific features of this individual unit that make it stand out (e.g. Private Pool, Smart Home, Marble Flooring, Sea View Balcony). Managed in Catalog → Features.
+   */
   features?: (number | Feature)[] | null;
+  /**
+   * Record the availability of each utility connection for this property. Add a row for each utility type.
+   */
   utilities?:
     | {
+        /**
+         * Select the type of utility (e.g. MECO Electricity, Haya Water, Ooredoo Internet).
+         */
         utility: number | Utility;
+        /**
+         * Is this utility currently connected and available at the property?
+         */
         availability?: ('available' | 'not_available' | 'unknown') | null;
+        /**
+         * Any extra notes (e.g. "Three-phase power", "Fibre optic ready", "Shared water tank").
+         */
         details?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Is the property currently vacant and ready to move into, or is someone living/working in it?
+   */
   availabilityStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
+  /**
+   * Where is this listing in the review and publication workflow? Only admins can move beyond "Draft".
+   */
   publicationStatus?: ('draft' | 'pending_review' | 'approved' | 'published' | 'paused' | 'archived') | null;
+  /**
+   * Has this listing been officially verified by the team? Only admins can verify listings.
+   */
   verificationStatus?: ('unverified' | 'verified' | 'rejected') | null;
+  /**
+   * Is anyone currently occupying this property? This helps agents schedule viewings.
+   */
   occupancyStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
+  /**
+   * The earliest date the property is available for move-in or takeover.
+   */
   availableFrom?: string | null;
+  /**
+   * For short-term rentals or time-limited offers — the last date this property is available.
+   */
   availableTo?: string | null;
+  /**
+   * Is there a current tenant? Important for buyers who want immediate possession vs. investment buyers.
+   */
   tenantStatus?: ('none' | 'active' | 'notice_period') | null;
+  /**
+   * Upload all photos, floor plan images, and documents for this property. Add one row per file. The file marked "Main Cover Photo" will be the hero image.
+   */
   propertyMedia?:
     | {
+        /**
+         * Click to upload a photo or file from your computer.
+         */
         media: number | Media;
+        /**
+         * What type of file is this?
+         */
         mediaType: 'image' | 'video' | 'virtual_tour' | 'floor_plan' | 'document' | 'brochure';
+        /**
+         * Tick this to use this image as the main hero/cover photo for this listing.
+         */
         isPrimary?: boolean | null;
+        /**
+         * Controls the order photos appear in the gallery. 0 = first, 1 = second, etc.
+         */
         sortOrder?: number | null;
+        /**
+         * A short label shown under or on the photo (e.g. "Master Bedroom", "Pool Area", "Kitchen").
+         */
         caption?: string | null;
+        /**
+         * A short plain-text description of the image for screen readers and SEO (e.g. "Bright open-plan living room with balcony and sea view").
+         */
         altText?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Add links to video tours or promotional videos hosted on YouTube or Vimeo. Add one row per video.
+   */
   videos?:
     | {
+        /**
+         * Paste the full YouTube or Vimeo URL (e.g. https://www.youtube.com/watch?v=XXXXXX).
+         */
         videoUrl: string;
+        /**
+         * Which video platform is this video hosted on?
+         */
         provider?: ('youtube' | 'vimeo' | 'self_hosted') | null;
+        /**
+         * Optional: Upload a custom thumbnail. If left blank, the YouTube/Vimeo thumbnail is used.
+         */
         thumbnail?: (number | null) | Media;
+        /**
+         * How long is the video? (e.g. 2:34 or "3 minutes"). Shown to visitors before they play.
+         */
         duration?: string | null;
+        /**
+         * A short title or description for this video (e.g. "Property Walkthrough Tour").
+         */
         caption?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Add links to 3D virtual tours (e.g. Matterport, Kuula). These create interactive walkthroughs buyers can explore online.
+   */
   virtualTours?:
     | {
+        /**
+         * Paste the full link to the interactive virtual tour (e.g. https://my.matterport.com/show/?m=XXXXXX).
+         */
         tourUrl: string;
+        /**
+         * Which platform hosts this tour? (e.g. Matterport, Kuula, Roundme, Pano2VR).
+         */
         provider?: string | null;
+        /**
+         * Upload a preview screenshot of the virtual tour to show before the user launches it.
+         */
         thumbnail?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Upload floor plan images or PDF files. Add one row per floor plan type.
+   */
   floorPlans?:
     | {
+        /**
+         * e.g. "2-Bedroom Type A", "Studio Layout", "Master Suite Floor Plan".
+         */
         title: string;
+        /**
+         * Upload the floor plan as a JPG, PNG, or PDF file.
+         */
         file: number | Media;
+        /**
+         * Which floor does this plan cover? (e.g. "Ground Floor", "Floor 3", "All Floors").
+         */
         floor?: string | null;
+        /**
+         * The total area covered by this floor plan in square metres.
+         */
         area?: number | null;
+        /**
+         * Number of bedrooms shown in this specific floor plan.
+         */
         bedrooms?: number | null;
+        /**
+         * Number of bathrooms shown in this specific floor plan.
+         */
         bathrooms?: number | null;
+        /**
+         * Controls order of floor plans displayed. 0 = shown first.
+         */
         sortOrder?: number | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Legacy media field — prefer propertyMedia. Kept for migration.
+   * This field is kept for older listings migrated from the previous system. For new listings, use "Property Photos & Files" above instead.
    */
   mediaLegacy?: (number | Media)[] | null;
+  /**
+   * Upload important documents such as title deeds, NOC letters, permits, or survey reports. Set who is allowed to download each document.
+   */
   propertyDocuments?:
     | {
+        /**
+         * What kind of document is this? (e.g. Title Deed, NOC, Permit, Survey Report). Document types are managed in the Catalog section.
+         */
         documentType: number | DocumentType;
+        /**
+         * Choose the minimum role required to view and download this document.
+         */
         accessLevel?: ('public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin') | null;
+        /**
+         * Upload the document file (PDF, Word, or image).
+         */
         file: number | Media;
+        /**
+         * Tick if this document is mandatory for this listing to be approved.
+         */
         required?: boolean | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * If this unit belongs to a master development (e.g. Al Mouj Muscat, Muscat Hills), select it here.
+   */
   project?: (number | null) | Project;
+  /**
+   * Who built or is developing this property? Select from the developers list.
+   */
   developer?: (number | null) | Developer;
+  /**
+   * Assign one or more agents to manage this listing. The "Primary" agent is the main contact. Add a row per agent.
+   */
   agentAssignments?:
     | {
+        /**
+         * Select an agent from the team. Only users with the "Agent" role appear here.
+         */
         agent: number | User;
+        /**
+         * Is this agent the primary handler or a supporting agent?
+         */
         assignmentType?: ('primary' | 'secondary') | null;
+        /**
+         * Auto-recorded: which admin or manager assigned this agent. Read-only for agents.
+         */
         assignedBy?: (number | null) | User;
+        /**
+         * The date this agent was assigned to the listing.
+         */
         assignedAt?: string | null;
+        /**
+         * Auto-managed: reflects whether this row is the primary agent. Only one can be primary.
+         */
         isPrimary?: boolean | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Primary agent (synced from agentAssignments).
+   * Automatically populated from the "Assigned Agents" list above — always reflects the primary agent. Do not edit manually.
    */
   assignedAgent?: (number | null) | User;
+  /**
+   * Internal tracking ID for the property owner. Visible to staff only.
+   */
   ownerId?: string | null;
+  /**
+   * Is the property owned by a private individual, a company, or a developer? Internal use only.
+   */
   ownerType?: ('individual' | 'company' | 'developer') | null;
+  /**
+   * The official property title deed number issued by the land registry.
+   */
   titleDeedReference?: string | null;
+  /**
+   * The municipality or government registration/approval reference number.
+   */
   municipalityReference?: string | null;
+  /**
+   * Formal registration number with the land registry or property authority.
+   */
   propertyRegistrationNumber?: string | null;
+  /**
+   * Internal code for the owner's file or CRM record.
+   */
   ownerReference?: string | null;
+  /**
+   * The current legal standing of the property title. Only staff with internal access can view and edit.
+   */
   legalStatus?: ('clear' | 'disputed' | 'pending') | null;
+  /**
+   * Auto-generated unique ID for this listing (e.g. PROP-00123). Cannot be edited. Used for quick identification across the system.
+   */
   reference?: string | null;
+  /**
+   * The overall physical condition of the property at the time of listing.
+   */
   propertyCondition?: ('new' | 'excellent' | 'good' | 'needs_renovation' | 'under_renovation') | null;
+  /**
+   * Internal classification of how this property is owned. Never shown publicly.
+   */
   ownershipType?: ('individual' | 'company' | 'developer') | null;
+  /**
+   * An automatic audit trail of all listing status changes. This is filled in automatically — you cannot edit it.
+   */
   statusHistory?:
     | {
         from?: string | null;
@@ -928,13 +1423,28 @@ export interface Property {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Tick to highlight this property on the homepage, featured sections, and top of search results.
+   */
   featured?: boolean | null;
+  /**
+   * Set an expiry date for the featured promotion — the listing will stop being featured after this date.
+   */
   featuredUntil?: string | null;
+  /**
+   * Automatically recorded when the listing goes live. Cannot be edited.
+   */
   publishedAt?: string | null;
+  /**
+   * When should this listing automatically expire and be removed from the website?
+   */
   expiresAt?: string | null;
+  /**
+   * Date and time this listing was officially verified by the admin team.
+   */
   verifiedAt?: string | null;
   /**
-   * Keyed by PropertyCustomFields.key (e.g. { "ceiling_height": 4.5 }).
+   * Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Only use if you know what you are doing.
    */
   customFieldValues?:
     | {
@@ -945,7 +1455,13 @@ export interface Property {
     | number
     | boolean
     | null;
+  /**
+   * Private notes about this property for internal team use. e.g. "Owner prefers viewings on weekdays only" or "Motivated seller".
+   */
   internalNotes?: string | null;
+  /**
+   * If this listing was rejected during review, record the reason here. The agent will be informed separately.
+   */
   rejectionReason?: string | null;
   meta?: {
     title?: string | null;
