@@ -33,10 +33,14 @@ const ACTIVITY_LABELS: Record<string, string> = {
 }
 
 async function getLead(payload: any, user: any, id: number) {
+  const isAdmin = user.role === 'admin' || user.role === 'super_admin'
+  const where: any = isAdmin
+    ? { id: { equals: id } }
+    : { and: [{ id: { equals: id } }, { assignedAgent: { equals: user.id } }] }
   return payload
     .find({
       collection: 'enquiries',
-      where: { and: [{ id: { equals: id } }, { assignedAgent: { equals: user.id } }] },
+      where,
       depth: 2,
       limit: 1,
       user,

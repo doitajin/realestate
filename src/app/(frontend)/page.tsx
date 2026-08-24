@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { searchProperties } from '@/services/property.service'
+import { searchProperties, getSearchFilterData } from '@/services/property.service'
 import { PropertyCard } from '@/components/PropertyCard'
 import { LocationCard } from '@/components/LocationCard'
 import { EmptyState } from '@/components/EmptyState'
@@ -35,7 +35,7 @@ function SectionHeader({ title, link, eyebrow }: { title: string; link?: { href:
 export default async function HomePage() {
   const payload = await getPayload({ config: await config })
 
-  const [featuredRes, latestRes, locationsRes, countRes] = await Promise.all([
+  const [featuredRes, latestRes, locationsRes, countRes, filterData] = await Promise.all([
     searchProperties(payload, { sort: 'newest', limit: 12 }, 'en').catch(() => emptyResult),
     searchProperties(payload, { sort: 'newest', limit: 6 }, 'en').catch(() => emptyResult),
     payload
@@ -48,12 +48,13 @@ export default async function HomePage() {
       })
       .catch(() => ({ docs: [] as any[] })),
     payload.find({ collection: 'properties', where: { status: { equals: 'published' } }, limit: 1, depth: 0 }).then((r: any) => r.totalDocs).catch(() => 0),
+    getSearchFilterData(payload, 'en'),
   ])
 
   const featured = featuredRes.docs.filter((p) => p.featured).slice(0, 6)
   const featuredIds = new Set(featured.map((p) => p.id))
   const latest = latestRes.docs.filter((p) => !featuredIds.has(p.id))
-  const searchLocations = locationsRes.docs.map((loc: any) => ({
+  const searchLocations = filterData.locations.map((loc: any) => ({
     id: loc.id,
     name: loc.name?.en ?? loc.name,
   }))
@@ -80,7 +81,11 @@ export default async function HomePage() {
               Discover hand-picked villas, beachfront estates, and prime developments across Muscat and Oman with absolute transparency.
             </p>
             <div className="w-full mt-2">
-              <SearchBar locations={searchLocations} currencyCode={currencyCode} />
+              <SearchBar
+                locations={searchLocations}
+                bedroomOptions={filterData.bedroomOptions}
+                currencyCode={currencyCode}
+              />
             </div>
           </div>
         </div>

@@ -2,13 +2,34 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import React, { useState } from 'react'
 
+export interface FilterPanelOption {
+  value: string
+  label: string
+}
+
 export const FilterPanel = ({
   types,
   locations,
+  bedroomOptions = [
+    { value: '', label: 'Any' },
+    { value: '1', label: '1+' },
+    { value: '2', label: '2+' },
+    { value: '3', label: '3+' },
+    { value: '4', label: '4+' },
+    { value: '5', label: '5+' },
+  ],
+  furnishingOptions = [
+    { value: '', label: 'Any Furnishing' },
+    { value: 'unfurnished', label: 'Unfurnished' },
+    { value: 'semi_furnished', label: 'Semi Furnished' },
+    { value: 'fully_furnished', label: 'Fully Furnished' },
+  ],
   params,
 }: {
   types: any[]
   locations: any[]
+  bedroomOptions?: FilterPanelOption[]
+  furnishingOptions?: FilterPanelOption[]
   params: Record<string, string>
 }) => {
   const router = useRouter()
@@ -142,17 +163,21 @@ export const FilterPanel = ({
           {/* Bedrooms */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Bedrooms</label>
-            <div className="grid grid-cols-5 gap-1">
-              {['', '1', '2', '3', '4'].map((b) => {
-                const isSelected = (params.bedrooms ?? '') === b
+            <div className="flex flex-wrap gap-1.5">
+              {bedroomOptions.map((opt) => {
+                const isSelected = (params.bedrooms ?? '') === opt.value
                 return (
                   <button
-                    key={b}
+                    key={opt.value}
                     type="button"
-                    className={`py-2 text-xs font-bold rounded-lg border transition-all ${isSelected ? 'bg-primary text-white border-primary shadow-xs' : 'bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50'}`}
-                    onClick={() => apply({ bedrooms: b })}
+                    className={`flex-1 min-w-[42px] py-2 px-2 text-xs font-bold rounded-lg border transition-all ${
+                      isSelected
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50'
+                    }`}
+                    onClick={() => apply({ bedrooms: opt.value })}
                   >
-                    {b === '' ? 'Any' : `${b}+`}
+                    {opt.label}
                   </button>
                 )
               })}
@@ -167,10 +192,11 @@ export const FilterPanel = ({
               onChange={(e) => apply({ furnished: e.target.value })}
               className="w-full text-sm font-medium py-2.5 px-3 bg-base-100 border border-base-300 rounded-xl focus:outline-none focus:border-primary transition-colors text-base-content"
             >
-              <option value="">Any Furnishing</option>
-              <option value="unfurnished">Unfurnished</option>
-              <option value="semi_furnished">Semi Furnished</option>
-              <option value="fully_furnished">Fully Furnished</option>
+              {furnishingOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
             </select>
           </div>
 

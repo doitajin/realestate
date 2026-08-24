@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { searchProperties } from '@/services/property.service'
+import { searchProperties, getSearchFilterData } from '@/services/property.service'
 import { PropertyCard } from '@/components/PropertyCard'
 import { FilterPanel } from '@/components/FilterPanel'
 import { Pagination } from '@/components/Pagination'
@@ -45,14 +45,9 @@ export async function PropertySearchResults({
   const params = parseParams(sp)
   const payload = await getPayload({ config: await config })
 
-  const [result, types, locations] = await Promise.all([
+  const [result, filterData] = await Promise.all([
     searchProperties(payload, params, 'en'),
-    payload
-      .find({ collection: 'property-types', where: { enabled: { equals: true } }, depth: 0, limit: 50 })
-      .catch(() => ({ docs: [] as any[] })),
-    payload
-      .find({ collection: 'locations', where: { isActive: { equals: true } }, depth: 0, limit: 100 })
-      .catch(() => ({ docs: [] as any[] })),
+    getSearchFilterData(payload, 'en'),
   ])
 
   const activePurpose = params.purpose === 'rent' ? 'rent' : 'sale'
@@ -64,9 +59,15 @@ export async function PropertySearchResults({
 
   const locName = (id?: string) => {
     if (!id) return undefined
-    const loc = locations.docs.find((l: any) => String(l.id) === String(id))
+    const loc = filterData.locations.find((l: any) => String(l.id) === String(id))
     if (!loc) return id
     return typeof loc.name === 'string' ? loc.name : (loc.name as any)?.en ?? id
+  }
+
+  const furnishName = (val?: string) => {
+    if (!val) return undefined
+    const found = filterData.furnishingOptions.find((f) => f.value === val)
+    return found ? found.label : val
   }
 
   const activeFilters: { label: string; param: string }[] = []
@@ -77,7 +78,7 @@ export async function PropertySearchResults({
   if (getRaw('bedrooms')) activeFilters.push({ label: getRaw('bedrooms') + '+ beds', param: 'bedrooms' })
   if (getRaw('bathrooms')) activeFilters.push({ label: getRaw('bathrooms') + '+ baths', param: 'bathrooms' })
   if (getRaw('propertyType')) activeFilters.push({ label: 'Type set', param: 'propertyType' })
-  if (getRaw('furnished')) activeFilters.push({ label: 'Furnished: ' + getRaw('furnished'), param: 'furnished' })
+  if (getRaw('furnished')) activeFilters.push({ label: 'Furnished: ' + (furnishName(getRaw('furnished')) ?? getRaw('furnished')), param: 'furnished' })
 
   const removeParam = (key: string) => {
     const out = new URLSearchParams()
@@ -93,8 +94,10 @@ export async function PropertySearchResults({
   return (
     <div className="listing">
       <FilterPanel
-        types={types.docs}
-        locations={locations.docs}
+        types={filterData.types}
+        locations={filterData.locations}
+        bedroomOptions={filterData.bedroomOptions}
+        furnishingOptions={filterData.furnishingOptions}
         params={sp as Record<string, string>}
       />
       <div className="listing-results">

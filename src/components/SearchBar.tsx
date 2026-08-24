@@ -7,15 +7,29 @@ export type SearchBarLocation = {
   name: string
 }
 
+export type SearchBarOption = {
+  value: string
+  label: string
+}
+
 export const SearchBar = ({
   purpose = 'sale',
   initial,
   locations = [],
+  bedroomOptions = [
+    { value: '', label: 'Any Bedrooms' },
+    { value: '1', label: '1+ Bedroom' },
+    { value: '2', label: '2+ Bedrooms' },
+    { value: '3', label: '3+ Bedrooms' },
+    { value: '4', label: '4+ Bedrooms' },
+    { value: '5', label: '5+ Bedrooms' },
+  ],
   currencyCode = 'OMR',
 }: {
   purpose?: 'sale' | 'rent'
   initial?: Record<string, string>
   locations?: SearchBarLocation[]
+  bedroomOptions?: SearchBarOption[]
   /** Currency code from site settings (e.g. OMR, AED, USD). Defaults to OMR. */
   currencyCode?: string
 }) => {
@@ -82,12 +96,13 @@ export const SearchBar = ({
           className="input input-bordered"
         />
         <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''} className="select select-bordered">
-          <option value="">Any Bedrooms</option>
-          <option value="1">1+ Bedroom</option>
-          <option value="2">2+ Bedrooms</option>
-          <option value="3">3+ Bedrooms</option>
-          <option value="4">4+ Bedrooms</option>
-          <option value="5">5+ Bedrooms</option>
+          {bedroomOptions.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.value === ''
+                ? (opt.label.includes('Bed') ? opt.label : 'Any Bedrooms')
+                : (opt.label.includes('Bed') ? opt.label : `${opt.label} ${Number(opt.value) === 1 ? 'Bedroom' : 'Bedrooms'}`)}
+            </option>
+          ))}
         </select>
         <button type="submit" className="btn btn-primary">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
