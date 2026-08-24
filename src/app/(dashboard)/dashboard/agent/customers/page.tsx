@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { ExportBar } from '@/components/ExportBar'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,6 +57,28 @@ export default async function AgentCustomersPage() {
       <PageHeader
         title="My Clients"
         description="Clients and contacts connected to your active leads and viewings"
+        actions={
+          <ExportBar
+            filename="my-clients-export"
+            title="RealEstate.om — My Clients"
+            rows={enriched.map((c: any) => ({
+              name: c.name || 'Anonymous Customer',
+              email: c.email ?? '—',
+              phone: c.phone ?? '—',
+              enquiriesCount: c._leads,
+              propertiesCount: c._props,
+              latestMessage: c._lastMsg ?? '',
+            }))}
+            columns={[
+              { header: 'Customer Name', key: 'name' },
+              { header: 'Email', key: 'email' },
+              { header: 'Phone', key: 'phone' },
+              { header: 'Enquiries Count', key: 'enquiriesCount' },
+              { header: 'Properties Count', key: 'propertiesCount' },
+              { header: 'Latest Message / Notes', key: 'latestMessage' },
+            ]}
+          />
+        }
       />
 
       {enriched.length === 0 ? (

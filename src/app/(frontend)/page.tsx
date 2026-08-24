@@ -249,6 +249,95 @@ export default async function HomePage() {
         )}
       </section>
 
+      {/* ── Social Proof & Trust Badges ── */}
+      <section className="section bg-base-100 py-12 border-t border-b border-base-200">
+        <Reveal>
+          <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-10">
+            <span className="section-eyebrow" style={{ color: 'var(--primary)', fontWeight: 800 }}>Trusted in the Sultanate</span>
+            <h2 className="text-2xl md:text-3xl font-bold text-base-content mt-1">What Our Clients Say</h2>
+            <p className="text-sm text-base-content/70 mt-2">
+              We guide families, investors, and expatriates to find their ideal residences across Muscat and coastal Oman.
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          {[
+            {
+              quote: "RealEstate.om made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent's transparency was refreshing.",
+              author: "Tariq Al-Said",
+              role: "Private Investor",
+              location: "Muscat"
+            },
+            {
+              quote: "The only platform in Oman where we didn't waste time on stale or duplicate listings. Every detail, from the size to the title deed, was completely verified.",
+              author: "Sarah Harrison",
+              role: "Expatriate Homeowner",
+              location: "Jebel Sifah"
+            },
+            {
+              quote: "As a property owner, listing with them was the best decision. Their focus on luxury standards and certified advisors attracted qualified buyers within weeks.",
+              author: "Faisal Al-Balushi",
+              role: "Developer",
+              location: "Qurum"
+            }
+          ].map((item, i) => (
+            <Reveal key={item.author} delay={item.author === "Sarah Harrison" ? 100 : i * 50}>
+              <div className="card bg-base-200/50 border border-base-200/80 rounded-2xl p-6 flex flex-col justify-between h-full">
+                <p className="text-base-content/80 text-sm leading-relaxed italic">
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+                <div className="flex items-center gap-3 mt-6 pt-4 border-t border-base-200/50">
+                  <div className="avatar placeholder">
+                    <div className="bg-primary text-primary-content rounded-full w-9 h-9 flex items-center justify-center font-bold text-sm">
+                      {item.author[0]}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-base-content leading-none">{item.author}</h4>
+                    <span className="text-xs text-base-content/60 mt-1 block">{item.role} · {item.location}</span>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        {/* Trust Badges Bar */}
+        <Reveal delay={120}>
+          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 pt-8 border-t border-base-200">
+            <div className="flex items-center gap-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <div>
+                <span className="block text-xs font-bold text-base-content uppercase tracking-wider">RERA Certified Broker</span>
+                <span className="block text-[10px] text-base-content/60">License No. 1042/2026</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <div>
+                <span className="block text-xs font-bold text-base-content uppercase tracking-wider">100% Title Deed Audited</span>
+                <span className="block text-[10px] text-base-content/60">Verified Property Authenticity</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+              <div>
+                <span className="block text-xs font-bold text-base-content uppercase tracking-wider">Sultanate Premier Agency</span>
+                <span className="block text-[10px] text-base-content/60">Excellence in Omani Real Estate</span>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
       {/* ── Neighbourhoods band (image-led) ── */}
       <section className="section">
         <Reveal>

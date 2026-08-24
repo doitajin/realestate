@@ -6,6 +6,7 @@ import Link from 'next/link'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { ExportBar } from '@/components/ExportBar'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,6 +56,32 @@ export default async function AgentLeadsPage({
       <PageHeader
         title="My Leads"
         description={`${result.totalDocs} assigned client enquiries and leads`}
+        actions={
+          <ExportBar
+            filename="my-leads-export"
+            title="RealEstate.om — My Leads"
+            rows={result.docs.map((e: any) => ({
+              reference: e.reference ?? `Lead #${e.id}`,
+              property: e.property?.title?.en ?? e.property?.title ?? 'General Enquiry',
+              client: e.customer?.name ?? e.guestName ?? 'Guest',
+              email: e.customer?.email ?? e.guestEmail ?? '',
+              phone: e.customer?.phone ?? e.guestPhone ?? '',
+              status: STATUS_LABELS[e.status] ?? e.status,
+              priority: PRIORITY_LABELS[e.priority] ?? e.priority ?? 'Normal',
+              date: new Date(e.createdAt).toLocaleDateString(),
+            }))}
+            columns={[
+              { header: 'Reference', key: 'reference' },
+              { header: 'Property', key: 'property' },
+              { header: 'Client', key: 'client' },
+              { header: 'Email', key: 'email' },
+              { header: 'Phone', key: 'phone' },
+              { header: 'Status', key: 'status' },
+              { header: 'Priority', key: 'priority' },
+              { header: 'Date', key: 'date' },
+            ]}
+          />
+        }
       />
 
       <div className="dashboard-section" style={{ padding: '1rem 1.25rem' }}>

@@ -57,7 +57,7 @@ export const FilterPanel = ({
 
   return (
     <>
-      <button 
+      <button
         className="lg:hidden mb-4 w-full py-3 px-4 bg-white border border-base-200 rounded-xl font-bold flex items-center justify-between shadow-sm text-base-content"
         onClick={() => setOpen(!open)}
       >
@@ -70,22 +70,46 @@ export const FilterPanel = ({
         <span className="text-xs text-primary font-bold">Configure</span>
       </button>
 
-      <aside className={`filter-panel bg-white border border-base-200 rounded-2xl p-6 shadow-sm ${open ? 'block' : 'hidden lg:block'}`}>
+      {open && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs transition-opacity"
+          onClick={() => setOpen(false)}
+        />
+      )}
+
+      <aside className={`
+        filter-panel bg-white
+        ${open
+          ? 'fixed top-0 right-0 z-50 h-full w-full max-w-sm p-6 overflow-y-auto block shadow-2xl border-l border-base-200'
+          : 'hidden lg:block'
+        }
+        lg:sticky lg:top-4 lg:z-0 lg:h-auto lg:w-auto lg:max-w-none lg:shadow-sm lg:rounded-2xl lg:p-6 lg:border lg:border-base-200 lg:overflow-y-visible
+        transition-all duration-300
+      `}>
         <div className="flex items-center justify-between pb-4 mb-5 border-b border-base-200">
           <h2 className="text-lg font-bold text-base-content flex items-center gap-2">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
-            Refine Search
+            Search
           </h2>
-          {(params.propertyType || params.location || params.minPrice || params.maxPrice || params.bedrooms || params.furnished || params.purpose) && (
+          <div className="flex items-center gap-3">
+            {(params.propertyType || params.location || params.minPrice || params.maxPrice || params.bedrooms || params.furnished || params.purpose) && (
+              <button
+                className="text-xs font-bold text-primary hover:underline"
+                onClick={() => router.push('/properties/search')}
+              >
+                Reset all
+              </button>
+            )}
             <button
-              className="text-xs font-bold text-primary hover:underline"
-              onClick={() => router.push('/properties/search')}
+              type="button"
+              className="lg:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
+              onClick={() => setOpen(false)}
             >
-              Reset all
+              ✕
             </button>
-          )}
+          </div>
         </div>
 
         <div className="flex flex-col gap-5">
@@ -99,9 +123,8 @@ export const FilterPanel = ({
                   <button
                     key={opt.value}
                     type="button"
-                    className={`flex-1 min-w-[70px] py-2 text-xs font-bold rounded-lg transition-all ${
-                      isActive ? 'bg-[#0f5132] text-white shadow-sm' : 'text-base-content/70 hover:text-base-content'
-                    }`}
+                    className={`flex-1 min-w-[70px] py-2 text-xs font-bold rounded-lg transition-all ${isActive ? 'bg-[#0f5132] text-white shadow-sm' : 'text-base-content/70 hover:text-base-content'
+                      }`}
                     onClick={() => apply({ purpose: opt.value })}
                   >
                     {opt.label}
@@ -176,11 +199,10 @@ export const FilterPanel = ({
                   <button
                     key={opt.value}
                     type="button"
-                    className={`flex-1 min-w-[42px] py-2 px-2 text-xs font-bold rounded-lg border transition-all ${
-                      isSelected
+                    className={`flex-1 min-w-[42px] py-2 px-2 text-xs font-bold rounded-lg border transition-all ${isSelected
                         ? 'bg-primary text-white border-primary shadow-xs'
                         : 'bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50'
-                    }`}
+                      }`}
                     onClick={() => apply({ bedrooms: opt.value })}
                   >
                     {opt.label}
