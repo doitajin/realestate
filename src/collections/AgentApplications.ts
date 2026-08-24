@@ -36,7 +36,10 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
 
     if (existing.docs.length > 0) {
       userDoc = existing.docs[0]
-      if (userDoc.role !== 'agent') {
+      // Always ensure the approved applicant is an active agent. This covers both
+      // the self-registration flow (user already exists as role:agent, status:pending)
+      // and the legacy flow where an admin approves an email-only application.
+      if (userDoc.role !== 'agent' || userDoc.status !== 'active') {
         userDoc = await payload.update({
           collection: 'users',
           id: userDoc.id,

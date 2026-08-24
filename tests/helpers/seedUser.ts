@@ -28,6 +28,7 @@ export async function seedTestUser(): Promise<void> {
     data: {
       name: 'Dev User',
       role: 'super_admin',
+      isSuperAdmin: true,
       status: 'active',
       ...testUser,
     } as any,

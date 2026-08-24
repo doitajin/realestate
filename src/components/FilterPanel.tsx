@@ -104,7 +104,7 @@ export const FilterPanel = ({
             )}
             <button
               type="button"
-              className="md:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
+              className="md:hidden lg:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
               onClick={() => setOpen(false)}
             >
               ✕

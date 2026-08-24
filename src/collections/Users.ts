@@ -41,6 +41,10 @@ export const Users: CollectionConfig = {
     group: 'System & Settings',
   },
   access: {
+    // Only staff roles may open the Payload admin panel. Agents and customers
+    // manage their data through the role-scoped dashboards instead.
+    admin: ({ req: { user } }) =>
+      !!user && (user.role === 'admin' || user.role === 'super_admin'),
     read: readOwnOrAdmin,
     create: permCreate('users'),
     update: updateOwnOrAdmin,
@@ -174,8 +178,8 @@ export const Users: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'budgetMin', type: 'number', label: 'Budget (min, OMR)', min: 0, admin: { width: '50%' } },
-                { name: 'budgetMax', type: 'number', label: 'Budget (max, OMR)', min: 0, admin: { width: '50%' } },
+                { name: 'budgetMin', type: 'number', label: 'Budget (min)', min: 0, admin: { width: '50%' } },
+                { name: 'budgetMax', type: 'number', label: 'Budget (max)', min: 0, admin: { width: '50%' } },
               ],
             },
             { name: 'preferredLocations', type: 'text', label: 'Preferred locations', hasMany: true },
@@ -227,8 +231,17 @@ export const Users: CollectionConfig = {
   hooks: {
     beforeLogin: [
       ({ user }) => {
-        if (user && (user.status === 'suspended' || user.status === 'disabled')) {
-          throw new Error('Your account is not active. Please contact support.')
+        if (
+          user &&
+          (user.status === 'suspended' ||
+            user.status === 'disabled' ||
+            user.status === 'pending')
+        ) {
+          throw new Error(
+            user.status === 'pending'
+              ? 'Your account is awaiting approval. You will be able to log in once it is approved.'
+              : 'Your account is not active. Please contact support.',
+          )
         }
         return user
       },

@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { agentApplicationSchema } from '@/lib/schemas'
+import { becomeAgentSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { FaUserTie, FaShieldHalved, FaCheck, FaArrowLeft } from 'react-icons/fa6'
 
@@ -15,15 +15,18 @@ export default function BecomeAnAgentPage() {
     experienceYears: '',
     location: '',
     bio: '',
+    password: '',
+    confirm: '',
   })
   const [agreeToTerms, setAgreeToTerms] = useState(false)
+  const [showPw, setShowPw] = useState(false)
   const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
 
   const getValues = () => ({ ...form, agreeToTerms })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } =
-    useInlineForm(agentApplicationSchema, getValues)
+    useInlineForm(becomeAgentSchema, getValues)
 
   const set =
     (key: keyof typeof form) =>
@@ -39,7 +42,7 @@ export default function BecomeAnAgentPage() {
     if (parsed.errors) return
     setLoading(true)
     try {
-      const res = await fetch('/api/agent-applications', {
+      const res = await fetch('/api/agent-applications/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -78,7 +81,7 @@ export default function BecomeAnAgentPage() {
               Application Received
             </h1>
             <p className="text-sm sm:text-base text-base-content/70 leading-relaxed">
-              Thank you for applying to join our verified real estate advisory network. Our compliance and leadership team will review your credentials and contact you shortly.
+              Thank you for applying to join our verified real estate advisory network. Your account has been created and is now awaiting admin approval. Once approved, you can log in with your email and password to manage listings.
             </p>
           </div>
           <Link
@@ -314,6 +317,61 @@ export default function BecomeAnAgentPage() {
               }}
             />
             <InlineError message={field('bio')} />
+          </div>
+
+          {/* Account password */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Password <span className="text-error">*</span>
+                </span>
+              </label>
+              <div className="relative">
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  placeholder="At least 8 characters"
+                  className={`input input-bordered rounded-xl w-full text-sm pr-10 ${field('password') ? 'input-error' : 'focus:border-primary'}`}
+                  value={form.password}
+                  onChange={set('password')}
+                  onBlur={() => {
+                    touch('password')
+                    revalidate('password')
+                  }}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs absolute right-1 top-1/2 -translate-y-1/2"
+                  onClick={() => setShowPw((s) => !s)}
+                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                >
+                  {showPw ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              <InlineError message={field('password')} />
+            </div>
+
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Confirm Password <span className="text-error">*</span>
+                </span>
+              </label>
+              <input
+                type={showPw ? 'text' : 'password'}
+                placeholder="Re-enter password"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('confirm') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.confirm}
+                onChange={set('confirm')}
+                onBlur={() => {
+                  touch('confirm')
+                  revalidate('confirm')
+                }}
+                required
+              />
+              <InlineError message={field('confirm')} />
+            </div>
           </div>
 
           {/* Terms Checkbox */}

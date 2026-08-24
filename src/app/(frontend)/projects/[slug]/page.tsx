@@ -831,7 +831,7 @@ export default async function ProjectPage({
 
               <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
                 <span className="text-base-content/60">Completion Status</span>
-                <span className="badge badge-sm badge-primary badge-outline font-semibold">
+                <span className="badge-sm badge-primary badge-outline font-semibold">
                   {completionStatusLabel}
                 </span>
               </div>

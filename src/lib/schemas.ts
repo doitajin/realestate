@@ -106,6 +106,17 @@ export const agentApplicationSchema = z.object({
   }),
 })
 
+// ---------- 9b. Become an agent (self-registration with password) ----------
+export const becomeAgentSchema = agentApplicationSchema
+  .extend({
+    password: passwordSchema,
+    confirm: z.string().min(1, 'Please confirm your password.'),
+  })
+  .refine((v) => v.password === v.confirm, {
+    message: 'Passwords do not match.',
+    path: ['confirm'],
+  })
+
 // ---------- 10. Review / reject ----------
 export const makeReviewSchema = (action: 'approve' | 'publish' | 'reject') =>
   z.object({

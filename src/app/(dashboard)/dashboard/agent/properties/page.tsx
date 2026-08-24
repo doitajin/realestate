@@ -7,6 +7,7 @@ import { formatPrice } from '@/lib/format'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { SubmitPropertyButton } from '@/components/agent/SubmitPropertyButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -136,13 +137,16 @@ export default async function AgentPropertiesPage({
                     {new Date(p.updatedAt).toLocaleDateString('en-GB')}
                   </td>
                   <td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'inline-flex', gap: '0.35rem' }}>
+                    <div style={{ display: 'inline-flex', gap: '0.35rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                       <Link href={`/properties/${p.slug}`} className="btn btn-ghost btn-sm">
                         View
                       </Link>
                       <a href={`/admin/collections/properties/${p.id}`} target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
                         Edit ↗
                       </a>
+                      {(p.status === 'draft' || p.status === 'rejected') && (
+                        <SubmitPropertyButton id={p.id} />
+                      )}
                     </div>
                   </td>
                 </tr>

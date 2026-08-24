@@ -128,17 +128,17 @@ export function ProjectGallery({
           {/* Badges top left */}
           <div className="absolute top-4 left-4 md:top-6 md:left-6 flex flex-wrap gap-2 z-10">
             {status && (
-              <span className="badge badge-neutral px-3.5 py-3 text-xs font-semibold uppercase tracking-wider backdrop-blur-md bg-neutral/80 text-neutral-content border-none shadow-sm">
+              <span className="badge-neutral px-3.5 py-3 text-xs font-semibold uppercase tracking-wider backdrop-blur-md bg-neutral/80 text-neutral-content border-none shadow-sm">
                 {status.replace(/_/g, ' ')}
               </span>
             )}
             {completionStatus && (
-              <span className="badge badge-primary px-3.5 py-3 text-xs font-semibold uppercase tracking-wider backdrop-blur-md bg-primary/90 text-primary-content border-none shadow-sm">
+              <span className="badge-primary px-3.5 py-3 text-xs font-semibold uppercase tracking-wider backdrop-blur-md bg-primary/90 text-primary-content border-none shadow-sm">
                 {completionStatus.replace(/_/g, ' ')}
               </span>
             )}
             {featured && (
-              <span className="badge badge-warning px-3.5 py-3 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-sm">
+              <span className="badge-warning px-3.5 py-3 text-xs font-semibold uppercase tracking-wider backdrop-blur-md shadow-sm">
                 Featured
               </span>
             )}
@@ -234,11 +234,10 @@ export function ProjectGallery({
                 key={m?.id ?? i}
                 type="button"
                 onClick={() => setActiveIdx(i)}
-                className={`relative flex-shrink-0 w-20 h-14 md:w-24 md:h-16 rounded-xl overflow-hidden transition-all duration-200 ${
-                  isActive
+                className={`relative flex-shrink-0 w-20 h-14 md:w-24 md:h-16 rounded-xl overflow-hidden transition-all duration-200 ${isActive
                     ? 'ring-2 ring-primary ring-offset-2 scale-[1.02] shadow-sm'
                     : 'opacity-60 hover:opacity-100 ring-1 ring-base-content/10'
-                }`}
+                  }`}
                 aria-label={`View photo ${i + 1}`}
               >
                 <Image
@@ -324,11 +323,10 @@ export function ProjectGallery({
                   key={m?.id ?? i}
                   type="button"
                   onClick={() => setLightboxIdx(i)}
-                  className={`w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 transition-all ${
-                    i === lightboxIdx
+                  className={`w-14 h-10 rounded-lg overflow-hidden flex-shrink-0 transition-all ${i === lightboxIdx
                       ? 'ring-2 ring-primary scale-105 opacity-100'
                       : 'opacity-40 hover:opacity-80'
-                  }`}
+                    }`}
                 >
                   <img
                     src={mediaUrl(m, 'thumbnail') || m.url}

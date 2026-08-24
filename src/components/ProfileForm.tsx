@@ -18,9 +18,16 @@ type Initial = {
   budgetMin: number | null
   budgetMax: number | null
   preferredLocations: string[]
+  currencyCode?: string
 }
 
-export const ProfileForm = ({ initial }: { initial: Initial }) => {
+export const ProfileForm = ({
+  initial,
+  currencyCode = 'OMR',
+}: {
+  initial: Initial
+  currencyCode?: string
+}) => {
   const router = useRouter()
   const [name, setName] = useState(initial.name)
   const [phone, setPhone] = useState(initial.phone)
@@ -176,7 +183,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
           </select>
         </FormField>
         <FormGrid cols={2}>
-          <FormField label="Budget min (OMR)" error={err('budgetMin')}>
+          <FormField label={`Budget min (${currencyCode})`} error={err('budgetMin')}>
             <input
               className="input input-bordered"
               type="number"
@@ -187,7 +194,7 @@ export const ProfileForm = ({ initial }: { initial: Initial }) => {
               onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
             />
           </FormField>
-          <FormField label="Budget max (OMR)" error={err('budgetMax')}>
+          <FormField label={`Budget max (${currencyCode})`} error={err('budgetMax')}>
             <input
               className="input input-bordered"
               type="number"

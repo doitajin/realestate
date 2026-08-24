@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test'
-import { expect } from '@playwright/test'
 
 export interface LoginOptions {
   page: Page
@@ -18,14 +17,15 @@ export async function login({
   serverURL = 'http://localhost:3000',
   user,
 }: LoginOptions): Promise<void> {
-  await page.goto(`${serverURL}/admin/login`)
+  // The app fronts Payload's admin with a custom /login page that POSTs to
+  // Payload's users REST endpoint, setting the admin session cookie.
+  await page.goto(`${serverURL}/login`)
 
-  await page.fill('#field-email', user.email)
-  await page.fill('#field-password', user.password)
+  await page.fill('input[name="email"]', user.email)
+  await page.fill('input[name="password"]', user.password)
   await page.click('button[type="submit"]')
 
-  await page.waitForURL(`${serverURL}/admin`)
-
-  const dashboardArtifact = page.locator('span[title="Dashboard"]')
-  await expect(dashboardArtifact).toBeVisible()
+  // Successful login routes to the user dashboard; the admin session cookie is
+  // now set so /admin is reachable.
+  await page.waitForURL(/\/(dashboard|admin)/)
 }
