@@ -3,33 +3,46 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { generateBase32Secret } from '@/lib/totp'
 import MfaClient from './MfaClient'
 
 export const dynamic = 'force-dynamic'
 
 export default async function MfaPage() {
   const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
+  const hdrs = await headers()
+  const { user } = await authenticate(payload, hdrs)
   if (!user) redirect('/login')
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect('/dashboard')
 
-  // If MFA is enabled but not yet verified this session, this page is the gate.
-  const mfaVerified = false // client handles; server just renders setup/verify
-  const fullUser = await payload
+  const mfaCookie = hdrs.get('cookie')?.match(/mfa_verified=([^;]+)/)?.[1]
+  const isSessionVerified = mfaCookie === String(user.id)
+
+  let fullUser = await payload
     .findByID({ collection: 'users' as any, id: user.id as any, depth: 0, overrideAccess: true })
     .catch(() => null)
 
+  let secret = fullUser?.mfaSecret ?? ''
+  let mfaEnabled = !!fullUser?.mfaEnabled
+
+  // If the user has no secret yet, generate one on the fly so the QR code can render immediately
+  if (!secret) {
+    secret = generateBase32Secret(20)
+    await payload.update({
+      collection: 'users' as any,
+      id: user.id as any,
+      data: { mfaSecret: secret, mfaEnabled: false } as any,
+      overrideAccess: true,
+    })
+  }
+
   return (
-    <div className="max-w-lg mx-auto flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Multi-Factor Authentication</h1>
-      <p className="text-sm opacity-70">
-        Protect your admin account with a time-based one-time password (TOTP). Use any authenticator app.
-      </p>
-      <MfaClient
-        mfaEnabled={!!fullUser?.mfaEnabled}
-        hasSecret={!!fullUser?.mfaSecret}
-        secret={fullUser?.mfaSecret ?? ''}
-      />
-    </div>
+    <MfaClient
+      userEmail={user.email ?? ''}
+      mfaEnabled={mfaEnabled}
+      hasSecret={!!secret}
+      initialSecret={secret}
+      isSessionVerified={isSessionVerified}
+    />
   )
 }
