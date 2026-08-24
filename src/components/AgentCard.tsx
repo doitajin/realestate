@@ -8,29 +8,56 @@ export const AgentCard = ({ agent }: { agent: any }) => {
     .slice(0, 2)
     .toUpperCase()
 
+  const phone = agent.phone || ''
+  const email = agent.email || ''
+
   return (
-    <div className="card agent-card" style={{ padding: '1.5rem', textAlign: 'center' }}>
-      <div className="agent-profile" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+    <div className="card bg-base-100 border border-base-200/80 shadow-2xs hover:shadow-lg transition-all duration-300 rounded-3xl p-6 flex flex-col items-center text-center group">
+      <div className="relative mb-4">
         {agent.avatar?.url ? (
-          <img src={agent.avatar.url} alt={name} className="agent-avatar" style={{ width: '72px', height: '72px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--primary)' }} />
+          <img
+            src={agent.avatar.url}
+            alt={name}
+            className="w-24 h-24 rounded-full object-cover border-4 border-base-200 shadow-sm group-hover:border-primary transition-colors"
+          />
         ) : (
-          <div className="agent-avatar agent-avatar-initials" style={{ width: '72px', height: '72px', borderRadius: '50%', background: 'rgba(20, 99, 86, 0.12)', color: 'var(--primary)', fontWeight: 800, fontSize: '1.4rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="w-24 h-24 rounded-full bg-primary/10 text-primary font-display font-bold text-2xl flex items-center justify-center border-4 border-base-200 shadow-sm group-hover:border-primary transition-colors">
             {initials}
           </div>
         )}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', background: 'rgba(20, 99, 86, 0.08)', color: 'var(--primary)', padding: '0.2rem 0.6rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600 }}>
-          <span>✓</span> Licensed Advisor
-        </div>
-        <h3 className="card-title" style={{ fontSize: '1.2rem', margin: '0.2rem 0 0' }}>{name}</h3>
-        {agent.phone && (
+        <span className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title="Online / Active">
+          ✓
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1.5 bg-success/10 text-success px-2.5 py-1 rounded-full text-xs font-semibold mb-2">
+        <span>Verified Specialist</span>
+      </div>
+
+      <h3 className="text-xl font-display font-bold text-base-content mb-1 tracking-tight">
+        {name}
+      </h3>
+      <p className="text-xs text-base-content/60 font-medium mb-5">
+        Oman Real Estate Advisory Partner
+      </p>
+
+      <div className="w-full flex flex-col gap-2.5 mt-auto">
+        {phone && (
           <a
-            href={`https://wa.me/${agent.phone.replace(/[^0-9]/g, '')}`}
+            href={`https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=Hi%20${encodeURIComponent(name)},%20I%20found%20your%20profile%20on%20RealEstate%20Portal.`}
             target="_blank"
             rel="noreferrer"
-            className="btn btn-ghost btn-sm"
-            style={{ width: '100%', marginTop: '0.5rem' }}
+            className="btn btn-primary btn-sm rounded-xl text-xs font-semibold gap-1.5 w-full shadow-xs"
           >
-            Contact Advisor
+            <span>WhatsApp Advisor</span>
+          </a>
+        )}
+        {email && (
+          <a
+            href={`mailto:${email}`}
+            className="btn btn-outline btn-sm rounded-xl text-xs font-semibold gap-1.5 w-full text-base-content/80 hover:text-primary"
+          >
+            <span>Send Email</span>
           </a>
         )}
       </div>

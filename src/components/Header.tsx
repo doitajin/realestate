@@ -54,11 +54,11 @@ export const Header = ({
 
   const userInitials = user?.name
     ? user.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
     : 'U'
 
   return (
@@ -92,11 +92,10 @@ export const Header = ({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`transition-colors font-medium text-sm px-4 py-2 rounded-full ${
-                  active
-                    ? 'bg-primary/10 text-primary font-semibold shadow-xs'
-                    : 'text-base-content/80 hover:text-base-content hover:bg-base-200/50'
-                }`}
+                className={`transition-colors font-medium text-sm px-4 py-2 rounded-full ${active
+                  ? 'bg-primary/10 text-primary font-semibold shadow-xs'
+                  : 'text-base-content/80 hover:text-base-content hover:bg-base-200/50'
+                  }`}
                 onClick={() => setOpen(false)}
               >
                 {item.label}
@@ -187,7 +186,7 @@ export const Header = ({
         {/* Mobile menu toggle */}
         <button
           type="button"
-          className="btn btn-ghost btn-circle lg:hidden"
+          className="btn btn-ghost btn-circle lg:!hidden md:hidden"
           aria-label="Toggle navigation"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -204,7 +203,7 @@ export const Header = ({
 
       {/* Mobile Drawer/Menu Overlay */}
       {open && (
-        <div className="absolute top-full left-0 w-full bg-base-100/95 backdrop-blur-2xl p-6 lg:hidden shadow-2xl border-t border-base-200/60 transition-all animate-in fade-in slide-in-from-top-2 duration-200">
+        <div className="absolute top-full left-0 w-full bg-base-100/95 backdrop-blur-2xl p-6 lg:!hidden shadow-2xl border-t border-base-200/60 transition-all animate-in fade-in slide-in-from-top-2 duration-200">
           <nav className="flex flex-col gap-2">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href)
@@ -212,9 +211,8 @@ export const Header = ({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`btn btn-ghost justify-start w-full text-base font-medium rounded-xl py-3 ${
-                    active ? 'bg-primary/10 text-primary font-semibold' : ''
-                  }`}
+                  className={`btn btn-ghost justify-start w-full text-base font-medium rounded-xl py-3 ${active ? 'bg-primary/10 text-primary font-semibold' : ''
+                    }`}
                   onClick={() => setOpen(false)}
                 >
                   {item.label}

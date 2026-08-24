@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { agentApplicationSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
+import { FaUserTie, FaShieldHalved, FaCheck, FaArrowLeft } from 'react-icons/fa6'
 
 export default function BecomeAnAgentPage() {
   const [form, setForm] = useState({
@@ -67,19 +68,24 @@ export default function BecomeAnAgentPage() {
 
   if (success) {
     return (
-      <div className="form-page is-wide">
-        <div className="form-card">
-          <div className="form-alert success" role="status">
-            Your application has been received. Our team will review it and contact you by email.
+      <div className="max-w-xl mx-auto px-4 py-16 md:py-24">
+        <div className="card bg-base-100 border border-base-200 shadow-xl rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center gap-6">
+          <div className="w-20 h-20 rounded-full bg-success/10 text-success flex items-center justify-center text-4xl shadow-xs">
+            <FaCheck />
           </div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', margin: '0 0 0.5rem' }}>
-            Application received
-          </h1>
-          <p className="muted" style={{ margin: '0 0 1.5rem' }}>
-            Thank you for applying to join our agent network.
-          </p>
-          <Link href="/" className="btn-primary">
-            Back to home
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-base-content">
+              Application Received
+            </h1>
+            <p className="text-sm sm:text-base text-base-content/70 leading-relaxed">
+              Thank you for applying to join our verified real estate advisory network. Our compliance and leadership team will review your credentials and contact you shortly.
+            </p>
+          </div>
+          <Link
+            href="/"
+            className="btn btn-primary rounded-xl px-8 font-semibold shadow-md mt-2"
+          >
+            Back to Home
           </Link>
         </div>
       </div>
@@ -89,197 +95,262 @@ export default function BecomeAnAgentPage() {
   const field = (name: string) => err(name)
 
   return (
-    <div className="form-page is-wide">
-      <div className="form-card">
-        <div className="form-head">
-          <h1>Become an agent</h1>
-          <p>
-            Join our network of verified real estate professionals. Tell us about yourself and
-            our team will review your application.
-          </p>
+    <article className="max-w-3xl mx-auto px-4 sm:px-6 py-8 md:py-12 flex flex-col gap-8">
+      {/* Breadcrumb */}
+      <nav className="breadcrumbs text-xs text-base-content/70" aria-label="Breadcrumb">
+        <ul>
+          <li>
+            <Link href="/" className="hover:text-primary transition-colors">
+              Home
+            </Link>
+          </li>
+          <li>
+            <Link href="/agents" className="hover:text-primary transition-colors">
+              Agents
+            </Link>
+          </li>
+          <li className="font-semibold text-base-content">Become an Agent</li>
+        </ul>
+      </nav>
+
+      {/* Header */}
+      <div className="flex flex-col gap-3 pb-6 border-b border-base-200">
+        <div className="flex items-center gap-2">
+          <span className="badge badge-sm badge-outline text-xs font-semibold text-primary gap-1">
+            <FaShieldHalved className="text-[10px]" /> Professional Partnership
+          </span>
         </div>
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-base-content tracking-tight">
+          Join Our Advisory Network
+        </h1>
+        <p className="text-base text-base-content/70 leading-relaxed max-w-2xl">
+          Expand your portfolio, connect with qualified buyers and investors, and showcase luxury listings across Oman.
+        </p>
+      </div>
 
-        {serverError && (
-          <div className="form-alert error" role="alert">
-            {serverError}
-          </div>
-        )}
+      {serverError && (
+        <div className="alert alert-error text-sm rounded-2xl shadow-xs" role="alert">
+          <span>{serverError}</span>
+        </div>
+      )}
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-section" style={{ border: 'none', marginTop: 0, paddingTop: 0 }}>
-            <div className="form-grid form-grid--3">
-              <div className={`field${field('fullName') ? ' invalid' : ''}`}>
-                <label htmlFor="fullName">Full name</label>
-                <input
-                  id="fullName"
-                  maxLength={120}
-                  value={form.fullName}
-                  onChange={set('fullName')}
-                  onBlur={() => {
-                    touch('fullName')
-                    revalidate('fullName')
-                  }}
-                  aria-invalid={!!field('fullName')}
-                  required
-                />
-                <InlineError message={field('fullName')} />
-              </div>
-
-              <div className={`field${field('email') ? ' invalid' : ''}`}>
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  value={form.email}
-                  onChange={set('email')}
-                  onBlur={() => {
-                    touch('email')
-                    revalidate('email')
-                  }}
-                  aria-invalid={!!field('email')}
-                  required
-                />
-                <InlineError message={field('email')} />
-              </div>
-
-              <div className={`field${field('phone') ? ' invalid' : ''}`}>
-                <label htmlFor="phone">Phone <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
-                <input
-                  id="phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={set('phone')}
-                  onBlur={() => {
-                    touch('phone')
-                    revalidate('phone')
-                  }}
-                  aria-invalid={!!field('phone')}
-                />
-                <InlineError message={field('phone')} />
-              </div>
-
-              <div className={`field${field('licenseNumber') ? ' invalid' : ''}`}>
-                <label htmlFor="licenseNumber">License number <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
-                <input
-                  id="licenseNumber"
-                  maxLength={80}
-                  value={form.licenseNumber}
-                  onChange={set('licenseNumber')}
-                  onBlur={() => {
-                    touch('licenseNumber')
-                    revalidate('licenseNumber')
-                  }}
-                  aria-invalid={!!field('licenseNumber')}
-                />
-                <InlineError message={field('licenseNumber')} />
-              </div>
-            </div>
-          </div>
-
-          <div className="form-section">
-            <h3 className="form-section-title">Brokerage details</h3>
-            <div className="form-grid form-grid--3">
-              <div className={`field${field('agency') ? ' invalid' : ''}`}>
-                <label htmlFor="agency">Agency / brokerage</label>
-                <input
-                  id="agency"
-                  maxLength={120}
-                  value={form.agency}
-                  onChange={set('agency')}
-                  onBlur={() => {
-                    touch('agency')
-                    revalidate('agency')
-                  }}
-                  aria-invalid={!!field('agency')}
-                  required
-                />
-                <InlineError message={field('agency')} />
-              </div>
-
-              <div className={`field${field('experienceYears') ? ' invalid' : ''}`}>
-                <label htmlFor="experienceYears">Years of experience <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
-                <input
-                  id="experienceYears"
-                  type="number"
-                  min={0}
-                  max={60}
-                  value={form.experienceYears}
-                  onChange={set('experienceYears')}
-                  onBlur={() => {
-                    touch('experienceYears')
-                    revalidate('experienceYears')
-                  }}
-                  aria-invalid={!!field('experienceYears')}
-                />
-                <InlineError message={field('experienceYears')} />
-              </div>
-
-              <div className={`field col-3${field('location') ? ' invalid' : ''}`}>
-                <label htmlFor="location">Primary area of operation</label>
-                <input
-                  id="location"
-                  maxLength={120}
-                  value={form.location}
-                  onChange={set('location')}
-                  onBlur={() => {
-                    touch('location')
-                    revalidate('location')
-                  }}
-                  aria-invalid={!!field('location')}
-                  required
-                />
-                <InlineError message={field('location')} />
-              </div>
-            </div>
-          </div>
-
-          <div className="form-section">
-            <h3 className="form-section-title">About you</h3>
-            <div className={`field col-3${field('bio') ? ' invalid' : ''}`}>
-              <label htmlFor="bio">About you <span style={{ fontWeight: 400, color: 'var(--muted)' }}>(optional)</span></label>
-              <textarea
-                id="bio"
-                rows={4}
-                maxLength={2000}
-                value={form.bio}
-                onChange={set('bio')}
+      {/* Form Card */}
+      <div className="card bg-base-100 border border-base-200 shadow-xl rounded-3xl p-6 sm:p-10">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Full Name */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Full Name <span className="text-error">*</span>
+                </span>
+              </label>
+              <input
+                type="text"
+                maxLength={120}
+                placeholder="e.g. Mohammed Al-Harthy"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('fullName') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.fullName}
+                onChange={set('fullName')}
                 onBlur={() => {
-                  touch('bio')
-                  revalidate('bio')
+                  touch('fullName')
+                  revalidate('fullName')
                 }}
-                aria-invalid={!!field('bio')}
+                required
               />
-              <InlineError message={field('bio')} />
+              <InlineError message={field('fullName')} />
             </div>
 
-            <label className="checkbox-field">
+            {/* Email */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Professional Email <span className="text-error">*</span>
+                </span>
+              </label>
+              <input
+                type="email"
+                placeholder="mohammed@realestate.om"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('email') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.email}
+                onChange={set('email')}
+                onBlur={() => {
+                  touch('email')
+                  revalidate('email')
+                }}
+                required
+              />
+              <InlineError message={field('email')} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {/* Phone */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Phone Number
+                </span>
+              </label>
+              <input
+                type="tel"
+                placeholder="+968 9123 4567"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('phone') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.phone}
+                onChange={set('phone')}
+                onBlur={() => {
+                  touch('phone')
+                  revalidate('phone')
+                }}
+              />
+              <InlineError message={field('phone')} />
+            </div>
+
+            {/* License Number */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Real Estate License Number
+                </span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. OMR-LIC-2026-99"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('licenseNumber') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.licenseNumber}
+                onChange={set('licenseNumber')}
+                onBlur={() => {
+                  touch('licenseNumber')
+                  revalidate('licenseNumber')
+                }}
+              />
+              <InlineError message={field('licenseNumber')} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            {/* Agency */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Agency / Firm Name
+                </span>
+              </label>
+              <input
+                type="text"
+                placeholder="Optional"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('agency') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.agency}
+                onChange={set('agency')}
+                onBlur={() => {
+                  touch('agency')
+                  revalidate('agency')
+                }}
+              />
+              <InlineError message={field('agency')} />
+            </div>
+
+            {/* Experience Years */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Experience (Years)
+                </span>
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={50}
+                placeholder="e.g. 5"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('experienceYears') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.experienceYears}
+                onChange={set('experienceYears')}
+                onBlur={() => {
+                  touch('experienceYears')
+                  revalidate('experienceYears')
+                }}
+              />
+              <InlineError message={field('experienceYears')} />
+            </div>
+
+            {/* Location */}
+            <div className="form-control w-full">
+              <label className="label">
+                <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                  Primary Location
+                </span>
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Muscat / Shatti Al Qurum"
+                className={`input input-bordered rounded-xl w-full text-sm ${field('location') ? 'input-error' : 'focus:border-primary'}`}
+                value={form.location}
+                onChange={set('location')}
+                onBlur={() => {
+                  touch('location')
+                  revalidate('location')
+                }}
+              />
+              <InlineError message={field('location')} />
+            </div>
+          </div>
+
+          {/* Bio */}
+          <div className="form-control w-full">
+            <label className="label">
+              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                Professional Bio &amp; Background
+              </span>
+            </label>
+            <textarea
+              rows={4}
+              placeholder="Tell us about your specialization, closed transactions, and client commitment..."
+              className={`textarea textarea-bordered rounded-2xl w-full text-sm ${field('bio') ? 'textarea-error' : 'focus:border-primary'}`}
+              value={form.bio}
+              onChange={set('bio')}
+              onBlur={() => {
+                touch('bio')
+                revalidate('bio')
+              }}
+            />
+            <InlineError message={field('bio')} />
+          </div>
+
+          {/* Terms Checkbox */}
+          <div className="form-control pt-2">
+            <label className="label cursor-pointer justify-start gap-3">
               <input
                 type="checkbox"
                 checked={agreeToTerms}
-                onChange={(e) => {
-                  setAgreeToTerms(e.target.checked)
-                  touch('agreeToTerms')
-                  revalidate('agreeToTerms')
-                }}
-                aria-invalid={!!field('agreeToTerms')}
+                onChange={(e) => setAgreeToTerms(e.target.checked)}
+                className="checkbox checkbox-primary rounded-md"
                 required
               />
-              <span>I agree to the agent terms and code of conduct.</span>
+              <span className="label-text text-xs text-base-content/80">
+                I agree to platform verification checks, ethical standards, and code of conduct for licensed advisors.
+              </span>
             </label>
-            <InlineError message={field('agreeToTerms')} />
           </div>
 
-          <div className="form-actions">
+          {/* Submit Button */}
+          <div className="pt-4 flex items-center justify-end gap-4 border-t border-base-200">
+            <Link href="/agents" className="btn btn-ghost rounded-xl text-sm">
+              Cancel
+            </Link>
             <button
               type="submit"
-              className={`btn-primary${loading ? ' btn-loading' : ''}`}
               disabled={loading}
+              className="btn btn-primary rounded-xl px-8 font-semibold shadow-md"
             >
-              {loading ? <span className="btn-spinner" /> : 'Submit application'}
+              {loading ? (
+                <span className="loading loading-spinner loading-sm"></span>
+              ) : (
+                'Submit Application'
+              )}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </article>
   )
 }

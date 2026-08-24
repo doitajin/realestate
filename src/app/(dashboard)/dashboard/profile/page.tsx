@@ -1,4 +1,4 @@
-import { authenticate } from '../../../lib/auth'
+import { authenticate } from '@/lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'

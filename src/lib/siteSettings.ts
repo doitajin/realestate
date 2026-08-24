@@ -67,49 +67,36 @@ function mediaUrlFrom(m: any): string | null {
 export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   const t = { ...DEFAULT_THEME, ...(theme ?? {}) }
   const esc = (v: string) => v.replace(/</g, '\\3c ').replace(/>/g, '\\3e ')
-  // Selector specificity (0,2,0): matches the static fallback block
-  // `:root:not([data-theme])` in globals.css so these runtime vars win over
-  // daisyUI's default theme tokens for every `--color-*` utility class.
-  // `:root:root:not([data-theme])` keeps the pseudo-class (so it only applies
-  // when no explicit theme is set) while doubling the element part to clear
-  // the pseudo-class's specificity contribution.
-  return `:root:root:not([data-theme]){
-  --color-primary:${t.primary};
-  --color-primary-content:${t.primaryContent};
-  --color-secondary:${t.primaryLight};
-  --color-secondary-content:${t.primaryContent};
-  --color-accent:${t.primary};
-  --color-accent-content:${t.primaryContent};
-  --color-base-100:${t.base100};
-  --color-base-200:${t.base200};
-  --color-base-300:${t.base300};
-  --color-base-content:${t.baseContent};
-  --color-success:${t.success};
-  --color-warning:${t.warning};
-  --color-error:${t.error};
-  --color-info:${t.info};
-  --radius-field:${t.radiusField};
-  --radius-box:${t.radiusCard};
-  --radius-selector:${t.radiusSelector};
-  --size-selector:${t.sizeSelector};
-  --size-field:${t.sizeField};
-  --border:${t.borderWidth};
-  --depth:${t.depth};
-  --noise:${t.noise};
-  --font-display:${esc(t.fontDisplay)};
-  --font-body:${esc(t.fontBody)};
-  --font-sans:${esc(t.fontBody)};
-  /* Bridge to the bespoke token namespace consumed by styles.css so the
-     CMS theme reaches every component, not only daisyUI-classed ones. */
-  --primary:${t.primary};
-  --primary-600:${t.primaryDark};
-  --primary-700:${t.primaryDark};
-  --accent:${t.primaryLight};
-  --bg:${t.base200};
-  --surface:${t.base100};
-  --surface-2:${t.base200};
-  --text:${t.baseContent};
-  --border-color:${t.base300};
+  return `:root {
+  --color-primary: ${t.primary};
+  --color-primary-content: ${t.primaryContent};
+  --color-secondary: ${t.primaryLight};
+  --color-secondary-content: ${t.primaryContent};
+  --color-accent: ${t.primary};
+  --color-accent-content: ${t.primaryContent};
+  --color-base-100: ${t.base100};
+  --color-base-200: ${t.base200};
+  --color-base-300: ${t.base300};
+  --color-base-content: ${t.baseContent};
+  --color-success: ${t.success};
+  --color-warning: ${t.warning};
+  --color-error: ${t.error};
+  --color-info: ${t.info};
+  --radius-field: ${t.radiusField};
+  --radius-box: ${t.radiusCard};
+  --radius-selector: ${t.radiusSelector};
+  --font-display: ${esc(t.fontDisplay)};
+  --font-body: ${esc(t.fontBody)};
+  --font-sans: ${esc(t.fontBody)};
+  --primary: ${t.primary};
+  --primary-600: ${t.primaryDark};
+  --primary-700: ${t.primaryDark};
+  --accent: ${t.primaryLight};
+  --bg: ${t.base200};
+  --surface: ${t.base100};
+  --surface-2: ${t.base200};
+  --text: ${t.baseContent};
+  --border-color: ${t.base300};
 }`
 }
 
