@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
+import { ExportBar } from '@/components/ExportBar'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,15 +41,34 @@ export default async function ReportsPage() {
   const leadTotal = Object.values(leads).reduce((a, b) => a + b, 0)
   const viewTotal = Object.values(viewings).reduce((a, b) => a + b, 0)
 
+  const reportRows = [
+    ...Object.entries(props).map(([k, v]) => ({ group: 'Properties', segment: k, count: v })),
+    ...Object.entries(leads).map(([k, v]) => ({ group: 'Leads', segment: k, count: v })),
+    ...Object.entries(viewings).map(([k, v]) => ({ group: 'Viewings', segment: k, count: v })),
+    ...Object.entries(users).map(([k, v]) => ({ group: 'Users', segment: k, count: v })),
+  ]
+
   return (
     <div className="dashboard">
       <PageHeader
         title="Reports & Analytics"
         description="Comprehensive metrics across properties, leads, viewings, and users"
         actions={
-          <a href="/dashboard/admin" className="btn btn-ghost btn-sm">
-            ← Back to Control Center
-          </a>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <ExportBar
+              filename="reports-export"
+              title="RealEstate.om — Reports & Analytics"
+              rows={reportRows}
+              columns={[
+                { header: 'Group', key: 'group' },
+                { header: 'Segment', key: 'segment' },
+                { header: 'Count', key: 'count' },
+              ]}
+            />
+            <a href="/dashboard/admin" className="btn btn-ghost btn-sm">
+              ← Back to Control Center
+            </a>
+          </div>
         }
       />
 

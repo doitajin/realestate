@@ -54,6 +54,7 @@ export default function MfaClient({
   useEffect(() => {
     let isMounted = true
     if (otpauthUrl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setQrError(false)
       QRCode.toDataURL(otpauthUrl, {
         width: 260,
@@ -101,7 +102,7 @@ export default function MfaClient({
   }
 
   // Generate / Regenerate a fresh secret & QR code
-  const handleGenerateSecret = () => {
+  function handleGenerateSecret() {
     setFeedback(null)
     start(async () => {
       try {
@@ -371,7 +372,7 @@ export default function MfaClient({
               </h2>
               <div className="p-4 rounded-2xl bg-base-200/50 border border-base-200 flex flex-col gap-2.5">
                 <p className="text-xs text-base-content/70">
-                  Install any free TOTP authenticator app on your smartphone if you don't have one already:
+                  Install any free TOTP authenticator app on your smartphone if you don&apos;t have one already:
                 </p>
                 <div className="flex flex-wrap gap-2 text-xs font-semibold">
                   <span className="badge-outline border-base-300 py-2.5 px-3 rounded-xl gap-1.5 bg-base-100">
@@ -564,7 +565,7 @@ export default function MfaClient({
                   Two-Factor Security is Enforced
                 </h3>
                 <p className="text-xs text-base-content/70 leading-relaxed">
-                  Your administrator sessions are protected by time-based one-time passwords. If you replace your phone or need to transfer your authenticator to a new device, click <strong>"Reset / New Code"</strong> above.
+                  Your administrator sessions are protected by time-based one-time passwords. If you replace your phone or need to transfer your authenticator to a new device, click <strong>&quot;Reset / New Code&quot;</strong> above.
                 </p>
               </div>
             </div>

@@ -43,6 +43,7 @@ import { FollowUps } from './collections/FollowUps'
 import { AgentAvailability } from './collections/AgentAvailability'
 import { AuditLogs } from './collections/AuditLogs'
 import { FeatureFlags } from './collections/FeatureFlags'
+import { NotificationTemplates } from './collections/NotificationTemplates'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 
@@ -314,6 +315,7 @@ export default buildConfigWithRbacTweaks({
     AgentAvailability,
     AuditLogs,
     FeatureFlags,
+    NotificationTemplates,
   ],
   globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),

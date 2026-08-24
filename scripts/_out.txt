@@ -1,0 +1,3 @@
+npm notice run realestate@1.0.0 npx
+npm notice run tsx scripts/_pd5.ts
+ERR fetch failed

@@ -562,7 +562,7 @@ export default async function PropertyPage({
                   )}
                   {maidRooms && (
                     <div className="flex justify-between py-1 border-b border-base-200/50">
-                      <span className="text-base-content/60">Maid's Room</span>
+                      <span className="text-base-content/60">Maid&apos;s Room</span>
                       <span className="font-semibold text-base-content">
                         Yes {p.maidBathrooms ? '(En-Suite)' : ''}
                       </span>

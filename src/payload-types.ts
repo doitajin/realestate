@@ -94,6 +94,7 @@ export interface Config {
     'agent-availability': AgentAvailability;
     'audit-logs': AuditLog;
     'feature-flags': FeatureFlag;
+    'notification-templates': NotificationTemplate;
     'permission-actions': PermissionAction;
     'permission-features': PermissionFeature;
     permissions: Permission;
@@ -133,6 +134,7 @@ export interface Config {
     'agent-availability': AgentAvailabilitySelect<false> | AgentAvailabilitySelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
+    'notification-templates': NotificationTemplatesSelect<false> | NotificationTemplatesSelect<true>;
     'permission-actions': PermissionActionsSelect<false> | PermissionActionsSelect<true>;
     'permission-features': PermissionFeaturesSelect<false> | PermissionFeaturesSelect<true>;
     permissions: PermissionsSelect<false> | PermissionsSelect<true>;
@@ -1717,6 +1719,53 @@ export interface FeatureFlag {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-templates".
+ */
+export interface NotificationTemplate {
+  id: number;
+  /**
+   * Stable machine key used by the system to resolve this template (e.g. enquiry_received).
+   */
+  key: string;
+  name: string;
+  category?: ('enquiry' | 'viewing' | 'property' | 'lead' | 'account' | 'system') | null;
+  channel?: ('in_app' | 'email' | 'both') | null;
+  enabled?: boolean | null;
+  /**
+   * Supports {{variable}} tokens, e.g. "New enquiry from {{customerName}}".
+   */
+  subject?: string | null;
+  /**
+   * Template body. Use {{variable}} tokens (see Variables list).
+   */
+  body: string;
+  /**
+   * Document the {{tokens}} this template supports. Shown as a reference when editing/previewing.
+   */
+  variables?:
+    | {
+        token: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * JSON object of sample values used to preview token substitution, e.g. {"customerName":"Ajin","propertyTitle":"Marina Heights"}.
+   */
+  sampleData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "permission-actions".
  */
 export interface PermissionAction {
@@ -1900,6 +1949,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'feature-flags';
         value: number | FeatureFlag;
+      } | null)
+    | ({
+        relationTo: 'notification-templates';
+        value: number | NotificationTemplate;
       } | null)
     | ({
         relationTo: 'permission-actions';
@@ -2756,6 +2809,29 @@ export interface FeatureFlagsSelect<T extends boolean = true> {
   enabled?: T;
   environment?: T;
   rollout?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "notification-templates_select".
+ */
+export interface NotificationTemplatesSelect<T extends boolean = true> {
+  key?: T;
+  name?: T;
+  category?: T;
+  channel?: T;
+  enabled?: T;
+  subject?: T;
+  body?: T;
+  variables?:
+    | T
+    | {
+        token?: T;
+        description?: T;
+        id?: T;
+      };
+  sampleData?: T;
   updatedAt?: T;
   createdAt?: T;
 }

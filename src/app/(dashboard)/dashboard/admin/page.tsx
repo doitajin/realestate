@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { UserStatusToggle } from '@/components/UserStatusToggle'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
+import { ExportBar } from '@/components/ExportBar'
 import { getEffectivePermissions } from '@/lib/effectivePermissions'
 
 export const dynamic = 'force-dynamic'
@@ -155,6 +156,9 @@ export default async function SuperAdminDashboard({
           <Link href="/admin/collections/feature-flags" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
             🚩 Feature Flags
           </Link>
+          <Link href="/dashboard/admin/notification-templates" className="btn btn-primary btn-sm">
+            🔔 Notification Templates
+          </Link>
           <Link href="/dashboard/mfa" className="btn btn-ghost btn-sm">
             🔐 MFA Settings
           </Link>
@@ -174,6 +178,26 @@ export default async function SuperAdminDashboard({
             </p>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <ExportBar
+              filename="users-export"
+              title="RealEstate.om — User Accounts"
+              rows={userList.map((u: any) => ({
+                id: u.id,
+                name: u.name || '',
+                email: u.email || '',
+                role: u.role || '',
+                status: u.status || '',
+                lastLogin: u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—',
+              }))}
+              columns={[
+                { header: 'ID', key: 'id' },
+                { header: 'Name', key: 'name' },
+                { header: 'Email', key: 'email' },
+                { header: 'Role', key: 'role' },
+                { header: 'Status', key: 'status' },
+                { header: 'Last Login', key: 'lastLogin' },
+              ]}
+            />
             <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
               Open in CMS ↗
             </a>
@@ -270,9 +294,29 @@ export default async function SuperAdminDashboard({
       <section className="dashboard-section">
         <div className="section-head">
           <h2>Recent Activity Audit Log</h2>
-          <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-            View All in CMS ↗
-          </a>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <ExportBar
+              filename="audit-log-export"
+              title="RealEstate.om — Audit Log"
+              rows={audit.map((a: any) => ({
+                action: a.action || '',
+                resource: a.resource || '',
+                resourceId: a.resourceId || '',
+                actor: a.actor?.name || a.actor?.email || 'system',
+                createdAt: new Date(a.createdAt).toLocaleString(),
+              }))}
+              columns={[
+                { header: 'Action', key: 'action' },
+                { header: 'Resource', key: 'resource' },
+                { header: 'Resource ID', key: 'resourceId' },
+                { header: 'Actor', key: 'actor' },
+                { header: 'When', key: 'createdAt' },
+              ]}
+            />
+            <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+              View All in CMS ↗
+            </a>
+          </div>
         </div>
         <AuditTable rows={audit} />
       </section>

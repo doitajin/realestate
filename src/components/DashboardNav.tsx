@@ -21,7 +21,10 @@ const roleGroups = (role: string): Group[] => {
           { href: '/dashboard/admin#agents', label: 'Agents' },
         ],
       },
-      { label: 'Tools', links: [{ href: '/dashboard/mfa', label: 'MFA Settings' }] },
+      { label: 'Tools', links: [
+        { href: '/dashboard/mfa', label: 'MFA Settings' },
+        { href: '/dashboard/admin/notification-templates', label: 'Notification Templates' },
+      ] },
     ]
   }
   if (role === 'agent') {
