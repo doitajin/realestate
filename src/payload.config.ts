@@ -343,14 +343,6 @@ async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfi
     'lead-activities',
     'follow-ups',
     'notifications',
-    'locations',
-    'amenities',
-    'amenity-categories',
-    'features',
-    'feature-categories',
-    'utilities',
-    'document-types',
-    'property-custom-fields',
   ])
 
   const hideForAgents = ({ user }: { user: any }) =>
