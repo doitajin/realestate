@@ -233,6 +233,10 @@ export interface User {
  */
 export interface Media {
   id: number;
+  /**
+   * User who uploaded this file.
+   */
+  uploadedBy?: (number | null) | User;
   alt?: string | null;
   caption?: string | null;
   type?: ('image' | 'floor_plan' | 'video' | 'brochure' | 'virtual_tour') | null;
@@ -537,6 +541,10 @@ export interface Project {
   slug: string;
   reference?: string | null;
   developer?: (number | null) | Developer;
+  /**
+   * Agent who manages this project. Agents see only projects assigned to them (or unassigned "common" ones).
+   */
+  assignedAgent?: (number | null) | User;
   location: number | Location;
   projectType?: ('residential' | 'commercial' | 'mixed_use' | 'resort_hospitality') | null;
   shortDescription?: string | null;
@@ -1948,6 +1956,7 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  uploadedBy?: T;
   alt?: T;
   caption?: T;
   type?: T;
@@ -2210,6 +2219,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   slug?: T;
   reference?: T;
   developer?: T;
+  assignedAgent?: T;
   location?: T;
   projectType?: T;
   shortDescription?: T;

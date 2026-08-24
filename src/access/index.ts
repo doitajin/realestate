@@ -271,3 +271,59 @@ export const ownWrite =
     if (user.role === 'customer') return { [ownerField]: { equals: user.id } } as any
     return false
   }
+
+/** Row-scoped WRITE access limited to the agent who uploaded the media. */
+export const uploadedByWrite: Access = ({ req: { user } }) => {
+  if (!user) return false
+  if (user.role === 'super_admin' || user.role === 'admin') return true
+  if (user.role === 'agent') return { uploadedBy: { equals: user.id } } as any
+  return false
+}
+
+/**
+ * Media read: anonymous (public frontend) and staff see everything; an agent
+ * in the admin panel only sees media they uploaded. Keeps the public image
+ * API working while scoping the admin Media list to the uploader.
+ */
+export const mediaRead: Access = ({ req: { user } }) => {
+  if (!user) return true
+  if (user.role === 'super_admin' || user.role === 'admin') return true
+  if (user.role === 'agent') return { uploadedBy: { equals: user.id } } as any
+  return false
+}
+
+/**
+ * LIST read for agent-owned catalog records (properties, projects). An agent
+ * sees records assigned to them PLUS unassigned ("common") records, but never
+ * another agent's records. Admins/super admins see all; anonymous (public
+ * frontend) pass through to the caller's published filter.
+ */
+export const assignedOrCommonRead =
+  (relationField: string): Access =>
+  ({ req: { user } }) => {
+    if (!user) return true
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+    if (user.role === 'agent') {
+      return {
+        or: [{ [relationField]: { equals: user.id } }, { [relationField]: { exists: false } }],
+      } as any
+    }
+    return false
+  }
+
+/**
+ * WRITE access matching `assignedOrCommonRead`: agents may edit their own
+ * records and unassigned common records, but not another agent's.
+ */
+export const assignedOrCommonWrite =
+  (relationField: string): Access =>
+  ({ req: { user } }) => {
+    if (!user) return false
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+    if (user.role === 'agent') {
+      return {
+        or: [{ [relationField]: { equals: user.id } }, { [relationField]: { exists: false } }],
+      } as any
+    }
+    return false
+  }

@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, isAuthenticated, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { isAuthenticated, mediaRead, uploadedByWrite, deleteSuperAdminOnly } from '@/access'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -19,12 +19,27 @@ export const Media: CollectionConfig = {
     mimeTypes: ['image/*', 'application/pdf', 'video/*'],
   },
   access: {
-    read: isPublic,
+    read: mediaRead,
     create: isAuthenticated,
-    update: permUpdate('media'),
+    update: uploadedByWrite,
     delete: deleteSuperAdminOnly,
   },
+  hooks: {
+    beforeChange: [
+      ({ req, data }) => {
+        if (req.user && !data.uploadedBy) data.uploadedBy = req.user.id
+        return data
+      },
+    ],
+  },
   fields: [
+    {
+      name: 'uploadedBy',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { readOnly: true, description: 'User who uploaded this file.' },
+      index: true,
+    },
     {
       name: 'alt',
       type: 'text',

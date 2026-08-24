@@ -2,13 +2,10 @@ import type { CollectionConfig } from 'payload'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
 import {
-  isPublic,
-  permCreate,
   deleteSuperAdminOnly,
   fieldInternalOnly,
   fieldAdminOnly,
   fieldWriteAdmin,
-  getScopeFilter,
   isAdminOrAgent,
 } from '@/access'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent } from '@/hooks/property.hooks'
@@ -23,17 +20,25 @@ export const Properties: CollectionConfig = {
   },
   access: {
     read: ({ req: { user } }) => {
-      if (user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')) {
-        const scope = getScopeFilter(user as any, 'assignedAgent')
-        return scope ?? true
+      if (!user) return { status: { equals: 'published' }, visibility: { equals: 'public' } }
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      if (user.role === 'agent') {
+        return {
+          or: [{ assignedAgent: { equals: user.id } }, { assignedAgent: { exists: false } }],
+        } as any
       }
-      return { status: { equals: 'published' }, visibility: { equals: 'public' } }
+      return false
     },
     create: isAdminOrAgent,
-    update: ({ req: { user }, data }) => {
+    update: ({ req: { user } }) => {
       if (!user) return false
       if (user.role === 'super_admin' || user.role === 'admin') return true
-      return { assignedAgent: { equals: user.id } }
+      if (user.role === 'agent') {
+        return {
+          or: [{ assignedAgent: { equals: user.id } }, { assignedAgent: { exists: false } }],
+        } as any
+      }
+      return false
     },
     delete: deleteSuperAdminOnly,
   },
@@ -1449,7 +1454,14 @@ export const Properties: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [generatePropertySlug, enforceStatusTransition],
-    beforeChange: [setPropertyReferenceAndDates, syncPrimaryAgent],
+    beforeChange: [
+      setPropertyReferenceAndDates,
+      syncPrimaryAgent,
+      ({ req, data }) => {
+        if (req.user && !data.assignedAgent) data.assignedAgent = req.user.id
+        return data
+      },
+    ],
     afterChange: [
       async ({ doc, previousDoc, req, operation }) => {
         if (operation === 'update') {

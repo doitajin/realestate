@@ -1,5 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly, isAdminOrAgent } from '@/access'
+import {
+  assignedOrCommonRead,
+  assignedOrCommonWrite,
+  isAdminOrAgent,
+  deleteSuperAdminOnly,
+} from '@/access'
 import {
   generateProjectSlug,
   setProjectReferenceAndDates,
@@ -11,17 +16,24 @@ export const Projects: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Listings',
-    defaultColumns: ['name', 'developer', 'location', 'status', 'completionStatus', 'startingPrice'],
+    defaultColumns: ['name', 'developer', 'assignedAgent', 'location', 'status', 'completionStatus', 'startingPrice'],
   },
   access: {
-    read: isPublic,
+    read: assignedOrCommonRead('assignedAgent'),
     create: isAdminOrAgent,
-    update: isAdminOrAgent,
+    update: assignedOrCommonWrite('assignedAgent'),
     delete: deleteSuperAdminOnly,
   },
   hooks: {
     beforeValidate: [generateProjectSlug],
-    beforeChange: [setProjectReferenceAndDates, enforceProjectStatusTransition],
+    beforeChange: [
+      ({ req, data }) => {
+        if (req.user && !data.assignedAgent) data.assignedAgent = req.user.id
+        return data
+      },
+      setProjectReferenceAndDates,
+      enforceProjectStatusTransition,
+    ],
   },
   fields: [
     {
@@ -73,6 +85,15 @@ export const Projects: CollectionConfig = {
               type: 'row',
               fields: [
                 {
+                  name: 'assignedAgent',
+                  type: 'relationship',
+                  relationTo: 'users',
+                  label: 'Assigned Agent',
+                  index: true,
+                  filterOptions: { role: { equals: 'agent' } },
+                  admin: { width: '50%', description: 'Agent who manages this project. Agents see only projects assigned to them (or unassigned "common" ones).' },
+                },
+                {
                   name: 'location',
                   type: 'relationship',
                   relationTo: 'locations',
@@ -80,6 +101,11 @@ export const Projects: CollectionConfig = {
                   index: true,
                   admin: { width: '50%' },
                 },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
                 {
                   name: 'projectType',
                   type: 'select',
