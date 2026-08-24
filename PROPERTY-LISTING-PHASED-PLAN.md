@@ -13,7 +13,7 @@ Collections present: `Users, Media, PropertyTypes, Locations, Amenities, Agents,
 Real deviations from the spec found in `src/collections/`:
 
 1. **`properties.features` → `relationTo: 'amenities'`** (`Properties.ts:273`). Bug. Spec §29 defines a distinct **Features** taxonomy (Balcony, Sea View, Smart Home…). No `Features` collection exists. → Create `Features` collection; repoint the relationship.
-2. **`properties.currency`** (`Properties.ts:144`) is a per-property `select` (OMR). Spec §17 + Global Currency Rule forbid this: *"Property.currency must not be created as an independent property configuration field."* Currency is a **system setting** consumed by all modules. → Add a currency block to `SiteSettings` global; freeze + deprecate the property field (keep for stored-data compat, mark admin-only, enforce display reads global).
+2. **`properties.currency`** (`Properties.ts:144`) is a per-property `select` . Spec §17 + Global Currency Rule forbid this: *"Property.currency must not be created as an independent property configuration field."* Currency is a **system setting** consumed by all modules. → Add a currency block to `SiteSettings` global; freeze + deprecate the property field (keep for stored-data compat, mark admin-only, enforce display reads global).
 3. **Status set** (`Properties.ts:102`) missing `withdrawn`, `leased`, `approved` present but spec §16 also lists `leased`/`withdrawn`. Spec also wants **separate** controlled fields `publicationStatus`, `availabilityStatus`, `verificationStatus` rather than one status blob.
 4. **`category`** is a free `select` on both `Properties` and `PropertyTypes` rather than derived from `propertyType.category` — fine, but subtype link is missing entirely.
 5. `completionStatus` (Properties) vs `constructionStatus` (spec §25) — naming alignment needed.
@@ -39,7 +39,7 @@ Real deviations from the spec found in `src/collections/`:
 ### P0 — Critical corrections + global currency *(prerequisite)*
 - [ ] **Create `Features` collection** (`src/collections/Features.ts`): mirror `Amenities` (name slug localized, icon, category, isActive, sortOrder), group "Master Data", super-admin CRUD.
 - [ ] **Repoint** `Properties.features` → `relationTo: 'features'`.
-- [ ] **`SiteSettings` currency block**: `defaultCurrencyCode`(OMR), `defaultCurrencyName`(Omani Rial), `defaultCurrencySymbol`(ر.ع.), `currencyPosition`(before/after), `currencyDecimalPlaces`(3), `currencyThousandSeparator`, `currencyDecimalSeparator`. Update accessible only by super_admin+admin.
+- [ ] **`SiteSettings` currency block**: `defaultCurrencyCode`, `defaultCurrencyName`(Omani Rial), `defaultCurrencySymbol`(ر.ع.), `currencyPosition`(before/after), `currencyDecimalPlaces`(3), `currencyThousandSeparator`, `currencyDecimalSeparator`. Update accessible only by super_admin+admin.
 - [ ] **Freeze `properties.currency`**: `admin.readOnly`, `access.update: fieldAdminOnly`, default OMR; add a `beforeValidate` hook that ignores non-global currency on save (display layer reads global). Add audit note.
 - [ ] Fix `package.json` `test` nested `pnpm` → `npm`.
 - **Verify:** `npm run generate:types && npx tsc --noEmit && npm run lint`

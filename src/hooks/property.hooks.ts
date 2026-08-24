@@ -8,6 +8,22 @@ export const generatePropertySlug = async ({ data, originalDoc }: any) => {
   return data
 }
 
+/**
+ * Field-level access hides admin-only fields (status, publicationStatus,
+ * verificationStatus, currency, ...) from agents on create, which also prevents
+ * Payload from applying their `defaultValue`. Re-apply the safe defaults here so
+ * agent-created listings always start in a valid draft state. Admins/super admins
+ * who can write these fields keep whatever value they supplied.
+ */
+export const applyPropertyDefaults = async ({ data }: any) => {
+  if (!data.status) data.status = 'draft'
+  if (!data.publicationStatus) data.publicationStatus = 'draft'
+  if (!data.verificationStatus) data.verificationStatus = 'unverified'
+  if (!data.currency) data.currency = 'OMR'
+  if (data.featured === undefined) data.featured = false
+  return data
+}
+
 export const setPropertyReferenceAndDates = async ({ data, originalDoc, req }: any) => {
   if (!originalDoc?.reference && !data.reference) {
     const { totalDocs } = await req.payload.count({

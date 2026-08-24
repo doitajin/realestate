@@ -8,7 +8,7 @@ import {
   fieldWriteAdmin,
   isAdminOrAgent,
 } from '@/access'
-import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent } from '@/hooks/property.hooks'
+import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
 import { writeAudit } from '@/lib/audit'
 
 export const Properties: CollectionConfig = {
@@ -80,6 +80,7 @@ export const Properties: CollectionConfig = {
                   required: true,
                   unique: true,
                   index: true,
+                  access: { create: fieldAdminOnly, update: fieldAdminOnly },
                   admin: {
                     width: '50%',
                     description: 'Auto-generated from the title. Forms the web address for this listing (e.g. /properties/luxury-villa-muscat). Leave blank to auto-fill.',
@@ -249,7 +250,7 @@ export const Properties: CollectionConfig = {
                   defaultValue: 'draft',
                   required: true,
                   index: true,
-                  access: { update: fieldWriteAdmin },
+                  access: { create: fieldAdminOnly, update: fieldAdminOnly },
                   admin: {
                     width: '50%',
                     description: 'The current stage of this listing in the workflow. Only admins can change the status. Start with "Draft" and submit for review.',
@@ -276,7 +277,7 @@ export const Properties: CollectionConfig = {
               name: 'internalTitle',
               type: 'text',
               label: 'Internal Reference Title (Staff Only)',
-              access: { read: fieldInternalOnly, update: fieldInternalOnly },
+              access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
               admin: {
                 description: 'An internal nickname or code used by staff only — never shown publicly. Useful for quick identification in the admin panel.',
               },
@@ -294,7 +295,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'price',
                   type: 'number',
-                  label: 'Asking Price (OMR)',
+                  label: 'Asking Price ',
                   required: true,
                   index: true,
                   min: 0,
@@ -345,7 +346,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'originalPrice',
                   type: 'number',
-                  label: 'Original / Previous Price (OMR)',
+                  label: 'Original / Previous Price ',
                   min: 0,
                   admin: {
                     width: '50%',
@@ -360,7 +361,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'minimumPrice',
                   type: 'number',
-                  label: 'Minimum Acceptable Price (OMR)',
+                  label: 'Minimum Acceptable Price ',
                   min: 0,
                   admin: {
                     width: '50%',
@@ -370,7 +371,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'depositAmount',
                   type: 'number',
-                  label: 'Security Deposit (OMR)',
+                  label: 'Security Deposit ',
                   min: 0,
                   admin: {
                     width: '50%',
@@ -422,7 +423,7 @@ export const Properties: CollectionConfig = {
                   type: 'number',
                   label: 'Agent Commission (Staff Only)',
                   min: 0,
-                  access: { read: fieldInternalOnly, update: fieldInternalOnly },
+                  access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
                   admin: {
                     width: '50%',
                     description: 'The commission earned by the agent on this listing. Visible to staff only — never shown publicly.',
@@ -435,11 +436,11 @@ export const Properties: CollectionConfig = {
               type: 'select',
               label: 'Commission Type (Staff Only)',
               options: [
-                { label: 'Fixed Amount (OMR)', value: 'fixed' },
+                { label: 'Fixed Amount ', value: 'fixed' },
                 { label: 'Percentage of Sale Price (%)', value: 'percent' },
               ],
               defaultValue: 'fixed',
-              access: { read: fieldInternalOnly, update: fieldInternalOnly },
+              access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
               admin: {
                 description: 'Is the commission a fixed OMR amount or a percentage of the sale/rent price?',
               },
@@ -455,7 +456,7 @@ export const Properties: CollectionConfig = {
                 readOnly: true,
                 description: 'The currency for all prices on this listing. Currently fixed to OMR. Change the global currency in Site Settings.',
               },
-              access: { update: fieldAdminOnly },
+              access: { create: fieldAdminOnly, update: fieldAdminOnly },
             },
           ],
         },
@@ -1064,7 +1065,7 @@ export const Properties: CollectionConfig = {
                   ],
                   defaultValue: 'draft',
                   index: true,
-                  access: { update: fieldWriteAdmin },
+                  access: { create: fieldAdminOnly, update: fieldAdminOnly },
                   admin: { width: '50%', description: 'Where is this listing in the review and publication workflow? Only admins can move beyond "Draft".' },
                 },
               ],
@@ -1083,7 +1084,7 @@ export const Properties: CollectionConfig = {
                   ],
                   defaultValue: 'unverified',
                   index: true,
-                  access: { update: fieldWriteAdmin },
+                  access: { create: fieldAdminOnly, update: fieldAdminOnly },
                   admin: { width: '50%', description: 'Has this listing been officially verified by the team? Only admins can verify listings.' },
                 },
                 {
@@ -1272,8 +1273,8 @@ export const Properties: CollectionConfig = {
                   defaultValue: 'primary',
                   admin: { description: 'Is this agent the primary handler or a supporting agent?' },
                 },
-                { name: 'assignedBy', type: 'relationship', label: 'Assigned By (Admin Record)', relationTo: 'users', access: { update: fieldAdminOnly }, admin: { description: 'Auto-recorded: which admin or manager assigned this agent. Read-only for agents.' } },
-                { name: 'assignedAt', type: 'date', label: 'Assigned On Date', access: { update: fieldAdminOnly }, admin: { description: 'The date this agent was assigned to the listing.' } },
+                 { name: 'assignedBy', type: 'relationship', label: 'Assigned By (Admin Record)', relationTo: 'users', access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { description: 'Auto-recorded: which admin or manager assigned this agent. Read-only for agents.' } },
+                 { name: 'assignedAt', type: 'date', label: 'Assigned On Date', access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { description: 'The date this agent was assigned to the listing.' } },
                 { name: 'isPrimary', type: 'checkbox', label: 'Is Primary Agent?', defaultValue: true, admin: { description: 'Auto-managed: reflects whether this row is the primary agent. Only one can be primary.' } },
               ],
               hooks: {
@@ -1301,13 +1302,14 @@ export const Properties: CollectionConfig = {
               label: 'Primary Agent (Auto-Synced)',
               relationTo: 'users',
               index: true,
+              access: { create: fieldAdminOnly, update: fieldAdminOnly },
               filterOptions: { role: { equals: 'agent' } },
               admin: { description: 'Automatically populated from the "Assigned Agents" list above — always reflects the primary agent. Do not edit manually.' },
             },
             {
               type: 'row',
               fields: [
-                { name: 'ownerId', type: 'text', label: 'Owner ID (Staff Only)', access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: 'Internal tracking ID for the property owner. Visible to staff only.' } },
+                { name: 'ownerId', type: 'text', label: 'Owner ID (Staff Only)', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Internal tracking ID for the property owner. Visible to staff only.' } },
                 {
                   name: 'ownerType',
                   type: 'select',
@@ -1317,7 +1319,7 @@ export const Properties: CollectionConfig = {
                     { label: 'Company / Corporate Owner', value: 'company' },
                     { label: 'Developer', value: 'developer' },
                   ],
-                  access: { read: fieldInternalOnly, update: fieldInternalOnly },
+                  access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
                   admin: { width: '50%', description: 'Is the property owned by a private individual, a company, or a developer? Internal use only.' },
                 },
               ],
@@ -1330,15 +1332,15 @@ export const Properties: CollectionConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'titleDeedReference', type: 'text', label: 'Title Deed Reference Number', access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: 'The official property title deed number issued by the land registry.' } },
-                    { name: 'municipalityReference', type: 'text', label: 'Municipality Reference Number', access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: 'The municipality or government registration/approval reference number.' } },
+                    { name: 'titleDeedReference', type: 'text', label: 'Title Deed Reference Number', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'The official property title deed number issued by the land registry.' } },
+                    { name: 'municipalityReference', type: 'text', label: 'Municipality Reference Number', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'The municipality or government registration/approval reference number.' } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'propertyRegistrationNumber', type: 'text', label: 'Property Registration Number', access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: 'Formal registration number with the land registry or property authority.' } },
-                    { name: 'ownerReference', type: 'text', label: "Owner's Reference Code", access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: "Internal code for the owner's file or CRM record." } },
+                    { name: 'propertyRegistrationNumber', type: 'text', label: 'Property Registration Number', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Formal registration number with the land registry or property authority.' } },
+                    { name: 'ownerReference', type: 'text', label: "Owner's Reference Code", access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: "Internal code for the owner's file or CRM record." } },
                   ],
                 },
                 {
@@ -1350,7 +1352,7 @@ export const Properties: CollectionConfig = {
                     { label: 'Disputed — Under legal challenge or dispute', value: 'disputed' },
                     { label: 'Pending — Awaiting legal resolution', value: 'pending' },
                   ],
-                  access: { read: fieldInternalOnly, update: fieldInternalOnly },
+                  access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
                   admin: { description: 'The current legal standing of the property title. Only staff with internal access can view and edit.' },
                 },
               ],
@@ -1369,7 +1371,7 @@ export const Properties: CollectionConfig = {
               unique: true,
               index: true,
               admin: { readOnly: true, description: 'Auto-generated unique ID for this listing (e.g. PROP-00123). Cannot be edited. Used for quick identification across the system.' },
-              access: { update: fieldAdminOnly },
+              access: { create: fieldAdminOnly, update: fieldAdminOnly },
             },
             {
               name: 'propertyCondition',
@@ -1385,15 +1387,15 @@ export const Properties: CollectionConfig = {
               admin: { description: 'The overall physical condition of the property at the time of listing.' },
             },
             {
-              name: 'ownershipType',
-              type: 'select',
-              label: 'Ownership Structure (Internal)',
-              options: [
-                { label: 'Individual / Private Person', value: 'individual' },
-                { label: 'Company / Corporate Entity', value: 'company' },
-                { label: 'Developer / Project Company', value: 'developer' },
-              ],
-              access: { read: fieldInternalOnly, update: fieldInternalOnly },
+                  name: 'ownershipType',
+                  type: 'select',
+                  label: 'Ownership Structure (Internal)',
+                  options: [
+                    { label: 'Individual / Private Person', value: 'individual' },
+                    { label: 'Company / Corporate Entity', value: 'company' },
+                    { label: 'Developer / Project Company', value: 'developer' },
+                  ],
+                  access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
               admin: { description: 'Internal classification of how this property is owned. Never shown publicly.' },
             },
             {
@@ -1401,7 +1403,7 @@ export const Properties: CollectionConfig = {
               type: 'array',
               label: 'Status Change History (Automatic Log)',
               admin: { readOnly: true, description: 'An automatic audit trail of all listing status changes. This is filled in automatically — you cannot edit it.' },
-              access: { update: fieldAdminOnly },
+              access: { create: fieldAdminOnly, update: fieldAdminOnly },
               fields: [
                 { name: 'from', type: 'text', label: 'Changed From' },
                 { name: 'to', type: 'text', label: 'Changed To' },
@@ -1413,8 +1415,8 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'featured', type: 'checkbox', label: 'Feature This Listing?', defaultValue: false, index: true, admin: { width: '50%', description: 'Tick to highlight this property on the homepage, featured sections, and top of search results.' } },
-                { name: 'featuredUntil', type: 'date', label: 'Featured Until Date', admin: { width: '50%', description: 'Set an expiry date for the featured promotion — the listing will stop being featured after this date.' } },
+                { name: 'featured', type: 'checkbox', label: 'Feature This Listing?', defaultValue: false, index: true, access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Tick to highlight this property on the homepage, featured sections, and top of search results.' } },
+                { name: 'featuredUntil', type: 'date', label: 'Featured Until Date', access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Set an expiry date for the featured promotion — the listing will stop being featured after this date.' } },
               ],
             },
             {
@@ -1427,15 +1429,15 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'verifiedAt', type: 'date', label: 'Verified On (Admin Only)', access: { update: fieldWriteAdmin }, admin: { width: '50%', description: 'Date and time this listing was officially verified by the admin team.' } },
+                { name: 'verifiedAt', type: 'date', label: 'Verified On (Admin Only)', access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Date and time this listing was officially verified by the admin team.' } },
                 { name: 'customFieldValues', type: 'json', label: 'Extra Custom Data (Advanced)', admin: { description: 'Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Only use if you know what you are doing.', width: '50%' } },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'internalNotes', type: 'textarea', label: 'Internal Notes (Staff Only — Never Shown Publicly)', access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: 'Private notes about this property for internal team use. e.g. "Owner prefers viewings on weekdays only" or "Motivated seller".' } },
-                { name: 'rejectionReason', type: 'textarea', label: 'Rejection Reason (Staff Only)', access: { read: fieldInternalOnly, update: fieldInternalOnly }, admin: { width: '50%', description: 'If this listing was rejected during review, record the reason here. The agent will be informed separately.' } },
+                { name: 'internalNotes', type: 'textarea', label: 'Internal Notes (Staff Only — Never Shown Publicly)', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Private notes about this property for internal team use. e.g. "Owner prefers viewings on weekdays only" or "Motivated seller".' } },
+                { name: 'rejectionReason', type: 'textarea', label: 'Rejection Reason (Staff Only)', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'If this listing was rejected during review, record the reason here. The agent will be informed separately.' } },
               ],
             },
           ],
@@ -1447,6 +1449,7 @@ export const Properties: CollectionConfig = {
   hooks: {
     beforeValidate: [generatePropertySlug, enforceStatusTransition],
     beforeChange: [
+      applyPropertyDefaults,
       setPropertyReferenceAndDates,
       syncPrimaryAgent,
       ({ req, data }) => {

@@ -97,10 +97,10 @@ export async function loadCurrencyConfig(): Promise<ResolvedCurrency> {
  * Locale-aware currency formatting driven by the backend site-settings
  * (currency group). Call loadCurrencyConfig() once per request to make this
  * reflect the CMS config; otherwise it falls back to OMR with 0 decimals.
- *
- * The `currency` arg (per-property ISO code) overrides the global default, but
- * symbol/position/decimals/separators always come from the resolved config.
- */
+  *
+  * The `currency` arg (per-property ISO code) overrides the global default, but
+  * symbol/position/decimals/separators always come from the resolved config.
+  */
 export function formatPrice(amount: number, currency?: string, locale = 'en'): string {
   const cfg = cachedCurrency ?? FALLBACK
   // The global site-settings currency is authoritative. The per-property
