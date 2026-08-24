@@ -1,10 +1,8 @@
 'use client'
 import React, { useState } from 'react'
 import { makeEnquirySchema } from '@/lib/schemas'
-import { useInlineForm } from '@/lib/useInlineForm'
-import { InlineError } from '@/lib/useInlineForm'
-import { FormField } from './FormField'
-import { FormGrid } from './FormGrid'
+import { useInlineForm, InlineError } from '@/lib/useInlineForm'
+import { FaCheck, FaPaperPlane } from 'react-icons/fa6'
 
 export const EnquiryForm = ({
   propertyId,
@@ -70,71 +68,143 @@ export const EnquiryForm = ({
     }
   }
 
-  if (status === 'success') return <p>Enquiry submitted successfully!</p>
+  if (status === 'success') {
+    return (
+      <div className="py-8 px-4 text-center flex flex-col items-center gap-3 bg-success/5 border border-success/20 rounded-2xl">
+        <div className="w-12 h-12 rounded-full bg-success text-white flex items-center justify-center text-xl shadow-xs">
+          <FaCheck />
+        </div>
+        <h3 className="font-bold text-base text-base-content font-display">Enquiry Sent Successfully</h3>
+        <p className="text-xs text-base-content/70 leading-relaxed">
+          Our verified advisory team has received your request and will contact you shortly.
+        </p>
+      </div>
+    )
+  }
+
+  const field = (name: string) => err(name)
 
   return (
-    <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
-      <FormGrid cols={2}>
-        {!authenticated && (
+    <form className="flex flex-col gap-4 w-full" onSubmit={handleSubmit} noValidate>
+      {serverError && (
+        <div className="alert alert-error text-xs rounded-xl py-2 px-3 shadow-2xs">
+          <span>{serverError}</span>
+        </div>
+      )}
+
+      {!authenticated && (
+        <>
+          <div className="form-control w-full">
+            <label className="label py-1">
+              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                Full Name <span className="text-error">*</span>
+              </span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. Ahmed Al-Balushi"
+              value={name}
+              className={`input input-bordered input-sm rounded-xl w-full text-sm ${field('name') ? 'input-error' : 'focus:border-primary'}`}
+              aria-invalid={!!field('name')}
+              onBlur={() => { touch('name'); revalidate('name') }}
+              onChange={(e) => { setName(e.target.value); revalidate('name') }}
+              required
+            />
+            <InlineError message={field('name')} />
+          </div>
+
+          <div className="form-control w-full">
+            <label className="label py-1">
+              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                Email Address <span className="text-error">*</span>
+              </span>
+            </label>
+            <input
+              type="email"
+              placeholder="ahmed@example.com"
+              value={email}
+              className={`input input-bordered input-sm rounded-xl w-full text-sm ${field('email') ? 'input-error' : 'focus:border-primary'}`}
+              aria-invalid={!!field('email')}
+              onBlur={() => { touch('email'); revalidate('email') }}
+              onChange={(e) => { setEmail(e.target.value); revalidate('email') }}
+              required
+            />
+            <InlineError message={field('email')} />
+          </div>
+
+          <div className="form-control w-full">
+            <label className="label py-1">
+              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+                Phone Number
+              </span>
+            </label>
+            <input
+              type="tel"
+              placeholder="+968 9123 4567"
+              value={phone}
+              className={`input input-bordered input-sm rounded-xl w-full text-sm ${field('phone') ? 'input-error' : 'focus:border-primary'}`}
+              aria-invalid={!!field('phone')}
+              onBlur={() => { touch('phone'); revalidate('phone') }}
+              onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
+            />
+            <InlineError message={field('phone')} />
+          </div>
+        </>
+      )}
+
+      <div className="form-control w-full">
+        <label className="label py-1">
+          <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+            Message <span className="text-error">*</span>
+          </span>
+        </label>
+        <textarea
+          rows={3}
+          value={message}
+          placeholder="I am interested in this property and would like to arrange a viewing..."
+          className={`textarea textarea-bordered rounded-xl w-full text-sm ${field('message') ? 'textarea-error' : 'focus:border-primary'}`}
+          aria-invalid={!!field('message')}
+          onBlur={() => { touch('message'); revalidate('message') }}
+          onChange={(e) => { setMessage(e.target.value); revalidate('message') }}
+          required
+        />
+        <InlineError message={field('message')} />
+      </div>
+
+      <div className="form-control w-full">
+        <label className="label py-1">
+          <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
+            Preferred Contact Method
+          </span>
+        </label>
+        <select
+          value={contactMethod}
+          className="select select-bordered select-sm rounded-xl w-full text-sm focus:border-primary"
+          onChange={(e) => setContactMethod(e.target.value)}
+        >
+          <option value="email">Email</option>
+          <option value="phone">Phone Call</option>
+          <option value="whatsapp">WhatsApp</option>
+        </select>
+        <InlineError message={field('preferredContactMethod')} />
+      </div>
+
+      <button
+        type="submit"
+        className="btn btn-primary rounded-xl w-full font-semibold text-sm gap-2 mt-2 shadow-sm"
+        disabled={status === 'submitting'}
+      >
+        {status === 'submitting' ? (
+          <span className="loading loading-spinner loading-sm"></span>
+        ) : (
           <>
-            <FormField label="Name" error={err('name')}>
-              <input
-                value={name}
-                className="input input-bordered"
-                aria-invalid={!!err('name')}
-                onBlur={() => { touch('name'); revalidate('name') }}
-                onChange={(e) => { setName(e.target.value); revalidate('name') }}
-              />
-            </FormField>
-            <FormField label="Email" error={err('email')}>
-              <input
-                type="email"
-                value={email}
-                className="input input-bordered"
-                aria-invalid={!!err('email')}
-                onBlur={() => { touch('email'); revalidate('email') }}
-                onChange={(e) => { setEmail(e.target.value); revalidate('email') }}
-              />
-            </FormField>
-            <FormField label="Phone" error={err('phone')}>
-              <input
-                type="tel"
-                value={phone}
-                className="input input-bordered"
-                aria-invalid={!!err('phone')}
-                onBlur={() => { touch('phone'); revalidate('phone') }}
-                onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
-              />
-            </FormField>
+            <FaPaperPlane className="text-xs" />
+            <span>Submit Direct Enquiry</span>
           </>
         )}
-        <FormField label="Message" error={err('message')} full>
-          <textarea
-            value={message}
-            placeholder="Enter your enquiry message..."
-            className="textarea textarea-bordered"
-            aria-invalid={!!err('message')}
-            onBlur={() => { touch('message'); revalidate('message') }}
-            onChange={(e) => { setMessage(e.target.value); revalidate('message') }}
-          />
-        </FormField>
-        <FormField label="Preferred contact" error={err('preferredContactMethod')} full>
-          <select
-            value={contactMethod}
-            className="select select-bordered"
-            onChange={(e) => setContactMethod(e.target.value)}
-          >
-            <option value="email">Email</option>
-            <option value="phone">Phone</option>
-            <option value="whatsapp">WhatsApp</option>
-          </select>
-        </FormField>
-      </FormGrid>
-      <button type="submit" className="btn btn-primary mt-4" disabled={status === 'submitting'}>
-        {status === 'submitting' ? 'Submitting...' : 'Submit Enquiry'}
       </button>
+
       <InlineError message={err('_')} />
-      {status === 'error' && <p className="text-error text-sm">{serverError}</p>}
     </form>
   )
 }

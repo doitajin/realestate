@@ -139,6 +139,7 @@ export default async function ProjectPage({
   const brochureUrl = project.brochure?.url
   const masterPlanUrl = project.masterPlan?.url
   const virtualTourUrl = project.virtualTourUrl
+  const addressLine = locText(project.addressLine)
 
   // Query units / properties belonging to this project
   const { docs: properties } = await searchProperties(
@@ -156,6 +157,10 @@ export default async function ProjectPage({
   const startingPriceLabel = startingPrice
     ? formatPrice(startingPrice, project.currency ?? properties[0]?.currency ?? 'OMR')
     : null
+  const priceRangeMaxLabel =
+    typeof project.priceRangeMax === 'number' && project.priceRangeMax > 0
+      ? formatPrice(project.priceRangeMax, project.currency ?? 'OMR')
+      : null
 
   const bedCounts = properties
     .map((p) => (typeof p.bedrooms === 'number' && p.bedrooms > 0 ? p.bedrooms : null))
@@ -242,23 +247,28 @@ export default async function ProjectPage({
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-base-content tracking-tight leading-tight">
             {name}
           </h1>
-          <div className="flex items-center gap-2 text-sm text-base-content/70">
-            <FaLocationDot className="text-primary flex-shrink-0" />
-            {project.location?.slug ? (
-              <Link
-                href={`/locations/${project.location.slug}`}
-                className="hover:text-primary font-medium underline underline-offset-4 decoration-base-300"
-              >
-                {locationName}
-              </Link>
-            ) : (
-              <span>{locationName}</span>
-            )}
-            {developerName && (
-              <>
-                <span className="text-base-300">•</span>
-                <span>By {developerName}</span>
-              </>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2 text-sm text-base-content/70">
+              <FaLocationDot className="text-primary flex-shrink-0" />
+              {project.location?.slug ? (
+                <Link
+                  href={`/locations/${project.location.slug}`}
+                  className="hover:text-primary font-medium underline underline-offset-4 decoration-base-300"
+                >
+                  {locationName}
+                </Link>
+              ) : (
+                <span>{locationName}</span>
+              )}
+              {developerName && (
+                <>
+                  <span className="text-base-300">•</span>
+                  <span>By {developerName}</span>
+                </>
+              )}
+            </div>
+            {addressLine && (
+              <p className="text-xs text-base-content/50 pl-5">{addressLine}</p>
             )}
           </div>
         </div>
@@ -268,10 +278,15 @@ export default async function ProjectPage({
           {startingPriceLabel && (
             <div className="flex flex-col md:items-end">
               <span className="text-xs uppercase tracking-wider font-semibold text-base-content/60">
-                Starting Price
+                {priceRangeMaxLabel ? 'Price Range' : 'Starting Price'}
               </span>
               <span className="text-2xl sm:text-3xl font-display font-bold text-primary">
                 {startingPriceLabel}
+                {priceRangeMaxLabel && (
+                  <span className="text-base-content/50 text-lg font-semibold">
+                    {' '}–{' '}{priceRangeMaxLabel}
+                  </span>
+                )}
               </span>
             </div>
           )}
@@ -608,6 +623,12 @@ export default async function ProjectPage({
                   <p className="text-sm text-base-content/70">
                     Situated in the heart of {locationName}, offering seamless arterial highway connectivity.
                   </p>
+                  {addressLine && (
+                    <p className="flex items-center gap-1.5 text-xs text-base-content/50 mt-1">
+                      <FaLocationDot className="text-primary/60 flex-shrink-0" />
+                      {addressLine}
+                    </p>
+                  )}
                 </div>
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${project.latitude},${project.longitude}`}
@@ -826,6 +847,22 @@ export default async function ProjectPage({
                 <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
                   <span className="text-base-content/60">Available Inventory</span>
                   <span className="font-bold text-primary">{project.availableUnits} Units</span>
+                </div>
+              )}
+
+              {priceRangeMaxLabel && startingPriceLabel && (
+                <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
+                  <span className="text-base-content/60">Price Range</span>
+                  <span className="font-semibold text-base-content">
+                    {startingPriceLabel} – {priceRangeMaxLabel}
+                  </span>
+                </div>
+              )}
+
+              {addressLine && (
+                <div className="flex justify-between items-start text-xs py-1 border-t border-base-200/60 gap-2">
+                  <span className="text-base-content/60 flex-shrink-0">Address</span>
+                  <span className="font-semibold text-base-content text-right">{addressLine}</span>
                 </div>
               )}
 
