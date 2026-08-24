@@ -33,7 +33,12 @@ import {
   FaPhone,
   FaEnvelope,
   FaGlobe,
+  FaVrCardboard,
+  FaMapLocationDot,
+  FaCheck,
+  FaStar,
 } from 'react-icons/fa6'
+import type { ReactElement } from 'react'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,6 +49,32 @@ function locText(value: unknown): string {
     return typeof en === 'string' ? en : ''
   }
   return ''
+}
+
+function getHighlightIcon(iconKey?: string): ReactElement {
+  const k = (iconKey || '').toLowerCase().trim()
+  if (k.includes('water') || k.includes('pool') || k.includes('beach') || k.includes('sea')) {
+    return <FaWater className="text-base" />
+  }
+  if (k.includes('tree') || k.includes('park') || k.includes('garden') || k.includes('nature') || k.includes('green')) {
+    return <FaTree className="text-base" />
+  }
+  if (k.includes('shield') || k.includes('security') || k.includes('guard') || k.includes('gated')) {
+    return <FaShieldHalved className="text-base" />
+  }
+  if (k.includes('city') || k.includes('retail') || k.includes('shop') || k.includes('mall')) {
+    return <FaCity className="text-base" />
+  }
+  if (k.includes('compass') || k.includes('location') || k.includes('map')) {
+    return <FaCompass className="text-base" />
+  }
+  if (k.includes('vr') || k.includes('tour') || k.includes('360')) {
+    return <FaVrCardboard className="text-base" />
+  }
+  if (k.includes('plan') || k.includes('architecture') || k.includes('design') || k.includes('layer')) {
+    return <FaLayerGroup className="text-base" />
+  }
+  return <FaBuilding className="text-base" />
 }
 
 export async function generateMetadata({
@@ -106,6 +137,8 @@ export default async function ProjectPage({
   const developerPhone = project.developer?.phone
   const developerEmail = project.developer?.email
   const brochureUrl = project.brochure?.url
+  const masterPlanUrl = project.masterPlan?.url
+  const virtualTourUrl = project.virtualTourUrl
 
   // Query units / properties belonging to this project
   const { docs: properties } = await searchProperties(
@@ -149,6 +182,7 @@ export default async function ProjectPage({
   const ownershipLabel = ownershipLabels[project.ownershipType] || 'Freehold Ownership'
 
   const amenitiesList = Array.isArray(project.amenities) ? project.amenities : []
+  const featuresList = Array.isArray(project.features) ? project.features : []
   const customHighlights = Array.isArray(project.customHighlights) ? project.customHighlights : []
   const floorPlansList = Array.isArray(project.floorPlans) ? project.floorPlans : []
 
@@ -423,122 +457,123 @@ export default async function ProjectPage({
             </section>
           )}
 
-          {/* Master Community Highlights & Amenities */}
-          <section className="flex flex-col gap-6">
-            <div className="flex flex-col gap-1">
-              <span className="section-eyebrow">Lifestyle &amp; Amenities</span>
-              <h2 className="text-2xl font-bold font-display text-base-content">
-                World-Class Community Features
-              </h2>
-              <p className="text-sm text-base-content/70">
-                Thoughtfully integrated resort-style amenities engineered for elevated coastal and urban living.
-              </p>
-            </div>
+          {/* Master Community Highlights & Amenities (100% Data-Driven) */}
+          {(customHighlights.length > 0 || amenitiesList.length > 0 || featuresList.length > 0) && (
+            <section className="flex flex-col gap-6">
+              <div className="flex flex-col gap-1">
+                <span className="section-eyebrow">Lifestyle &amp; Amenities</span>
+                <h2 className="text-2xl font-bold font-display text-base-content">
+                  Community Features &amp; Specifications
+                </h2>
+                <p className="text-sm text-base-content/70">
+                  Curated lifestyle amenities and master development specifications.
+                </p>
+              </div>
 
-            {/* Render custom highlights or standard defaults */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {customHighlights.length > 0 ? (
-                customHighlights.map((highlight: any, i: number) => (
-                  <div
-                    key={highlight.id ?? i}
-                    className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                      <FaTree className="text-base" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm font-display text-base-content">
-                        {highlight.title}
-                      </h3>
-                      {highlight.description && (
-                        <p className="text-xs text-base-content/70 mt-0.5">
-                          {highlight.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <>
-                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                      <FaWater className="text-base" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm font-display text-base-content">
-                        Resort Swimming Pools &amp; Deck
-                      </h3>
-                      <p className="text-xs text-base-content/70 mt-0.5">
-                        Temperature-controlled infinity pools with private cabanas and sun loungers.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                      <FaTree className="text-base" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm font-display text-base-content">
-                        Lush Landscaped Parks &amp; Trails
-                      </h3>
-                      <p className="text-xs text-base-content/70 mt-0.5">
-                        Continuous green corridors, jogging tracks, and serene Zen botanical gardens.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                      <FaShieldHalved className="text-base" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm font-display text-base-content">
-                        24/7 Gated Security &amp; Concierge
-                      </h3>
-                      <p className="text-xs text-base-content/70 mt-0.5">
-                        Smart biometric access, CCTV surveillance, and personalized resident concierge services.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                      <FaCity className="text-base" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-sm font-display text-base-content">
-                        Retail Promenade &amp; Dining
-                      </h3>
-                      <p className="text-xs text-base-content/70 mt-0.5">
-                        Artisan cafés, gourmet dining, health spas, and boutique convenience grocers.
-                      </p>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* If CMS amenities relationship is attached */}
-            {amenitiesList.length > 0 && (
-              <div className="pt-3">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-base-content/70 mb-3">
-                  Included Amenities &amp; Services
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {amenitiesList.map((a: any) => (
-                    <span
-                      key={a.id}
-                      className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
+              {/* Dynamic Highlights from CMS */}
+              {customHighlights.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {customHighlights.map((highlight: any, i: number) => (
+                    <div
+                      key={highlight.id ?? i}
+                      className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors"
                     >
-                      <span className="text-primary">✓</span>
-                      <span>{locText(a.name) || a.name}</span>
-                    </span>
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                        {getHighlightIcon(highlight.icon)}
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-sm font-display text-base-content">
+                          {highlight.title}
+                        </h3>
+                        {highlight.description && (
+                          <p className="text-xs text-base-content/70 mt-0.5 leading-relaxed">
+                            {highlight.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   ))}
                 </div>
+              )}
+
+              {/* Amenities & Features Badges from CMS */}
+              {(amenitiesList.length > 0 || featuresList.length > 0) && (
+                <div className="flex flex-col gap-3 pt-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-base-content/70">
+                    Included Amenities &amp; Master Features
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {amenitiesList.map((a: any) => (
+                      <span
+                        key={`amenity-${a.id}`}
+                        className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
+                      >
+                        <span className="text-primary">✓</span>
+                        <span>{locText(a.name) || a.name}</span>
+                      </span>
+                    ))}
+                    {featuresList.map((f: any) => (
+                      <span
+                        key={`feature-${f.id}`}
+                        className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
+                      >
+                        <FaStar className="text-[10px]" />
+                        <span>{locText(f.name) || f.name}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Master Site Plan (if uploaded in CMS) */}
+          {masterPlanUrl && (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <span className="section-eyebrow">Master Layout</span>
+                <h2 className="text-2xl font-bold font-display text-base-content">
+                  Master Site Plan
+                </h2>
               </div>
-            )}
-          </section>
+              <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft overflow-hidden">
+                <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-2 border border-base-200">
+                  <a href={masterPlanUrl} target="_blank" rel="noreferrer" className="block relative group">
+                    <img
+                      src={masterPlanUrl}
+                      alt={`${name} Master Plan`}
+                      className="w-full h-auto rounded-xl object-contain max-h-[500px]"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-center justify-center text-white font-semibold text-sm gap-2">
+                      <FaMapLocationDot /> Click to View Full Resolution Site Plan
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Virtual Tour (if configured in CMS) */}
+          {virtualTourUrl && (
+            <section className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <span className="section-eyebrow">Immersive Experience</span>
+                <h2 className="text-2xl font-bold font-display text-base-content">
+                  360° Virtual Walkthrough
+                </h2>
+              </div>
+              <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft overflow-hidden">
+                <div className="rounded-[calc(1.5rem-0.375rem)] overflow-hidden aspect-[16/9] w-full bg-black">
+                  <iframe
+                    src={virtualTourUrl}
+                    title={`${name} 360 Virtual Tour`}
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Construction Progress & Milestones */}
           <section className="flex flex-col gap-6">
@@ -557,6 +592,7 @@ export default async function ProjectPage({
               status={project.status}
               milestones={project.milestones}
               constructionProgress={project.constructionProgress}
+              expectedCompletionDate={project.expectedCompletionDate}
             />
           </section>
 
@@ -700,12 +736,11 @@ export default async function ProjectPage({
                   </p>
                 )}
 
-                {/* Developer contact shortcuts */}
-                <div className="flex flex-col gap-1.5 pt-2 border-t border-base-200 text-xs text-base-content/70">
+                <div className="flex flex-col gap-2 pt-2 border-t border-base-200 text-xs">
                   {developerPhone && (
                     <a
                       href={`tel:${developerPhone}`}
-                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                      className="flex items-center gap-2 text-base-content/80 hover:text-primary transition-colors"
                     >
                       <FaPhone className="text-primary text-xs" />
                       <span>{developerPhone}</span>
@@ -714,7 +749,7 @@ export default async function ProjectPage({
                   {developerEmail && (
                     <a
                       href={`mailto:${developerEmail}`}
-                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                      className="flex items-center gap-2 text-base-content/80 hover:text-primary transition-colors"
                     >
                       <FaEnvelope className="text-primary text-xs" />
                       <span>{developerEmail}</span>
@@ -722,13 +757,13 @@ export default async function ProjectPage({
                   )}
                   {developerWebsite && (
                     <a
-                      href={developerWebsite}
+                      href={developerWebsite.startsWith('http') ? developerWebsite : `https://${developerWebsite}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center gap-2 hover:text-primary transition-colors"
+                      className="flex items-center gap-2 text-base-content/80 hover:text-primary transition-colors"
                     >
                       <FaGlobe className="text-primary text-xs" />
-                      <span>{developerWebsite.replace(/^https?:\/\//, '')}</span>
+                      <span>Visit Developer Website ↗</span>
                     </a>
                   )}
                 </div>
@@ -736,81 +771,75 @@ export default async function ProjectPage({
                 {developerSlug && (
                   <Link
                     href={`/developers/${developerSlug}`}
-                    className="btn btn-outline btn-sm rounded-xl w-full text-xs font-semibold"
+                    className="btn btn-outline btn-sm rounded-xl w-full text-xs font-semibold mt-1"
                   >
-                    View Developer Portfolio ↗
+                    View Developer Portfolio
                   </Link>
                 )}
               </div>
             </div>
           )}
 
-          {/* Project VIP Enquiry & Brochure Form */}
-          <div id="project-inquiry">
-            <ProjectEnquiryCard
-              projectId={project.id}
-              projectName={name}
-              developerName={developerName}
-              developerPhone={developerPhone}
-              developerEmail={developerEmail}
-              developerWebsite={developerWebsite}
-              brochureUrl={brochureUrl}
-              authenticated={Boolean(user)}
-            />
-          </div>
+          {/* Project Enquiry & VIP Booking Card */}
+          <ProjectEnquiryCard
+            projectId={String(project.id)}
+            projectName={name}
+            authenticated={Boolean(user)}
+            brochureUrl={brochureUrl}
+            developerPhone={developerPhone}
+          />
 
-          {/* Project Details Specifications Sheet */}
+          {/* Project Quick Fact Sheet */}
           <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft">
-            <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-3.5 border border-base-200 text-xs">
-              <h3 className="text-sm font-bold font-display text-base-content">
-                Project Information Sheet
+            <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-3 border border-base-200">
+              <h3 className="font-bold text-sm font-display text-base-content pb-2 border-b border-base-200">
+                Project Summary
               </h3>
 
-              <div className="flex justify-between py-2 border-b border-base-200/60">
-                <span className="text-base-content/60">Project Name</span>
-                <span className="font-semibold text-base-content">{name}</span>
-              </div>
-
-              <div className="flex justify-between py-2 border-b border-base-200/60">
+              <div className="flex justify-between items-center text-xs py-1">
                 <span className="text-base-content/60">Reference Code</span>
-                <span className="font-mono font-medium text-base-content">
-                  {project.reference || `PRJ-${project.id}`}
+                <span className="font-mono font-bold text-base-content">{project.reference || 'PRJ-N/A'}</span>
+              </div>
+
+              <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
+                <span className="text-base-content/60">Project Type</span>
+                <span className="font-semibold capitalize text-base-content">
+                  {project.projectType ? project.projectType.replace(/_/g, ' ') : 'Residential'}
                 </span>
               </div>
 
-              <div className="flex justify-between py-2 border-b border-base-200/60">
-                <span className="text-base-content/60">Status</span>
-                <span className="badge badge-sm badge-outline font-semibold capitalize">
-                  {project.status}
-                </span>
-              </div>
-
-              <div className="flex justify-between py-2 border-b border-base-200/60">
-                <span className="text-base-content/60">Handover Phase</span>
-                <span className="font-semibold text-primary capitalize">
+              <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
+                <span className="text-base-content/60">Completion Status</span>
+                <span className="badge badge-sm badge-primary badge-outline font-semibold">
                   {completionStatusLabel}
                 </span>
               </div>
 
-              <div className="flex justify-between py-2 border-b border-base-200/60">
-                <span className="text-base-content/60">Ownership</span>
-                <span className="font-semibold text-base-content capitalize">
-                  {project.ownershipType ? project.ownershipType.replace(/_/g, ' ') : 'Freehold'}
-                </span>
-              </div>
-
-              {typeof project.totalUnits === 'number' && (
-                <div className="flex justify-between py-2 border-b border-base-200/60">
-                  <span className="text-base-content/60">Total Residences</span>
-                  <span className="font-semibold text-base-content">{project.totalUnits} Units</span>
+              {project.expectedCompletionDate && (
+                <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
+                  <span className="text-base-content/60">Target Handover</span>
+                  <span className="font-semibold text-base-content">{project.expectedCompletionDate}</span>
                 </div>
               )}
 
-              <div className="flex justify-between py-2">
-                <span className="text-base-content/60">Location</span>
-                <span className="font-semibold text-base-content">{locationName}</span>
+              {project.availableUnits && (
+                <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
+                  <span className="text-base-content/60">Available Inventory</span>
+                  <span className="font-bold text-primary">{project.availableUnits} Units</span>
+                </div>
+              )}
+
+              <div className="flex justify-between items-center text-xs py-1 border-t border-base-200/60">
+                <span className="text-base-content/60">Ownership</span>
+                <span className="font-semibold text-base-content">{ownershipLabel}</span>
               </div>
             </div>
+          </div>
+
+          {/* Social Share Box */}
+          <div className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-center justify-between shadow-xs">
+            <span className="text-xs font-semibold text-base-content/70">Share Development:</span>
+            <ShareButtons url={`/projects/${slug}`} title={name} />
           </div>
         </aside>
       </div>
