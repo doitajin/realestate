@@ -167,13 +167,14 @@ export interface SearchFilterOption {
 export interface SearchFilterData {
   types: any[]
   locations: any[]
+  purposeOptions: SearchFilterOption[]
   bedroomOptions: SearchFilterOption[]
   furnishingOptions: SearchFilterOption[]
 }
 
 /**
  * Dynamically extract available search filter metadata including
- * active locations, property types, available bedroom increments, and furnishing categories.
+ * active locations, property types, listing purposes, available bedroom increments, and furnishing categories.
  */
 export async function getSearchFilterData(
   payload: Payload,
@@ -204,16 +205,20 @@ export async function getSearchFilterData(
         where: { status: { equals: 'published' } },
         depth: 0,
         limit: 200,
-        select: { bedrooms: true, furnishing: true },
+        select: { bedrooms: true, furnishing: true, purpose: true },
       })
       .catch(() => ({ docs: [] as any[] })),
   ])
 
-  // 1. Dynamically compute bedroom increments from active listings
+  // 1. Dynamically compute purpose options (e.g. For Sale, For Rent, For Lease)
+  const purposeSet = new Set<string>()
   const bedSet = new Set<number>()
   const furnishSet = new Set<string>()
 
   for (const doc of propertiesRes.docs) {
+    if (typeof doc.purpose === 'string' && doc.purpose.trim()) {
+      purposeSet.add(doc.purpose.trim())
+    }
     if (typeof doc.bedrooms === 'number' && doc.bedrooms > 0) {
       bedSet.add(doc.bedrooms)
     }
@@ -222,6 +227,22 @@ export async function getSearchFilterData(
     }
   }
 
+  const PURPOSE_LABELS: Record<string, string> = {
+    sale: 'For Sale',
+    rent: 'For Rent',
+    lease: 'For Lease',
+  }
+
+  const allPurposeKeys = Array.from(
+    new Set(['sale', 'rent', ...Array.from(purposeSet)]),
+  )
+
+  const purposeOptions: SearchFilterOption[] = allPurposeKeys.map((p) => ({
+    value: p,
+    label: PURPOSE_LABELS[p] ?? p.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+  }))
+
+  // 2. Dynamically compute bedroom increments from active listings
   const maxBedrooms = Math.max(5, ...Array.from(bedSet))
   const bedroomNumbers = Array.from(
     new Set([
@@ -238,7 +259,7 @@ export async function getSearchFilterData(
     })),
   ]
 
-  // 2. Dynamically compute furnishing categories
+  // 3. Dynamically compute furnishing categories
   const FURNISHING_LABELS: Record<string, string> = {
     unfurnished: 'Unfurnished',
     semi_furnished: 'Semi Furnished',
@@ -260,6 +281,7 @@ export async function getSearchFilterData(
   return {
     types: typesRes.docs,
     locations: locationsRes.docs,
+    purposeOptions,
     bedroomOptions,
     furnishingOptions,
   }

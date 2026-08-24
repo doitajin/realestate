@@ -16,8 +16,8 @@ export const LocationCard = ({ location }: { location: any }) => {
   const image = location.image?.url
 
   return (
-    <Link 
-      href={`/properties/search?location=${location.id}`} 
+    <Link
+      href={`/properties/search?location=${location.id}`}
       className="group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-white border border-base-200 shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 p-6 no-underline"
     >
       {image ? (
@@ -25,7 +25,7 @@ export const LocationCard = ({ location }: { location: any }) => {
       ) : (
         <div className="absolute inset-0 z-0 bg-gradient-to-br from-primary/5 via-transparent to-base-200/50 pointer-events-none" />
       )}
-      
+
       <div className="relative z-10 flex items-start justify-between mb-8">
         <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -33,7 +33,7 @@ export const LocationCard = ({ location }: { location: any }) => {
             <circle cx="12" cy="10" r="3" />
           </svg>
         </div>
-        <span className="badge badge-soft font-semibold text-xs py-2 px-3 bg-base-100 border border-base-300 shadow-xs">
+        <span className="badge-soft font-semibold text-xs py-2 px-3 bg-base-100 border border-base-300 shadow-xs">
           {count} {count === 1 ? 'Property' : 'Properties'}
         </span>
       </div>

@@ -70,8 +70,14 @@ export async function PropertySearchResults({
     return found ? found.label : val
   }
 
+  const purposeName = (val?: string) => {
+    if (!val) return undefined
+    const found = filterData.purposeOptions.find((p) => p.value === val)
+    return found ? found.label : (val === 'rent' ? 'For Rent' : 'For Sale')
+  }
+
   const activeFilters: { label: string; param: string }[] = []
-  if (getRaw('purpose')) activeFilters.push({ label: activePurpose === 'rent' ? 'For Rent' : 'For Sale', param: 'purpose' })
+  if (getRaw('purpose')) activeFilters.push({ label: purposeName(getRaw('purpose')) ?? activePurpose, param: 'purpose' })
   if (getRaw('location')) activeFilters.push({ label: 'Area: ' + locName(getRaw('location')), param: 'location' })
   if (getRaw('minPrice')) activeFilters.push({ label: 'Min ' + formatPrice(Number(getRaw('minPrice'))), param: 'minPrice' })
   if (getRaw('maxPrice')) activeFilters.push({ label: 'Max ' + formatPrice(Number(getRaw('maxPrice'))), param: 'maxPrice' })
@@ -91,18 +97,21 @@ export async function PropertySearchResults({
     return `/properties/search${s ? '?' + s : ''}`
   }
 
+  const headingPurpose = purposeName(params.purpose) ?? (activePurpose === 'sale' ? 'For Sale' : 'For Rent')
+
   return (
     <div className="listing">
       <FilterPanel
         types={filterData.types}
         locations={filterData.locations}
+        purposeOptions={filterData.purposeOptions}
         bedroomOptions={filterData.bedroomOptions}
         furnishingOptions={filterData.furnishingOptions}
         params={sp as Record<string, string>}
       />
       <div className="listing-results">
         <div className="listing-head">
-          <h1>{activePurpose === 'sale' ? 'Properties for Sale' : 'Properties for Rent'}</h1>
+          <h1>{headingPurpose.startsWith('For ') ? `Properties ${headingPurpose}` : `Properties for ${headingPurpose}`}</h1>
           <span className="muted">{result.totalDocs} properties</span>
           <SortSelect basePath="/properties/search" />
         </div>

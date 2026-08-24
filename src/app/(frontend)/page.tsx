@@ -83,6 +83,7 @@ export default async function HomePage() {
             <div className="w-full mt-2">
               <SearchBar
                 locations={searchLocations}
+                purposeOptions={filterData.purposeOptions}
                 bedroomOptions={filterData.bedroomOptions}
                 currencyCode={currencyCode}
               />

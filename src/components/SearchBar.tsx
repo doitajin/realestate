@@ -16,6 +16,10 @@ export const SearchBar = ({
   purpose = 'sale',
   initial,
   locations = [],
+  purposeOptions = [
+    { value: 'sale', label: 'Buy Properties' },
+    { value: 'rent', label: 'Rent Properties' },
+  ],
   bedroomOptions = [
     { value: '', label: 'Any Bedrooms' },
     { value: '1', label: '1+ Bedroom' },
@@ -26,15 +30,16 @@ export const SearchBar = ({
   ],
   currencyCode = 'OMR',
 }: {
-  purpose?: 'sale' | 'rent'
+  purpose?: string
   initial?: Record<string, string>
   locations?: SearchBarLocation[]
+  purposeOptions?: SearchBarOption[]
   bedroomOptions?: SearchBarOption[]
   /** Currency code from site settings (e.g. OMR, AED, USD). Defaults to OMR. */
   currencyCode?: string
 }) => {
   const router = useRouter()
-  const [tab, setTab] = useState<'sale' | 'rent'>(purpose)
+  const [tab, setTab] = useState<string>(purpose)
 
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -52,23 +57,29 @@ export const SearchBar = ({
     router.push(`/properties/search?${params.toString()}`)
   }
 
+  const tabLabel = (opt: SearchBarOption) => {
+    if (opt.label.toLowerCase().includes('properties') || opt.label.toLowerCase().includes('for')) {
+      return opt.label
+    }
+    if (opt.value === 'sale') return 'Buy Properties'
+    if (opt.value === 'rent') return 'Rent Properties'
+    if (opt.value === 'lease') return 'Lease Properties'
+    return `${opt.label} Properties`
+  }
+
   return (
     <form className="search-bar" onSubmit={handleSearch}>
       <div className="search-tabs">
-        <button
-          type="button"
-          className={`btn btn-sm ${tab === 'sale' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setTab('sale')}
-        >
-          Buy Properties
-        </button>
-        <button
-          type="button"
-          className={`btn btn-sm ${tab === 'rent' ? 'btn-primary' : 'btn-ghost'}`}
-          onClick={() => setTab('rent')}
-        >
-          Rent Properties
-        </button>
+        {purposeOptions.map((opt) => (
+          <button
+            key={opt.value}
+            type="button"
+            className={`btn btn-sm ${tab === opt.value ? 'btn-primary' : 'btn-ghost'}`}
+            onClick={() => setTab(opt.value)}
+          >
+            {tabLabel(opt)}
+          </button>
+        ))}
       </div>
       <div className="search-fields">
         <div style={{ position: 'relative', flex: '1 1 180px', display: 'flex', alignItems: 'center' }}>

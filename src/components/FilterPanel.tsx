@@ -10,6 +10,10 @@ export interface FilterPanelOption {
 export const FilterPanel = ({
   types,
   locations,
+  purposeOptions = [
+    { value: 'sale', label: 'For Sale' },
+    { value: 'rent', label: 'For Rent' },
+  ],
   bedroomOptions = [
     { value: '', label: 'Any' },
     { value: '1', label: '1+' },
@@ -28,6 +32,7 @@ export const FilterPanel = ({
 }: {
   types: any[]
   locations: any[]
+  purposeOptions?: FilterPanelOption[]
   bedroomOptions?: FilterPanelOption[]
   furnishingOptions?: FilterPanelOption[]
   params: Record<string, string>
@@ -87,21 +92,22 @@ export const FilterPanel = ({
           {/* Purpose Tabs */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Listing Type</label>
-            <div className="grid grid-cols-2 gap-1.5 bg-base-100 p-1 rounded-xl border border-base-200">
-              <button
-                type="button"
-                className={`py-2 text-xs font-bold rounded-lg transition-all ${activePurpose === 'sale' ? 'bg-[#0f5132] text-white shadow-sm' : 'text-base-content/70 hover:text-base-content'}`}
-                onClick={() => apply({ purpose: 'sale' })}
-              >
-                For Sale
-              </button>
-              <button
-                type="button"
-                className={`py-2 text-xs font-bold rounded-lg transition-all ${activePurpose === 'rent' ? 'bg-[#0f5132] text-white shadow-sm' : 'text-base-content/70 hover:text-base-content'}`}
-                onClick={() => apply({ purpose: 'rent' })}
-              >
-                For Rent
-              </button>
+            <div className="flex flex-wrap gap-1.5 bg-base-100 p-1 rounded-xl border border-base-200">
+              {purposeOptions.map((opt) => {
+                const isActive = activePurpose === opt.value
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    className={`flex-1 min-w-[70px] py-2 text-xs font-bold rounded-lg transition-all ${
+                      isActive ? 'bg-[#0f5132] text-white shadow-sm' : 'text-base-content/70 hover:text-base-content'
+                    }`}
+                    onClick={() => apply({ purpose: opt.value })}
+                  >
+                    {opt.label}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
