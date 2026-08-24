@@ -12,10 +12,10 @@ import payloadConfig from '@/payload.config'
 //     this injection ALL cookie-authenticated requests (Payload REST + our
 //     server components) resolve no user → universal 401/403. Injecting the
 //     header from the cookie fixes the whole app in one place.
-//  2. GATE the Payload Admin panel (/admin) to admin + super_admin only, with
+//  2. GATE the Payload Admin panel (/admin) to admin, super_admin, and agent only, with
 //     MFA enforcement. Unauthenticated / non-admin users are redirected.
 
-const ADMIN_ROLES = new Set(['admin', 'super_admin'])
+const ADMIN_ROLES = new Set(['admin', 'super_admin', 'agent'])
 
 function isStaticAsset(pathname: string): boolean {
   if (pathname.startsWith('/admin/_next')) return true

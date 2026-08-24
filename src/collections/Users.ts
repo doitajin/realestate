@@ -41,10 +41,8 @@ export const Users: CollectionConfig = {
     group: 'System & Settings',
   },
   access: {
-    // Only staff roles may open the Payload admin panel. Agents and customers
-    // manage their data through the role-scoped dashboards instead.
     admin: ({ req: { user } }) =>
-      !!user && (user.role === 'admin' || user.role === 'super_admin'),
+      !!user && (user.role === 'admin' || user.role === 'super_admin' || user.role === 'agent'),
     read: readOwnOrAdmin,
     create: permCreate('users'),
     update: updateOwnOrAdmin,

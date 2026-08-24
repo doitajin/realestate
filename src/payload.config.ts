@@ -360,5 +360,42 @@ async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfi
     }
   }
 
+  // Define collections/globals that are visible to agents based on their mandatory RBAC operations.
+  // Everything else is hidden from agents and only visible to admin / super_admin.
+  const agentVisibleSlugs = new Set([
+    'properties',
+    'projects',
+    'developers',
+    'media',
+    'enquiries',
+    'viewing-requests',
+    'lead-activities',
+    'follow-ups',
+    'notifications',
+  ])
+
+  const hideForAgents = ({ user }: { user: any }) =>
+    !user || (user.role !== 'admin' && user.role !== 'super_admin')
+
+  // Apply visibility gating on collections
+  for (const c of sanitized.collections || []) {
+    if (!agentVisibleSlugs.has(c.slug)) {
+      c.admin = {
+        ...(c.admin ?? {}),
+        hidden: hideForAgents,
+      }
+    }
+  }
+
+  // Apply visibility gating on globals
+  for (const g of sanitized.globals || []) {
+    if (!agentVisibleSlugs.has(g.slug)) {
+      g.admin = {
+        ...(g.admin ?? {}),
+        hidden: hideForAgents,
+      }
+    }
+  }
+
   return sanitized
 }
