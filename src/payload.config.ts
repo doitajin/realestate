@@ -6,7 +6,6 @@ import type { Config, SanitizedConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { payloadPluginRBAC } from '@zealamic/payload-plugin-rbac'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin, PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
@@ -248,14 +247,6 @@ const plugins = [
       return `/${slug}`
     },
   }),
-  payloadPluginRBAC({
-    autoModifyUsersCollection: true,
-    targetCollections: [],
-    translations: {
-      en: rbacEn,
-      ar: rbacAr,
-    },
-  }),
   ...(storagePlugin ? [storagePlugin] : []),
   ...(mcpPluginInstance ? [mcpPluginInstance] : []),
   ...(aiPlugin ? [aiPlugin] : []),
@@ -333,34 +324,14 @@ export default buildConfigWithRbacTweaks({
   plugins: plugins as any,
 })
 
-// The RBAC plugin injects an `isSuperAdmin` checkbox at the top of the Users
-// form. It is `readOnly` and auto-synced by the plugin from the user's Primary
-// The RBAC plugin injects `isSuperAdmin` and `roles` fields at the top of the
-// Users form. Both are read-only/auto-managed and the plugin is currently
-// inactive (targetCollections: [], and Users.access overrides the plugin's
-// checks), so the app's access is driven entirely by the `role` field. Exposing
-// these as editable-looking controls is misleading — hide them from the editor
-// UI. The values are still stored; `role` remains the single source of truth.
+// Apply admin-panel visibility gating so agents only see the collections and
+// globals their role is allowed to work with; everything else is visible to
+// admin / super_admin only. Access control itself is enforced in code via
+// src/access (the `role` field is the single source of truth).
 async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfig> {
   const sanitized = await buildConfig(config)
-  const users = (sanitized.collections || []).find((c) => c.slug === (config.admin?.user || 'users'))
-  if (users) {
-    for (const f of users.fields) {
-      if ('name' in f && (f.name === 'isSuperAdmin' || f.name === 'roles')) {
-        f.admin = { ...(f.admin ?? {}), hidden: true }
-      }
-    }
-  }
 
-  // Ensure RBAC collections from the plugin appear cleanly under 'System & Settings'
-  const rbacSlugs = ['roles', 'permissions', 'permission-features', 'permission-actions', 'roles-permissions']
-  for (const c of sanitized.collections || []) {
-    if (rbacSlugs.includes(c.slug)) {
-      c.admin = { ...(c.admin ?? {}), group: 'System & Settings' }
-    }
-  }
-
-  // Define collections/globals that are visible to agents based on their mandatory RBAC operations.
+  // Define collections/globals that are visible to agents based on their mandatory operations.
   // Everything else is hidden from agents and only visible to admin / super_admin.
   const agentVisibleSlugs = new Set([
     'properties',

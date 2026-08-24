@@ -1,13 +1,145 @@
 import type { Access, FieldAccess } from 'payload'
-import { getPermissionAccess, getSuperAdminAccess } from '@zealamic/payload-plugin-rbac'
 
 export type Role = 'customer' | 'agent' | 'admin' | 'super_admin'
 
-/** Permission-gated access for a given feature + action (plugin RBAC). */
-export const permRead = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'read' })
-export const permCreate = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'create' })
-export const permUpdate = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'update' })
-export const permDelete = (feature: string): Access => getPermissionAccess({ featureCode: feature, actionCode: 'delete' })
+/** Dynamic but code-driven feature gating instead of database plugin queries. */
+export const permRead = (feature: string): Access => {
+  return ({ req: { user } }) => {
+    if (!user) return false
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+
+    if (user.role === 'agent') {
+      const agentAllowed = new Set([
+        'properties',
+        'projects',
+        'developers',
+        'enquiries',
+        'viewings',
+        'lead-activities',
+        'follow-ups',
+        'media',
+        'notifications',
+        'agent-applications',
+        'users',
+        'customers',
+        'locations',
+        'amenities',
+        'features',
+        'property-types',
+        'property-subtypes',
+        'feature-categories',
+        'amenity-categories',
+        'document-types',
+        'utilities',
+        'property-custom-fields',
+        'agents',
+      ])
+      return agentAllowed.has(feature)
+    }
+
+    if (user.role === 'customer') {
+      const customerAllowed = new Set([
+        'properties',
+        'projects',
+        'developers',
+        'enquiries',
+        'viewings',
+        'notifications',
+        'favorites',
+        'saved-searches',
+        'users',
+      ])
+      return customerAllowed.has(feature)
+    }
+
+    return false
+  }
+}
+
+export const permCreate = (feature: string): Access => {
+  return ({ req: { user } }) => {
+    if (!user) return false
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+
+    if (user.role === 'agent') {
+      const agentAllowed = new Set([
+        'properties',
+        'projects',
+        'developers',
+        'enquiries',
+        'viewings',
+        'lead-activities',
+        'follow-ups',
+        'media',
+        'notifications',
+        'agent-applications',
+        'locations',
+        'amenities',
+        'features',
+        'property-types',
+        'property-subtypes',
+        'feature-categories',
+        'amenity-categories',
+        'document-types',
+        'utilities',
+        'property-custom-fields',
+        'agents',
+      ])
+      return agentAllowed.has(feature)
+    }
+
+    if (user.role === 'customer') {
+      const customerAllowed = new Set(['enquiries', 'viewings', 'notifications'])
+      return customerAllowed.has(feature)
+    }
+
+    return false
+  }
+}
+
+export const permUpdate = (feature: string): Access => {
+  return ({ req: { user } }) => {
+    if (!user) return false
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+
+    if (user.role === 'agent') {
+      const agentAllowed = new Set([
+        'properties',
+        'projects',
+        'developers',
+        'enquiries',
+        'viewings',
+        'lead-activities',
+        'follow-ups',
+        'media',
+        'notifications',
+        'agent-applications',
+        'locations',
+        'amenities',
+        'features',
+        'property-types',
+        'property-subtypes',
+        'feature-categories',
+        'amenity-categories',
+        'document-types',
+        'utilities',
+        'property-custom-fields',
+        'agents',
+      ])
+      return agentAllowed.has(feature)
+    }
+
+    if (user.role === 'customer') {
+      const customerAllowed = new Set(['enquiries', 'viewings', 'notifications', 'favorites', 'saved-searches'])
+      return customerAllowed.has(feature)
+    }
+
+    return false
+  }
+}
+
+export const permDelete = (feature: string): Access => ({ req: { user } }) =>
+  !!user && user.role === 'super_admin'
 
 /* ----- Legacy role helpers retained for inline/field use (composed below) ----- */
 
@@ -58,8 +190,9 @@ export const createByAdmin: Access = ({ req: { user } }) =>
 export const readAdminOnly: Access = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
 
-/** Delete: only super admins (plugin-enforced). */
-export const deleteSuperAdminOnly: Access = ({ req }) => getSuperAdminAccess({ req }) as any
+/** Delete: only super admins (code-driven). */
+export const deleteSuperAdminOnly: Access = ({ req: { user } }) =>
+  !!user && user.role === 'super_admin'
 
 /** Field-level: only internal staff can see the field. */
 export const fieldInternalOnly: FieldAccess = ({ req: { user } }) =>

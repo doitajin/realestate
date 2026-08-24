@@ -95,11 +95,6 @@ export interface Config {
     'audit-logs': AuditLog;
     'feature-flags': FeatureFlag;
     'notification-templates': NotificationTemplate;
-    'permission-actions': PermissionAction;
-    'permission-features': PermissionFeature;
-    permissions: Permission;
-    roles: Role;
-    'roles-permissions': RolesPermission;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -135,11 +130,6 @@ export interface Config {
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
     'notification-templates': NotificationTemplatesSelect<false> | NotificationTemplatesSelect<true>;
-    'permission-actions': PermissionActionsSelect<false> | PermissionActionsSelect<true>;
-    'permission-features': PermissionFeaturesSelect<false> | PermissionFeaturesSelect<true>;
-    permissions: PermissionsSelect<false> | PermissionsSelect<true>;
-    roles: RolesSelect<false> | RolesSelect<true>;
-    'roles-permissions': RolesPermissionsSelect<false> | RolesPermissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -191,11 +181,6 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
-  isSuperAdmin?: boolean | null;
-  roles?: (number | Role)[] | null;
-  parent?: (number | null) | User;
-  parentPath?: string | null;
-  createdBy?: string | null;
   name: string;
   email: string;
   phone?: string | null;
@@ -241,30 +226,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles".
- */
-export interface Role {
-  id: number;
-  code: string;
-  name: string;
-  description?: string | null;
-  status: 'active' | 'inactive';
-  dataScope: 'all' | 'own' | 'hierarchy';
-  permissionMatrixDraft?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  createdBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1766,60 +1727,6 @@ export interface NotificationTemplate {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "permission-actions".
- */
-export interface PermissionAction {
-  id: number;
-  code: string;
-  type: 'main' | 'sub';
-  sortOrder?: number | null;
-  status: 'active' | 'inactive';
-  createdBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "permission-features".
- */
-export interface PermissionFeature {
-  id: number;
-  code: string;
-  sortOrder?: number | null;
-  status: 'active' | 'inactive';
-  createdBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "permissions".
- */
-export interface Permission {
-  id: number;
-  name: string;
-  permissionFeature: number | PermissionFeature;
-  permissionAction: number | PermissionAction;
-  sortOrder?: number | null;
-  status: 'active' | 'inactive';
-  createdBy?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles-permissions".
- */
-export interface RolesPermission {
-  id: number;
-  role: number | Role;
-  permission: number | Permission;
-  enabled?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1953,26 +1860,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'notification-templates';
         value: number | NotificationTemplate;
-      } | null)
-    | ({
-        relationTo: 'permission-actions';
-        value: number | PermissionAction;
-      } | null)
-    | ({
-        relationTo: 'permission-features';
-        value: number | PermissionFeature;
-      } | null)
-    | ({
-        relationTo: 'permissions';
-        value: number | Permission;
-      } | null)
-    | ({
-        relationTo: 'roles';
-        value: number | Role;
-      } | null)
-    | ({
-        relationTo: 'roles-permissions';
-        value: number | RolesPermission;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2021,11 +1908,6 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  isSuperAdmin?: T;
-  roles?: T;
-  parent?: T;
-  parentPath?: T;
-  createdBy?: T;
   name?: T;
   email?: T;
   phone?: T;
@@ -2832,71 +2714,6 @@ export interface NotificationTemplatesSelect<T extends boolean = true> {
         id?: T;
       };
   sampleData?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "permission-actions_select".
- */
-export interface PermissionActionsSelect<T extends boolean = true> {
-  code?: T;
-  type?: T;
-  sortOrder?: T;
-  status?: T;
-  createdBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "permission-features_select".
- */
-export interface PermissionFeaturesSelect<T extends boolean = true> {
-  code?: T;
-  sortOrder?: T;
-  status?: T;
-  createdBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "permissions_select".
- */
-export interface PermissionsSelect<T extends boolean = true> {
-  name?: T;
-  permissionFeature?: T;
-  permissionAction?: T;
-  sortOrder?: T;
-  status?: T;
-  createdBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles_select".
- */
-export interface RolesSelect<T extends boolean = true> {
-  code?: T;
-  name?: T;
-  description?: T;
-  status?: T;
-  dataScope?: T;
-  permissionMatrixDraft?: T;
-  createdBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles-permissions_select".
- */
-export interface RolesPermissionsSelect<T extends boolean = true> {
-  role?: T;
-  permission?: T;
-  enabled?: T;
   updatedAt?: T;
   createdAt?: T;
 }
