@@ -8,13 +8,12 @@ import type { Role } from '@/access'
 /**
  * Route-layer authorization helpers for custom Next.js /api/* handlers.
  *
- * These are a FAST SECONDARY guard that runs before any DB/collection call.
- * The authoritative authorization is enforced by the @zealamic/payload-plugin-rbac
- * plugin on the underlying collection operations (see src/access/index.ts, Phase 2).
- *
- * The route layer stays role-based because route handlers only have `NextRequest`
- * + `payload.auth()` (no full Payload `req` for `getPermissionAccess`). The single
- * seam to upgrade to plugin permissions later is `requirePermission` below.
+ * These are a SECONDARY guard that runs before any DB/collection call. The
+ * AUTHORITATIVE authorization is enforced by the collection `access` functions in
+ * `src/access/index.ts` (which are based on the user's `role` field). The route
+ * layer re-checks ownership/role here so the custom handlers — which call Payload
+ * with `overrideAccess: true` — do not accidentally widen access beyond what the
+ * collection access allows.
  */
 
 export type UserLike = { id?: any; role?: Role; [k: string]: any } | null | undefined
@@ -39,10 +38,11 @@ export function requireRole(user: any, roles: Role[]): boolean {
 }
 
 /**
- * Permission seam. Currently delegates to a role mapping that mirrors the seeded
- * grants (super_admin/admin => all; agent => CRM/MGMT subset; customer => self).
- * To switch to the plugin matrix, build a Payload `req` from `payload` + `user`
- * and call `getPermissionAccess({ req, featureCode, actionCode })`.
+ * Permission seam. Delegates to a role mapping that mirrors the collection
+ * `access` rules in `src/access/index.ts` (super_admin/admin => all; agent =>
+ * CRM/MGMT subset; customer => self). NOTE: this is a route-level convenience
+ * only — the real enforcement lives in the collection access functions. It is
+ * not yet wired into any handler; kept as a reference mapping.
  */
 const ROLE_FEATURE_ALLOW: Record<Role, string[]> = {
   super_admin: ['*'],

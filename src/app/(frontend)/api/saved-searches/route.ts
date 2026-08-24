@@ -43,6 +43,7 @@ export const POST = async (request: Request) => {
   const search = await payload.create({
     collection: 'saved-searches',
     data: {
+      customer: user.id,
       name: body.name.trim(),
       purpose: body.purpose ?? undefined,
       propertyType: body.propertyType ?? undefined,
@@ -73,6 +74,15 @@ export const PATCH = async (request: Request) => {
   }
   const id = Number(body?.id)
   if (!id) return NextResponse.json({ error: 'Search id is required.' }, { status: 400 })
+
+  const existing = await payload
+    .findByID({ collection: 'saved-searches', id, depth: 0, overrideAccess: true })
+    .catch(() => null)
+  if (!existing) return NextResponse.json({ error: 'Saved search not found.' }, { status: 404 })
+  const ownerId = String((existing.customer as any)?.id ?? existing.customer ?? '')
+  if (!requireRole(user, ['admin', 'super_admin']) && String(user.id) !== ownerId) {
+    return forbidden()
+  }
 
   const data: any = {}
   if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim()

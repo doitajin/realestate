@@ -21,11 +21,8 @@ import {
   FaLocationDot,
   FaBuilding,
   FaShieldHalved,
-  FaTree,
-  FaWater,
   FaCompass,
   FaLayerGroup,
-  FaCity,
   FaFilePdf,
   FaBed,
   FaBath,
@@ -33,12 +30,10 @@ import {
   FaPhone,
   FaEnvelope,
   FaGlobe,
-  FaVrCardboard,
   FaMapLocationDot,
-  FaCheck,
   FaStar,
 } from 'react-icons/fa6'
-import type { ReactElement } from 'react'
+import { Icon } from '@/components/Icon'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,32 +44,6 @@ function locText(value: unknown): string {
     return typeof en === 'string' ? en : ''
   }
   return ''
-}
-
-function getHighlightIcon(iconKey?: string): ReactElement {
-  const k = (iconKey || '').toLowerCase().trim()
-  if (k.includes('water') || k.includes('pool') || k.includes('beach') || k.includes('sea')) {
-    return <FaWater className="text-base" />
-  }
-  if (k.includes('tree') || k.includes('park') || k.includes('garden') || k.includes('nature') || k.includes('green')) {
-    return <FaTree className="text-base" />
-  }
-  if (k.includes('shield') || k.includes('security') || k.includes('guard') || k.includes('gated')) {
-    return <FaShieldHalved className="text-base" />
-  }
-  if (k.includes('city') || k.includes('retail') || k.includes('shop') || k.includes('mall')) {
-    return <FaCity className="text-base" />
-  }
-  if (k.includes('compass') || k.includes('location') || k.includes('map')) {
-    return <FaCompass className="text-base" />
-  }
-  if (k.includes('vr') || k.includes('tour') || k.includes('360')) {
-    return <FaVrCardboard className="text-base" />
-  }
-  if (k.includes('plan') || k.includes('architecture') || k.includes('design') || k.includes('layer')) {
-    return <FaLayerGroup className="text-base" />
-  }
-  return <FaBuilding className="text-base" />
 }
 
 export async function generateMetadata({
@@ -493,9 +462,9 @@ export default async function ProjectPage({
                       key={highlight.id ?? i}
                       className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                        {getHighlightIcon(highlight.icon)}
-                      </div>
+                       <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                         <Icon name={highlight.icon} className="text-xl" />
+                       </div>
                       <div>
                         <h3 className="font-bold text-sm font-display text-base-content">
                           {highlight.title}
@@ -518,24 +487,32 @@ export default async function ProjectPage({
                     Included Amenities &amp; Master Features
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {amenitiesList.map((a: any) => (
-                      <span
-                        key={`amenity-${a.id}`}
-                        className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
-                      >
-                        <span className="text-primary">✓</span>
-                        <span>{locText(a.name) || a.name}</span>
-                      </span>
-                    ))}
-                    {featuresList.map((f: any) => (
-                      <span
-                        key={`feature-${f.id}`}
-                        className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
-                      >
-                        <FaStar className="text-[10px]" />
-                        <span>{locText(f.name) || f.name}</span>
-                      </span>
-                    ))}
+                     {amenitiesList.map((a: any) => (
+                       <span
+                         key={`amenity-${a.id}`}
+                         className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
+                       >
+                         {a.icon ? (
+                           <Icon name={a.icon} className="text-[12px] text-primary" />
+                         ) : (
+                           <span className="text-primary">✓</span>
+                         )}
+                         <span>{locText(a.name) || a.name}</span>
+                       </span>
+                     ))}
+                     {featuresList.map((f: any) => (
+                       <span
+                         key={`feature-${f.id}`}
+                         className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
+                       >
+                         {f.icon ? (
+                           <Icon name={f.icon} className="text-[10px]" />
+                         ) : (
+                           <FaStar className="text-[10px]" />
+                         )}
+                         <span>{locText(f.name) || f.name}</span>
+                       </span>
+                     ))}
                   </div>
                 </div>
               )}

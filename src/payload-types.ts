@@ -624,7 +624,7 @@ export interface Project {
     | {
         title: string;
         /**
-         * Icon name (water, tree, shield, city)
+         * Pick an icon from the picker
          */
         icon?: string | null;
         description?: string | null;

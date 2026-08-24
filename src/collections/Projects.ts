@@ -434,7 +434,13 @@ export const Projects: CollectionConfig = {
                     {
                       name: 'icon',
                       type: 'text',
-                      admin: { width: '20%', description: 'Icon name (water, tree, shield, city)' },
+                      admin: {
+                        width: '20%',
+                        description: 'Pick an icon from the picker',
+                        components: {
+                          Field: '@/components/admin/IconPicker#IconPicker',
+                        },
+                      },
                     },
                     {
                       name: 'description',

@@ -41,6 +41,7 @@ import {
   FaRoad,
   FaLandmark,
 } from 'react-icons/fa6'
+import { Icon } from '@/components/Icon'
 import type { ReactElement } from 'react'
 
 export const dynamic = 'force-dynamic'
@@ -754,15 +755,19 @@ export default async function PropertyPage({
                     Property Features
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {features.map((f: any) => (
-                      <span
-                        key={`feature-${f.id}`}
-                        className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
-                      >
-                        <FaStar className="text-[10px]" />
-                        <span>{locText(f.name) || f.name}</span>
-                      </span>
-                    ))}
+                     {features.map((f: any) => (
+                       <span
+                         key={`feature-${f.id}`}
+                         className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
+                       >
+                         {f.icon ? (
+                           <Icon name={f.icon} className="text-[10px]" />
+                         ) : (
+                           <FaStar className="text-[10px]" />
+                         )}
+                         <span>{locText(f.name) || f.name}</span>
+                       </span>
+                     ))}
                   </div>
                 </div>
               )}
@@ -774,15 +779,19 @@ export default async function PropertyPage({
                     Community &amp; Building Facilities
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {amenities.map((a: any) => (
-                      <span
-                        key={`amenity-${a.id}`}
-                        className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-base-content"
-                      >
-                        <span className="text-primary font-bold">✓</span>
-                        <span>{locText(a.name) || a.name}</span>
-                      </span>
-                    ))}
+                     {amenities.map((a: any) => (
+                       <span
+                         key={`amenity-${a.id}`}
+                         className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-base-content"
+                       >
+                         {a.icon ? (
+                           <Icon name={a.icon} className="text-[12px] text-primary" />
+                         ) : (
+                           <span className="text-primary font-bold">✓</span>
+                         )}
+                         <span>{locText(a.name) || a.name}</span>
+                       </span>
+                     ))}
                   </div>
                 </div>
               )}

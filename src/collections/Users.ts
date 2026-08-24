@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload'
 import {
-  readOwnOrAdmin,
   permCreate,
   updateOwnOrAdmin,
   deleteSuperAdminOnly,
@@ -43,7 +42,16 @@ export const Users: CollectionConfig = {
   access: {
     admin: ({ req: { user } }) =>
       !!user && (user.role === 'admin' || user.role === 'super_admin' || user.role === 'agent'),
-    read: readOwnOrAdmin,
+    read: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      if (user.role === 'agent') {
+        // Agents may only read their own record and customer records (their
+        // "My Clients" are derived from their own leads), never other staff.
+        return { or: [{ role: { equals: 'customer' } }, { id: { equals: user.id } }] } as any
+      }
+      return { id: { equals: user.id } }
+    },
     create: permCreate('users'),
     update: updateOwnOrAdmin,
     delete: deleteSuperAdminOnly,

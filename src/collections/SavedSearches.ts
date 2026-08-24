@@ -1,5 +1,4 @@
 import type { CollectionConfig } from 'payload'
-import { isAuthenticated, deleteSuperAdminOnly } from '@/access'
 
 const ownOrAdmin = ({ req: { user } }: any) => {
   if (!user) return false
@@ -16,9 +15,10 @@ export const SavedSearches: CollectionConfig = {
   },
   access: {
     read: ownOrAdmin,
-    create: isAuthenticated,
+    create: ({ req: { user } }) =>
+      !!user && (user.role === 'customer' || user.role === 'super_admin' || user.role === 'admin'),
     update: ownOrAdmin,
-    delete: deleteSuperAdminOnly,
+    delete: ownOrAdmin,
   },
   hooks: {
     beforeChange: [

@@ -239,3 +239,35 @@ export function getScopeFilter(
   }
   return null
 }
+
+/**
+ * Row-scoped WRITE access for CRM records owned by a customer (or, for agents,
+ * also records they are assigned to). Replaces the flat `permUpdate` booleans
+ * on customer-owned collections so a user cannot edit another tenant's row via
+ * the collection / REST API. Admins & super admins keep full access.
+ */
+export const crmWrite =
+  (ownerField: 'customer' | 'user' = 'customer'): Access =>
+  ({ req: { user } }) => {
+    if (!user) return false
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+    if (user.role === 'agent') {
+      return {
+        or: [{ assignedAgent: { equals: user.id } }, { [ownerField]: { equals: user.id } }],
+      } as any
+    }
+    if (user.role === 'customer') {
+      return { [ownerField]: { equals: user.id } } as any
+    }
+    return false
+  }
+
+/** Row-scoped WRITE/DELETE access limited to the owner (customer) only. */
+export const ownWrite =
+  (ownerField: 'customer' | 'user'): Access =>
+  ({ req: { user } }) => {
+    if (!user) return false
+    if (user.role === 'super_admin' || user.role === 'admin') return true
+    if (user.role === 'customer') return { [ownerField]: { equals: user.id } } as any
+    return false
+  }

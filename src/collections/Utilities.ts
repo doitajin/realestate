@@ -30,6 +30,11 @@ export const Utilities: CollectionConfig = {
     {
       name: 'icon',
       type: 'text',
+      admin: {
+        components: {
+          Field: '@/components/admin/IconPicker#IconPicker',
+        },
+      },
     },
     {
       name: 'isActive',
