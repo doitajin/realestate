@@ -98,6 +98,14 @@ export const Enquiries: CollectionConfig = {
                       relationTo: 'properties',
                       index: true,
                       admin: { width: '50%' },
+                      filterOptions: ({ req }) => {
+                        const user = req.user
+                        if (!user) return true
+                        if (user.role === 'super_admin' || user.role === 'admin') return true
+                        return {
+                          assignedAgent: { equals: user.id }
+                        }
+                      }
                     },
                     {
                       name: 'project',

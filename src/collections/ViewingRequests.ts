@@ -51,7 +51,22 @@ export const ViewingRequests: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'property', type: 'relationship', relationTo: 'properties', required: true, index: true, admin: { width: '50%' } },
+                {
+                  name: 'property',
+                  type: 'relationship',
+                  relationTo: 'properties',
+                  required: true,
+                  index: true,
+                  admin: { width: '50%' },
+                  filterOptions: ({ req }) => {
+                    const user = req.user
+                    if (!user) return true
+                    if (user.role === 'super_admin' || user.role === 'admin') return true
+                    return {
+                      assignedAgent: { equals: user.id }
+                    }
+                  }
+                },
                 { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' } },
               ],
             },

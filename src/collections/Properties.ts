@@ -9,6 +9,7 @@ import {
   fieldAdminOnly,
   fieldWriteAdmin,
   getScopeFilter,
+  isAdminOrAgent,
 } from '@/access'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent } from '@/hooks/property.hooks'
 import { writeAudit } from '@/lib/audit'
@@ -28,7 +29,7 @@ export const Properties: CollectionConfig = {
       }
       return { status: { equals: 'published' }, visibility: { equals: 'public' } }
     },
-    create: permCreate('properties'),
+    create: isAdminOrAgent,
     update: ({ req: { user }, data }) => {
       if (!user) return false
       if (user.role === 'super_admin' || user.role === 'admin') return true

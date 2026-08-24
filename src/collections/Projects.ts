@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly, isAdminOrAgent } from '@/access'
 import {
   generateProjectSlug,
   setProjectReferenceAndDates,
@@ -15,8 +15,8 @@ export const Projects: CollectionConfig = {
   },
   access: {
     read: isPublic,
-    create: permCreate('projects'),
-    update: permUpdate('projects'),
+    create: isAdminOrAgent,
+    update: isAdminOrAgent,
     delete: deleteSuperAdminOnly,
   },
   hooks: {
