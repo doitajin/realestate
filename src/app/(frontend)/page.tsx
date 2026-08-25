@@ -155,54 +155,50 @@ export default async function HomePage() {
 
       {/* ── Editorial split: why us + lifestyle image ── */}
       <section className="section">
-        <div className="card bg-base-100 border border-base-200 shadow-sm lg:card-side overflow-hidden">
-          <Reveal className="lg:w-1/2">
-            <div className="card-body gap-5">
-              <span className="badge badge-soft badge-primary font-semibold">The RealEstate.om Standard</span>
-              <h2 className="card-title text-2xl md:text-3xl">A Calmer, Verified Way to Find a Home in Oman</h2>
-              <p className="text-base-content/70">
-                Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped.
-                Search without noise, tour with confidence, and secure your new home with complete peace of mind.
-              </p>
-              <ul className="list bg-base-100 rounded-box px-0">
-                {[
-                  ['100% Verified Listings', 'Each property is vetted for title authenticity and pricing accuracy before going live.'],
-                  ['Licensed Local Advisors', 'Connect directly with certified property specialists with in-depth neighbourhood expertise.'],
-                  ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
-                ].map(([t, d]) => (
-                  <li key={t} className="list-row items-start gap-3 px-0">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-                    </span>
-                    <div>
-                      <span className="font-bold text-base-content">{t}</span>
-                      <br />
-                      <span className="text-sm text-base-content/70">{d}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="stats stats-vertical sm:stats-horizontal bg-transparent p-0 shadow-none">
-                <div className="stat px-0">
-                  <span className="stat-value text-primary">{totalListings.toLocaleString()}+</span>
-                  <span className="stat-desc">verified properties active across Oman</span>
-                </div>
+        <div className="grid items-stretch overflow-hidden rounded-3xl border border-base-200 bg-base-100 shadow-sm lg:grid-cols-2">
+          <Reveal className="flex flex-col justify-center gap-6 p-8 md:p-12">
+            <span className="badge badge-soft badge-primary font-semibold">The RealEstate.om Standard</span>
+            <h2 className="text-3xl font-bold tracking-tight text-base-content md:text-4xl">
+              A Calmer, Verified Way to Find a Home in Oman
+            </h2>
+            <p className="max-w-prose text-base text-base-content/70">
+              Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped.
+              Search without noise, tour with confidence, and secure your new home with complete peace of mind.
+            </p>
+            <ul className="flex flex-col gap-4">
+              {[
+                ['100% Verified Listings', 'Each property is vetted for title authenticity and pricing accuracy before going live.'],
+                ['Licensed Local Advisors', 'Connect directly with certified property specialists with in-depth neighbourhood expertise.'],
+                ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
+              ].map(([t, d]) => (
+                <li key={t} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                  </span>
+                  <div>
+                    <span className="block font-semibold text-base-content">{t}</span>
+                    <span className="block text-sm text-base-content/70">{d}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div>
+                <span className="block text-4xl font-bold leading-none text-primary">{totalListings.toLocaleString()}+</span>
+                <span className="mt-1 block text-sm text-base-content/60">verified properties active across Oman</span>
               </div>
-              <div className="card-actions">
-                <Link href="/properties" className="btn btn-primary">
-                  Explore Available Properties →
-                </Link>
-              </div>
+              <Link href="/properties" className="btn btn-primary">
+                Explore Available Properties →
+              </Link>
             </div>
           </Reveal>
-          <Reveal delay={120} className="lg:w-1/2">
-            <figure className="m-0 h-full">
-              <img
-                src="/images/interior-living.png"
-                alt="Bright minimalist living room in a modern Oman apartment with sea views"
-                className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto"
-              />
-            </figure>
+          <Reveal delay={120} className="relative min-h-[280px] bg-base-200 lg:min-h-0">
+            <img
+              src="/images/interior-living.png"
+              alt="Bright minimalist living room in a modern Oman apartment with sea views"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-base-100/30 via-transparent to-transparent" />
           </Reveal>
         </div>
       </section>
