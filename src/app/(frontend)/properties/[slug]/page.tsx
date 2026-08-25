@@ -144,8 +144,8 @@ export default async function PropertyPage({
   // Normalize gallery media: support both new propertyMedia and legacy media
   const galleryMedia = (Array.isArray(p.propertyMedia) && p.propertyMedia.length > 0)
     ? p.propertyMedia
-        .map((pm: any) => (typeof pm.media === 'object' && pm.media !== null ? { ...pm.media, alt: pm.altText || pm.caption } : pm.media))
-        .filter(Boolean)
+      .map((pm: any) => (typeof pm.media === 'object' && pm.media !== null ? { ...pm.media, alt: pm.altText || pm.caption } : pm.media))
+      .filter(Boolean)
     : (Array.isArray(p.media) ? p.media : [])
 
   // Price formatting
@@ -297,7 +297,7 @@ export default async function PropertyPage({
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-bold text-base-content tracking-tight leading-snug">
+          <h1>
             {title}
           </h1>
 
@@ -453,7 +453,7 @@ export default async function PropertyPage({
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Overview</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   About This Residence
                 </h2>
               </div>
@@ -474,7 +474,7 @@ export default async function PropertyPage({
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
               <span className="section-eyebrow">Specifications</span>
-              <h2 className="text-2xl font-bold font-display text-base-content">
+              <h2>
                 Property Details &amp; Features
               </h2>
               <p className="text-sm text-base-content/70">
@@ -599,7 +599,7 @@ export default async function PropertyPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Floor Plans &amp; Layouts</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Architectural Blueprints
                 </h2>
                 <p className="text-sm text-base-content/70">
@@ -681,7 +681,7 @@ export default async function PropertyPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Media Walkthrough</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Virtual Tour &amp; Video Walkthrough
                 </h2>
                 <p className="text-sm text-base-content/70">
@@ -743,7 +743,7 @@ export default async function PropertyPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Amenities &amp; Features</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Included Amenities &amp; Lifestyle Highlights
                 </h2>
               </div>
@@ -755,19 +755,19 @@ export default async function PropertyPage({
                     Property Features
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                     {features.map((f: any) => (
-                       <span
-                         key={`feature-${f.id}`}
-                         className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
-                       >
-                         {f.icon ? (
-                           <Icon name={f.icon} className="text-[10px]" />
-                         ) : (
-                           <FaStar className="text-[10px]" />
-                         )}
-                         <span>{locText(f.name) || f.name}</span>
-                       </span>
-                     ))}
+                    {features.map((f: any) => (
+                      <span
+                        key={`feature-${f.id}`}
+                        className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
+                      >
+                        {f.icon ? (
+                          <Icon name={f.icon} className="text-[10px]" />
+                        ) : (
+                          <FaStar className="text-[10px]" />
+                        )}
+                        <span>{locText(f.name) || f.name}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
@@ -779,19 +779,19 @@ export default async function PropertyPage({
                     Community &amp; Building Facilities
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                     {amenities.map((a: any) => (
-                       <span
-                         key={`amenity-${a.id}`}
-                         className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-base-content"
-                       >
-                         {a.icon ? (
-                           <Icon name={a.icon} className="text-[12px] text-primary" />
-                         ) : (
-                           <span className="text-primary font-bold">✓</span>
-                         )}
-                         <span>{locText(a.name) || a.name}</span>
-                       </span>
-                     ))}
+                    {amenities.map((a: any) => (
+                      <span
+                        key={`amenity-${a.id}`}
+                        className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-base-content"
+                      >
+                        {a.icon ? (
+                          <Icon name={a.icon} className="text-[12px] text-primary" />
+                        ) : (
+                          <span className="text-primary font-bold">✓</span>
+                        )}
+                        <span>{locText(a.name) || a.name}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
@@ -804,7 +804,7 @@ export default async function PropertyPage({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="section-eyebrow">Neighborhood</span>
-                  <h2 className="text-2xl font-bold font-display text-base-content">
+                  <h2>
                     Location &amp; Coordinates
                   </h2>
                   <p className="text-sm text-base-content/70">

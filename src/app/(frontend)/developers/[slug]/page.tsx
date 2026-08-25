@@ -159,7 +159,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
       <section className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold font-display text-base-content">Projects by {developer.name}</h2>
+            <h2>Projects by {developer.name}</h2>
             <p className="text-sm text-base-content/60 mt-1">Explore available residential communities and real estate portfolios</p>
           </div>
         </div>

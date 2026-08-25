@@ -346,7 +346,7 @@ export default async function ProjectPage({
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Vision &amp; Concept</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Architectural Masterpiece
                 </h2>
               </div>
@@ -368,7 +368,7 @@ export default async function ProjectPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Floor Plans &amp; Layouts</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Architectural Unit Blueprints
                 </h2>
                 <p className="text-sm text-base-content/70">
@@ -446,7 +446,7 @@ export default async function ProjectPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Lifestyle &amp; Amenities</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Community Features &amp; Specifications
                 </h2>
                 <p className="text-sm text-base-content/70">
@@ -462,9 +462,9 @@ export default async function ProjectPage({
                       key={highlight.id ?? i}
                       className="p-4 rounded-2xl bg-base-100 border border-base-200 flex items-start gap-3.5 shadow-xs hover:border-primary/40 transition-colors"
                     >
-                       <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-                         <Icon name={highlight.icon} className="text-xl" />
-                       </div>
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                        <Icon name={highlight.icon} className="text-xl" />
+                      </div>
                       <div>
                         <h3 className="font-bold text-sm font-display text-base-content">
                           {highlight.title}
@@ -487,32 +487,32 @@ export default async function ProjectPage({
                     Included Amenities &amp; Master Features
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                     {amenitiesList.map((a: any) => (
-                       <span
-                         key={`amenity-${a.id}`}
-                         className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
-                       >
-                         {a.icon ? (
-                           <Icon name={a.icon} className="text-[12px] text-primary" />
-                         ) : (
-                           <span className="text-primary">✓</span>
-                         )}
-                         <span>{locText(a.name) || a.name}</span>
-                       </span>
-                     ))}
-                     {featuresList.map((f: any) => (
-                       <span
-                         key={`feature-${f.id}`}
-                         className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
-                       >
-                         {f.icon ? (
-                           <Icon name={f.icon} className="text-[10px]" />
-                         ) : (
-                           <FaStar className="text-[10px]" />
-                         )}
-                         <span>{locText(f.name) || f.name}</span>
-                       </span>
-                     ))}
+                    {amenitiesList.map((a: any) => (
+                      <span
+                        key={`amenity-${a.id}`}
+                        className="badge badge-lg bg-base-100 border-base-200 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs"
+                      >
+                        {a.icon ? (
+                          <Icon name={a.icon} className="text-[12px] text-primary" />
+                        ) : (
+                          <span className="text-primary">✓</span>
+                        )}
+                        <span>{locText(a.name) || a.name}</span>
+                      </span>
+                    ))}
+                    {featuresList.map((f: any) => (
+                      <span
+                        key={`feature-${f.id}`}
+                        className="badge badge-lg bg-primary/5 border-primary/20 text-xs font-semibold py-3 px-3.5 gap-1.5 shadow-2xs text-primary"
+                      >
+                        {f.icon ? (
+                          <Icon name={f.icon} className="text-[10px]" />
+                        ) : (
+                          <FaStar className="text-[10px]" />
+                        )}
+                        <span>{locText(f.name) || f.name}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
               )}
@@ -524,7 +524,7 @@ export default async function ProjectPage({
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Master Layout</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Master Site Plan
                 </h2>
               </div>
@@ -550,7 +550,7 @@ export default async function ProjectPage({
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Immersive Experience</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   360° Virtual Walkthrough
                 </h2>
               </div>
@@ -571,7 +571,7 @@ export default async function ProjectPage({
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
               <span className="section-eyebrow">Development Status</span>
-              <h2 className="text-2xl font-bold font-display text-base-content">
+              <h2>
                 Construction Timeline &amp; Progress
               </h2>
               <p className="text-sm text-base-content/70">
@@ -594,7 +594,7 @@ export default async function ProjectPage({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
                   <span className="section-eyebrow">Location &amp; Connectivity</span>
-                  <h2 className="text-2xl font-bold font-display text-base-content">
+                  <h2>
                     Masterplan Coordinates
                   </h2>
                   <p className="text-sm text-base-content/70">
@@ -639,7 +639,7 @@ export default async function ProjectPage({
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <span className="section-eyebrow">Inventory Collection</span>
-                <h2 className="text-2xl font-bold font-display text-base-content">
+                <h2>
                   Available Residences in {name}
                 </h2>
                 <p className="text-sm text-base-content/70">

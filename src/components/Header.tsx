@@ -66,7 +66,7 @@ export const Header = ({
       <div className="navbar-start">
         <Link
           href="/"
-          className="btn btn-ghost text-xl font-bold tracking-tight gap-2 px-2 hover:bg-transparent"
+          className="btn text-xl font-bold tracking-tight gap-2 px-2 hover:bg-transparent"
           onClick={() => setOpen(false)}
         >
           {logoUrl ? (

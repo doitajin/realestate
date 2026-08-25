@@ -71,8 +71,8 @@ export const ViewingRequestForm = ({
 
   return (
     <form className="viewing-form" onSubmit={handleSubmit} noValidate>
-      <FormGrid cols={2}>
-        <FormField label="Date" error={err('date')}>
+      <FormGrid cols={1}>
+        <FormField label="Date" error={err('date')} full>
           <input
             type="date"
             value={date}
@@ -83,7 +83,7 @@ export const ViewingRequestForm = ({
             onChange={(e) => { setDate(e.target.value); revalidate('date') }}
           />
         </FormField>
-        <FormField label="Time" error={err('time')}>
+        <FormField label="Time" error={err('time')} full>
           <input
             type="time"
             value={time}

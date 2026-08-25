@@ -20,7 +20,7 @@
   --radius-sm: var(--radius-field, 6px);
   --radius-pill: 9999px;
   --control-h: 42px;
-  --maxw: 1200px;
+  --maxw: 1440px;
   --shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 16px -4px rgba(15, 23, 42, 0.08);
   --shadow-lift: 0 4px 12px -2px rgba(15, 23, 42, 0.12), 0 12px 24px -4px rgba(15, 23, 42, 0.12);
   --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 24px -6px rgba(15, 23, 42, 0.12);
@@ -287,7 +287,7 @@ p {
   color: #ffffff;
   margin-bottom: 3rem;
   background-image: linear-gradient(135deg,
-      rgba(15, 81, 50, 0.92) 0%,
+      rgba(15, 81, 50, 0.692) 0%,
       rgba(15, 42, 38, 0.96) 50%,
       rgba(10, 25, 22, 0.98) 100%),
     url('/images/hero-villa.png');
@@ -408,30 +408,10 @@ p {
 .search-fields input,
 .search-fields select {
   flex: 1 1 140px;
-  height: var(--control-h);
-  padding: 0 0.75rem;
-  border: 1px solid #94a3b8;
-  border-radius: var(--radius-sm);
-  font: inherit;
-  background: #ffffff;
-  color: #0f172a;
-  font-size: 0.88rem;
-  font-weight: 500;
+
   transition: all 0.18s var(--ease);
 }
 
-.search-fields input:focus,
-.search-fields select:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(20, 99, 86, 0.2);
-}
-
-.search-fields .btn-primary {
-  height: var(--control-h);
-  padding: 0 1.35rem;
-  font-size: 0.9rem;
-}
 
 /* ── Sections ──────────────────────────────────────────────────────── */
 .section {
@@ -656,30 +636,6 @@ p {
   border-radius: 4px;
   font-size: 0.78rem;
   font-weight: 600;
-}
-
-/* ── Editorial Split ─────────────────────────────────────────────────── */
-.editorial-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 3rem;
-  align-items: center;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg, 1rem);
-  padding: clamp(2rem, 4vw, 3.5rem);
-  box-shadow: 0 15px 35px -10px rgba(15, 23, 42, 0.05);
-}
-
-.editorial-image {
-  width: 100%;
-  height: 100%;
-  min-height: 340px;
-  object-fit: cover;
-  border-radius: var(--radius-md, 0.75rem);
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  aspect-ratio: 4 / 3;
 }
 
 /* ── Neighbourhood Band ─────────────────────────────────────────────── */
@@ -1716,15 +1672,14 @@ p {
 .field input,
 .field select,
 .field textarea {
-  width: 100%;
-  height: var(--control-h);
-  padding: 0 0.75rem;
   border: 1px solid #94a3b8;
   border-radius: var(--radius-sm);
-  font: inherit;
   background: #ffffff;
   color: #0f172a;
   font-size: 0.88rem;
+  padding: 0.5rem 0.75rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  height: auto !important;
 }
 
 .field textarea {
@@ -1763,11 +1718,6 @@ p {
 
   .nav-toggle {
     display: inline-flex;
-  }
-
-  .editorial-split {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
   }
 
   .listing {
@@ -2567,7 +2517,7 @@ p {
 }
 
 .stat-value {
-  font-size: 1.75rem;
+  font-size: 1.2rem;
   font-weight: 800;
   font-family: var(--font-display, var(--font-sans));
   color: #0f172a;
@@ -2869,6 +2819,7 @@ p {
   font-size: 0.88rem;
   padding: 0.5rem 0.75rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  height: auto !important;
 }
 
 .input:focus,

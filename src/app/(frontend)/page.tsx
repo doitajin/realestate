@@ -155,64 +155,54 @@ export default async function HomePage() {
 
       {/* ── Editorial split: why us + lifestyle image ── */}
       <section className="section">
-        <div className="editorial-split">
-          <Reveal>
-            <span className="hero-eyebrow" style={{ color: 'var(--primary)', fontWeight: 800 }}>
-              The RealEstate.om Standard
-            </span>
-            <h2>A Calmer, Verified Way to Find a Home in Oman</h2>
-            <p className="section-lead">
-              Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped.
-              Search without noise, tour with confidence, and secure your new home with complete peace of mind.
-            </p>
-            <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1.25rem' }}>
-              {[
-                ['100% Verified Listings', 'Each property is vetted for title authenticity and pricing accuracy before going live.'],
-                ['Licensed Local Advisors', 'Connect directly with certified property specialists with in-depth neighbourhood expertise.'],
-                ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
-              ].map(([t, d]) => (
-                <li key={t} style={{ display: 'flex', gap: '0.65rem', marginBottom: '0.85rem', alignItems: 'flex-start' }}>
-                  <span aria-hidden style={{ color: '#ffffff', background: 'var(--primary)', padding: '0.15rem 0.4rem', borderRadius: '50%', fontWeight: 800, fontSize: '0.75rem', lineHeight: 1, marginTop: '2px' }}>✓</span>
-                  <span>
-                    <strong style={{ display: 'block', color: '#0f172a', fontSize: '0.92rem', fontWeight: 700 }}>{t}</strong>
-                    <span style={{ color: '#334155', fontSize: '0.85rem', lineHeight: 1.45 }}>
-                      {d}
+        <div className="card bg-base-100 border border-base-200 shadow-sm lg:card-side overflow-hidden">
+          <Reveal className="lg:w-1/2">
+            <div className="card-body gap-5">
+              <span className="badge badge-soft badge-primary font-semibold">The RealEstate.om Standard</span>
+              <h2 className="card-title text-2xl md:text-3xl">A Calmer, Verified Way to Find a Home in Oman</h2>
+              <p className="text-base-content/70">
+                Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped.
+                Search without noise, tour with confidence, and secure your new home with complete peace of mind.
+              </p>
+              <ul className="list bg-base-100 rounded-box px-0">
+                {[
+                  ['100% Verified Listings', 'Each property is vetted for title authenticity and pricing accuracy before going live.'],
+                  ['Licensed Local Advisors', 'Connect directly with certified property specialists with in-depth neighbourhood expertise.'],
+                  ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
+                ].map(([t, d]) => (
+                  <li key={t} className="list-row items-start gap-3 px-0">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
                     </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.65rem', margin: '0 0 1.15rem' }}>
-              <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary)', fontFamily: 'var(--font-display)', lineHeight: 1 }}>
-                {totalListings.toLocaleString()}+
-              </span>
-              <span style={{ fontWeight: 600, color: '#334155', fontSize: '0.88rem' }}>verified properties active across Oman</span>
-            </div>
-            <Link href="/properties" className="btn btn-primary">
-              Explore Available Properties →
-            </Link>
-          </Reveal>
-          <Reveal delay={120}>
-            {(() => {
-              const editorialImgUrl = '/images/interior-living.png'
-              const hasImage = Boolean(editorialImgUrl)
-              return hasImage ? (
-                <img
-                  src={editorialImgUrl}
-                  alt="Bright minimalist living room in a modern Oman apartment with sea views"
-                  className="editorial-image"
-                />
-              ) : (
-                <div className="editorial-image flex flex-col items-center justify-center bg-gradient-to-br from-primary/15 via-base-200 to-base-300 text-primary p-8 text-center rounded-xl min-h-[340px]">
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-3 opacity-70">
-                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                    <polyline points="9 22 9 12 15 12 15 22" />
-                  </svg>
-                  <span className="text-sm font-bold tracking-wider uppercase opacity-80">RealEstate.om Standard</span>
-                  <span className="text-xs text-base-content/60 mt-1">Verified Living Standards in Oman</span>
+                    <div>
+                      <span className="font-bold text-base-content">{t}</span>
+                      <br />
+                      <span className="text-sm text-base-content/70">{d}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="stats stats-vertical sm:stats-horizontal bg-transparent p-0 shadow-none">
+                <div className="stat px-0">
+                  <span className="stat-value text-primary">{totalListings.toLocaleString()}+</span>
+                  <span className="stat-desc">verified properties active across Oman</span>
                 </div>
-              )
-            })()}
+              </div>
+              <div className="card-actions">
+                <Link href="/properties" className="btn btn-primary">
+                  Explore Available Properties →
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={120} className="lg:w-1/2">
+            <figure className="m-0 h-full">
+              <img
+                src="/images/interior-living.png"
+                alt="Bright minimalist living room in a modern Oman apartment with sea views"
+                className="aspect-[4/3] h-full w-full object-cover lg:aspect-auto"
+              />
+            </figure>
           </Reveal>
         </div>
       </section>
@@ -250,7 +240,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Social Proof & Trust Badges ── */}
-      <section className="section bg-base-100 py-12 border-t border-b border-base-200">
+      <section className="section bg-base-100 py-12 px-12 border-t border-b border-base-200">
         <Reveal>
           <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-10">
             <span className="section-eyebrow" style={{ color: 'var(--primary)', fontWeight: 800 }}>Trusted in the Sultanate</span>
@@ -346,7 +336,7 @@ export default async function HomePage() {
             <p>
               From the vibrant marina at Al Mouj to the serene hills of Qurum and coastal luxury at Jebel Sifah, find the area that fits your lifestyle.
             </p>
-            <Link href="/locations" className="btn btn-primary" style={{ background: '#ffffff', color: 'var(--primary)' }}>
+            <Link href="/locations" className="btn btn-primary">
               Browse Neighbourhood Guides →
             </Link>
           </div>
