@@ -71,7 +71,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh grid lg:grid-cols-2">
+    <div className="grid lg:grid-cols-2">
       {/* Brand panel */}
       <aside className="relative hidden overflow-hidden bg-primary text-primary-content lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-16">
         <div className="pointer-events-none absolute inset-0 opacity-20 [background:radial-gradient(60%_50%_at_80%_0%,white,transparent),radial-gradient(50%_40%_at_0%_100%,white,transparent)]" />

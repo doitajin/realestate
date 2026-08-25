@@ -3,11 +3,9 @@ import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { forgotPasswordSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
-import { FormField } from '@/components/FormField'
-import { InlineError } from '@/lib/useInlineForm'
 
 const MailIcon = () => (
-  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect width="20" height="16" x="2" y="4" rx="2" />
     <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
   </svg>
@@ -53,64 +51,89 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth-standalone">
-      <div className="auth-standalone-card">
-        <Link href="/" className="auth-logo" style={{ fontFamily: 'var(--font-display, var(--font-sans))', fontWeight: 800, fontSize: '1.25rem', letterSpacing: '-0.03em', color: 'var(--text)', display: 'inline-flex', alignItems: 'center', gap: '0.15rem', marginBottom: '1.75rem', textDecoration: 'none' }}>
-          RealEstate<span style={{ background: 'var(--primary)', color: '#fff', fontSize: '0.8em', padding: '0.1rem 0.35rem', borderRadius: '4px' }}>.om</span>
+    <div className="flex items-center justify-center p-6 sm:p-10">
+      <div className="w-full max-w-md">
+        <Link href="/" className="mb-6 inline-flex items-center gap-0.5 font-display text-xl font-semibold tracking-tight">
+          RealEstate<span className="text-primary opacity-70">.om</span>
         </Link>
 
-        {done ? (
-          <div>
-            <div style={{ width: 56, height: 56, borderRadius: '14px', background: 'rgba(20, 99, 86, 0.1)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
-              <MailIcon />
-            </div>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.35rem' }}>Check your email</h1>
-            <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.55, margin: '0 0 1.5rem' }}>
-              If an account exists for that email address, a password reset link has been sent. Check your inbox (and spam folder).
-            </p>
-            <div className="form-alert success">
-              Reset link sent successfully. The link expires in 60 minutes.
-            </div>
-            <Link href="/login" className="btn btn-ghost" style={{ width: '100%', height: '42px', marginTop: '0.5rem', justifyContent: 'center', textDecoration: 'none', fontWeight: 600 }}>
-              ← Back to log in
-            </Link>
+        <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+          <div className="card-body gap-5">
+            {done ? (
+              <>
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-success/10 text-success">
+                  <MailIcon />
+                </span>
+                <div className="space-y-1">
+                  <h1 className="font-display text-2xl font-semibold">Check your email</h1>
+                  <p className="text-base-content/70">
+                    If an account exists for that email address, a password reset link has been sent. Check your inbox (and spam folder).
+                  </p>
+                </div>
+                <div role="status" className="alert alert-success alert-soft">
+                  <span>Reset link sent successfully. The link expires in 60 minutes.</span>
+                </div>
+                <Link href="/login" className="btn btn-primary w-full">
+                  ← Back to log in
+                </Link>
+              </>
+            ) : (
+              <>
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                  <MailIcon />
+                </span>
+                <div className="space-y-1">
+                  <h1 className="font-display text-2xl font-semibold">Reset your password</h1>
+                  <p className="text-base-content/70">
+                    Enter your account email and we&apos;ll send a secure reset link.
+                  </p>
+                </div>
+
+                {err('_') && (
+                  <div role="alert" className="alert alert-error alert-soft">
+                    <span>{err('_')}</span>
+                  </div>
+                )}
+
+                <form ref={formRef} onSubmit={handleSubmit} noValidate>
+                  <fieldset className="fieldset">
+                    <legend className="fieldset-legend">Email address</legend>
+                    <label className={`input w-full ${err('email') ? 'input-error' : ''}`}>
+                      <svg className="opacity-60" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" />
+                        <path d="m3 7 9 6 9-6" />
+                      </svg>
+                      <input
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@example.com"
+                        aria-invalid={!!err('email')}
+                        onBlur={() => { touch('email'); revalidate('email') }}
+                        onChange={() => revalidate('email')}
+                      />
+                    </label>
+                    {err('email') && <p className="label text-error">{err('email')}</p>}
+                  </fieldset>
+
+                  <button type="submit" className="btn btn-primary mt-5 w-full" disabled={loading}>
+                    {loading && <span className="loading loading-spinner loading-sm" />}
+                    {loading ? 'Sending…' : 'Send reset link'}
+                  </button>
+                </form>
+
+                <div className="divider">or</div>
+
+                <p className="text-center text-sm text-base-content/70">
+                  Remember your password?{' '}
+                  <Link href="/login" className="link link-primary font-medium">
+                    Log in
+                  </Link>
+                </p>
+              </>
+            )}
           </div>
-        ) : (
-          <>
-            <div style={{ width: 48, height: 48, borderRadius: '12px', background: 'rgba(20, 99, 86, 0.08)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.15rem' }}>
-              <MailIcon />
-            </div>
-            <h1 style={{ fontSize: '1.5rem', fontWeight: 700, color: '#0f172a', margin: '0 0 0.3rem' }}>Reset your password</h1>
-            <p className="subtitle" style={{ color: '#475569', fontSize: '0.9rem', margin: '0 0 1.5rem', lineHeight: 1.45 }}>
-              Enter your account email and we&apos;ll send a secure reset link.
-            </p>
-
-            <form ref={formRef} onSubmit={handleSubmit} noValidate>
-              <FormField label="Email address" error={err('email')}>
-                <input
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  aria-invalid={!!err('email')}
-                  onBlur={() => { touch('email'); revalidate('email') }}
-                  onChange={() => revalidate('email')}
-                />
-              </FormField>
-              <InlineError message={err('_')} />
-              <div className="form-actions">
-                <button type="submit" className="btn-primary" disabled={loading}>
-                  {loading ? <span className="btn-spinner" /> : 'Send reset link'}
-                </button>
-              </div>
-            </form>
-
-            <div className="auth-divider">or</div>
-            <p className="form-alt" style={{ marginTop: 0 }}>
-              Remember your password? <Link href="/login">Log in</Link>
-            </p>
-          </>
-        )}
+        </div>
       </div>
     </div>
   )

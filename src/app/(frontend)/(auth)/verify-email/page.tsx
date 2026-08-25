@@ -38,31 +38,42 @@ function VerifyEmailContent() {
   }, [token])
 
   return (
-    <div className="card bg-base-100 shadow max-w-md mx-auto p-6 text-center">
-      <h1>Email verification</h1>
-      {!token ? (
-        <p className="text-error">Missing verification token.</p>
-      ) : status === 'loading' ? (
-        <span className="loading loading-spinner loading-md" />
-      ) : status === 'ok' ? (
-        <div className="alert alert-success">
-          <span>Your email is verified. You can now use all account features.</span>
-        </div>
-      ) : (
-        <p className="text-error">{message}</p>
-      )}
-      <p className="muted mt-4">
-        <Link href="/login" className="btn btn-primary btn-sm">
-          Go to log in
+    <div className="flex items-center justify-center p-6 sm:p-10">
+      <div className="w-full max-w-md">
+        <Link href="/" className="mb-6 inline-flex items-center gap-0.5 font-display text-xl font-semibold tracking-tight">
+          RealEstate<span className="text-primary opacity-70">.om</span>
         </Link>
-      </p>
+        <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+          <div className="card-body items-center gap-4 text-center">
+            <h1 className="font-display text-2xl font-semibold">Email verification</h1>
+            {!token ? (
+              <p className="text-error">Missing verification token.</p>
+            ) : status === 'loading' ? (
+              <span className="loading loading-spinner loading-md" />
+            ) : status === 'ok' ? (
+              <div role="status" className="alert alert-success alert-soft w-full">
+                <span>Your email is verified. You can now use all account features.</span>
+              </div>
+            ) : (
+              <p className="text-error">{message}</p>
+            )}
+            <Link href="/login" className="btn btn-primary btn-sm">
+              Go to log in
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={<div className="max-w-md mx-auto p-6">Loading…</div>}>
+    <Suspense fallback={
+      <div className="flex items-center justify-center p-6">
+        <span className="loading loading-spinner loading-md" />
+      </div>
+    }>
       <VerifyEmailContent />
     </Suspense>
   )
