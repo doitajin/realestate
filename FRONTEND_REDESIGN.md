@@ -75,7 +75,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `ProjectMobileBar`
 - `ShareButtons`
 
-### Search / Results
+### Search / Results - completed
 - `PropertySearchResults` → `FilterPanel`, `Pagination`, `SortSelect`, `Skeleton`, `PropertyCard`, `EmptyState`
 
 ### Forms

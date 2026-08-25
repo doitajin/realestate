@@ -201,7 +201,7 @@ export default async function ProjectPage({
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-base-200">
         <div className="flex flex-col gap-2 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="section-eyebrow mb-0">Master Development</span>
+            <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Master Development</span>
             {project.reference && (
               <span className="badge badge-sm badge-ghost font-mono text-[11px] text-base-content/60">
                 Ref: {project.reference}
