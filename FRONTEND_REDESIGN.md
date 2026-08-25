@@ -84,7 +84,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `SaveSearchForm`
 - `ProfileForm` (account)
 
-### Misc
+### Misc - completed
 - `Pagination`
 - `SortSelect`
 - `Skeleton`
