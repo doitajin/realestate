@@ -95,45 +95,44 @@ export const DashboardNav = ({ role, name }: { role: string; name: string }) => 
   const groups = roleGroups(role)
   const isAdmin = role === 'admin' || role === 'super_admin'
 
+  const items = groups.flatMap((g) => [
+    <li key={`t-${g.label}`} className="menu-title px-2 first:pt-0">{g.label}</li>,
+    ...g.links.map((l) => (
+      <li key={l.href}>
+        <Link
+          href={l.href}
+          className={isActive(pathname, l.href) ? 'bg-primary/10 text-primary font-semibold' : ''}
+        >
+          {l.label}
+        </Link>
+      </li>
+    )),
+  ])
+
   return (
-    <aside className="dashboard-nav">
-      <div className="dashboard-nav-user">
-        <span className="dashboard-avatar" aria-hidden>
-          {initials(name || 'U')}
-        </span>
-        <span>
-          <span className="dashboard-nav-name">{name}</span>
-          <span className="dashboard-nav-role">{role.replace('_', ' ')}</span>
-        </span>
+    <aside className="card bg-base-100 border border-base-200 shadow-sm p-4 lg:sticky lg:top-24">
+      <div className="mb-4 flex items-center gap-3 border-b border-base-200 pb-4">
+        <div className="avatar placeholder">
+          <div className="w-10 rounded-xl bg-primary text-primary-content">
+            <span className="font-bold">{initials(name || 'U')}</span>
+          </div>
+        </div>
+        <div className="min-w-0">
+          <div className="truncate text-sm font-bold text-base-content">{name}</div>
+          <div className="badge badge-primary badge-xs mt-1 capitalize">{role.replace('_', ' ')}</div>
+        </div>
       </div>
       <nav aria-label="Dashboard">
-        {groups.map((group) => (
-          <div className="dashboard-nav-group" key={group.label}>
-            <p className="dashboard-nav-group-label">{group.label}</p>
-            {group.links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`dashboard-nav-link${isActive(pathname, link.href) ? ' is-active' : ''}`}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        ))}
-        {isAdmin && (
-          <div className="dashboard-nav-group">
-            <p className="dashboard-nav-group-label">CMS</p>
-            <a
-              href="/admin"
-              target="_blank"
-              rel="noreferrer"
-              className="dashboard-nav-link"
-            >
-              CMS (Payload)
-            </a>
-          </div>
-        )}
+        <ul className="menu menu-sm gap-1">
+          {items}
+          {isAdmin && (
+            <li>
+              <a href="/admin" target="_blank" rel="noreferrer" className="text-base-content/70">
+                CMS (Payload)
+              </a>
+            </li>
+          )}
+        </ul>
       </nav>
     </aside>
   )

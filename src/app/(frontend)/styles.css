@@ -182,27 +182,11 @@ p {
   width: 100%;
 }
 
-/* ── Floating Header ─────────────────────────────────────────────────── */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: saturate(180%) blur(16px);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
-  border-bottom: 1px solid var(--border-color);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-}
-
-.site-header-inner {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  height: 58px;
-  max-width: var(--maxw);
-  margin: 0 auto;
-  padding: 0 1rem;
-}
+/* ── Floating Header ───────────────────────────────────────────────────
+   NOTE: the site header now uses daisyUI's `navbar` component (see
+   components/Header.tsx). The bespoke .site-header / .site-header-inner
+   rules were removed during the styles.css → daisyUI migration. `.brand`
+   is kept because the auth pages still use it. */
 
 .brand {
   font-family: var(--font-display, var(--font-sans));
@@ -229,135 +213,15 @@ p {
   text-decoration: none;
 }
 
-.site-nav {
-  display: flex;
-  gap: 0.2rem;
-  align-items: center;
-  margin-left: 0.5rem;
-}
+/* .site-nav removed — the header uses daisyUI `menu menu-horizontal` */
 
-.site-nav a {
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 0.88rem;
-  padding: 0.4rem 0.65rem;
-  border-radius: var(--radius-sm);
-  transition: all 0.18s var(--ease);
-}
+/* .site-header-actions / .nav-toggle removed — header uses daisyUI navbar + ThemeToggle */
 
-.site-nav a:hover {
-  background: var(--surface-2);
-  color: var(--primary);
-  text-decoration: none;
-}
-
-.site-nav a.is-active {
-  background: var(--primary);
-  color: #ffffff;
-}
-
-.site-header-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.nav-toggle {
-  display: none;
-  margin-left: auto;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  background: var(--surface);
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-}
-
-/* ── Hero & Search Matrix ─────────────────────────────────────────── */
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: var(--radius-lg, 1rem);
-  padding: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 4rem);
-  color: #ffffff;
-  margin-bottom: 3rem;
-  background-image: linear-gradient(135deg,
-      rgba(15, 81, 50, 0.692) 0%,
-      rgba(15, 42, 38, 0.96) 50%,
-      rgba(10, 25, 22, 0.98) 100%),
-    url('/images/hero-villa.png');
-  background-size: cover;
-  background-position: center;
-  box-shadow: 0 20px 40px -15px rgba(15, 51, 34, 0.25);
-  border: 1px solid rgba(198, 166, 100, 0.2);
-}
-
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 80% 20%, rgba(198, 166, 100, 0.15) 0%, transparent 50%);
-  pointer-events: none;
-}
-
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #ffffff;
-  margin-bottom: 1rem;
-  width: fit-content;
-  letter-spacing: 0.02em;
-}
-
-.hero-badge .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--secondary, #c6a664);
-  box-shadow: 0 0 8px var(--secondary, #c6a664);
-}
-
-.hero-eyebrow {
-  display: block;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #c6a664;
-  margin-bottom: 0.5rem;
-}
-
-.hero h1 {
-  color: #ffffff;
-  font-size: clamp(2.5rem, 4.5vw, 3.75rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin-bottom: 1rem;
-  text-wrap: balance;
-}
-
-.hero p {
-  color: #e2e8f0;
-  font-size: 1.15rem;
-  max-width: 54ch;
-  margin: 0 0 2rem;
-  line-height: 1.6;
-  font-weight: 400;
-}
+/* ── Hero & Search Matrix ───────────────────────────────────────────
+   NOTE: the home-page hero is now built with daisyUI/Tailwind utilities in
+   (frontend)/page.tsx (gradient + image kept as an inline style). The bespoke
+   .hero / .hero-badge / .hero-eyebrow rules were removed during the
+   styles.css → daisyUI migration. */
 
 /* Search Bar (Compact & High Contrast) */
 .search-bar {
@@ -638,29 +502,8 @@ p {
   font-weight: 600;
 }
 
-/* ── Neighbourhood Band ─────────────────────────────────────────────── */
-.neighbourhood-band {
-  position: relative;
-  border-radius: var(--radius);
-  overflow: hidden;
-  padding: clamp(1.5rem, 3.5vw, 2.5rem);
-  color: #ffffff;
-  background-image: linear-gradient(120deg, rgba(8, 40, 36, 0.9), rgba(12, 97, 90, 0.7)),
-    url('/images/muscat-skyline.png');
-  background-size: cover;
-  background-position: center;
-}
-
-.neighbourhood-band h2 {
-  color: #ffffff;
-  margin-bottom: 0.35rem;
-}
-
-.neighbourhood-band p {
-  color: #f1f5f9;
-  max-width: 48ch;
-  margin: 0 0 1.25rem;
-}
+/* ── Neighbourhood Band ───────────────────────────────────────────────
+   NOTE: migrated to daisyUI/Tailwind utilities in (frontend)/page.tsx. */
 
 /* ── Listing & Search Page ───────────────────────────────────────────── */
 .listing {
@@ -1248,42 +1091,8 @@ p {
   color: #64748b;
 }
 
-/* ── Icon Share Buttons ─────────────────────────────────────────────── */
-.share-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.share-icon {
-  width: 38px;
-  height: 38px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: #ffffff;
-  color: #475569;
-  font-size: 1.05rem;
-  cursor: pointer;
-  text-decoration: none;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease,
-    transform 0.15s ease;
-}
-
-.share-icon:hover {
-  color: #ffffff;
-  background: var(--primary);
-  border-color: var(--primary);
-  transform: translateY(-1px);
-}
-
-.share-icon:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
+/* ── Icon Share Buttons ───────────────────────────────────────────────
+   NOTE: migrated to daisyUI/Tailwind utilities in components/ShareButtons.tsx. */
 
 /* ── Amenities Matrix ────────────────────────────────────────────────── */
 .amenity-grid {
@@ -1493,54 +1302,8 @@ p {
   box-shadow: var(--shadow-soft);
 }
 
-/* ── Mobile Sticky Enquiry Bar ───────────────────────────────────────── */
-.mobile-cta-bar {
-  display: none;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 120;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background: rgba(255, 255, 255, 0.97);
-  border-top: 1px solid var(--border-color);
-  box-shadow: 0 -6px 20px -8px rgba(15, 23, 42, 0.25);
-  backdrop-filter: blur(8px);
-}
-
-.mobile-cta-price {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.mobile-cta-value {
-  font-family: var(--font-display, var(--font-sans));
-  font-weight: 800;
-  font-size: 1.15rem;
-  letter-spacing: -0.02em;
-  color: var(--primary);
-  line-height: 1.1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mobile-cta-period {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #64748b;
-}
-
-.mobile-cta-btn {
-  flex-shrink: 0;
-  height: 46px;
-  padding: 0 1.6rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
+/* ── Mobile Sticky Enquiry Bar ─────────────────────────────────────────
+   NOTE: migrated to daisyUI/Tailwind utilities in components/MobileEnquiryBar.tsx. */
 
 /* ── Lightbox ────────────────────────────────────────────────────────── */
 .lightbox {
@@ -1605,57 +1368,9 @@ p {
   font-size: 0.85rem;
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────── */
-.site-footer {
-  border-top: 1px solid var(--border-color);
-  background: #ffffff;
-  padding: 2.5rem 1rem 1.5rem;
-  margin-top: 3rem;
-}
-
-.site-footer-grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr 1fr;
-  gap: 1.75rem;
-  max-width: var(--maxw);
-  margin: 0 auto;
-}
-
-.site-footer h4 {
-  margin: 0 0 0.65rem;
-  color: #0f172a;
-  font-size: 0.88rem;
-}
-
-.footer-links {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  font-size: 0.88rem;
-}
-
-.footer-links li {
-  margin-bottom: 0.4rem;
-}
-
-.footer-links a {
-  color: #334155;
-  font-weight: 500;
-}
-
-.footer-links a:hover {
-  color: var(--primary);
-}
-
-.footer-bottom {
-  border-top: 1px solid var(--border-color);
-  margin-top: 1.75rem;
-  padding-top: 1rem;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-/* ── Forms (Standardized, High-Contrast) ────────────────────────────── */
+/* ── Footer ────────────────────────────────────────────────────────────
+   NOTE: Footer.tsx uses daisyUI's `footer` component + utilities. The bespoke
+   .site-footer* rules were dead and removed during the styles.css → daisyUI migration. */
 .field {
   display: flex;
   flex-direction: column;
@@ -1698,28 +1413,6 @@ p {
 
 /* ── Responsive Adaptations ─────────────────────────────────────────── */
 @media (max-width: 860px) {
-  .site-nav {
-    position: fixed;
-    inset: 58px 0 auto 0;
-    flex-direction: column;
-    gap: 0.25rem;
-    background: #ffffff;
-    padding: 0.75rem 1rem 1.25rem;
-    border-bottom: 1px solid var(--border-color);
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-130%);
-    transition: transform 0.3s var(--ease);
-    z-index: 30;
-  }
-
-  .site-nav.open {
-    transform: translateY(0);
-  }
-
-  .nav-toggle {
-    display: inline-flex;
-  }
-
   .listing {
     grid-template-columns: 1fr;
     gap: 1.25rem;
@@ -2320,147 +2013,11 @@ p {
   gap: 1.25rem;
 }
 
-/* ── Dashboard Sidebar Nav ───────────────────────────────────────────── */
-.dashboard-nav {
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  box-shadow: var(--shadow-soft);
-  position: sticky;
-  top: 80px;
-}
+/* ── Dashboard Sidebar Nav ─────────────────────────────────────────────
+   NOTE: migrated to daisyUI/Tailwind utilities in components/DashboardNav.tsx. */
 
-@media (max-width: 920px) {
-  .dashboard-nav {
-    position: static;
-  }
-}
-
-.dashboard-nav-user {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding-bottom: 1.15rem;
-  margin-bottom: 1.15rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.dashboard-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-600));
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.02em;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(20, 99, 86, 0.25);
-}
-
-.dashboard-nav-name {
-  display: block;
-  font-weight: 700;
-  font-size: 0.92rem;
-  color: #0f172a;
-  line-height: 1.25;
-}
-
-.dashboard-nav-role {
-  display: inline-block;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 700;
-  color: var(--primary);
-  background: rgba(20, 99, 86, 0.08);
-  padding: 0.15rem 0.45rem;
-  border-radius: 4px;
-  margin-top: 0.2rem;
-}
-
-.dashboard-nav-group {
-  margin-bottom: 1rem;
-}
-
-.dashboard-nav-group:last-child {
-  margin-bottom: 0;
-}
-
-.dashboard-nav-group-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin: 0 0 0.35rem 0.5rem;
-}
-
-.dashboard-nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  color: #475569;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
-  text-decoration: none;
-}
-
-.dashboard-nav-link:hover {
-  background: var(--surface-2);
-  color: var(--primary);
-  text-decoration: none;
-  transform: translateX(2px);
-}
-
-.dashboard-nav-link.is-active {
-  background: rgba(20, 99, 86, 0.09);
-  color: var(--primary);
-  font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--primary);
-}
-
-/* ── Page Header Component ───────────────────────────────────────────── */
-.page-header {
-  margin-bottom: 1.25rem;
-}
-
-.page-header-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.page-header h1 {
-  font-family: var(--font-display, var(--font-sans));
-  font-size: clamp(1.4rem, 2.5vw, 1.75rem);
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 0.25rem;
-  letter-spacing: -0.02em;
-}
-
-.page-header p.muted {
-  color: #64748b;
-  font-size: 0.9rem;
-  margin: 0;
-  line-height: 1.45;
-}
-
-.page-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
+/* ── Page Header Component ─────────────────────────────────────────────
+   NOTE: migrated to daisyUI/Tailwind utilities in components/PageHeader.tsx. */
 
 .breadcrumb {
   display: flex;
@@ -2487,85 +2044,10 @@ p {
   font-weight: 600;
 }
 
-/* ── Stat Cards & Metric Grid ────────────────────────────────────────── */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.85rem;
-  margin-bottom: 1.25rem;
-}
-
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  padding: 1.15rem 1rem;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s var(--ease);
-  text-decoration: none;
-  position: relative;
-  overflow: hidden;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
-  border-color: rgba(20, 99, 86, 0.3);
-  text-decoration: none;
-}
-
-.stat-value {
-  font-size: 1.2rem;
-  font-weight: 800;
-  font-family: var(--font-display, var(--font-sans));
-  color: #0f172a;
-  line-height: 1.1;
-  margin-bottom: 0.3rem;
-  letter-spacing: -0.02em;
-}
-
-.stat-label {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-}
-
-.stat-card.primary {
-  border-left: 3px solid var(--primary);
-}
-
-.stat-card.warn {
-  border-left: 3px solid #d97706;
-}
-
-.stat-card.warn .stat-value {
-  color: #b45309;
-}
-
-.stat-card.alert,
-.stat-card.danger {
-  border-left: 3px solid #dc2626;
-}
-
-.stat-card.alert .stat-value,
-.stat-card.danger .stat-value {
-  color: #b91c1c;
-}
-
-.stat-card.info {
-  border-left: 3px solid #2563eb;
-}
-
-.stat-card.info .stat-value {
-  color: #1d4ed8;
-}
-
-/* ── Dashboard Sections & Panels ─────────────────────────────────────── */
+/* ── Stat Cards & Metric Grid ──────────────────────────────────────────
+   NOTE: StatCard.tsx uses daisyUI's `stats`/`stat` components (the bespoke
+   .stat-card/.stat-grid/.stat-value/.stat-label overrides were removed — daisyUI
+   now supplies theme-aware stat tokens). */
 .dashboard-section {
   background: #ffffff;
   border: 1px solid var(--border-color);
@@ -2666,65 +2148,8 @@ p {
   gap: 1rem;
 }
 
-/* ── Empty States ────────────────────────────────────────────────────── */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 2.25rem 1.5rem;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
-  border: 1px dashed var(--border-color);
-}
-
-.empty-state-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: rgba(20, 99, 86, 0.08);
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.85rem;
-}
-
-.empty-state-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #0f172a;
-  margin: 0 0 0.25rem;
-}
-
-.empty-state-desc {
-  font-size: 0.875rem;
-  color: #64748b;
-  max-width: 36ch;
-  margin: 0 0 1rem;
-  line-height: 1.45;
-}
-
-.empty-state .btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 1.25rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  background: var(--primary);
-  color: #ffffff;
-  text-decoration: none;
-  box-shadow: 0 2px 6px rgba(20, 99, 86, 0.25);
-  transition: all 0.15s ease;
-}
-
-.empty-state .btn-primary:hover {
-  background: var(--primary-600);
-  transform: translateY(-1px);
-}
+/* ── Empty States ──────────────────────────────────────────────────────
+   NOTE: migrated to daisyUI/Tailwind utilities in components/EmptyState.tsx. */
 
 /* ── Badges & Status Pills ───────────────────────────────────────────── */
 .badge {

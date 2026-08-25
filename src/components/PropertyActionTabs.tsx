@@ -14,13 +14,13 @@ export function PropertyActionTabs({
   const [activeTab, setActiveTab] = useState<'viewing' | 'enquiry'>('viewing')
 
   return (
-    <div className="action-card property-action-box">
-      <div className="action-tabs-nav" role="tablist">
+    <div className="card bg-base-100 border border-base-200 shadow-sm">
+      <div role="tablist" className="tabs tabs-sm w-full border-b border-base-200 px-2 pt-2">
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'viewing'}
-          className={`action-tab-btn ${activeTab === 'viewing' ? 'is-active' : ''}`}
+          className={`tab ${activeTab === 'viewing' ? 'tab-active text-primary font-semibold' : 'text-base-content/70'}`}
           onClick={() => setActiveTab('viewing')}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -36,7 +36,7 @@ export function PropertyActionTabs({
           id="tab-enquiry"
           role="tab"
           aria-selected={activeTab === 'enquiry'}
-          className={`action-tab-btn ${activeTab === 'enquiry' ? 'is-active' : ''}`}
+          className={`tab ${activeTab === 'enquiry' ? 'tab-active text-primary font-semibold' : 'text-base-content/70'}`}
           onClick={() => setActiveTab('enquiry')}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,23 +47,19 @@ export function PropertyActionTabs({
         </button>
       </div>
 
-      <div className="action-tab-content">
+      <div className="p-4">
         {activeTab === 'viewing' ? (
           <div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.25rem', color: '#0f172a' }}>
-              Request Private Viewing
-            </h3>
-            <p style={{ color: '#64748b', fontSize: '0.86rem', margin: '0 0 1rem', lineHeight: 1.45 }}>
+            <h3 className="mb-1 text-base font-bold text-base-content">Request Private Viewing</h3>
+            <p className="mb-4 text-sm text-base-content/70">
               Choose your preferred date to inspect this property in person with the agent.
             </p>
             <ViewingRequestForm propertyId={propertyId} authenticated={authenticated} />
           </div>
         ) : (
           <div>
-            <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: '0 0 0.25rem', color: '#0f172a' }}>
-              Ask a Question
-            </h3>
-            <p style={{ color: '#64748b', fontSize: '0.86rem', margin: '0 0 1rem', lineHeight: 1.45 }}>
+            <h3 className="mb-1 text-base font-bold text-base-content">Ask a Question</h3>
+            <p className="mb-4 text-sm text-base-content/70">
               Request official property brochure, floor plans, or pricing details.
             </p>
             <EnquiryForm propertyId={propertyId} authenticated={authenticated} />

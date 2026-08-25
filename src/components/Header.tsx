@@ -53,67 +53,68 @@ export const Header = ({
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  const companyInitial = (companyName?.[0] || 'R').toUpperCase()
   const userInitials = user?.name
     ? user.name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2)
+        .split(' ')
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
     : 'U'
 
   return (
-    <header className="navbar bg-base-100/80 backdrop-blur-xl border-b border-base-200/60 sticky top-0 z-50 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.04)] transition-all duration-300 px-4 sm:px-8">
+    <header className="navbar bg-base-100 border-b border-base-200 shadow-sm sticky top-0 z-50 px-4 sm:px-8">
+      {/* Brand */}
       <div className="navbar-start">
         <Link
           href="/"
-          className="btn text-xl font-bold tracking-tight gap-2 px-2 hover:bg-transparent"
+          className="btn btn-ghost text-xl gap-2 normal-case px-2 hover:bg-transparent"
           onClick={() => setOpen(false)}
         >
           {logoUrl ? (
             <img src={logoUrl} alt="Logo" className="h-8 w-auto object-contain" />
           ) : (
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary text-primary-content flex items-center justify-center font-bold shadow-sm">
-                {(companyName?.[0] || 'R').toUpperCase()}
-              </div>
-              <span className="font-extrabold tracking-tighter text-base-content text-lg">
-                {companyName || 'Real Estate'}
-              </span>
+            <div className="w-8 h-8 rounded-lg bg-primary text-primary-content flex items-center justify-center font-bold shadow-sm">
+              {companyInitial}
             </div>
           )}
+          <span className="font-extrabold tracking-tighter text-base-content text-lg">
+            {companyName || 'Real Estate'}
+          </span>
         </Link>
       </div>
 
+      {/* Desktop navigation */}
       <div className="navbar-center hidden lg:flex">
-        <nav className="menu menu-horizontal px-1 gap-1.5" aria-label="Primary">
+        <ul className="menu menu-horizontal px-1 gap-1.5">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href)
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`transition-colors font-medium text-sm px-4 py-2 rounded-full ${active
-                  ? 'bg-primary/10 text-primary font-semibold shadow-xs'
-                  : 'text-base-content/80 hover:text-base-content hover:bg-base-200/50'
-                  }`}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={active ? 'text-primary font-semibold' : 'text-base-content/80'}
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              </li>
             )
           })}
-        </nav>
+        </ul>
       </div>
 
-      <div className="navbar-end gap-3">
+      {/* Actions */}
+      <div className="navbar-end gap-2">
         <ThemeToggle />
+
         {user ? (
-          <div className="flex items-center gap-3">
+          <>
             {/* Notification Bell */}
             <Link
               href="/dashboard/notifications"
-              className="btn btn-ghost btn-circle btn-sm text-base-content/70 hover:text-base-content relative"
+              className="btn btn-ghost btn-circle text-base-content/70 hover:text-base-content relative"
               aria-label="Notifications"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -125,52 +126,38 @@ export const Header = ({
 
             {/* User Dropdown */}
             <div className="dropdown dropdown-end">
-              <button
-                type="button"
+              <div
                 tabIndex={0}
-                className="btn btn-ghost btn-sm gap-2 rounded-full pl-2 pr-3 border border-base-200 hover:border-primary/40 transition-all"
+                role="button"
+                className="btn btn-ghost btn-circle avatar placeholder"
               >
-                <div className="w-7 h-7 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-xs">
-                  {userInitials}
+                <div className="w-9 rounded-full bg-primary text-primary-content">
+                  <span>{userInitials}</span>
                 </div>
-                <span className="hidden sm:inline font-medium text-sm truncate max-w-[100px]">
-                  {user.name || 'Account'}
-                </span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              </button>
+              </div>
               <ul
-                tabIndex={0}
-                className="menu menu-sm dropdown-content bg-base-100 rounded-2xl z-[1] mt-3 w-56 p-2 shadow-xl border border-base-200/80 backdrop-blur-xl"
+                tabIndex={-1}
+                className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-56 p-2 shadow"
               >
                 <li className="menu-title px-3 py-2 text-xs opacity-60">
                   {user.email || user.role || 'Signed in'}
                 </li>
                 <li>
-                  <Link href={dashboardHref(user.role)} className="py-2.5 rounded-xl font-medium">
-                    Dashboard
-                  </Link>
+                  <Link href={dashboardHref(user.role)}>Dashboard</Link>
                 </li>
                 <li>
-                  <Link href="/dashboard/profile" className="py-2.5 rounded-xl font-medium">
-                    Profile Settings
-                  </Link>
+                  <Link href="/dashboard/profile">Profile Settings</Link>
                 </li>
                 <li>
-                  <Link href="/favorites" className="py-2.5 rounded-xl font-medium">
-                    Saved Favorites
-                  </Link>
+                  <Link href="/favorites">Saved Favorites</Link>
                 </li>
-                <div className="divider my-1"></div>
+                <li className="divider my-1" />
                 <li>
-                  <div className="py-0 px-0 hover:bg-transparent">
-                    <LogoutButton />
-                  </div>
+                  <LogoutButton />
                 </li>
               </ul>
             </div>
-          </div>
+          </>
         ) : (
           <div className="flex items-center gap-2">
             <Link href="/login" className="btn btn-ghost btn-sm font-medium hidden sm:flex">
@@ -188,7 +175,7 @@ export const Header = ({
         {/* Mobile menu toggle */}
         <button
           type="button"
-          className="btn btn-ghost btn-circle lg:!hidden md:hidden"
+          className="btn btn-ghost btn-circle lg:hidden"
           aria-label="Toggle navigation"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -203,43 +190,39 @@ export const Header = ({
         </button>
       </div>
 
-      {/* Mobile Drawer/Menu Overlay */}
+      {/* Mobile drawer overlay */}
       {open && (
-        <div className="absolute top-full left-0 w-full bg-base-100/95 backdrop-blur-2xl p-6 lg:!hidden shadow-2xl border-t border-base-200/60 transition-all animate-in fade-in slide-in-from-top-2 duration-200">
-          <nav className="flex flex-col gap-2">
+        <div className="absolute top-full left-0 w-full bg-base-100/95 backdrop-blur-2xl p-6 lg:hidden shadow-2xl border-t border-base-200/60">
+          <ul className="menu gap-2">
             {NAV.map((item) => {
               const active = isActive(pathname, item.href)
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`btn btn-ghost justify-start w-full text-base font-medium rounded-xl py-3 ${active ? 'bg-primary/10 text-primary font-semibold' : ''
-                    }`}
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
-                </Link>
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className={active ? 'bg-primary/10 text-primary font-semibold' : ''}
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
               )
             })}
             {!user && (
-              <div className="flex flex-col gap-2 pt-4 border-t border-base-200">
-                <Link
-                  href="/login"
-                  className="btn btn-outline btn-block rounded-xl font-medium"
-                  onClick={() => setOpen(false)}
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="btn btn-primary btn-block rounded-xl font-medium"
-                  onClick={() => setOpen(false)}
-                >
-                  Sign up
-                </Link>
-              </div>
+              <>
+                <li className="mt-2">
+                  <Link href="/login" className="btn btn-outline btn-block rounded-xl font-medium">
+                    Login
+                  </Link>
+                </li>
+                <li className="mt-1">
+                  <Link href="/register" className="btn btn-primary btn-block rounded-xl font-medium">
+                    Sign up
+                  </Link>
+                </li>
+              </>
             )}
-          </nav>
+          </ul>
         </div>
       )}
     </header>

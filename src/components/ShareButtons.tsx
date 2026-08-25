@@ -51,7 +51,7 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
   }
 
   return (
-    <div className="share-buttons" aria-label="Share this property">
+    <div className="flex flex-wrap items-center gap-2" aria-label="Share this property">
       {items.map((item) => {
         const Icon =
           item.key === 'whatsapp'
@@ -67,7 +67,7 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
             href={item.href}
             target="_blank"
             rel="noreferrer"
-            className="share-icon"
+            className="btn btn-ghost btn-circle btn-sm"
             aria-label={item.label}
             title={item.label}
           >
@@ -77,12 +77,12 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
       })}
       <button
         type="button"
-        className="share-icon"
+        className="btn btn-ghost btn-circle btn-sm"
         onClick={copy}
         aria-label={copied ? 'Link copied' : 'Copy link'}
         title={copied ? 'Link copied!' : 'Copy link'}
       >
-        {copied ? <FaLink className="share-icon-check" /> : <FaLink />}
+        {copied ? <FaLink /> : <FaLink />}
       </button>
     </div>
   )

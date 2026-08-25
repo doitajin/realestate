@@ -13,7 +13,7 @@ export function PageHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <header className="page-header">
+    <header className="mb-5">
       {breadcrumb && breadcrumb.length > 0 && (
         <div className="breadcrumbs text-sm" aria-label="Breadcrumb">
           <ul>
@@ -29,12 +29,12 @@ export function PageHeader({
           </ul>
         </div>
       )}
-      <div className="page-header-row">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>{title}</h1>
-          {description && <p className="muted">{description}</p>}
+          <h1 className="text-2xl font-bold text-base-content md:text-3xl">{title}</h1>
+          {description && <p className="mt-1 text-sm text-base-content/70">{description}</p>}
         </div>
-        {actions && <div className="page-header-actions">{actions}</div>}
+        {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
     </header>
   )
