@@ -18,8 +18,26 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 import { getActiveStorageConfig } from '@/lib/storageConfig'
 import { getS3Client } from '@/storage/s3Client'
+import path from 'path'
+import { promises as fs } from 'fs'
 
 const COLLECTION_PREFIX = 'media'
+
+// Local-disk content types, used when serving files in the "no S3" fallback.
+const LOCAL_MIME: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
+  '.mp3': 'audio/mpeg',
+}
 
 function fileKey(docPrefix: string | undefined, filename: string): string {
   const safe = filename.replace(/^\/+/, '')
@@ -124,7 +142,34 @@ export const multiProviderS3Adapter: Adapter = () => {
 
   const staticHandler: StaticHandler = async (req, { params }) => {
     const cfg = await getActiveStorageConfig()
-    if (!cfg) return new Response('Not found', { status: 404 })
+
+    // No S3 provider configured → serve the local file from disk.
+    // `disableLocalStorage` is false, so Payload has already written the
+    // file to the local staticDir; we just stream it back.
+    if (!cfg) {
+      const filename = (params.filename || '').replace(/^(\.\.[/\\])+/, '')
+      if (!filename) return new Response('Not found', { status: 404 })
+      const base = path.join(process.cwd(), 'media')
+      const candidates = [path.join(base, filename)]
+      if (params.prefix) candidates.push(path.join(base, params.prefix, filename))
+      for (const filePath of candidates) {
+        try {
+          const buf = await fs.readFile(filePath)
+          const ext = path.extname(filename).toLowerCase()
+          return new Response(buf, {
+            status: 200,
+            headers: {
+              'Content-Type': LOCAL_MIME[ext] ?? 'application/octet-stream',
+              'Cache-Control': 'public, max-age=31536000, immutable',
+            },
+          })
+        } catch {
+          /* try next candidate */
+        }
+      }
+      return new Response('Not found', { status: 404 })
+    }
+
     const client = getS3Client(cfg)
     const key = fileKey(params.prefix, params.filename)
     try {
