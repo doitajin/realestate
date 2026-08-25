@@ -18,13 +18,13 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `privacy`
 - `terms`
 - `become-an-agent`
-- `agents`
-- `developers`
-- `developers/[slug]`
-- `projects`
-- `projects/[slug]`
-- `locations`
-- `locations/[slug]`
+- `agents` *
+- `developers` *
+- `developers/[slug]` *
+- `projects` *
+- `projects/[slug]` *
+- `locations` *
+- `locations/[slug]` *
 - `favorites`
 
 ### Property Search & Detail

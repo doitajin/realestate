@@ -345,8 +345,8 @@ export default async function ProjectPage({
           {(description || shortDescription) && (
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Vision &amp; Concept</span>
-                <h2>
+                <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Vision &amp; Concept</span>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   Architectural Masterpiece
                 </h2>
               </div>
@@ -367,8 +367,8 @@ export default async function ProjectPage({
           {floorPlansList.length > 0 && (
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Floor Plans &amp; Layouts</span>
-                <h2>
+                <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Floor Plans &amp; Layouts</span>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   Architectural Unit Blueprints
                 </h2>
                 <p className="text-sm text-base-content/70">
@@ -445,8 +445,8 @@ export default async function ProjectPage({
           {(customHighlights.length > 0 || amenitiesList.length > 0 || featuresList.length > 0) && (
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Lifestyle &amp; Amenities</span>
-                <h2>
+                <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Lifestyle &amp; Amenities</span>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   Community Features &amp; Specifications
                 </h2>
                 <p className="text-sm text-base-content/70">
@@ -523,8 +523,8 @@ export default async function ProjectPage({
           {masterPlanUrl && (
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Master Layout</span>
-                <h2>
+                <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Master Layout</span>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   Master Site Plan
                 </h2>
               </div>
@@ -549,8 +549,8 @@ export default async function ProjectPage({
           {virtualTourUrl && (
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Immersive Experience</span>
-                <h2>
+                <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Immersive Experience</span>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   360° Virtual Walkthrough
                 </h2>
               </div>
@@ -570,8 +570,8 @@ export default async function ProjectPage({
           {/* Construction Progress & Milestones */}
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <span className="section-eyebrow">Development Status</span>
-              <h2>
+              <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Development Status</span>
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                 Construction Timeline &amp; Progress
               </h2>
               <p className="text-sm text-base-content/70">
@@ -593,8 +593,8 @@ export default async function ProjectPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
-                  <span className="section-eyebrow">Location &amp; Connectivity</span>
-                  <h2>
+                  <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Location &amp; Connectivity</span>
+                  <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                     Masterplan Coordinates
                   </h2>
                   <p className="text-sm text-base-content/70">
@@ -638,8 +638,8 @@ export default async function ProjectPage({
           <section className="flex flex-col gap-6 pt-4 border-t border-base-200">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Inventory Collection</span>
-                <h2>
+                <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><span className="h-px w-6 bg-primary/60" />Inventory Collection</span>
+                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
                   Available Residences in {name}
                 </h2>
                 <p className="text-sm text-base-content/70">
