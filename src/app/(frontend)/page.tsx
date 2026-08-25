@@ -157,7 +157,6 @@ export default async function HomePage() {
       <section className="section">
         <div className="grid items-stretch overflow-hidden rounded-3xl border border-base-200 bg-base-100 shadow-sm lg:grid-cols-2">
           <Reveal className="flex flex-col justify-center gap-6 p-8 md:p-12">
-            <span className="badge badge-soft badge-primary font-semibold">The RealEstate.om Standard</span>
             <h2 className="text-3xl font-bold tracking-tight text-base-content md:text-4xl">
               A Calmer, Verified Way to Find a Home in Oman
             </h2>
@@ -182,11 +181,12 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <div>
-                <span className="block text-4xl font-bold leading-none text-primary">{totalListings.toLocaleString()}+</span>
-                <span className="mt-1 block text-sm text-base-content/60">verified properties active across Oman</span>
-              </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-4">
+              <span className="block text-4xl font-bold leading-none text-primary">{totalListings.toLocaleString()}+</span>
+              <span className="mt-1 block text-sm text-base-content/60">verified properties active across Oman</span>
+
+            </div>
+            <div className="card-actions">
               <Link href="/properties" className="btn btn-primary">
                 Explore Available Properties →
               </Link>

@@ -104,7 +104,7 @@ export const FilterPanel = ({
             )}
             <button
               type="button"
-              className="md:hidden lg:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
+              className="lg:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
               onClick={() => setOpen(false)}
             >
               ✕
@@ -140,7 +140,7 @@ export const FilterPanel = ({
             <select
               defaultValue={params.location ?? ''}
               onChange={(e) => apply({ location: e.target.value })}
-              className="w-full text-sm font-medium py-2.5 px-3 bg-base-100 border border-base-300 rounded-xl focus:outline-none focus:border-primary transition-colors text-base-content"
+              className="select"
             >
               <option value="">All Locations in Oman</option>
               {areas.map((l) => (
@@ -157,7 +157,7 @@ export const FilterPanel = ({
             <select
               defaultValue={params.propertyType ?? ''}
               onChange={(e) => apply({ propertyType: e.target.value })}
-              className="w-full text-sm font-medium py-2.5 px-3 bg-base-100 border border-base-300 rounded-xl focus:outline-none focus:border-primary transition-colors text-base-content"
+              className="select"
             >
               <option value="">All Property Types</option>
               {types.map((t) => (
@@ -218,7 +218,7 @@ export const FilterPanel = ({
             <select
               defaultValue={params.furnished ?? ''}
               onChange={(e) => apply({ furnished: e.target.value })}
-              className="w-full text-sm font-medium py-2.5 px-3 bg-base-100 border border-base-300 rounded-xl focus:outline-none focus:border-primary transition-colors text-base-content"
+              className="select"
             >
               {furnishingOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
