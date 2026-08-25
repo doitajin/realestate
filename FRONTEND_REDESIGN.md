@@ -4,7 +4,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 
 ## Frontend Pages
 
-### Auth (`(auth)`)
+### Auth (`(auth)`) - completed
 - `login`
 - `register`
 - `forgot-password`
