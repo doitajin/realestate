@@ -82,7 +82,7 @@ export async function PropertySearchResults({
   if (getRaw('minPrice')) activeFilters.push({ label: 'Min ' + formatPrice(Number(getRaw('minPrice'))), param: 'minPrice' })
   if (getRaw('maxPrice')) activeFilters.push({ label: 'Max ' + formatPrice(Number(getRaw('maxPrice'))), param: 'maxPrice' })
   if (getRaw('bedrooms')) activeFilters.push({ label: getRaw('bedrooms') + '+ beds', param: 'bedrooms' })
-  if (getRaw('bathrooms')) activeFilters.push({ label: getRaw('bathrooms') + '+ baths', param: 'bathrooms' })
+  if (getRaw('bathrooms')) activeFilters.push({ label: getRaw('bathrooms') + '+ baths', param: 'baths' })
   if (getRaw('propertyType')) activeFilters.push({ label: 'Type set', param: 'propertyType' })
   if (getRaw('furnished')) activeFilters.push({ label: 'Furnished: ' + (furnishName(getRaw('furnished')) ?? getRaw('furnished')), param: 'furnished' })
 
@@ -100,36 +100,43 @@ export async function PropertySearchResults({
   const headingPurpose = purposeName(params.purpose) ?? (activePurpose === 'sale' ? 'For Sale' : 'For Rent')
 
   return (
-    <div className="listing">
-      <FilterPanel
-        types={filterData.types}
-        locations={filterData.locations}
-        purposeOptions={filterData.purposeOptions}
-        bedroomOptions={filterData.bedroomOptions}
-        furnishingOptions={filterData.furnishingOptions}
-        params={sp as Record<string, string>}
-      />
-      <div className="listing-results">
-        <div className="listing-head">
-          <h1>{headingPurpose.startsWith('For ') ? `Properties ${headingPurpose}` : `Properties for ${headingPurpose}`}</h1>
-          <span className="muted">{result.totalDocs} properties</span>
+    <div className="bg-base-100">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="font-display text-2xl font-semibold">
+            {headingPurpose.startsWith('For ') ? `Properties ${headingPurpose}` : `Properties for ${headingPurpose}`} ({result.totalDocs})
+          </h1>
+          <div className="space-x-2">
+            <SortSelect basePath="/properties/search" className="hidden sm:block" />
+          </div>
+        </div>
+        <div className="block sm:hidden mt-4">
           <SortSelect basePath="/properties/search" />
         </div>
 
         {activeFilters.length > 0 && (
-          <div className="active-filters">
+          <div className="mb-4 flex flex-wrap gap-2">
             {activeFilters.map((f) => (
-              <span className="filter-chip" key={f.param}>
-                {f.label}
-                <Link href={removeParam(f.param)} aria-label={`Remove ${f.label}`}>
-                  &times;
-                </Link>
-              </span>
+              <div key={f.param} className="flex items-center gap-1 bg-primary/10 text-primary rounded-full px-3 py-1">
+                <span>{f.label}</span>
+                <button
+                  type="button"
+onClick={() => {
+                  const url = new URL(window.location.href)
+                  url.searchParams.delete(f.param)
+                  window.history.replaceState({}, '', url)
+                  window.dispatchEvent(new Event('urlchange'))
+                }}
+                  className="btn btn-ghost btn-circle btn-sm ml-2"
+                  aria-label={`Remove ${f.label}`}
+                >
+                  ×
+                </button>
+              </div>
             ))}
             <Link
               href="/properties"
-              className="filter-chip"
-              style={{ background: 'transparent', borderColor: 'var(--border-color)', color: 'var(--muted)' }}
+              className="link link-primary ml-4"
             >
               Clear all
             </Link>
@@ -143,19 +150,21 @@ export async function PropertySearchResults({
             action={{ href: '/properties', label: 'Clear all filters' }}
           />
         ) : (
-          <div className="property-grid">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {result.docs.map((p) => (
               <PropertyCard key={p.id} property={p} />
             ))}
           </div>
         )}
 
-        <Pagination
-          page={result.page}
-          totalPages={result.totalPages}
-          basePath="/properties/search"
-          params={sp as Record<string, string>}
-        />
+        <div className="mt-6 flex justify-center">
+          <Pagination
+            page={result.page}
+            totalPages={result.totalPages}
+            basePath="/properties/search"
+            params={sp as Record<string, string>}
+          />
+        </div>
       </div>
     </div>
   )

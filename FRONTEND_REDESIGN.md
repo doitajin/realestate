@@ -12,7 +12,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `verify-email`
 
 ### Public / Marketing
-- `/` (home)
+- `/` (home) *
 - `about`
 - `contact`
 - `privacy`
@@ -37,7 +37,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 
 ## Components Used by Frontend
 
-### Shell (from layout)
+### Shell (from layout) - completed
 - `Header`
 - `Footer`
 - `MaintenanceGate`

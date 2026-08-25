@@ -14,7 +14,7 @@ export const Footer = async () => {
   const address = settings?.address
 
   return (
-    <footer className="bg-base-100 text-base-content border-t border-base-200 mt-20">
+    <footer className="bg-base-100 text-base-content border-t border-base-200">
       <div className="mx-auto w-full max-w-7xl px-6 py-16 lg:px-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 flex flex-col gap-4">

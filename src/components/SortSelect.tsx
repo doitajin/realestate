@@ -2,7 +2,7 @@
 import { useRouter, useSearchParams } from 'next/navigation'
 import React from 'react'
 
-export const SortSelect = ({ basePath }: { basePath: string }) => {
+export const SortSelect = ({ basePath, className = '' }: { basePath: string; className?: string }) => {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -26,7 +26,7 @@ export const SortSelect = ({ basePath }: { basePath: string }) => {
         </svg>
       </div>
       <select
-        className="select select-bordered select-sm rounded-xl pl-9 cursor-pointer"
+        className={`select select-bordered select-sm rounded-xl pl-9 ${className}`.trim()}
         defaultValue={searchParams.get('sort') ?? 'newest'}
         onChange={handleChange}
         aria-label="Sort properties"
@@ -35,7 +35,7 @@ export const SortSelect = ({ basePath }: { basePath: string }) => {
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
         <option value="area-asc">Area: Small to Large</option>
-        <option value="area-desc">Area: Large to Small</option>
+        <option value="area-desc">Area: Large to Low</option>
       </select>
     </div>
   )

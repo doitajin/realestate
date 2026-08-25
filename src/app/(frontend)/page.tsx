@@ -16,18 +16,21 @@ const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }
 
 function SectionHeader({ title, link, eyebrow }: { title: string; link?: { href: string; label: string }; eyebrow?: string }) {
   return (
-    <div className="section-head">
-      <div data-impeccable-variants="b4f7cba4" data-impeccable-variant-count="1" style={{ display: "contents" }}>
-        {/* impeccable-variants-start b4f7cba4 */}
-        {/* Original */}
-        <div data-impeccable-variant="original">
-          {eyebrow ? <span className="section-eyebrow">{eyebrow}</span> : null}
-          <h2>{title}</h2>
-        </div>
-        {/* Variants: insert below this line */}
-        {/* impeccable-variants-end b4f7cba4 */}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        {eyebrow ? (
+          <span className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            <span className="h-px w-6 bg-primary/60" />
+            {eyebrow}
+          </span>
+        ) : null}
+        <h2 className="font-display text-2xl font-semibold sm:text-3xl">{title}</h2>
       </div>
-      {link && <Link href={link.href}>{link.label}</Link>}
+      {link && (
+        <Link href={link.href} className="link link-primary font-medium">
+          {link.label}
+        </Link>
+      )}
     </div>
   )
 }
@@ -67,20 +70,25 @@ export default async function HomePage() {
   const brand = await getSiteBrand()
 
   return (
-    <div className="home">
-      {/* ── Hero (asymmetric, image-led) ── */}
-      <section className="hero bg-base-100">
-        <div className="hero-content text-left p-0 max-w-4xl">
-          <div className="flex flex-col items-start gap-3">
-            <div className="hero-badge">
-              <span className="dot" /> Verified Omani Luxury & Residential Portfolios
-            </div>
-            <span className="hero-eyebrow">Excellence in Real Estate</span>
-            <h1>Find Your Sanctuary in the Sultanate</h1>
-            <p>
+    <div className="bg-base-100">
+      {/* ── Hero ── */}
+      <section className="bg-base-100">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="flex max-w-3xl flex-col items-start gap-5">
+            <span className="badge badge-soft badge-primary gap-2">
+              <span className="size-2 rounded-full bg-primary" />
+              Verified Omani Luxury &amp; Residential Portfolios
+            </span>
+            <span className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
+              Excellence in Real Estate
+            </span>
+            <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">
+              Find Your Sanctuary in the Sultanate
+            </h1>
+            <p className="max-w-xl text-lg text-base-content/70">
               Discover hand-picked villas, beachfront estates, and prime developments across Muscat and Oman with absolute transparency.
             </p>
-            <div className="w-full mt-2">
+            <div className="mt-2 w-full">
               <SearchBar
                 locations={searchLocations}
                 purposeOptions={filterData.purposeOptions}
@@ -93,7 +101,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Browse by location ── */}
-      <section className="section">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <Reveal>
           <SectionHeader
             title="Explore Prime Locations"
@@ -112,7 +120,7 @@ export default async function HomePage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {areas.map((loc: any, i: number) => (
               <Reveal key={loc.id} delay={i * 50}>
                 <LocationCard location={loc} />
@@ -123,7 +131,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Featured properties ── */}
-      <section className="section">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <Reveal>
           <SectionHeader
             title="Featured Residences"
@@ -143,7 +151,7 @@ export default async function HomePage() {
             }
           />
         ) : (
-          <div className="carousel">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((p, i) => (
               <Reveal key={p.id} delay={i * 60}>
                 <PropertyCard property={p} brand={brand} />
@@ -154,10 +162,10 @@ export default async function HomePage() {
       </section>
 
       {/* ── Editorial split: why us + lifestyle image ── */}
-      <section className="section">
-        <div className="grid items-stretch overflow-hidden rounded-3xl border border-base-200 bg-base-100 shadow-sm lg:grid-cols-2">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="grid items-stretch overflow-hidden rounded-box border border-base-200 bg-base-100 shadow-sm ring-1 ring-base-300/60 lg:grid-cols-2">
           <Reveal className="flex flex-col justify-center gap-6 p-8 md:p-12">
-            <h2 className="text-3xl font-bold tracking-tight text-base-content md:text-4xl">
+            <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-base-content md:text-4xl">
               A Calmer, Verified Way to Find a Home in Oman
             </h2>
             <p className="max-w-prose text-base text-base-content/70">
@@ -181,10 +189,9 @@ export default async function HomePage() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="block text-4xl font-bold leading-none text-primary">{totalListings.toLocaleString()}+</span>
-              <span className="mt-1 block text-sm text-base-content/60">verified properties active across Oman</span>
-
+              <span className="block text-sm text-base-content/60">verified properties active across Oman</span>
             </div>
             <div className="card-actions">
               <Link href="/properties" className="btn btn-primary">
@@ -204,7 +211,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Latest listings ── */}
-      <section className="section">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <Reveal>
           <SectionHeader
             title="Newly Listed"
@@ -225,7 +232,7 @@ export default async function HomePage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {latest.map((p, i) => (
               <Reveal key={p.id} delay={i * 60}>
                 <PropertyCard property={p} brand={brand} />
@@ -236,103 +243,114 @@ export default async function HomePage() {
       </section>
 
       {/* ── Social Proof & Trust Badges ── */}
-      <section className="section bg-base-100 py-12 px-12 border-t border-b border-base-200">
-        <Reveal>
-          <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-10">
-            <span className="section-eyebrow" style={{ color: 'var(--primary)', fontWeight: 800 }}>Trusted in the Sultanate</span>
-            <h2 className="text-2xl md:text-3xl font-bold text-base-content mt-1">What Our Clients Say</h2>
-            <p className="text-sm text-base-content/70 mt-2">
-              We guide families, investors, and expatriates to find their ideal residences across Muscat and coastal Oman.
-            </p>
-          </div>
-        </Reveal>
+      <section className="bg-base-200/40 py-12 lg:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="mb-10 flex flex-col items-center text-center">
+              <span className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+                <span className="h-px w-6 bg-primary/60" />
+                Trusted in the Sultanate
+              </span>
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">What Our Clients Say</h2>
+              <p className="mt-2 max-w-2xl text-sm text-base-content/70">
+                We guide families, investors, and expatriates to find their ideal residences across Muscat and coastal Oman.
+              </p>
+            </div>
+          </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          {[
-            {
-              quote: "RealEstate.om made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent's transparency was refreshing.",
-              author: "Tariq Al-Said",
-              role: "Private Investor",
-              location: "Muscat"
-            },
-            {
-              quote: "The only platform in Oman where we didn't waste time on stale or duplicate listings. Every detail, from the size to the title deed, was completely verified.",
-              author: "Sarah Harrison",
-              role: "Expatriate Homeowner",
-              location: "Jebel Sifah"
-            },
-            {
-              quote: "As a property owner, listing with them was the best decision. Their focus on luxury standards and certified advisors attracted qualified buyers within weeks.",
-              author: "Faisal Al-Balushi",
-              role: "Developer",
-              location: "Qurum"
-            }
-          ].map((item, i) => (
-            <Reveal key={item.author} delay={item.author === "Sarah Harrison" ? 100 : i * 50}>
-              <div className="card bg-base-200/50 border border-base-200/80 rounded-2xl p-6 flex flex-col justify-between h-full">
-                <p className="text-base-content/80 text-sm leading-relaxed italic">
-                  &ldquo;{item.quote}&rdquo;
-                </p>
-                <div className="flex items-center gap-3 mt-6 pt-4 border-t border-base-200/50">
-                  <div className="avatar placeholder">
-                    <div className="bg-primary text-primary-content rounded-full w-9 h-9 flex items-center justify-center font-bold text-sm">
-                      {item.author[0]}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              {
+                quote: "RealEstate.om made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent's transparency was refreshing.",
+                author: "Tariq Al-Said",
+                role: "Private Investor",
+                location: "Muscat",
+              },
+              {
+                quote: "The only platform in Oman where we didn't waste time on stale or duplicate listings. Every detail, from the size to the title deed, was completely verified.",
+                author: "Sarah Harrison",
+                role: "Expatriate Homeowner",
+                location: "Jebel Sifah",
+              },
+              {
+                quote: "As a property owner, listing with them was the best decision. Their focus on luxury standards and certified advisors attracted qualified buyers within weeks.",
+                author: "Faisal Al-Balushi",
+                role: "Developer",
+                location: "Qurum",
+              },
+            ].map((item, i) => (
+              <Reveal key={item.author} delay={item.author === "Sarah Harrison" ? 100 : i * 50}>
+                <div className="card h-full bg-base-100 shadow-sm ring-1 ring-base-300/60">
+                  <div className="card-body flex flex-col justify-between gap-6">
+                    <p className="text-sm leading-relaxed text-base-content/80 italic">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                    <div className="flex items-center gap-3 border-t border-base-200/50 pt-4">
+                      <div className="avatar placeholder">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-bold text-sm text-primary-content">
+                          {item.author[0]}
+                        </div>
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold leading-none text-base-content">{item.author}</h4>
+                        <span className="mt-1 block text-xs text-base-content/60">{item.role} · {item.location}</span>
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-base-content leading-none">{item.author}</h4>
-                    <span className="text-xs text-base-content/60 mt-1 block">{item.role} · {item.location}</span>
-                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+
+          {/* Trust Badges Bar */}
+          <Reveal delay={120}>
+            <div className="flex flex-wrap items-center justify-center gap-8 border-t border-base-200 pt-8 md:gap-12">
+              <div className="flex items-center gap-3">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-base-content">RERA Certified Broker</span>
+                  <span className="block text-[10px] text-base-content/60">License No. 1042/2026</span>
                 </div>
               </div>
-            </Reveal>
-          ))}
+              <div className="flex items-center gap-3">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-base-content">100% Title Deed Audited</span>
+                  <span className="block text-[10px] text-base-content/60">Verified Property Authenticity</span>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-base-content">Sultanate Premier Agency</span>
+                  <span className="block text-[10px] text-base-content/60">Excellence in Omani Real Estate</span>
+                </div>
+              </div>
+            </div>
+          </Reveal>
         </div>
-
-        {/* Trust Badges Bar */}
-        <Reveal delay={120}>
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 pt-8 border-t border-base-200">
-            <div className="flex items-center gap-3">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-              <div>
-                <span className="block text-xs font-bold text-base-content uppercase tracking-wider">RERA Certified Broker</span>
-                <span className="block text-[10px] text-base-content/60">License No. 1042/2026</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-                <circle cx="12" cy="12" r="10" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              <div>
-                <span className="block text-xs font-bold text-base-content uppercase tracking-wider">100% Title Deed Audited</span>
-                <span className="block text-[10px] text-base-content/60">Verified Property Authenticity</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
-                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-              </svg>
-              <div>
-                <span className="block text-xs font-bold text-base-content uppercase tracking-wider">Sultanate Premier Agency</span>
-                <span className="block text-[10px] text-base-content/60">Excellence in Omani Real Estate</span>
-              </div>
-            </div>
-          </div>
-        </Reveal>
       </section>
 
-      {/* ── Neighbourhoods band (image-led) ── */}
-      <section className="section">
+      {/* ── Neighbourhoods band ── */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <Reveal>
-          <div className="neighbourhood-band">
-            <h2>Explore Muscat, Neighbourhood by Neighbourhood</h2>
-            <p>
-              From the vibrant marina at Al Mouj to the serene hills of Qurum and coastal luxury at Jebel Sifah, find the area that fits your lifestyle.
-            </p>
-            <Link href="/locations" className="btn btn-primary">
+          <div className="flex flex-col items-start gap-4 rounded-box bg-primary p-8 text-primary-content sm:p-12 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-2">
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+                Explore Muscat, Neighbourhood by Neighbourhood
+              </h2>
+              <p className="max-w-xl text-primary-content/80">
+                From the vibrant marina at Al Mouj to the serene hills of Qurum and coastal luxury at Jebel Sifah, find the area that fits your lifestyle.
+              </p>
+            </div>
+            <Link href="/locations" className="btn border-none bg-primary-content font-semibold text-primary">
               Browse Neighbourhood Guides →
             </Link>
           </div>
