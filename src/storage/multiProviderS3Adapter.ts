@@ -108,7 +108,10 @@ export const multiProviderS3Adapter: Adapter = () => {
       ;(data as any).prefix = prefix
 
       const url = `/media/${sub}/${file.filename}`
-      return { url, sizes: sizeUrls } as any
+      // Return `prefix` as well so the plugin's afterChange hook persists it on
+      // the doc — otherwise the stored `prefix` stays null and `buildMediaUrl`
+      // emits a flat `/media/<file>` URL while the file lives in a subfolder.
+      return { url, sizes: sizeUrls, prefix } as any
     }
     const client = getS3Client(cfg)
     const docPrefix = (data as any)?.prefix as string | undefined
@@ -157,7 +160,8 @@ export const multiProviderS3Adapter: Adapter = () => {
         }
       }
     }
-    return { url, sizes: sizeUrls } as any
+    // Persist `prefix` on the doc so the URL regenerates correctly on read.
+    return { url, sizes: sizeUrls, prefix: docPrefix } as any
   }
 
   const handleDelete: HandleDelete = async ({ filename, doc, req }) => {
