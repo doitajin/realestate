@@ -58,7 +58,7 @@ export const FilterPanel = ({
   return (
     <>
       <button
-        className="lg:hidden mb-4 w-full py-3 px-4 bg-white border border-base-200 rounded-xl font-bold flex items-center justify-between shadow-sm text-base-content"
+        className="flex mb-4 w-full btn bg-base-100 justify-between shadow-sm lg:!hidden md:!hidden"
         onClick={() => setOpen(!open)}
       >
         <span className="flex items-center gap-2">
@@ -78,21 +78,20 @@ export const FilterPanel = ({
       )}
 
       <aside className={`
-        filter-panel bg-white
+        bg-base-100 rounded-2xl border border-base-200
         ${open
-          ? 'fixed top-0 right-0 z-50 h-full w-full max-w-sm p-6 overflow-y-auto block shadow-2xl border-l border-base-200'
+          ? 'fixed top-0 right-0 z-50 h-full w-full max-w-sm p-3 overflow-y-auto !block shadow-2xl'
           : 'hidden lg:block'
         }
-        lg:sticky lg:top-4 lg:z-0 lg:h-auto lg:w-auto lg:max-w-none lg:shadow-sm lg:rounded-2xl lg:p-6 lg:border lg:border-base-200 lg:overflow-y-visible
-        transition-all duration-300
+        lg:sticky lg:top-4 lg:p-6 transition-all duration-300
       `}>
         <div className="flex items-center justify-between pb-4 mb-5 border-b border-base-200">
-          <h2 className="text-lg font-bold text-base-content flex items-center gap-2">
+          <h3 className="text-lg font-bold text-base-content flex items-center gap-2">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
             Search
-          </h2>
+          </h3>
           <div className="flex items-center gap-3">
             {(params.propertyType || params.location || params.minPrice || params.maxPrice || params.bedrooms || params.furnished || params.purpose) && (
               <button
@@ -104,7 +103,7 @@ export const FilterPanel = ({
             )}
             <button
               type="button"
-              className="lg:hidden btn btn-ghost btn-circle btn-sm text-base-content hover:bg-base-200"
+              className="md:!hidden btn btn-ghost btn-circle btn-sm"
               onClick={() => setOpen(false)}
             >
               ✕
@@ -112,19 +111,18 @@ export const FilterPanel = ({
           </div>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1">
           {/* Purpose Tabs */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Listing Type</label>
-            <div className="flex flex-wrap gap-1.5 bg-base-100 p-1 rounded-xl border border-base-200">
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Listing Type</legend>
+            <div className="join w-full bg-base-200 p-1 rounded-xl">
               {purposeOptions.map((opt) => {
                 const isActive = activePurpose === opt.value
                 return (
                   <button
                     key={opt.value}
                     type="button"
-                    className={`flex-1 min-w-[70px] py-2 text-xs font-bold rounded-lg transition-all ${isActive ? 'bg-[#0f5132] text-white shadow-sm' : 'text-base-content/70 hover:text-base-content'
-                      }`}
+                    className={`join-item flex-1 btn btn-sm ${isActive ? 'btn-primary shadow-sm' : 'btn-ghost'}`}
                     onClick={() => apply({ purpose: opt.value })}
                   >
                     {opt.label}
@@ -132,15 +130,15 @@ export const FilterPanel = ({
                 )
               })}
             </div>
-          </div>
+          </fieldset>
 
           {/* Location */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Location / Area</label>
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Location / Area</legend>
             <select
               defaultValue={params.location ?? ''}
               onChange={(e) => apply({ location: e.target.value })}
-              className="select"
+              className="select select-bordered w-full"
             >
               <option value="">All Locations in Oman</option>
               {areas.map((l) => (
@@ -149,15 +147,15 @@ export const FilterPanel = ({
                 </option>
               ))}
             </select>
-          </div>
+          </fieldset>
 
           {/* Property Type */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Property Type</label>
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Property Type</legend>
             <select
               defaultValue={params.propertyType ?? ''}
               onChange={(e) => apply({ propertyType: e.target.value })}
-              className="select"
+              className="select select-bordered w-full"
             >
               <option value="">All Property Types</option>
               {types.map((t) => (
@@ -166,32 +164,32 @@ export const FilterPanel = ({
                 </option>
               ))}
             </select>
-          </div>
+          </fieldset>
 
           {/* Price Range */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Price Range</label>
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Price Range</legend>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
                 defaultValue={params.minPrice ?? ''}
                 onBlur={(e) => apply({ minPrice: e.target.value })}
                 placeholder="Min Price"
-                className="w-full text-sm font-medium py-2 px-3 bg-base-100 border border-base-300 rounded-xl focus:outline-none focus:border-primary transition-colors text-base-content"
+                className="input input-bordered w-full"
               />
               <input
                 type="number"
                 defaultValue={params.maxPrice ?? ''}
                 onBlur={(e) => apply({ maxPrice: e.target.value })}
                 placeholder="Max Price"
-                className="w-full text-sm font-medium py-2 px-3 bg-base-100 border border-base-300 rounded-xl focus:outline-none focus:border-primary transition-colors text-base-content"
+                className="input input-bordered w-full"
               />
             </div>
-          </div>
+          </fieldset>
 
           {/* Bedrooms */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Bedrooms</label>
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Bedrooms</legend>
             <div className="flex flex-wrap gap-1.5">
               {bedroomOptions.map((opt) => {
                 const isSelected = (params.bedrooms ?? '') === opt.value
@@ -199,10 +197,7 @@ export const FilterPanel = ({
                   <button
                     key={opt.value}
                     type="button"
-                    className={`flex-1 min-w-[42px] py-2 px-2 text-xs font-bold rounded-lg border transition-all ${isSelected
-                      ? 'bg-primary text-white border-primary shadow-xs'
-                      : 'bg-base-100 text-base-content/80 border-base-300 hover:border-primary/50'
-                      }`}
+                    className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => apply({ bedrooms: opt.value })}
                   >
                     {opt.label}
@@ -210,15 +205,15 @@ export const FilterPanel = ({
                 )
               })}
             </div>
-          </div>
+          </fieldset>
 
           {/* Furnishing */}
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-base-content/60">Furnishing</label>
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Furnishing</legend>
             <select
               defaultValue={params.furnished ?? ''}
               onChange={(e) => apply({ furnished: e.target.value })}
-              className="select"
+              className="select select-bordered w-full"
             >
               {furnishingOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -226,11 +221,11 @@ export const FilterPanel = ({
                 </option>
               ))}
             </select>
-          </div>
+          </fieldset>
 
           <button
             type="button"
-            className="w-full mt-2 py-3 px-4 bg-[#0f5132] hover:bg-[#0c4228] text-white font-bold rounded-xl shadow-md transition-all text-sm flex items-center justify-center gap-2"
+            className="w-full mt-2 btn btn-primary"
             onClick={() => router.push(`/properties/search?${new URLSearchParams(searchParams.toString()).toString()}`)}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
