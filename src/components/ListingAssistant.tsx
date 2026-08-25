@@ -47,30 +47,28 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
   }
 
   return (
-    <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft">
-      <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-3.5 border border-base-200">
+    <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+      <div className="card-body gap-3.5 p-5">
         {/* Header */}
-        <div className="flex items-center justify-between pb-2 border-b border-base-200">
+        <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+            <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <FaWandMagicSparkles className="text-sm" />
             </div>
             <div className="flex flex-col">
-              <h3 className="font-bold text-sm font-display text-base-content leading-tight">
+              <h3 className="font-display text-sm font-bold leading-tight text-base-content">
                 Ask AI Assistant
               </h3>
               <span className="text-[11px] text-base-content/60">Instant answers about this listing</span>
             </div>
           </div>
-          <span className="badge-sm badge-outline text-[10px] font-semibold text-primary">
-            AI Powered
-          </span>
+          <span className="badge badge-soft badge-primary text-[10px] font-semibold">AI Powered</span>
         </div>
 
         {/* Suggestion Chips */}
         {!answer && (
           <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] text-base-content/60 flex items-center gap-1 font-medium">
+            <span className="flex items-center gap-1 text-[11px] font-medium text-base-content/60">
               <FaLightbulb className="text-amber-500 text-[10px]" /> Popular Questions:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -80,7 +78,7 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
                   type="button"
                   onClick={() => ask(sq)}
                   disabled={loading}
-                  className="badge-sm bg-base-200/70 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors text-[11px] py-2 px-2.5 cursor-pointer border border-base-200"
+                  className="btn btn-sm btn-ghost rounded-full border border-base-200 normal-case"
                 >
                   {sq}
                 </button>
@@ -90,52 +88,50 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
         )}
 
         {/* Input Form */}
-        <div className="flex flex-col gap-2">
-          <div className="relative">
-            <textarea
-              className="textarea textarea-bordered w-full rounded-2xl text-xs bg-base-100 focus:border-primary resize-none pr-10 min-h-[70px] leading-relaxed"
-              rows={2}
-              placeholder="Ask anything about prices, neighborhood, amenities, or payment plans…"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault()
-                  ask()
-                }
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-circle btn-primary btn-xs absolute right-2.5 bottom-3.5 shadow-sm disabled:opacity-40"
-              onClick={() => ask()}
-              disabled={loading || !question.trim()}
-              aria-label="Send Question"
-            >
-              <FaPaperPlane className="text-[10px]" />
-            </button>
-          </div>
+        <div className="relative">
+          <textarea
+            className="textarea textarea-bordered w-full resize-none rounded-2xl bg-base-100 pr-10 text-xs leading-relaxed focus:textarea-primary min-h-[70px]"
+            rows={2}
+            placeholder="Ask anything about prices, neighborhood, amenities, or payment plans…"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                ask()
+              }
+            }}
+          />
+          <button
+            type="button"
+            className="btn btn-circle btn-primary btn-xs absolute bottom-3.5 right-2.5 shadow-sm disabled:opacity-40"
+            onClick={() => ask()}
+            disabled={loading || !question.trim()}
+            aria-label="Send Question"
+          >
+            <FaPaperPlane className="text-[10px]" />
+          </button>
         </div>
 
         {/* Loading Indicator */}
         {loading && (
-          <div className="p-3.5 rounded-2xl bg-primary/5 border border-primary/15 flex items-center gap-2.5 text-xs text-primary">
-            <span className="loading loading-spinner loading-xs"></span>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-primary/15 bg-primary/5 p-3.5 text-xs text-primary">
+            <span className="loading loading-spinner loading-xs" />
             <span className="font-medium">Searching property data and generating answer…</span>
           </div>
         )}
 
         {/* Error State */}
         {error && (
-          <div className="p-3 rounded-2xl bg-error/10 border border-error/20 text-xs text-error">
+          <div className="rounded-2xl border border-error/20 bg-error/10 p-3 text-xs text-error">
             {error}
           </div>
         )}
 
         {/* Answer Box */}
         {answer && (
-          <div className="p-4 rounded-2xl bg-base-200/50 border border-base-200 flex flex-col gap-2 text-xs">
-            <div className="flex items-center justify-between font-bold text-base-content/80 text-[11px] uppercase tracking-wider">
+          <div className="flex flex-col gap-2 rounded-2xl border border-base-200 bg-base-200/50 p-4 text-xs">
+            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-base-content/80">
               <span>Answer</span>
               <button
                 type="button"
@@ -143,12 +139,12 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
                   setAnswer('')
                   setQuestion('')
                 }}
-                className="text-[10px] text-base-content/50 hover:text-primary transition-colors flex items-center gap-1 normal-case"
+                className="flex items-center gap-1 text-[10px] normal-case text-base-content/50 transition-colors hover:text-primary"
               >
                 <FaRotateRight className="text-[9px]" /> Ask another
               </button>
             </div>
-            <p className="text-base-content/90 leading-relaxed whitespace-pre-line">{answer}</p>
+            <p className="whitespace-pre-line leading-relaxed text-base-content/90">{answer}</p>
           </div>
         )}
       </div>

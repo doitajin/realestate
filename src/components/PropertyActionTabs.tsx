@@ -14,13 +14,15 @@ export function PropertyActionTabs({
   const [activeTab, setActiveTab] = useState<'viewing' | 'enquiry'>('viewing')
 
   return (
-    <div className="card bg-base-100 border border-base-200 shadow-sm">
-      <div role="tablist" className="tabs tabs-sm w-full border-b border-base-200 px-2 pt-2">
+    <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+      <div className="tabs tabs-box bg-base-200/60 m-3 mb-0 rounded-2xl">
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'viewing'}
-          className={`tab ${activeTab === 'viewing' ? 'tab-active text-primary font-semibold' : 'text-base-content/70'}`}
+          className={`tab flex-1 text-sm font-semibold rounded-xl transition-all ${
+            activeTab === 'viewing' ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
+          }`}
           onClick={() => setActiveTab('viewing')}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -36,7 +38,9 @@ export function PropertyActionTabs({
           id="tab-enquiry"
           role="tab"
           aria-selected={activeTab === 'enquiry'}
-          className={`tab ${activeTab === 'enquiry' ? 'tab-active text-primary font-semibold' : 'text-base-content/70'}`}
+          className={`tab flex-1 text-sm font-semibold rounded-xl transition-all ${
+            activeTab === 'enquiry' ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
+          }`}
           onClick={() => setActiveTab('enquiry')}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,19 +51,19 @@ export function PropertyActionTabs({
         </button>
       </div>
 
-      <div className="p-4">
+      <div className="card-body">
         {activeTab === 'viewing' ? (
           <div>
-            <h3 className="mb-1 text-base font-bold text-base-content">Request Private Viewing</h3>
-            <p className="mb-4 text-sm text-base-content/70">
+            <h3 className="card-title text-base">Request Private Viewing</h3>
+            <p className="mb-4 mt-1 text-sm text-base-content/70">
               Choose your preferred date to inspect this property in person with the agent.
             </p>
             <ViewingRequestForm propertyId={propertyId} authenticated={authenticated} />
           </div>
         ) : (
           <div>
-            <h3 className="mb-1 text-base font-bold text-base-content">Ask a Question</h3>
-            <p className="mb-4 text-sm text-base-content/70">
+            <h3 className="card-title text-base">Ask a Question</h3>
+            <p className="mb-4 mt-1 text-sm text-base-content/70">
               Request official property brochure, floor plans, or pricing details.
             </p>
             <EnquiryForm propertyId={propertyId} authenticated={authenticated} />

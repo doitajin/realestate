@@ -1,7 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { makeEnquirySchema } from '@/lib/schemas'
-import { useInlineForm, InlineError } from '@/lib/useInlineForm'
+import { useInlineForm } from '@/lib/useInlineForm'
 import { FaCheck, FaPaperPlane } from 'react-icons/fa6'
 
 export const EnquiryForm = ({
@@ -70,12 +70,12 @@ export const EnquiryForm = ({
 
   if (status === 'success') {
     return (
-      <div className="py-8 px-4 text-center flex flex-col items-center gap-3 bg-success/5 border border-success/20 rounded-2xl">
-        <div className="w-12 h-12 rounded-full bg-success text-white flex items-center justify-center text-xl shadow-xs">
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-success/20 bg-success/5 p-8 text-center">
+        <div className="flex size-12 items-center justify-center rounded-full bg-success text-white text-xl shadow-sm">
           <FaCheck />
         </div>
-        <h3 className="font-bold text-base text-base-content font-display">Enquiry Sent Successfully</h3>
-        <p className="text-xs text-base-content/70 leading-relaxed">
+        <h3 className="font-display text-base font-bold text-base-content">Enquiry Sent Successfully</h3>
+        <p className="text-xs leading-relaxed text-base-content/70">
           Our verified advisory team has received your request and will contact you shortly.
         </p>
       </div>
@@ -87,111 +87,92 @@ export const EnquiryForm = ({
   return (
     <form className="flex flex-col gap-4 w-full" onSubmit={handleSubmit} noValidate>
       {serverError && (
-        <div className="alert alert-error text-xs rounded-xl py-2 px-3 shadow-2xs">
+        <div className="alert alert-error alert-soft">
           <span>{serverError}</span>
         </div>
       )}
 
       {!authenticated && (
         <>
-          <div className="form-control w-full">
-            <label className="label py-1">
-              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
-                Full Name <span className="text-error">*</span>
-              </span>
-            </label>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Full Name <span className="text-error">*</span></legend>
             <input
               type="text"
               placeholder="e.g. Ahmed Al-Balushi"
               value={name}
-              className={`input input-bordered input-sm rounded-xl w-full text-sm ${field('name') ? 'input-error' : 'focus:border-primary'}`}
+              className={`input w-full ${field('name') ? 'input-error' : ''}`}
               aria-invalid={!!field('name')}
               onBlur={() => { touch('name'); revalidate('name') }}
               onChange={(e) => { setName(e.target.value); revalidate('name') }}
               required
             />
-            <InlineError message={field('name')} />
-          </div>
+            {field('name') && <p className="label text-error">{field('name')}</p>}
+          </fieldset>
 
-          <div className="form-control w-full">
-            <label className="label py-1">
-              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
-                Email Address <span className="text-error">*</span>
-              </span>
-            </label>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Email Address <span className="text-error">*</span></legend>
             <input
               type="email"
               placeholder="ahmed@example.com"
               value={email}
-              className={`input input-bordered input-sm rounded-xl w-full text-sm ${field('email') ? 'input-error' : 'focus:border-primary'}`}
+              className={`input w-full ${field('email') ? 'input-error' : ''}`}
               aria-invalid={!!field('email')}
               onBlur={() => { touch('email'); revalidate('email') }}
               onChange={(e) => { setEmail(e.target.value); revalidate('email') }}
               required
             />
-            <InlineError message={field('email')} />
-          </div>
+            {field('email') && <p className="label text-error">{field('email')}</p>}
+          </fieldset>
 
-          <div className="form-control w-full">
-            <label className="label py-1">
-              <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
-                Phone Number
-              </span>
-            </label>
+          <fieldset className="fieldset">
+            <legend className="fieldset-legend">Phone Number</legend>
             <input
               type="tel"
               placeholder="+968 9123 4567"
               value={phone}
-              className={`input input-bordered input-sm rounded-xl w-full text-sm ${field('phone') ? 'input-error' : 'focus:border-primary'}`}
+              className={`input w-full ${field('phone') ? 'input-error' : ''}`}
               aria-invalid={!!field('phone')}
               onBlur={() => { touch('phone'); revalidate('phone') }}
               onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
             />
-            <InlineError message={field('phone')} />
-          </div>
+            {field('phone') && <p className="label text-error">{field('phone')}</p>}
+          </fieldset>
         </>
       )}
 
-      <div className="form-control w-full">
-        <label className="label py-1">
-          <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
-            Message <span className="text-error">*</span>
-          </span>
-        </label>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend">Message <span className="text-error">*</span></legend>
         <textarea
           rows={3}
           value={message}
           placeholder="I am interested in this property and would like to arrange a viewing..."
-          className={`textarea textarea-bordered rounded-xl w-full text-sm ${field('message') ? 'textarea-error' : 'focus:border-primary'}`}
+          className={`textarea w-full ${field('message') ? 'textarea-error' : ''}`}
           aria-invalid={!!field('message')}
           onBlur={() => { touch('message'); revalidate('message') }}
           onChange={(e) => { setMessage(e.target.value); revalidate('message') }}
           required
         />
-        <InlineError message={field('message')} />
-      </div>
+        {field('message') && <p className="label text-error">{field('message')}</p>}
+      </fieldset>
 
-      <div className="form-control w-full">
-        <label className="label py-1">
-          <span className="label-text font-semibold text-xs uppercase tracking-wider text-base-content/70">
-            Preferred Contact Method
-          </span>
-        </label>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend">Preferred Contact Method</legend>
         <select
           value={contactMethod}
-          className="select select-bordered select-sm rounded-xl w-full text-sm focus:border-primary"
+          className="select w-full"
           onChange={(e) => setContactMethod(e.target.value)}
         >
           <option value="email">Email</option>
           <option value="phone">Phone Call</option>
           <option value="whatsapp">WhatsApp</option>
         </select>
-        <InlineError message={field('preferredContactMethod')} />
-      </div>
+      </fieldset>
+
+      {err('_') && <p className="label text-error">{err('_')}</p>}
 
       <button
         type="submit"
-        className="btn btn-primary rounded-xl w-full font-semibold text-sm gap-2 mt-2 shadow-sm"
+        className="btn btn-primary w-full gap-2 font-semibold text-sm mt-2 shadow-sm"
         disabled={status === 'submitting'}
       >
         {status === 'submitting' ? (
@@ -203,8 +184,6 @@ export const EnquiryForm = ({
           </>
         )}
       </button>
-
-      <InlineError message={err('_')} />
     </form>
   )
 }

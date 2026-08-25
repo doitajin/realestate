@@ -60,7 +60,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `ProjectCard`
 - `ProjectEnquiryCard`
 
-### Property Detail
+### Property Detail - completed
 - `PropertyGallery`
 - `PropertyActionTabs` → (`ViewingRequestForm`)
 - `FavoriteButton`

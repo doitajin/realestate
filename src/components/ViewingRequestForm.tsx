@@ -3,9 +3,6 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import { viewingSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
-import { InlineError } from '@/lib/useInlineForm'
-import { FormField } from './FormField'
-import { FormGrid } from './FormGrid'
 
 export const ViewingRequestForm = ({
   propertyId,
@@ -28,9 +25,11 @@ export const ViewingRequestForm = ({
 
   if (!authenticated) {
     return (
-      <p className="muted">
-        <Link href="/login">Log in</Link> to schedule a viewing.
-      </p>
+      <div className="alert alert-info alert-soft">
+        <span>
+          <Link href="/login" className="link font-semibold">Log in</Link> to schedule a viewing.
+        </span>
+      </div>
     )
   }
 
@@ -66,49 +65,70 @@ export const ViewingRequestForm = ({
   }
 
   if (status === 'success') {
-    return <p>Viewing request submitted. We will confirm shortly.</p>
+    return (
+      <div className="alert alert-success alert-soft">
+        <span>Viewing request submitted. We will confirm shortly.</span>
+      </div>
+    )
   }
 
   return (
-    <form className="viewing-form" onSubmit={handleSubmit} noValidate>
-      <FormGrid cols={1}>
-        <FormField label="Date" error={err('date')} full>
-          <input
-            type="date"
-            value={date}
-            min={today}
-            className="input input-bordered"
-            aria-invalid={!!err('date')}
-            onBlur={() => { touch('date'); revalidate('date') }}
-            onChange={(e) => { setDate(e.target.value); revalidate('date') }}
-          />
-        </FormField>
-        <FormField label="Time" error={err('time')} full>
-          <input
-            type="time"
-            value={time}
-            className="input input-bordered"
-            aria-invalid={!!err('time')}
-            onBlur={() => { touch('time'); revalidate('time') }}
-            onChange={(e) => { setTime(e.target.value); revalidate('time') }}
-          />
-        </FormField>
-        <FormField label="Notes (optional)" error={err('customerNotes')} full>
-          <textarea
-            value={notes}
-            placeholder="Anything we should know?"
-            className="textarea textarea-bordered"
-            aria-invalid={!!err('customerNotes')}
-            onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
-            onChange={(e) => { setNotes(e.target.value); revalidate('customerNotes') }}
-          />
-        </FormField>
-      </FormGrid>
-      <button type="submit" className="btn btn-primary mt-4" disabled={status === 'submitting'}>
-        {status === 'submitting' ? 'Requesting...' : 'Request Viewing'}
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend">Date</legend>
+        <input
+          type="date"
+          value={date}
+          min={today}
+          className={`input w-full ${err('date') ? 'input-error' : ''}`}
+          aria-invalid={!!err('date')}
+          onBlur={() => { touch('date'); revalidate('date') }}
+          onChange={(e) => { setDate(e.target.value); revalidate('date') }}
+        />
+        {err('date') && <p className="label text-error">{err('date')}</p>}
+      </fieldset>
+
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend">Time</legend>
+        <input
+          type="time"
+          value={time}
+          className={`input w-full ${err('time') ? 'input-error' : ''}`}
+          aria-invalid={!!err('time')}
+          onBlur={() => { touch('time'); revalidate('time') }}
+          onChange={(e) => { setTime(e.target.value); revalidate('time') }}
+        />
+        {err('time') && <p className="label text-error">{err('time')}</p>}
+      </fieldset>
+
+      <fieldset className="fieldset">
+        <legend className="fieldset-legend">Notes (optional)</legend>
+        <textarea
+          value={notes}
+          placeholder="Anything we should know?"
+          className={`textarea w-full ${err('customerNotes') ? 'textarea-error' : ''}`}
+          aria-invalid={!!err('customerNotes')}
+          onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
+          onChange={(e) => { setNotes(e.target.value); revalidate('customerNotes') }}
+        />
+        {err('customerNotes') && <p className="label text-error">{err('customerNotes')}</p>}
+      </fieldset>
+
+      {status === 'error' && serverError && (
+        <div className="alert alert-error alert-soft">
+          <span>{serverError}</span>
+        </div>
+      )}
+
+      <button type="submit" className="btn btn-primary w-full" disabled={status === 'submitting'}>
+        {status === 'submitting' ? (
+          <>
+            <span className="loading loading-spinner loading-sm" /> Requesting…
+          </>
+        ) : (
+          'Request Viewing'
+        )}
       </button>
-      <InlineError message={err('_')} />
-      {status === 'error' && <p className="text-error text-sm">{serverError}</p>}
     </form>
   )
 }

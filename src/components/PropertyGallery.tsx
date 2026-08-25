@@ -6,13 +6,17 @@ import { mediaUrl } from '@/lib/mediaUrl'
 
 function PropertyPlaceholder({ title }: { title: string }) {
   return (
-    <div className="gallery-placeholder" role="img" aria-label={`No image available for ${title}`}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <div
+      className="flex h-full w-full flex-col items-center justify-center gap-2 text-base-content/50"
+      role="img"
+      aria-label={`No image available for ${title}`}
+    >
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2" />
         <circle cx="9" cy="9" r="2" />
         <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
       </svg>
-      <span>Image coming soon</span>
+      <span className="text-sm">Image coming soon</span>
     </div>
   )
 }
@@ -20,7 +24,6 @@ function PropertyPlaceholder({ title }: { title: string }) {
 export function PropertyGallery({ media, title }: { media: any[]; title: string }) {
   const [open, setOpen] = useState(false)
   const [idx, setIdx] = useState(0)
-  const [direction, setDirection] = useState(0)
   const touchX = useRef<number | null>(null)
 
   const count = Array.isArray(media) ? media.length : 0
@@ -29,11 +32,9 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
   const go = useCallback(
     (next: number) => {
       if (count < 2) return
-      const wrapped = (next + count) % count
-      setDirection(next > safeIdx ? 1 : -1)
-      setIdx(wrapped)
+      setIdx((next + count) % count)
     },
-    [count, safeIdx],
+    [count],
   )
 
   useEffect(() => {
@@ -47,52 +48,26 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
     return () => window.removeEventListener('keydown', onKey)
   }, [open, go, safeIdx])
 
+  const mainSrc = mediaUrl(media[safeIdx], 'large')
+
+  const openLightbox = (i: number) => {
+    setIdx(i)
+    setOpen(true)
+  }
+
   // Empty state
   if (count === 0) {
     return (
-      <div className="gallery gallery-single" style={{ marginBottom: '1.75rem' }}>
+      <div className="aspect-[16/10] w-full overflow-hidden rounded-box bg-base-200">
         <PropertyPlaceholder title={title} />
       </div>
     )
   }
 
-  const mainSrc = mediaUrl(media[safeIdx], 'large')
-  const lightboxSrc = mediaUrl(media[safeIdx], 'large')
-
-  const openLightbox = (i: number) => {
-    setIdx(i)
-    setDirection(0)
-    setOpen(true)
-  }
-
-  // Single image state
-  if (count === 1) {
-    return (
-      <div className="gallery gallery-single" style={{ marginBottom: '1.75rem' }}>
-        <div className="gallery-main-wrap" onClick={() => openLightbox(0)}>
-          {mainSrc ? (
-            <Image
-              src={mainSrc}
-              alt={media[0]?.alt ?? title}
-              fill
-              priority
-              sizes="(max-width: 768px) 100vw, 65vw"
-              className="gallery-main-img"
-            />
-          ) : (
-            <PropertyPlaceholder title={title} />
-          )}
-        </div>
-        <Lightbox open={open} src={lightboxSrc} title={media[0]?.alt ?? title} onClose={() => setOpen(false)} />
-      </div>
-    )
-  }
-
-  // Carousel state (2+)
   return (
-    <div className="gallery gallery-carousel" style={{ marginBottom: '1.75rem' }}>
+    <div className="flex flex-col gap-3">
       <div
-        className="gallery-main-wrap"
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-box bg-base-200"
         onClick={() => openLightbox(safeIdx)}
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
@@ -110,106 +85,84 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
             fill
             priority
             sizes="(max-width: 768px) 100vw, 65vw"
-            className="gallery-main-img"
-            style={{
-              transform: direction !== 0 ? `translateX(${direction * 6}%)` : undefined,
-              transition: 'transform 280ms ease',
-            }}
+            className="object-cover"
           />
         ) : (
           <PropertyPlaceholder title={title} />
         )}
 
-        <button
-          type="button"
-          className="carousel-arrow prev"
-          aria-label="Previous photo"
-          onClick={(e) => {
-            e.stopPropagation()
-            go(safeIdx - 1)
-          }}
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          className="carousel-arrow next"
-          aria-label="Next photo"
-          onClick={(e) => {
-            e.stopPropagation()
-            go(safeIdx + 1)
-          }}
-        >
-          ›
-        </button>
-
-        <div className="carousel-counter" onClick={(e) => e.stopPropagation()}>
-          {safeIdx + 1} / {count}
-        </div>
-
-        <div className="carousel-dots" onClick={(e) => e.stopPropagation()}>
-          {media.map((m: any, i: number) => (
+        {count > 1 && (
+          <>
             <button
-              key={m?.id ?? i}
               type="button"
-              className={`carousel-dot ${i === safeIdx ? 'active' : ''}`}
-              aria-label={`Go to photo ${i + 1}`}
-              onClick={() => {
-                setDirection(i > safeIdx ? 1 : -1)
-                setIdx(i)
-              }}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="gallery-thumb-strip">
-        {media.map((m: any, i: number) => {
-          const thumb = mediaUrl(m, 'large') || mediaUrl(m, 'thumbnail')
-          if (!thumb) return null
-          return (
-            <div
-              key={m?.id ?? i}
-              className={`gallery-thumb-wrap ${i === safeIdx ? 'active' : ''}`}
-              onClick={() => {
-                setDirection(i > safeIdx ? 1 : -1)
-                setIdx(i)
+              className="btn btn-circle btn-ghost btn-sm absolute left-3 top-1/2 -translate-y-1/2 bg-base-100/70 backdrop-blur hover:bg-base-100"
+              aria-label="Previous photo"
+              onClick={(e) => {
+                e.stopPropagation()
+                go(safeIdx - 1)
               }}
             >
-              <Image src={thumb} alt={m?.alt ?? title} fill sizes="120px" className="gallery-thumb-img" />
-            </div>
-          )
-        })}
-      </div>
-
-      <Lightbox open={open} src={lightboxSrc} title={media[safeIdx]?.alt ?? title} onClose={() => setOpen(false)} />
-    </div>
-  )
-}
-
-function Lightbox({
-  open,
-  src,
-  title,
-  onClose,
-}: {
-  open: boolean
-  src?: string
-  title: string
-  onClose: () => void
-}) {
-  if (!open) return null
-  return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label="Image preview" onClick={onClose}>
-      <button className="lightbox-close" aria-label="Close preview" onClick={onClose}>
-        ✕
-      </button>
-      <div className="lightbox-img-wrap">
-        {src && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt={title} />
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <button
+              type="button"
+              className="btn btn-circle btn-ghost btn-sm absolute right-3 top-1/2 -translate-y-1/2 bg-base-100/70 backdrop-blur hover:bg-base-100"
+              aria-label="Next photo"
+              onClick={(e) => {
+                e.stopPropagation()
+                go(safeIdx + 1)
+              }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+            <span className="badge badge-neutral absolute right-3 top-3 shadow-sm">
+              {safeIdx + 1} / {count}
+            </span>
+          </>
         )}
       </div>
+
+      {count > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {media.map((m: any, i: number) => {
+            const thumb = mediaUrl(m, 'large') || mediaUrl(m, 'thumbnail')
+            if (!thumb) return null
+            return (
+              <button
+                key={m?.id ?? i}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`Go to photo ${i + 1}`}
+                className={`relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-box transition-all ${
+                  i === safeIdx ? 'ring-2 ring-primary' : 'ring-1 ring-base-300 opacity-80 hover:opacity-100'
+                }`}
+              >
+                <Image src={thumb} alt={m?.alt ?? title} fill sizes="96px" className="object-cover" />
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <dialog className={`modal ${open ? 'modal-open' : ''}`} aria-label="Image preview">
+        <div className="modal-box max-w-4xl bg-base-100 p-2">
+          <button
+            type="button"
+            className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
+            onClick={() => setOpen(false)}
+            aria-label="Close preview"
+          >
+            ✕
+          </button>
+          {mainSrc && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={mainSrc} alt={media[safeIdx]?.alt ?? title} className="w-full rounded-box" />
+          )}
+        </div>
+        <form method="dialog" className="modal-backdrop" onClick={() => setOpen(false)}>
+          <button type="button">close</button>
+        </form>
+      </dialog>
     </div>
   )
 }

@@ -77,12 +77,12 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
       })}
       <button
         type="button"
-        className="btn btn-ghost btn-circle btn-sm"
+        className={`btn btn-ghost btn-circle btn-sm ${copied ? 'text-success' : ''}`}
         onClick={copy}
         aria-label={copied ? 'Link copied' : 'Copy link'}
         title={copied ? 'Link copied!' : 'Copy link'}
       >
-        {copied ? <FaLink /> : <FaLink />}
+        <FaLink />
       </button>
     </div>
   )
