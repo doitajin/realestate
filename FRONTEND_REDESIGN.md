@@ -69,7 +69,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `MobileEnquiryBar`
 - `EnquiryForm`
 
-### Project Detail
+### Project Detail - completed
 - `ProjectGallery`
 - `ProjectTimeline`
 - `ProjectMobileBar`
