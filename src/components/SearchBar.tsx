@@ -68,22 +68,29 @@ export const SearchBar = ({
   }
 
   return (
-    <form className="search-bar" onSubmit={handleSearch}>
-      <div className="search-tabs">
-        {purposeOptions.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            className={`btn btn-sm ${tab === opt.value ? 'btn-primary' : 'btn-ghost'}`}
-            onClick={() => setTab(opt.value)}
+    <form onSubmit={handleSearch} className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+      <div className="card-body gap-3">
+        <div className="tabs tabs-box bg-base-200/60 p-1 rounded-2xl w-fit">
+          {purposeOptions.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              className={`tab text-sm font-semibold rounded-xl transition-all ${
+                tab === opt.value ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
+              }`}
+              onClick={() => setTab(opt.value)}
+            >
+              {tabLabel(opt)}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <select
+            name="location"
+            defaultValue={initial?.location ?? ''}
+            className="select select-bordered w-full sm:w-auto sm:flex-1"
           >
-            {tabLabel(opt)}
-          </button>
-        ))}
-      </div>
-      <div className="search-fields">
-        <div style={{ position: 'relative', flex: '1 1 180px', display: 'flex', alignItems: 'center' }}>
-          <select name="location" defaultValue={initial?.location ?? ''} className="select select-bordered" style={{ width: '100%' }}>
             <option value="">All Locations in Oman</option>
             {locations.map((l) => (
               <option key={l.id} value={l.id}>
@@ -91,37 +98,41 @@ export const SearchBar = ({
               </option>
             ))}
           </select>
+          <input
+            name="minPrice"
+            type="number"
+            placeholder={`Min Price (${currencyCode})`}
+            defaultValue={initial?.minPrice ?? ''}
+            className="input input-bordered w-full sm:w-auto sm:flex-1"
+          />
+          <input
+            name="maxPrice"
+            type="number"
+            placeholder={`Max Price (${currencyCode})`}
+            defaultValue={initial?.maxPrice ?? ''}
+            className="input input-bordered w-full sm:w-auto sm:flex-1"
+          />
+          <select
+            name="bedrooms"
+            defaultValue={initial?.bedrooms ?? ''}
+            className="select select-bordered w-full sm:w-auto sm:flex-1"
+          >
+            {bedroomOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.value === ''
+                  ? (opt.label.includes('Bed') ? opt.label : 'Any Bedrooms')
+                  : (opt.label.includes('Bed') ? opt.label : `${opt.label} ${Number(opt.value) === 1 ? 'Bedroom' : 'Bedrooms'}`)}
+              </option>
+            ))}
+          </select>
+          <button type="submit" className="btn btn-primary w-full sm:w-auto">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            Search
+          </button>
         </div>
-        <input
-          name="minPrice"
-          type="number"
-          placeholder={`Min Price (${currencyCode})`}
-          defaultValue={initial?.minPrice ?? ''}
-          className="input input-bordered"
-        />
-        <input
-          name="maxPrice"
-          type="number"
-          placeholder={`Max Price (${currencyCode})`}
-          defaultValue={initial?.maxPrice ?? ''}
-          className="input input-bordered"
-        />
-        <select name="bedrooms" defaultValue={initial?.bedrooms ?? ''} className="select select-bordered">
-          {bedroomOptions.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.value === ''
-                ? (opt.label.includes('Bed') ? opt.label : 'Any Bedrooms')
-                : (opt.label.includes('Bed') ? opt.label : `${opt.label} ${Number(opt.value) === 1 ? 'Bedroom' : 'Bedrooms'}`)}
-            </option>
-          ))}
-        </select>
-        <button type="submit" className="btn btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          Search
-        </button>
       </div>
     </form>
   )

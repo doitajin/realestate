@@ -54,7 +54,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `SearchBar`
 - `Reveal`
 
-### Cards / Listings
+### Cards / Listings - completed
 - `AgentCard`
 - `DeveloperCard`
 - `ProjectCard`
