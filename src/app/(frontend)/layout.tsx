@@ -45,7 +45,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const brand = await getSiteBrand()
 
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />

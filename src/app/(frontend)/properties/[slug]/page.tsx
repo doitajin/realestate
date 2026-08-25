@@ -627,6 +627,9 @@ export default async function PropertyPage({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {floorPlans.map((plan: any, idx: number) => {
                   const planImg = plan.file?.url
+                  const isPdf =
+                    plan.file?.mimeType === 'application/pdf' ||
+                    /\.pdf(\?|$)/i.test(planImg ?? '')
                   return (
                     <div
                       key={plan.id ?? idx}
@@ -640,12 +643,20 @@ export default async function PropertyPage({
                             rel="noreferrer"
                             className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-base-200 border border-base-200 flex items-center justify-center p-2 group"
                           >
-                            <img
-                              src={planImg}
-                              alt={plan.title}
-                              className="w-full h-full object-contain group-hover:scale-105 transition-transform"
-                              loading="lazy"
-                            />
+                            {isPdf ? (
+                              <iframe
+                                src={planImg}
+                                title={plan.title}
+                                className="w-full h-full border-0"
+                              />
+                            ) : (
+                              <img
+                                src={planImg}
+                                alt={plan.title}
+                                className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                                loading="lazy"
+                              />
+                            )}
                             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-center justify-center text-white text-xs font-semibold gap-1.5">
                               <FaArrowUpRightFromSquare /> Click to View Full Size
                             </div>

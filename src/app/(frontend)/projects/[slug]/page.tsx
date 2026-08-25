@@ -379,6 +379,9 @@ export default async function ProjectPage({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {floorPlansList.map((plan: any, idx: number) => {
                   const planImg = plan.planImage?.url
+                  const isPdf =
+                    plan.planImage?.mimeType === 'application/pdf' ||
+                    /\.pdf(\?|$)/i.test(planImg ?? '')
                   return (
                     <div
                       key={plan.id ?? idx}
@@ -387,12 +390,20 @@ export default async function ProjectPage({
                       <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-5 flex flex-col gap-4 border border-base-200 flex-1 justify-between">
                         {planImg ? (
                           <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-base-200 border border-base-200 flex items-center justify-center p-2">
-                            <img
-                              src={planImg}
-                              alt={plan.title}
-                              className="w-full h-full object-contain"
-                              loading="lazy"
-                            />
+                            {isPdf ? (
+                              <iframe
+                                src={planImg}
+                                title={plan.title}
+                                className="w-full h-full border-0"
+                              />
+                            ) : (
+                              <img
+                                src={planImg}
+                                alt={plan.title}
+                                className="w-full h-full object-contain"
+                                loading="lazy"
+                              />
+                            )}
                           </div>
                         ) : (
                           <div className="aspect-[4/3] w-full rounded-2xl bg-base-200/60 border border-base-200 flex flex-col items-center justify-center text-base-content/50 gap-2">

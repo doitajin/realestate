@@ -45,6 +45,15 @@ function fileKey(docPrefix: string | undefined, filename: string): string {
   return `${COLLECTION_PREFIX}/${safe}`
 }
 
+// Map a MIME type to the on-disk subfolder under `media/`.
+function subForMime(mime?: string): string {
+  if (!mime) return 'misc'
+  if (mime.startsWith('image/')) return 'photos'
+  if (mime === 'application/pdf') return 'documents'
+  if (mime.startsWith('video/')) return 'videos'
+  return 'misc'
+}
+
 /** Build the public URL for a stored object. */
 function publicUrl(cfg: NonNullable<Awaited<ReturnType<typeof getActiveStorageConfig>>>, key: string): string {
   if (cfg.publicBaseUrl) return `${cfg.publicBaseUrl.replace(/\/+$/, '')}/${key}`
@@ -53,12 +62,53 @@ function publicUrl(cfg: NonNullable<Awaited<ReturnType<typeof getActiveStorageCo
   return `https://${cfg.bucket}.s3.${cfg.region}.amazonaws.com/${key}`
 }
 
+// Shared URL builder used both by the adapter's `generateURL` (S3 fallback path)
+// and by the plugin's `generateFileURL` option, which overrides the *persisted*
+// `url` at read time so legacy docs (uploaded before the `/media/...` scheme)
+// also resolve to the folder-style URL.
+export const buildMediaUrl = async (filename: string, prefix?: string): Promise<string> => {
+  const cfg = await getActiveStorageConfig()
+  if (!cfg) {
+    const sub = (prefix || '').replace(/^media\/?/, '')
+    return sub ? `/media/${sub}/${filename}` : `/media/${filename}`
+  }
+  return publicUrl(cfg, fileKey(prefix, filename))
+}
+
 export const multiProviderS3Adapter: Adapter = () => {
   const handleUpload: HandleUpload = async ({ data, file, req }) => {
     const cfg = await getActiveStorageConfig()
     if (!cfg) {
-      // Local fallback: don't touch the doc, Payload keeps the local url.
-      return
+      // Local storage: write the file (and its resized sizes) into a
+      // type-based subfolder under `media/`, and return sub-prefixed URLs.
+      const sub = subForMime(file.mimeType)
+      const prefix = `${COLLECTION_PREFIX}/${sub}`
+      const dir = path.join(process.cwd(), COLLECTION_PREFIX, sub)
+      await fs.mkdir(dir, { recursive: true })
+
+      const mainBuffer = typeof file.buffer === 'string' ? Buffer.from(file.buffer) : file.buffer
+      await fs.writeFile(path.join(dir, file.filename), mainBuffer)
+
+      const sizes = (req.payloadUploadSizes as Record<string, Buffer> | undefined) ?? {}
+      const sizeFilenames = (data as any)?.sizes as
+        | Record<string, { filename?: string; mimeType?: string }>
+        | undefined
+      const sizeUrls: Record<string, { url: string }> = {}
+      if (sizeFilenames && typeof sizeFilenames === 'object') {
+        for (const [sizeName, sizeData] of Object.entries(sizeFilenames)) {
+          const buf = sizes[sizeName]
+          if (buf && sizeData?.filename) {
+            await fs.writeFile(path.join(dir, sizeData.filename), buf)
+            sizeUrls[sizeName] = { url: `/media/${sub}/${sizeData.filename}` }
+          }
+        }
+      }
+
+      // Persist the subfolder prefix so the URL is regenerated correctly on read.
+      ;(data as any).prefix = prefix
+
+      const url = `/media/${sub}/${file.filename}`
+      return { url, sizes: sizeUrls } as any
     }
     const client = getS3Client(cfg)
     const docPrefix = (data as any)?.prefix as string | undefined
@@ -112,7 +162,25 @@ export const multiProviderS3Adapter: Adapter = () => {
 
   const handleDelete: HandleDelete = async ({ filename, doc, req }) => {
     const cfg = await getActiveStorageConfig()
-    if (!cfg) return // local fallback: nothing in S3 to delete
+    if (!cfg) {
+      // Local storage: delete the file (and its resized sizes) from its subfolder.
+      const base = path.join(process.cwd(), COLLECTION_PREFIX)
+      const sub = ((doc as any)?.prefix || '').replace(/^media\/?/, '')
+      const targets: string[] = []
+      if (sub) targets.push(path.join(base, sub, filename))
+      targets.push(path.join(base, filename))
+      const sizes = (doc as any)?.sizes as Record<string, { filename?: string }> | undefined
+      if (sizes && typeof sizes === 'object') {
+        for (const s of Object.values(sizes)) {
+          if (s?.filename) {
+            if (sub) targets.push(path.join(base, sub, s.filename))
+            targets.push(path.join(base, s.filename))
+          }
+        }
+      }
+      await Promise.all(targets.map((t) => fs.unlink(t).catch(() => undefined)))
+      return
+    }
     const client = getS3Client(cfg)
     const docPrefix = (doc as any)?.prefix as string | undefined
     try {
@@ -134,24 +202,28 @@ export const multiProviderS3Adapter: Adapter = () => {
     }
   }
 
+  // Shared URL builder used both by the adapter's `generateURL` (S3 fallback
+  // path) and by the plugin's `generateFileURL` option, which overrides the
+  // *persisted* `url` at read time so legacy docs (uploaded before the
+  // `/media/...` scheme) also resolve to the folder-style URL.
   const generateURL: GenerateURL = async ({ filename, prefix }) => {
-    const cfg = await getActiveStorageConfig()
-    if (!cfg) return '' // local: empty ⇒ Payload serves from /media via its own route
-    return publicUrl(cfg, fileKey(prefix, filename))
+    return buildMediaUrl(filename, prefix)
   }
 
   const staticHandler: StaticHandler = async (req, { params }) => {
     const cfg = await getActiveStorageConfig()
 
     // No S3 provider configured → serve the local file from disk.
-    // `disableLocalStorage` is false, so Payload has already written the
-    // file to the local staticDir; we just stream it back.
+    // Files live in type-based subfolders (`media/<sub>/<file>`); older files
+    // may still be flat in `media/`, so we try the subfolder first then flat.
     if (!cfg) {
       const filename = (params.filename || '').replace(/^(\.\.[/\\])+/, '')
       if (!filename) return new Response('Not found', { status: 404 })
-      const base = path.join(process.cwd(), 'media')
-      const candidates = [path.join(base, filename)]
-      if (params.prefix) candidates.push(path.join(base, params.prefix, filename))
+      const base = path.join(process.cwd(), COLLECTION_PREFIX)
+      const sub = (params.prefix || '').replace(/^media\/?/, '')
+      const candidates: string[] = []
+      if (sub) candidates.push(path.join(base, sub, filename))
+      candidates.push(path.join(base, filename))
       for (const filePath of candidates) {
         try {
           const buf = await fs.readFile(filePath)

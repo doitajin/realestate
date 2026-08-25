@@ -28,7 +28,7 @@ export default async function DashboardLayout(props: { children: React.ReactNode
   loadCurrencyConfig()
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
