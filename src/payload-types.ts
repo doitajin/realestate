@@ -1162,20 +1162,16 @@ export interface Property {
    */
   tenantStatus?: ('none' | 'active' | 'notice_period') | null;
   /**
-   * Upload all photos, floor plan images, and documents for this property. Add one row per file. The file marked "Main Cover Photo" will be the hero image.
+   * Upload photos for this property. Add one row per photo. Tick "Set as Main Cover Photo" on ONE photo to use it as the hero/thumbnail image (only one photo can be the cover). Videos, floor plans and documents have their own sections below.
    */
   propertyMedia?:
     | {
         /**
-         * Click to upload a photo or file from your computer.
+         * Click to upload a photo from your computer.
          */
         media: number | Media;
         /**
-         * What type of file is this?
-         */
-        mediaType: 'image' | 'video' | 'virtual_tour' | 'floor_plan' | 'document' | 'brochure';
-        /**
-         * Tick this to use this image as the main hero/cover photo for this listing.
+         * Tick this to use this photo as the main hero/cover (thumbnail) image for this listing.
          */
         isPrimary?: boolean | null;
         /**
@@ -2424,7 +2420,6 @@ export interface PropertiesSelect<T extends boolean = true> {
     | T
     | {
         media?: T;
-        mediaType?: T;
         isPrimary?: T;
         sortOrder?: T;
         caption?: T;

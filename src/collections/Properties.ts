@@ -1137,27 +1137,30 @@ export const Properties: CollectionConfig = {
             {
               name: 'propertyMedia',
               type: 'array',
-              label: 'Property Photos & Files',
-              admin: { description: 'Upload all photos, floor plan images, and documents for this property. Add one row per file. The file marked "Main Cover Photo" will be the hero image.' },
+              label: 'Property Photos',
+              admin: {
+                description:
+                  'Upload photos for this property. Add one row per photo. Tick "Set as Main Cover Photo" on ONE photo to use it as the hero/thumbnail image (only one photo can be the cover). Videos, floor plans and documents have their own sections below.',
+              },
+              hooks: {
+                beforeChange: [
+                  ({ value }: any) => {
+                    if (!Array.isArray(value)) return value
+                    let coverSet = false
+                    return value.map((row: any) => {
+                      if (row?.isPrimary && !coverSet) {
+                        coverSet = true
+                        return row
+                      }
+                      if (row?.isPrimary) return { ...row, isPrimary: false }
+                      return row
+                    })
+                  },
+                ],
+              },
               fields: [
-                { name: 'media', type: 'upload', label: 'Upload File', relationTo: 'media', required: true, admin: { description: 'Click to upload a photo or file from your computer.' } },
-                {
-                  name: 'mediaType',
-                  type: 'select',
-                  label: 'File Type',
-                  options: [
-                    { label: 'Photo / Image', value: 'image' },
-                    { label: 'Video File', value: 'video' },
-                    { label: 'Virtual Tour', value: 'virtual_tour' },
-                    { label: 'Floor Plan', value: 'floor_plan' },
-                    { label: 'Document / PDF', value: 'document' },
-                    { label: 'Brochure', value: 'brochure' },
-                  ],
-                  defaultValue: 'image',
-                  required: true,
-                  admin: { description: 'What type of file is this?' },
-                },
-                { name: 'isPrimary', type: 'checkbox', label: 'Set as Main Cover Photo?', defaultValue: false, admin: { description: 'Tick this to use this image as the main hero/cover photo for this listing.' } },
+                { name: 'media', type: 'upload', label: 'Upload Photo', relationTo: 'media', required: true, admin: { description: 'Click to upload a photo from your computer.' } },
+                { name: 'isPrimary', type: 'checkbox', label: 'Set as Main Cover Photo?', defaultValue: false, admin: { description: 'Tick this to use this photo as the main hero/cover (thumbnail) image for this listing.' } },
                 { name: 'sortOrder', type: 'number', label: 'Display Order', defaultValue: 0, admin: { description: 'Controls the order photos appear in the gallery. 0 = first, 1 = second, etc.' } },
                 { name: 'caption', type: 'text', label: 'Photo Caption', localized: true, admin: { description: 'A short label shown under or on the photo (e.g. "Master Bedroom", "Pool Area", "Kitchen").' } },
                 { name: 'altText', type: 'text', label: 'Accessibility Description', admin: { description: 'A short plain-text description of the image for screen readers and SEO (e.g. "Bright open-plan living room with balcony and sea view").' } },

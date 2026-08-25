@@ -35,8 +35,7 @@ export async function resolveCurrency(payload: Payload): Promise<string> {
 
 function mapPrimaryMedia(mediaArray: any): { url: string; alt?: string } | null {
   if (!Array.isArray(mediaArray) || !mediaArray.length) return null
-  const primary =
-    mediaArray.find((m: any) => m?.isPrimary) ?? mediaArray.find((m: any) => m?.mediaType === 'image') ?? mediaArray[0]
+  const primary = mediaArray.find((m: any) => m?.isPrimary) ?? mediaArray[0]
   const media = primary?.media ?? primary
   return { url: media?.url ?? '', alt: primary?.altText ?? media?.alt ?? '' }
 }
