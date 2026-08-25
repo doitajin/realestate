@@ -49,7 +49,7 @@ export function ProjectMobileBar({
           href={whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          className="btn btn-circle btn-sm bg-[#12815a] text-white hover:bg-[#0f6c4b] border-none shadow-sm"
+          className="btn btn-circle btn-sm border-none bg-secondary text-secondary-content shadow-sm hover:bg-secondary/90"
           aria-label="WhatsApp"
         >
           <FaWhatsapp className="text-base" />

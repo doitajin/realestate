@@ -31,7 +31,7 @@ export function ProjectTimeline({
     <div className="w-full flex flex-col gap-6 py-2">
       {/* 1. Progress Bar if constructionProgress is set */}
       {typeof constructionProgress === 'number' && (
-        <div className="flex flex-col gap-2 p-4 rounded-2xl bg-base-100 border border-base-200 shadow-xs">
+        <div className="flex flex-col gap-2 rounded-2xl border border-base-200 bg-base-100 p-4 shadow-sm">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold text-base-content uppercase tracking-wider">
               Overall Construction Progress
@@ -102,7 +102,7 @@ export function ProjectTimeline({
                 <div
                   className={`timeline-end timeline-box rounded-2xl p-4 my-2 border transition-all ${
                     isCurrent
-                      ? 'bg-base-100 border-primary/40 shadow-soft ring-1 ring-primary/20'
+                      ? 'bg-base-100 border-primary/40 shadow-sm ring-1 ring-primary/20'
                       : isDone
                         ? 'bg-base-100/80 border-base-200 opacity-90'
                         : 'bg-base-200/40 border-base-300/60 opacity-60'
