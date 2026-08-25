@@ -10,6 +10,7 @@ import {
 } from '@/access'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
 import { writeAudit } from '@/lib/audit'
+import { coerceRichText } from '@/lib/richtext'
 
 export const Properties: CollectionConfig = {
   slug: 'properties',
@@ -112,6 +113,11 @@ export const Properties: CollectionConfig = {
               type: 'richText',
               label: 'Full Property Description',
               localized: true,
+              hooks: {
+                beforeChange: [
+                  ({ value }) => coerceRichText(value),
+                ],
+              },
               editor: lexicalEditor({
                 features: ({ defaultFeatures }) => [
                   ...defaultFeatures,

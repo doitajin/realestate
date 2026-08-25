@@ -234,7 +234,7 @@ export async function getSearchFilterData(
   }
 
   const allPurposeKeys = Array.from(
-    new Set(['sale', 'rent', ...Array.from(purposeSet)]),
+    new Set(['sale', 'rent', 'lease', ...Array.from(purposeSet)]),
   )
 
   const purposeOptions: SearchFilterOption[] = allPurposeKeys.map((p) => ({

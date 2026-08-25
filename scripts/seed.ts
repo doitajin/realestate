@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
+import { coerceRichText } from '../src/lib/richtext'
 
 const watchdog = setTimeout(() => {
   console.error('Seed timed out.')
@@ -116,7 +117,7 @@ async function seed() {
         title: d.title,
         slug: d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''),
         shortDescription: `${d.title} located in ${d.area.name}.`,
-        description: `${d.title} offering comfortable living in ${d.area.name}, Muscat. Contact our agent for details.`,
+        description: coerceRichText(`${d.title} offering comfortable living in ${d.area.name}, Muscat. Contact our agent for details.`),
         purpose: d.purpose,
         category: d.type.category,
         propertyType: d.type.id,

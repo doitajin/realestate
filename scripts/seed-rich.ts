@@ -3,6 +3,7 @@ import { getPayload } from 'payload'
 import config from '../src/payload.config'
 import fs from 'fs'
 import path from 'path'
+import { coerceRichText } from '../src/lib/richtext'
 
 const watchdog = setTimeout(() => {
   console.error('Seed timed out.')
@@ -649,30 +650,26 @@ async function seedRich() {
   ]
 
   for (const pData of propertyShowcases) {
+    const data = {
+      ...pData,
+      description: coerceRichText(pData.description),
+      status: 'published',
+      visibility: 'public',
+      currency: 'OMR',
+      pricePeriod: pData.pricePeriod ?? 'total',
+    } as any
     let existing = await payload.find({ collection: 'properties', where: { slug: { equals: pData.slug } }, limit: 1 }).then(r => r.docs[0])
     if (!existing) {
       await payload.create({
         collection: 'properties',
-        data: {
-          ...pData,
-          status: 'published',
-          visibility: 'public',
-          currency: 'OMR',
-          pricePeriod: pData.pricePeriod ?? 'total',
-        } as any,
+        data,
       })
       console.log(`✓ Created Property: ${pData.title}`)
     } else {
       await payload.update({
         collection: 'properties',
         id: existing.id,
-        data: {
-          ...pData,
-          status: 'published',
-          visibility: 'public',
-          currency: 'OMR',
-          pricePeriod: pData.pricePeriod ?? 'total',
-        } as any,
+        data,
       })
       console.log(`✓ Updated Property: ${pData.title}`)
     }
