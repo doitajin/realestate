@@ -47,7 +47,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `LogoutButton` (used in Header)
 - `ThemeToggle`
 
-### Home
+### Home - completed
 - `PropertyCard`
 - `LocationCard`
 - `EmptyState`
