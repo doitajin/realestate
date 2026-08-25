@@ -35,7 +35,7 @@ export const SortSelect = ({ basePath, className = '' }: { basePath: string; cla
         <option value="price-asc">Price: Low to High</option>
         <option value="price-desc">Price: High to Low</option>
         <option value="area-asc">Area: Small to Large</option>
-        <option value="area-desc">Area: Large to Low</option>
+        <option value="area-desc">Area: Large to Small</option>
       </select>
     </div>
   )

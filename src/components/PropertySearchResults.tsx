@@ -8,6 +8,7 @@ import { Pagination } from '@/components/Pagination'
 import { SortSelect } from '@/components/SortSelect'
 import { EmptyState } from '@/components/EmptyState'
 import { formatPrice } from '@/lib/format'
+import { getSiteBrand } from '@/lib/siteSettings'
 import type { PropertySearchParams } from '@/services/property.types'
 
 export const dynamic = 'force-dynamic'
@@ -44,6 +45,7 @@ export async function PropertySearchResults({
   const sp = await searchParams
   const params = parseParams(sp)
   const payload = await getPayload({ config: await config })
+  const brand = await getSiteBrand()
 
   const [result, filterData] = await Promise.all([
     searchProperties(payload, params, 'en'),
@@ -101,69 +103,78 @@ export async function PropertySearchResults({
 
   return (
     <div className="bg-base-100">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-        <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="font-display text-2xl font-semibold">
-            {headingPurpose.startsWith('For ') ? `Properties ${headingPurpose}` : `Properties for ${headingPurpose}`} ({result.totalDocs})
-          </h1>
-          <div className="space-x-2">
-            <SortSelect basePath="/properties/search" className="hidden sm:block" />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          <div className="lg:w-80 lg:shrink-0">
+            <FilterPanel
+              types={filterData.types}
+              locations={filterData.locations}
+              purposeOptions={filterData.purposeOptions}
+              bedroomOptions={filterData.bedroomOptions}
+              furnishingOptions={filterData.furnishingOptions}
+              params={sp as Record<string, string>}
+            />
           </div>
-        </div>
-        <div className="block sm:hidden mt-4">
-          <SortSelect basePath="/properties/search" />
-        </div>
 
-        {activeFilters.length > 0 && (
-          <div className="mb-4 flex flex-wrap gap-2">
-            {activeFilters.map((f) => (
-              <div key={f.param} className="flex items-center gap-1 bg-primary/10 text-primary rounded-full px-3 py-1">
-                <span>{f.label}</span>
-                <button
-                  type="button"
-onClick={() => {
-                  const url = new URL(window.location.href)
-                  url.searchParams.delete(f.param)
-                  window.history.replaceState({}, '', url)
-                  window.dispatchEvent(new Event('urlchange'))
-                }}
-                  className="btn btn-ghost btn-circle btn-sm ml-2"
-                  aria-label={`Remove ${f.label}`}
-                >
-                  ×
-                </button>
+          <div className="min-w-0 flex-1">
+            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 className="font-display text-3xl font-semibold">
+                  {headingPurpose.startsWith('For ')
+                    ? `Properties ${headingPurpose}`
+                    : `Properties for ${headingPurpose}`}
+                </h1>
+                <p className="mt-1 text-sm text-base-content/60">{result.totalDocs} properties found</p>
               </div>
-            ))}
-            <Link
-              href="/properties"
-              className="link link-primary ml-4"
-            >
-              Clear all
-            </Link>
-          </div>
-        )}
+              <SortSelect basePath="/properties/search" />
+            </div>
 
-        {result.docs.length === 0 ? (
-          <EmptyState
-            title="No properties match your filters"
-            description="Try widening your search or removing a filter to see more homes."
-            action={{ href: '/properties', label: 'Clear all filters' }}
-          />
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {result.docs.map((p) => (
-              <PropertyCard key={p.id} property={p} />
-            ))}
-          </div>
-        )}
+            {activeFilters.length > 0 && (
+              <div className="mb-6 flex flex-wrap items-center gap-2">
+                {activeFilters.map((f) => (
+                  <span
+                    key={f.param}
+                    className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"
+                  >
+                    {f.label}
+                    <Link
+                      href={removeParam(f.param)}
+                      aria-label={`Remove ${f.label}`}
+                      className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-primary/20"
+                    >
+                      &times;
+                    </Link>
+                  </span>
+                ))}
+                <Link href="/properties" className="link link-primary ml-1 text-sm">
+                  Clear all
+                </Link>
+              </div>
+            )}
 
-        <div className="mt-6 flex justify-center">
-          <Pagination
-            page={result.page}
-            totalPages={result.totalPages}
-            basePath="/properties/search"
-            params={sp as Record<string, string>}
-          />
+            {result.docs.length === 0 ? (
+              <EmptyState
+                title="No properties match your filters"
+                description="Try widening your search or removing a filter to see more homes."
+                action={{ href: '/properties', label: 'Clear all filters' }}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {result.docs.map((p) => (
+                  <PropertyCard key={p.id} property={p} brand={brand} />
+                ))}
+              </div>
+            )}
+
+            <div className="mt-8 flex justify-center">
+              <Pagination
+                page={result.page}
+                totalPages={result.totalPages}
+                basePath="/properties/search"
+                params={sp as Record<string, string>}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

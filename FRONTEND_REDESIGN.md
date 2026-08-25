@@ -28,8 +28,8 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `favorites`
 
 ### Property Search & Detail
-- `properties`
-- `properties/search`
+- `properties` *
+- `properties/search` *
 - `properties/[slug]`
 
 ### Shell
