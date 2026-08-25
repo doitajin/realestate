@@ -24,6 +24,19 @@ const STATUS_LABELS: Record<string, string> = {
   archived: 'Archived',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  draft: 'badge-ghost',
+  pending_review: 'badge-warning',
+  approved: 'badge-info',
+  published: 'badge-success',
+  reserved: 'badge-primary',
+  sold: 'badge-secondary',
+  rented: 'badge-secondary',
+  expired: 'badge-ghost',
+  rejected: 'badge-error',
+  archived: 'badge-ghost',
+}
+
 export default async function AgentPropertiesPage({
   searchParams,
 }: {
@@ -47,7 +60,7 @@ export default async function AgentPropertiesPage({
     .catch(() => ({ docs: [] as any[], totalDocs: 0 }))
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="My Properties"
         description={`${result.totalDocs} assigned property listings`}
@@ -58,34 +71,34 @@ export default async function AgentPropertiesPage({
         }
       />
 
-      <div className="dashboard-section" style={{ padding: '1rem 1.25rem' }}>
-        <form method="get" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1', minWidth: 160 }}>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</label>
-            <select name="status" defaultValue={status} className="select" style={{ width: '100%', height: '38px' }}>
-              <option value="">All Statuses</option>
-              {Object.entries(STATUS_LABELS).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ flex: '1', minWidth: 160 }}>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Purpose</label>
-            <select name="purpose" defaultValue={purpose} className="select" style={{ width: '100%', height: '38px' }}>
-              <option value="">All Purposes</option>
-              <option value="sale">For Sale</option>
-              <option value="rent">For Rent</option>
-            </select>
-          </div>
-          <div>
-            <button type="submit" className="btn btn-primary" style={{ height: '38px', padding: '0 1.25rem' }}>
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body">
+          <form method="get" className="flex flex-wrap items-end gap-4">
+            <fieldset className="w-full sm:w-48">
+              <legend className="fieldset-legend">Status</legend>
+              <select name="status" defaultValue={status} className="select select-bordered w-full">
+                <option value="">All Statuses</option>
+                {Object.entries(STATUS_LABELS).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
+            <fieldset className="w-full sm:w-48">
+              <legend className="fieldset-legend">Purpose</legend>
+              <select name="purpose" defaultValue={purpose} className="select select-bordered w-full">
+                <option value="">All Purposes</option>
+                <option value="sale">For Sale</option>
+                <option value="rent">For Rent</option>
+              </select>
+            </fieldset>
+            <button type="submit" className="btn btn-primary">
               Filter
             </button>
-          </div>
-        </form>
-      </div>
+          </form>
+        </div>
+      </section>
 
       {result.totalDocs === 0 ? (
         <EmptyState
@@ -93,8 +106,8 @@ export default async function AgentPropertiesPage({
           description="You currently have no properties assigned under this filter."
         />
       ) : (
-        <div className="table-responsive">
-          <table className="dashboard-data-table">
+        <div className="overflow-x-auto rounded-box border border-base-300">
+          <table className="table">
             <thead>
               <tr>
                 <th>Property</th>
@@ -103,41 +116,41 @@ export default async function AgentPropertiesPage({
                 <th>Price</th>
                 <th>Status</th>
                 <th>Updated</th>
-                <th style={{ textAlign: 'right' }}>Action</th>
+                <th className="text-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {result.docs.map((p: any) => (
-                <tr key={p.id}>
+                <tr key={p.id} className="border-b border-base-300">
                   <td>
-                    <Link href={`/properties/${p.slug}`} className="table-cell-title">
+                    <Link href={`/properties/${p.slug}`} className="font-semibold text-base-content hover:text-primary">
                       {p.title?.en ?? p.title}
                     </Link>
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                    <div className="font-semibold text-base-content">
                       {p.purpose === 'rent' ? 'For Rent' : 'For Sale'}
                     </div>
                     {p.propertyType?.name && (
-                      <div className="table-cell-sub">{p.propertyType.name}</div>
+                      <div className="text-sm text-base-content/70">{p.propertyType.name}</div>
                     )}
                   </td>
-                  <td className="table-cell-muted">
+                  <td className="text-base-content/70">
                     {p.location?.name?.en ?? p.location?.name ?? '—'}
                   </td>
                   <td>
-                    <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
+                    <span className="font-bold text-primary">
                       {formatPrice(p.price, p.currency)}
                     </span>
                   </td>
                   <td>
-                    <span className={`badge ${p.status}`}>{STATUS_LABELS[p.status] ?? p.status}</span>
+                    <span className={`badge badge-sm ${STATUS_BADGE[p.status] ?? 'badge-ghost'}`}>{STATUS_LABELS[p.status] ?? p.status}</span>
                   </td>
-                  <td className="table-cell-muted">
+                  <td className="text-base-content/70">
                     {new Date(p.updatedAt).toLocaleDateString('en-GB')}
                   </td>
-                  <td style={{ textAlign: 'right' }}>
-                    <div style={{ display: 'inline-flex', gap: '0.35rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                  <td className="text-right">
+                    <div className="flex flex-wrap justify-end gap-1.5">
                       <Link href={`/properties/${p.slug}`} className="btn btn-ghost btn-sm">
                         View
                       </Link>
@@ -158,4 +171,3 @@ export default async function AgentPropertiesPage({
     </div>
   )
 }
-

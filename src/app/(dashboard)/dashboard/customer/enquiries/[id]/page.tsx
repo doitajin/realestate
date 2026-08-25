@@ -18,6 +18,17 @@ const STATUS_LABELS: Record<string, string> = {
   lost: 'Lost',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  new: 'badge-info',
+  contacted: 'badge-warning',
+  qualified: 'badge-warning',
+  viewing_requested: 'badge-warning',
+  viewing_scheduled: 'badge-primary',
+  negotiating: 'badge-primary',
+  converted: 'badge-success',
+  lost: 'badge-error',
+}
+
 export default async function EnquiryDetail({
   params,
 }: {
@@ -46,43 +57,47 @@ export default async function EnquiryDetail({
     typeof prop?.title === 'string' ? prop.title : (prop?.title as any)?.en ?? 'Property'
 
   return (
-    <div className="dashboard">
-      <Link href="/dashboard/customer/enquiries" className="link">← Back to enquiries</Link>
-      <h1>{title}</h1>
-      <div className="card bg-base-100 shadow-sm p-4 mt-3 grid gap-2">
-        <div>
-          <span className="muted">Reference:</span> {enquiry.reference}
-        </div>
-        <div>
-          <span className="muted">Status:</span>{' '}
-          <span className={`badge ${enquiry.status}`}>
-            {STATUS_LABELS[enquiry.status] ?? enquiry.status}
-          </span>
-        </div>
-        <div>
-          <span className="muted">Date:</span> {new Date(enquiry.createdAt).toLocaleString()}
-        </div>
-        <div>
-          <span className="muted">Preferred contact:</span> {enquiry.preferredContactMethod}
-        </div>
-        <div>
-          <span className="muted">Message:</span>
-          <p className="whitespace-pre-wrap mt-1">{enquiry.message}</p>
-        </div>
-        {enquiry.assignedAgent && (
+    <div className="space-y-6">
+      <Link href="/dashboard/customer/enquiries" className="link text-primary">
+        ← Back to enquiries
+      </Link>
+      <h1 className="text-2xl font-display font-bold text-base-content">{title}</h1>
+      <div className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-2">
           <div>
-            <span className="muted">Assigned agent:</span>{' '}
-            {typeof enquiry.assignedAgent.name === 'string'
-              ? enquiry.assignedAgent.name
-              : (enquiry.assignedAgent.name as any)?.en ?? ''}
+            <span className="text-base-content/70">Reference:</span> {enquiry.reference}
           </div>
-        )}
+          <div>
+            <span className="text-base-content/70">Status:</span>{' '}
+            <span className={`badge badge-sm ${STATUS_BADGE[enquiry.status] ?? 'badge-ghost'}`}>
+              {STATUS_LABELS[enquiry.status] ?? enquiry.status}
+            </span>
+          </div>
+          <div>
+            <span className="text-base-content/70">Date:</span> {new Date(enquiry.createdAt).toLocaleString()}
+          </div>
+          <div>
+            <span className="text-base-content/70">Preferred contact:</span> {enquiry.preferredContactMethod}
+          </div>
+          <div>
+            <span className="text-base-content/70">Message:</span>
+            <p className="mt-1 whitespace-pre-wrap text-base-content">{enquiry.message}</p>
+          </div>
+          {enquiry.assignedAgent && (
+            <div>
+              <span className="text-base-content/70">Assigned agent:</span>{' '}
+              {typeof enquiry.assignedAgent.name === 'string'
+                ? enquiry.assignedAgent.name
+                : (enquiry.assignedAgent.name as any)?.en ?? ''}
+            </div>
+          )}
+        </div>
       </div>
-      <p className="muted text-sm mt-3">
+      <p className="text-sm text-base-content/70">
         For privacy, internal notes and lead scoring are not shown here.
       </p>
       {prop?.slug && (
-        <Link href={`/properties/${prop.slug}`} className="btn btn-primary btn-sm mt-3">
+        <Link href={`/properties/${prop.slug}`} className="btn btn-primary btn-sm">
           View property
         </Link>
       )}

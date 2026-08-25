@@ -41,71 +41,36 @@ export function TemplatePreview({ template }: { template: Template }) {
   const bodyPreview = substitute(template.body, parsed)
 
   return (
-    <div
-      style={{
-        border: '1px solid var(--border-color)',
-        borderRadius: 'var(--radius-sm)',
-        overflow: 'hidden',
-        background: 'var(--surface-2)',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0.6rem 0.85rem',
-          borderBottom: '1px solid var(--border-color)',
-        }}
-      >
-        <div>
-          <strong style={{ fontSize: '0.9rem' }}>{template.name}</strong>
-          <span className="badge badge-ghost" style={{ marginLeft: '0.5rem' }}>
-            {template.key}
-          </span>
+    <div className="card bg-base-100 shadow-sm overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
+        <div className="min-w-0">
+          <strong className="text-sm font-semibold text-base-content">{template.name}</strong>
+          <span className="badge badge-ghost badge-sm ml-2">{template.key}</span>
         </div>
         <button type="button" className="btn btn-ghost btn-xs" onClick={() => setEditing((e) => !e)}>
           {editing ? 'Done' : 'Preview'}
         </button>
       </div>
 
-      <div style={{ padding: '0.85rem' }}>
+      <div className="card-body gap-3">
         {template.subject && (
-          <p style={{ margin: '0 0 0.5rem', fontWeight: 600, color: '#0f172a' }}>
+          <p className="font-semibold text-base-content">
             Subject: {subjectPreview}
           </p>
         )}
-        <div
-          style={{
-            background: '#fff',
-            border: '1px solid var(--border-color)',
-            borderRadius: 'var(--radius-sm)',
-            padding: '0.75rem',
-            whiteSpace: 'pre-wrap',
-            fontSize: '0.88rem',
-            color: '#0f172a',
-            minHeight: '3rem',
-          }}
-        >
+        <div className="whitespace-pre-wrap rounded-box border border-base-300 bg-base-200 p-3 text-sm text-base-content">
           {bodyPreview}
         </div>
 
         {template.variables && template.variables.length > 0 && (
-          <div style={{ marginTop: '0.6rem' }}>
-            <p style={{ margin: '0 0 0.3rem', fontSize: '0.75rem', color: '#64748b' }}>Supported tokens:</p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
+          <div>
+            <p className="mb-1 text-xs text-base-content/70">Supported tokens:</p>
+            <div className="flex flex-wrap gap-1.5">
               {template.variables.map((v) => (
                 <span
                   key={v.token}
                   title={v.description || ''}
-                  style={{
-                    fontSize: '0.72rem',
-                    fontFamily: 'var(--font-mono, monospace)',
-                    background: 'var(--surface-2)',
-                    padding: '0.15rem 0.4rem',
-                    borderRadius: '3px',
-                    color: '#334155',
-                  }}
+                  className="badge badge-ghost badge-sm font-mono"
                 >
                   {`{{${v.token}}}`}
                 </span>
@@ -115,22 +80,15 @@ export function TemplatePreview({ template }: { template: Template }) {
         )}
 
         {editing && (
-          <div style={{ marginTop: '0.75rem' }}>
-            <label style={{ fontSize: '0.75rem', color: '#64748b', display: 'block', marginBottom: '0.25rem' }}>
+          <div>
+            <label className="mb-1 block text-xs text-base-content/70">
               Sample data (JSON) — edit to preview substitution:
             </label>
             <textarea
               value={sample}
               onChange={(e) => setSample(e.target.value)}
               rows={5}
-              style={{
-                width: '100%',
-                fontFamily: 'var(--font-mono, monospace)',
-                fontSize: '0.8rem',
-                padding: '0.5rem',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-color)',
-              }}
+              className="textarea textarea-bordered font-mono text-sm w-full"
             />
           </div>
         )}

@@ -32,7 +32,6 @@ export default async function AgentCalendarPage() {
     })
     .catch(() => ({ docs: [] as any[] }))
 
-  // Group by date string (YYYY-MM-DD)
   const groups: Record<string, any[]> = {}
   for (const v of result.docs) {
     const key = v.requestedDate ? v.requestedDate.slice(0, 10) : 'undated'
@@ -42,44 +41,50 @@ export default async function AgentCalendarPage() {
   const dates = Object.keys(groups).sort()
 
   return (
-    <div className="dashboard">
-      <h1>Viewing Calendar</h1>
-      <p className="muted">Your upcoming and past viewings, grouped by date.</p>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-display font-bold text-base-content">Viewing Calendar</h1>
+        <p className="mt-1 text-sm text-base-content/70">Your upcoming and past viewings, grouped by date.</p>
+      </div>
 
       {dates.length === 0 ? (
-        <p className="muted mt-4">No viewing requests assigned.</p>
+        <p className="mt-4 text-base-content/70">No viewing requests assigned.</p>
       ) : (
         dates.map((date) => (
-          <section key={date} className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-            <h2>
-              {date === 'undated'
-                ? 'Undated'
-                : new Date(date).toLocaleDateString('en-GB', {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
-            </h2>
-            <ul className="simple-list">
-              {groups[date].map((v: any) => (
-                <li key={v.id} className="py-2 border-b border-base-300">
-                  <div className="font-semibold">
-                    {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
-                    <span className="status-pill">{STATUS_LABELS[v.status] ?? v.status}</span>
-                  </div>
-                  <div className="muted text-sm">
-                    {v.customer?.name ?? 'Customer'}
-                    {v.requestedDate
-                      ? ` · ${new Date(v.requestedDate).toLocaleTimeString('en-GB', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}`
-                      : ''}
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <section key={date} className="card bg-base-100 shadow-sm">
+            <div className="card-body gap-3">
+              <h2 className="text-lg font-display font-semibold text-base-content">
+                {date === 'undated'
+                  ? 'Undated'
+                  : new Date(date).toLocaleDateString('en-GB', {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+              </h2>
+              <ul className="list">
+                {groups[date].map((v: any) => (
+                  <li key={v.id} className="list-row">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-base-content">
+                        {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
+                        <span className="badge badge-sm">{STATUS_LABELS[v.status] ?? v.status}</span>
+                      </div>
+                      <div className="text-sm text-base-content/70">
+                        {v.customer?.name ?? 'Customer'}
+                        {v.requestedDate
+                          ? ` · ${new Date(v.requestedDate).toLocaleTimeString('en-GB', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}`
+                          : ''}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
         ))
       )}

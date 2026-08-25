@@ -9,19 +9,11 @@ import React from 'react'
  */
 export default function AINotConfiguredNotice() {
   return (
-    <div
-      style={{
-        padding: '0.75rem 1rem',
-        borderRadius: 'var(--radius, 10px)',
-        background: 'var(--surface-2, #f3f4f6)',
-        border: '1px solid var(--border-color, #e5e7eb)',
-        color: 'var(--text, #111827)',
-        fontSize: '0.85rem',
-        lineHeight: 1.5,
-      }}
-    >
-      <strong>AI features are currently unavailable.</strong> The central AI
-      provider is not configured.
+    <div role="alert" className="alert alert-warning text-sm">
+      <span>
+        <strong>AI features are currently unavailable.</strong> The central AI
+        provider is not configured.
+      </span>
     </div>
   )
 }

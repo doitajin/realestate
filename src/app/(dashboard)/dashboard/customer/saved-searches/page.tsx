@@ -30,27 +30,29 @@ export default async function SavedSearchesPage() {
 
   const searches: any[] = result.docs
 
-  // Currency code from site settings, so the saved-search criteria use the
-  // configured currency instead of a hardcoded OMR.
   const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="Saved Searches & Alerts"
         description="Receive automatic notifications whenever new matching properties are listed"
       />
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Create New Alert</h2>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Create New Alert</h2>
         </div>
-        <SaveSearchForm />
+        <div className="card bg-base-100 shadow-sm">
+          <div className="card-body">
+            <SaveSearchForm />
+          </div>
+        </div>
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Your Saved Searches ({searches.length})</h2>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Your Saved Searches ({searches.length})</h2>
         </div>
         {searches.length === 0 ? (
           <EmptyState
@@ -58,14 +60,14 @@ export default async function SavedSearchesPage() {
             description="Save your preferred filters to get notified when new homes hit the market."
           />
         ) : (
-          <div className="table-responsive">
-            <table className="dashboard-data-table">
+          <div className="overflow-x-auto rounded-box border border-base-300">
+            <table className="table">
               <thead>
                 <tr>
                   <th>Search Name</th>
                   <th>Filter Criteria</th>
                   <th>Alerts</th>
-                  <th style={{ textAlign: 'right' }}>Action</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -74,19 +76,19 @@ export default async function SavedSearchesPage() {
                     .filter(Boolean)
                     .join(' · ') || 'Any property'
                   return (
-                    <tr key={s.id}>
+                    <tr key={s.id} className="border-b border-base-300">
                       <td>
-                        <span className="table-cell-title">{s.name}</span>
+                        <span className="font-semibold text-base-content">{s.name}</span>
                       </td>
-                      <td className="table-cell-muted">
+                      <td className="text-base-content/70">
                         {criteria}
                       </td>
                       <td>
-                        <span className={`badge ${s.alertsEnabled ? 'badge-success' : 'badge-ghost'}`}>
+                        <span className={`badge badge-sm ${s.alertsEnabled ? 'badge-success' : 'badge-ghost'}`}>
                           {s.alertsEnabled ? '🔔 Instant Alerts' : '🔕 Inactive'}
                         </span>
                       </td>
-                      <td style={{ textAlign: 'right' }}>
+                      <td className="text-right">
                         <SavedSearchDeleteButton id={Number(s.id)} />
                       </td>
                     </tr>
@@ -100,4 +102,3 @@ export default async function SavedSearchesPage() {
     </div>
   )
 }
-

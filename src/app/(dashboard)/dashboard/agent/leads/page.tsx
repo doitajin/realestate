@@ -22,6 +22,18 @@ const STATUS_LABELS: Record<string, string> = {
   lost: 'Lost',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  new: 'badge-info',
+  assigned: 'badge-info',
+  contacted: 'badge-warning',
+  qualified: 'badge-warning',
+  viewing_requested: 'badge-warning',
+  viewing_scheduled: 'badge-primary',
+  negotiating: 'badge-primary',
+  converted: 'badge-success',
+  lost: 'badge-error',
+}
+
 const PRIORITY_LABELS: Record<string, string> = {
   low: 'Low',
   normal: 'Normal',
@@ -52,7 +64,7 @@ export default async function AgentLeadsPage({
     .catch(() => ({ docs: [] as any[], totalDocs: 0 }))
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="My Leads"
         description={`${result.totalDocs} assigned client enquiries and leads`}
@@ -84,37 +96,37 @@ export default async function AgentLeadsPage({
         }
       />
 
-      <div className="dashboard-section" style={{ padding: '1rem 1.25rem' }}>
-        <form method="get" style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-          <div style={{ flex: '1', minWidth: 160 }}>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Status</label>
-            <select name="status" defaultValue={status} className="select" style={{ width: '100%', height: '38px' }}>
-              <option value="">All Statuses</option>
-              {Object.entries(STATUS_LABELS).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div style={{ flex: '1', minWidth: 160 }}>
-            <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '0.25rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Priority</label>
-            <select name="priority" defaultValue={priority} className="select" style={{ width: '100%', height: '38px' }}>
-              <option value="">All Priorities</option>
-              {Object.entries(PRIORITY_LABELS).map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <button type="submit" className="btn btn-primary" style={{ height: '38px', padding: '0 1.25rem' }}>
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body">
+          <form method="get" className="flex flex-wrap items-end gap-4">
+            <fieldset className="w-full sm:w-48">
+              <legend className="fieldset-legend">Status</legend>
+              <select name="status" defaultValue={status} className="select select-bordered w-full">
+                <option value="">All Statuses</option>
+                {Object.entries(STATUS_LABELS).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
+            <fieldset className="w-full sm:w-48">
+              <legend className="fieldset-legend">Priority</legend>
+              <select name="priority" defaultValue={priority} className="select select-bordered w-full">
+                <option value="">All Priorities</option>
+                {Object.entries(PRIORITY_LABELS).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </fieldset>
+            <button type="submit" className="btn btn-primary">
               Filter
             </button>
-          </div>
-        </form>
-      </div>
+          </form>
+        </div>
+      </section>
 
       {result.totalDocs === 0 ? (
         <EmptyState
@@ -122,8 +134,8 @@ export default async function AgentLeadsPage({
           description="No leads matched your selected filter criteria."
         />
       ) : (
-        <div className="table-responsive">
-          <table className="dashboard-data-table">
+        <div className="overflow-x-auto rounded-box border border-base-300">
+          <table className="table">
             <thead>
               <tr>
                 <th>Lead / Ref</th>
@@ -132,43 +144,43 @@ export default async function AgentLeadsPage({
                 <th>Status</th>
                 <th>Priority</th>
                 <th>Date</th>
-                <th style={{ textAlign: 'right' }}>Action</th>
+                <th className="text-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {result.docs.map((e: any) => (
-                <tr key={e.id}>
+                <tr key={e.id} className="border-b border-base-300">
                   <td>
-                    <Link href={`/dashboard/agent/leads/${e.id}`} className="table-cell-title">
+                    <Link href={`/dashboard/agent/leads/${e.id}`} className="font-semibold text-base-content hover:text-primary">
                       {e.reference ?? `Lead #${e.id}`}
                     </Link>
                   </td>
                   <td>
-                    <span className="table-cell-title" style={{ fontWeight: 600 }}>
+                    <span className="font-semibold text-base-content">
                       {e.property?.title?.en ?? e.property?.title ?? 'General Enquiry'}
                     </span>
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                    <div className="font-semibold text-base-content">
                       {e.customer?.name ?? e.guestName ?? 'Guest'}
                     </div>
                     {(e.customer?.email || e.guestEmail || e.customer?.phone || e.guestPhone) && (
-                      <div className="table-cell-sub">
+                      <div className="text-sm text-base-content/70">
                         {e.customer?.email ?? e.guestEmail ?? ''}
                         {(e.customer?.phone || e.guestPhone) ? ` · ${e.customer?.phone ?? e.guestPhone}` : ''}
                       </div>
                     )}
                   </td>
                   <td>
-                    <span className={`badge ${e.status}`}>{STATUS_LABELS[e.status] ?? e.status}</span>
+                    <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>{STATUS_LABELS[e.status] ?? e.status}</span>
                   </td>
                   <td>
-                    <span className="status-pill">{PRIORITY_LABELS[e.priority] ?? e.priority ?? 'Normal'}</span>
+                    <span className="badge badge-sm badge-ghost">{PRIORITY_LABELS[e.priority] ?? e.priority ?? 'Normal'}</span>
                   </td>
-                  <td className="table-cell-muted">
+                  <td className="text-base-content/70">
                     {new Date(e.createdAt).toLocaleDateString()}
                   </td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="text-right">
                     <Link href={`/dashboard/agent/leads/${e.id}`} className="btn btn-ghost btn-sm">
                       View details
                     </Link>
@@ -182,4 +194,3 @@ export default async function AgentLeadsPage({
     </div>
   )
 }
-

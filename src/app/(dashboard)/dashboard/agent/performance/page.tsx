@@ -26,7 +26,6 @@ export default async function AgentPerformancePage() {
       .catch(() => ({ totalDocs: 0 })),
   ])
 
-  // Detailed lead breakdowns
   const allLeads = await payload
     .find({ collection: 'enquiries', where: { assignedAgent: { equals: user.id } }, limit: 1000, depth: 0, user })
     .catch(() => ({ docs: [] as any[] }))
@@ -64,22 +63,19 @@ export default async function AgentPerformancePage() {
   ]
 
   return (
-    <div className="dashboard">
-      <h1>Performance</h1>
-      <p className="muted">Your activity summary.</p>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-display font-bold text-base-content">Performance</h1>
+        <p className="mt-1 text-sm text-base-content/70">Your activity summary.</p>
+      </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-          gap: '1rem',
-          marginTop: '1rem',
-        }}
-      >
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="card bg-base-100 shadow p-4">
-            <div className="text-2xl font-bold text-primary">{s.value}</div>
-            <div className="muted text-sm">{s.label}</div>
+          <div key={s.label} className="card bg-base-100 shadow-sm">
+            <div className="card-body items-center text-center gap-1">
+              <div className="text-3xl font-display font-bold text-primary">{s.value}</div>
+              <div className="text-sm text-base-content/70">{s.label}</div>
+            </div>
           </div>
         ))}
       </div>

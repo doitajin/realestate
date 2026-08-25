@@ -15,7 +15,6 @@ export default async function AgentCustomersPage() {
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect('/login')
 
-  // Customers connected to this agent's leads.
   const leads = await payload
     .find({
       collection: 'enquiries',
@@ -40,7 +39,6 @@ export default async function AgentCustomersPage() {
     ),
   ).then((arr) => arr.filter(Boolean))
 
-  // Attach aggregate counts derived from this agent's leads.
   const enriched = customers.map((c: any) => {
     const myLeads = leads.docs.filter((l: any) => Number(l.customer?.id ?? l.customer) === Number(c.id))
     const props = new Set(myLeads.map((l: any) => l.property?.id ?? l.property).filter(Boolean))
@@ -53,7 +51,7 @@ export default async function AgentCustomersPage() {
   })
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="My Clients"
         description="Clients and contacts connected to your active leads and viewings"
@@ -87,8 +85,8 @@ export default async function AgentCustomersPage() {
           description="When customers send enquiries on your listings, they will appear here."
         />
       ) : (
-        <div className="table-responsive">
-          <table className="dashboard-data-table">
+        <div className="overflow-x-auto rounded-box border border-base-300">
+          <table className="table">
             <thead>
               <tr>
                 <th>Customer Name</th>
@@ -96,35 +94,33 @@ export default async function AgentCustomersPage() {
                 <th>Enquiries</th>
                 <th>Interested Properties</th>
                 <th>Latest Message / Notes</th>
-                <th style={{ textAlign: 'right' }}>Action</th>
+                <th className="text-right">Action</th>
               </tr>
             </thead>
             <tbody>
               {enriched.map((c: any) => (
-                <tr key={c.id}>
+                <tr key={c.id} className="border-b border-base-300">
                   <td>
-                    <div className="table-cell-title">{c.name || 'Anonymous Customer'}</div>
+                    <div className="font-semibold text-base-content">{c.name || 'Anonymous Customer'}</div>
                   </td>
                   <td>
-                    <div style={{ color: '#0f172a', fontWeight: 500 }}>{c.email ?? '—'}</div>
-                    {c.phone && <div className="table-cell-sub">{c.phone}</div>}
+                    <div className="font-semibold text-base-content">{c.email ?? '—'}</div>
+                    {c.phone && <div className="text-sm text-base-content/70">{c.phone}</div>}
                   </td>
                   <td>
-                    <span className="badge badge-primary">{c._leads} leads</span>
+                    <span className="badge badge-primary badge-sm">{c._leads} leads</span>
                   </td>
                   <td>
-                    <span style={{ fontWeight: 600, color: '#0f172a' }}>{c._props} properties</span>
+                    <span className="font-semibold text-base-content">{c._props} properties</span>
                   </td>
-                  <td style={{ maxWidth: '280px' }}>
+                  <td className="max-w-[280px]">
                     {c._lastMsg ? (
-                      <div className="table-cell-sub" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        &ldquo;{c._lastMsg}&rdquo;
-                      </div>
+                      <div className="truncate text-sm text-base-content/70">&ldquo;{c._lastMsg}&rdquo;</div>
                     ) : (
-                      <span className="table-cell-muted">—</span>
+                      <span className="text-base-content/50">—</span>
                     )}
                   </td>
-                  <td style={{ textAlign: 'right' }}>
+                  <td className="text-right">
                     {c.email && (
                       <a href={`mailto:${c.email}`} className="btn btn-ghost btn-sm">
                         Email
@@ -140,4 +136,3 @@ export default async function AgentCustomersPage() {
     </div>
   )
 }
-

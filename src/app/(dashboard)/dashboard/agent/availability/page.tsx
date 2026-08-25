@@ -45,43 +45,52 @@ export default async function AgentAvailabilityPage() {
   const blocked = result.docs.filter((a: any) => a.kind === 'blocked')
 
   return (
-    <div className="dashboard">
-      <div className="section-head">
-        <h1>Availability</h1>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-display font-bold text-base-content">Availability</h1>
         <AvailabilityForm />
       </div>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4">
-        <h2>Working hours</h2>
-        {recurring.length === 0 ? (
-          <p className="muted">No recurring hours set.</p>
-        ) : (
-          <ul className="simple-list">
-            {recurring.map((a: any) => (
-              <li key={a.id} className="py-2 border-b border-base-300">
-                <strong>{DAY_LABELS[a.dayOfWeek] ?? a.dayOfWeek}</strong> · {a.startTime}–{a.endTime}{' '}
-                {a.enabled ? '' : <span className="status-pill">disabled</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-3">
+          <h2 className="text-lg font-display font-semibold text-base-content">Working hours</h2>
+          {recurring.length === 0 ? (
+            <p className="text-base-content/70">No recurring hours set.</p>
+          ) : (
+            <ul className="list">
+              {recurring.map((a: any) => (
+                <li key={a.id} className="list-row">
+                  <strong className="text-base-content">{DAY_LABELS[a.dayOfWeek] ?? a.dayOfWeek}</strong>{' '}
+                  <span className="text-base-content/70">
+                    {a.startTime}–{a.endTime}{' '}
+                    {a.enabled ? '' : <span className="badge badge-sm">disabled</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>Blocked times</h2>
-        {blocked.length === 0 ? (
-          <p className="muted">No blocked times.</p>
-        ) : (
-          <ul className="simple-list">
-            {blocked.map((a: any) => (
-              <li key={a.id} className="py-2 border-b border-base-300">
-                <strong>{BLOCK_LABELS[a.blockReason] ?? a.blockReason}</strong> ·{' '}
-                {a.blockStart ? new Date(a.blockStart).toLocaleDateString('en-GB') : ''}
-                {a.blockEnd ? ` → ${new Date(a.blockEnd).toLocaleDateString('en-GB')}` : ''}
-              </li>
-            ))}
-          </ul>
-        )}
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-3">
+          <h2 className="text-lg font-display font-semibold text-base-content">Blocked times</h2>
+          {blocked.length === 0 ? (
+            <p className="text-base-content/70">No blocked times.</p>
+          ) : (
+            <ul className="list">
+              {blocked.map((a: any) => (
+                <li key={a.id} className="list-row">
+                  <strong className="text-base-content">{BLOCK_LABELS[a.blockReason] ?? a.blockReason}</strong>{' '}
+                  <span className="text-base-content/70">
+                    {a.blockStart ? new Date(a.blockStart).toLocaleDateString('en-GB') : ''}
+                    {a.blockEnd ? ` → ${new Date(a.blockEnd).toLocaleDateString('en-GB')}` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
     </div>
   )

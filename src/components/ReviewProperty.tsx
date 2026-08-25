@@ -46,7 +46,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
   }
 
   return (
-    <div className="review-actions flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2">
       <button type="button" className="btn btn-primary btn-sm" onClick={() => run('approve')} disabled={busy}>
         Approve
       </button>
@@ -58,7 +58,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
           Reject
         </button>
       ) : (
-        <div className="reject-box flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <textarea
             value={reason}
             placeholder="Rejection reason (required)"

@@ -23,6 +23,21 @@ const STATUS_LABELS: Record<string, string> = {
   lost: 'Lost',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  new: 'badge-info',
+  assigned: 'badge-info',
+  contacted: 'badge-warning',
+  qualified: 'badge-warning',
+  viewing_requested: 'badge-warning',
+  viewing_scheduled: 'badge-primary',
+  negotiating: 'badge-primary',
+  converted: 'badge-success',
+  lost: 'badge-error',
+  pending_review: 'badge-warning',
+  rejected: 'badge-error',
+  published: 'badge-success',
+}
+
 function startOfToday() {
   const d = new Date()
   d.setHours(0, 0, 0, 0)
@@ -100,7 +115,7 @@ export default async function AgentDashboard() {
   const title = isAdmin ? 'Admin Dashboard' : 'Agent Dashboard'
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader title={title} description={`Welcome, ${user.name}. Here is your work queue for today.`} />
 
       <StatGrid>
@@ -110,30 +125,28 @@ export default async function AgentDashboard() {
       </StatGrid>
 
       {isAdmin && (
-        <section className="dashboard-section">
-          <div className="section-head">
-            <h2>Property Approval ({pending.totalDocs})</h2>
+        <section>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-xl font-display font-semibold text-base-content">Property Approval ({pending.totalDocs})</h2>
           </div>
           {pending.totalDocs === 0 ? (
             <EmptyState title="Nothing to review" description="No properties are awaiting review right now." />
           ) : (
-            <ul className="simple-list">
+            <ul className="list bg-base-100 rounded-box shadow-sm">
               {pending.docs.map((p: any) => (
-                <li key={p.id}>
-                  <div className="review-row">
-                    <div>
-                      <strong>{p.title?.en ?? p.title}</strong>{' '}
-                      <span className="badge">{p.status}</span>
-                      <div className="muted">
-                        {p.price ? formatPrice(p.price, p.currency) : ''} ·{' '}
-                        {p.assignedAgent?.name ?? 'No agent'}
-                      </div>
-                      {p.status === 'rejected' && p.rejectionReason && (
-                        <div className="muted">Reason: {p.rejectionReason}</div>
-                      )}
+                <li key={p.id} className="list-row items-center">
+                  <div className="min-w-0">
+                    <strong className="text-base-content">{p.title?.en ?? p.title}</strong>{' '}
+                    <span className={`badge badge-sm ${STATUS_BADGE[p.status] ?? 'badge-ghost'}`}>{p.status}</span>
+                    <div className="text-sm text-base-content/70">
+                      {p.price ? formatPrice(p.price, p.currency) : ''} ·{' '}
+                      {p.assignedAgent?.name ?? 'No agent'}
                     </div>
-                    <ReviewProperty id={p.id} />
+                    {p.status === 'rejected' && p.rejectionReason && (
+                      <div className="text-sm text-base-content/70">Reason: {p.rejectionReason}</div>
+                    )}
                   </div>
+                  <ReviewProperty id={p.id} />
                 </li>
               ))}
             </ul>
@@ -141,9 +154,9 @@ export default async function AgentDashboard() {
         </section>
       )}
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Today&apos;s Follow-ups ({todaysFollowUps.length})</h2>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Today&apos;s Follow-ups ({todaysFollowUps.length})</h2>
           <Link href="/dashboard/agent/follow-ups" className="btn btn-ghost btn-sm">
             View all
           </Link>
@@ -151,13 +164,13 @@ export default async function AgentDashboard() {
         {todaysFollowUps.length === 0 ? (
           <EmptyState title="Nothing due today" description="You have no follow-ups scheduled for today." />
         ) : (
-          <ul className="simple-list">
+          <ul className="list bg-base-100 rounded-box shadow-sm">
             {todaysFollowUps.slice(0, 8).map((f: any) => (
-              <li key={f.id}>
-                <span className="font-semibold">{f.title}</span>
-                <span className="muted text-sm">
+              <li key={f.id} className="list-row">
+                <span className="font-semibold text-base-content">{f.title}</span>
+                <span className="text-sm text-base-content/70">
                   {' '}
-                  {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="status-pill">{f.priority}</span>
+                  {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="badge badge-sm">{f.priority}</span>
                 </span>
               </li>
             ))}
@@ -165,9 +178,9 @@ export default async function AgentDashboard() {
         )}
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Today&apos;s Viewings ({todaysViewings.length})</h2>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Today&apos;s Viewings ({todaysViewings.length})</h2>
           <Link href="/dashboard/agent/calendar" className="btn btn-ghost btn-sm">
             View all
           </Link>
@@ -175,14 +188,14 @@ export default async function AgentDashboard() {
         {todaysViewings.length === 0 ? (
           <EmptyState title="No viewings today" description="You have no viewings scheduled for today." />
         ) : (
-          <ul className="simple-list">
+          <ul className="list bg-base-100 rounded-box shadow-sm">
             {todaysViewings.slice(0, 8).map((v: any) => (
-              <li key={v.id}>
-                <span className="font-semibold">
+              <li key={v.id} className="list-row">
+                <span className="font-semibold text-base-content">
                   {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
-                  <span className="status-pill">{v.status}</span>
+                  <span className="badge badge-sm">{v.status}</span>
                 </span>
-                <span className="muted text-sm"> · {v.customer?.name ?? 'Customer'}</span>
+                <span className="text-sm text-base-content/70"> · {v.customer?.name ?? 'Customer'}</span>
               </li>
             ))}
           </ul>

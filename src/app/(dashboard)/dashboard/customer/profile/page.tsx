@@ -20,11 +20,14 @@ export default async function ProfilePage() {
   const currency = await loadCurrencyConfig()
 
   return (
-    <div className="dashboard">
-      <h1>My Profile</h1>
-      <div className="card bg-base-100 shadow-sm p-4 max-w-md">
-        <ProfileForm
-          showPropertyPreferences={true}
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-display font-bold text-base-content">My Profile</h1>
+      </div>
+      <div className="card bg-base-100 shadow-sm max-w-md">
+        <div className="card-body">
+          <ProfileForm
+            showPropertyPreferences={true}
           currencyCode={currency.code}
           initial={{
             name: full?.name ?? user.name ?? '',
@@ -37,7 +40,8 @@ export default async function ProfilePage() {
             budgetMax: full?.budgetMax ?? null,
             preferredLocations: full?.preferredLocations ?? [],
           }}
-        />
+          />
+        </div>
       </div>
     </div>
   )

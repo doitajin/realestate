@@ -18,6 +18,16 @@ const STATUS_LABELS: Record<string, string> = {
   no_show: 'No Show',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  requested: 'badge-info',
+  pending_confirmation: 'badge-warning',
+  confirmed: 'badge-primary',
+  rescheduled: 'badge-warning',
+  cancelled: 'badge-error',
+  completed: 'badge-success',
+  no_show: 'badge-error',
+}
+
 export default async function ViewingDetail({
   params,
 }: {
@@ -47,42 +57,46 @@ export default async function ViewingDetail({
   const date = new Date(viewing.requestedDate)
 
   return (
-    <div className="dashboard">
-      <Link href="/dashboard/customer/viewings" className="link">
+    <div className="space-y-8">
+      <Link href="/dashboard/customer/viewings" className="link text-primary">
         ← Back to viewings
       </Link>
-      <h1>{title}</h1>
-      <div className="card bg-base-100 shadow-sm p-4 mt-3 grid gap-2">
-        <div>
-          <span className="muted">Reference:</span> {viewing.reference}
-        </div>
-        <div>
-          <span className="muted">Status:</span>{' '}
-          <span className={`badge ${viewing.status}`}>
-            {STATUS_LABELS[viewing.status] ?? viewing.status}
-          </span>
-        </div>
-        <div>
-          <span className="muted">Date &amp; time:</span> {date.toLocaleString()}
-        </div>
-        {viewing.customerNotes && (
+      <h1 className="text-2xl font-display font-bold text-base-content">{title}</h1>
+      <div className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-2">
           <div>
-            <span className="muted">Your notes:</span>
-            <p className="whitespace-pre-wrap mt-1">{viewing.customerNotes}</p>
+            <span className="text-base-content/70">Reference:</span> {viewing.reference}
           </div>
-        )}
-        <div>
-          <span className="muted">Location:</span> {prop?.location?.name?.en ?? prop?.location?.name ?? '—'}
+          <div>
+            <span className="text-base-content/70">Status:</span>{' '}
+            <span className={`badge badge-sm ${STATUS_BADGE[viewing.status] ?? 'badge-ghost'}`}>
+              {STATUS_LABELS[viewing.status] ?? viewing.status}
+            </span>
+          </div>
+          <div>
+            <span className="text-base-content/70">Date &amp; time:</span> {date.toLocaleString()}
+          </div>
+          {viewing.customerNotes && (
+            <div>
+              <span className="text-base-content/70">Your notes:</span>
+              <p className="mt-1 whitespace-pre-wrap text-base-content">{viewing.customerNotes}</p>
+            </div>
+          )}
+          <div>
+            <span className="text-base-content/70">Location:</span> {prop?.location?.name?.en ?? prop?.location?.name ?? '—'}
+          </div>
         </div>
       </div>
 
-      <div className="card bg-base-100 shadow-sm p-4 mt-4 max-w-sm">
-        <h2 className="text-lg font-semibold mb-2">Manage</h2>
-        <ViewingActions viewingId={Number(viewing.id)} status={viewing.status} />
+      <div className="card bg-base-100 shadow-sm max-w-sm">
+        <div className="card-body">
+          <h2 className="mb-2 text-lg font-display font-semibold text-base-content">Manage</h2>
+          <ViewingActions viewingId={Number(viewing.id)} status={viewing.status} />
+        </div>
       </div>
 
       {prop?.slug && (
-        <Link href={`/properties/${prop.slug}`} className="btn btn-primary btn-sm mt-4">
+        <Link href={`/properties/${prop.slug}`} className="btn btn-primary btn-sm">
           View property
         </Link>
       )}

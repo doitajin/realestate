@@ -70,50 +70,51 @@ const AISecretField: FieldClientComponent = ({ field, path }) => {
   }, [mode, value, fieldPath])
 
   return (
-    <div className="ai-secret-field" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <label style={{ fontWeight: 600 }}>{label}</label>
+    <fieldset className="fieldset gap-2">
+      <legend className="fieldset-legend">{label}</legend>
 
       {envBackup && !dbKeyPresent && (
-        <div
-          style={{
-            padding: '0.5rem 0.75rem',
-            borderRadius: 'var(--radius, 8px)',
-            background: 'var(--surface-2, #eef2ff)',
-            border: '1px solid var(--border-color, #c7d2fe)',
-            fontSize: '0.85rem',
-            color: 'var(--text, #1e293b)',
-          }}
-        >
+        <div role="alert" className="alert alert-info text-sm">
           No key stored — the <strong>.env</strong> file is the backup API key in use. Enter a key here
           to override it.
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-          <input type="radio" name={`${fieldPath}-mode`} checked={mode === 'keep'} onChange={() => setMode('keep')} />
-          Keep existing key
+      <div className="flex flex-wrap gap-3">
+        <label className="label cursor-pointer gap-2">
+          <input
+            type="radio"
+            name={`${fieldPath}-mode`}
+            className="radio radio-sm radio-primary"
+            checked={mode === 'keep'}
+            onChange={() => setMode('keep')}
+          />
+          <span className="label-text">Keep existing key</span>
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-          <input type="radio" name={`${fieldPath}-mode`} checked={mode === 'replace'} onChange={() => setMode('replace')} />
-          Replace key
+        <label className="label cursor-pointer gap-2">
+          <input
+            type="radio"
+            name={`${fieldPath}-mode`}
+            className="radio radio-sm radio-primary"
+            checked={mode === 'replace'}
+            onChange={() => setMode('replace')}
+          />
+          <span className="label-text">Replace key</span>
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-          <input type="radio" name={`${fieldPath}-mode`} checked={mode === 'clear'} onChange={() => setMode('clear')} />
-          Clear key
+        <label className="label cursor-pointer gap-2">
+          <input
+            type="radio"
+            name={`${fieldPath}-mode`}
+            className="radio radio-sm radio-primary"
+            checked={mode === 'clear'}
+            onChange={() => setMode('clear')}
+          />
+          <span className="label-text">Clear key</span>
         </label>
       </div>
 
       {mode === 'keep' && (
-        <div
-          style={{
-            padding: '0.5rem 0.75rem',
-            borderRadius: 'var(--radius, 8px)',
-            background: 'var(--surface-2, #f3f4f6)',
-            border: '1px solid var(--border-color, #e5e7eb)',
-            fontFamily: 'monospace',
-          }}
-        >
+        <div className="rounded-box border border-base-300 bg-base-200 p-3 font-mono text-sm">
           {loadingStatus || dbKeyPresent
             ? '•••••••••••••••••• (stored encrypted)'
             : envBackup
@@ -129,26 +130,21 @@ const AISecretField: FieldClientComponent = ({ field, path }) => {
           placeholder="Enter new API key"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          style={{
-            padding: '0.5rem 0.75rem',
-            borderRadius: 'var(--radius, 8px)',
-            border: '1px solid var(--border-color, #e5e7eb)',
-            maxWidth: 480,
-          }}
+          className="input input-bordered w-full max-w-md"
         />
       )}
 
       {mode === 'clear' && (
-        <div style={{ color: 'var(--error, #b91c1c)', fontSize: '0.85rem' }}>
+        <p className="text-sm text-error">
           The stored API key will be removed. If the .env file has a key, it becomes the active backup;
           otherwise AI features will stop working until a new key is set.
-        </div>
+        </p>
       )}
 
       {description && (
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-muted, #6b7280)', margin: 0 }}>{description}</p>
+        <p className="label-text-alt text-base-content/60">{description}</p>
       )}
-    </div>
+    </fieldset>
   )
 }
 

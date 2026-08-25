@@ -11,6 +11,23 @@ import { EmptyState } from '@/components/EmptyState'
 
 export const dynamic = 'force-dynamic'
 
+const STATUS_BADGE: Record<string, string> = {
+  new: 'badge-info',
+  contacted: 'badge-warning',
+  qualified: 'badge-warning',
+  viewing_requested: 'badge-warning',
+  viewing_scheduled: 'badge-primary',
+  negotiating: 'badge-primary',
+  converted: 'badge-success',
+  lost: 'badge-error',
+  requested: 'badge-info',
+  pending_confirmation: 'badge-warning',
+  confirmed: 'badge-primary',
+  completed: 'badge-success',
+  cancelled: 'badge-error',
+  no_show: 'badge-error',
+}
+
 export default async function CustomerDashboard() {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
@@ -25,7 +42,7 @@ export default async function CustomerDashboard() {
   const favDocs: any[] = (favorites.docs as any[]).map((f) => f.property).filter(Boolean)
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader title="My Account" description={`Welcome, ${user.name}.`} />
 
       <StatGrid>
@@ -34,10 +51,12 @@ export default async function CustomerDashboard() {
         <StatCard label="Viewings" value={viewings.totalDocs} href="/dashboard/customer/viewings" />
       </StatGrid>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>My Favorites</h2>
-          <Link href="/favorites">View all</Link>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">My Favorites</h2>
+          <Link href="/favorites" className="btn btn-ghost btn-sm">
+            View all
+          </Link>
         </div>
         {favDocs.length === 0 ? (
           <EmptyState
@@ -46,21 +65,25 @@ export default async function CustomerDashboard() {
             action={{ href: '/properties', label: 'Browse properties' }}
           />
         ) : (
-          <ul className="simple-list">
+          <ul className="list bg-base-100 rounded-box shadow-sm">
             {favDocs.map((p: any) => (
-              <li key={p.id}>
-                <Link href={`/properties/${p.slug}`}>{p.title?.en ?? p.title}</Link>
-                <span className="muted"> · {formatPrice(p.price, p.currency)}</span>
+              <li key={p.id} className="list-row">
+                <Link href={`/properties/${p.slug}`} className="font-semibold text-base-content hover:text-primary">
+                  {p.title?.en ?? p.title}
+                </Link>
+                <span className="text-base-content/70"> · {formatPrice(p.price, p.currency)}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>My Enquiries</h2>
-          <Link href="/dashboard/customer/enquiries">View all</Link>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">My Enquiries</h2>
+          <Link href="/dashboard/customer/enquiries" className="btn btn-ghost btn-sm">
+            View all
+          </Link>
         </div>
         {enquiries.totalDocs === 0 ? (
           <EmptyState
@@ -69,21 +92,25 @@ export default async function CustomerDashboard() {
             action={{ href: '/properties', label: 'Find a property' }}
           />
         ) : (
-          <ul className="simple-list">
+          <ul className="list bg-base-100 rounded-box shadow-sm">
             {enquiries.docs.map((e: any) => (
-              <li key={e.id}>
-                {e.property?.title?.en ?? e.property?.title ?? 'Property'} —{' '}
-                <span className="badge">{e.status}</span>
+              <li key={e.id} className="list-row">
+                <span className="text-base-content">
+                  {e.property?.title?.en ?? e.property?.title ?? 'Property'} —{' '}
+                </span>
+                <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>{e.status}</span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>My Viewing Requests</h2>
-          <Link href="/dashboard/customer/viewings">View all</Link>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">My Viewing Requests</h2>
+          <Link href="/dashboard/customer/viewings" className="btn btn-ghost btn-sm">
+            View all
+          </Link>
         </div>
         {viewings.totalDocs === 0 ? (
           <EmptyState
@@ -92,11 +119,13 @@ export default async function CustomerDashboard() {
             action={{ href: '/properties', label: 'Browse properties' }}
           />
         ) : (
-          <ul className="simple-list">
+          <ul className="list bg-base-100 rounded-box shadow-sm">
             {viewings.docs.map((v: any) => (
-              <li key={v.id}>
-                {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
-                <span className="badge">{v.status}</span>
+              <li key={v.id} className="list-row">
+                <span className="text-base-content">
+                  {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
+                </span>
+                <span className={`badge badge-sm ${STATUS_BADGE[v.status] ?? 'badge-ghost'}`}>{v.status}</span>
               </li>
             ))}
           </ul>

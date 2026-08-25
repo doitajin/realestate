@@ -10,13 +10,13 @@ type AIStatus =
   | 'sdk_missing'
   | 'connection_failed'
 
-const LABELS: Record<AIStatus, { text: string; color: string }> = {
-  connected: { text: '● Connected', color: '#12815a' },
-  disabled: { text: '● Disabled', color: '#6b7280' },
-  not_configured: { text: '● Not Configured', color: '#b45309' },
-  incomplete: { text: '● Configuration Incomplete', color: '#b45309' },
-  sdk_missing: { text: '● Provider SDK Missing', color: '#b42318' },
-  connection_failed: { text: '● Connection Failed', color: '#b42318' },
+const STATUS_BADGE: Record<AIStatus, { text: string; badge: string }> = {
+  connected: { text: 'Connected', badge: 'badge-success' },
+  disabled: { text: 'Disabled', badge: 'badge-ghost' },
+  not_configured: { text: 'Not Configured', badge: 'badge-warning' },
+  incomplete: { text: 'Configuration Incomplete', badge: 'badge-warning' },
+  sdk_missing: { text: 'Provider SDK Missing', badge: 'badge-error' },
+  connection_failed: { text: 'Connection Failed', badge: 'badge-error' },
 }
 
 /**
@@ -87,53 +87,52 @@ export default function AIStatusPanel({ canTest = true }: { canTest?: boolean })
     }
   }
 
-  const label = status ? LABELS[status] : null
+  const badge = status ? STATUS_BADGE[status] : null
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '0.5rem',
-        padding: '0.75rem 1rem',
-        borderRadius: 'var(--radius, 10px)',
-        border: '1px solid var(--border-color, #e5e7eb)',
-        background: 'var(--surface-2, #f8fafc)',
-      }}
-    >
-      <div style={{ fontWeight: 600 }}>AI Configuration Status</div>
-      <div style={{ color: label?.color ?? '#6b7280', fontWeight: 600 }}>
-        {label?.text ?? '● Checking…'}
+    <div className="card bg-base-100 shadow-sm">
+      <div className="card-body gap-2">
+        <div className="text-sm font-semibold text-base-content">AI Configuration Status</div>
+        {badge ? (
+          <span className={`badge ${badge.badge} gap-1`}>
+            <span className="text-[0.65rem]">●</span>
+            {badge.text}
+          </span>
+        ) : (
+          <span className="badge badge-ghost gap-1">
+            <span className="text-[0.65rem]">●</span>
+            Checking…
+          </span>
+        )}
+        {detail.provider && (
+          <div className="text-sm text-base-content/80">
+            Provider: <strong>{detail.provider}</strong>
+            {detail.model ? ` · Model: ${detail.model}` : ''}
+            {detail.source ? ` · Source: ${detail.source}` : ''}
+          </div>
+        )}
+        {detail.keySource && (
+          <div className="text-sm text-base-content/70">
+            {detail.keySource === 'env'
+              ? 'API key: .env backup (no key stored in the database)'
+              : 'API key: stored in the database'}
+          </div>
+        )}
+        {detail.message && (
+          <div className="text-sm text-base-content/70">{detail.message}</div>
+        )}
+        {canTest && (
+          <button
+            type="button"
+            className="btn btn-outline btn-sm mt-1 w-fit"
+            onClick={test}
+            disabled={testing}
+          >
+            {testing ? 'Testing…' : 'Test Connection'}
+          </button>
+        )}
+        {testMsg && <div className="text-sm text-base-content/80">{testMsg}</div>}
       </div>
-      {detail.provider && (
-        <div style={{ fontSize: '0.85rem' }}>
-          Provider: <strong>{detail.provider}</strong>
-          {detail.model ? ` · Model: ${detail.model}` : ''}
-          {detail.source ? ` · Source: ${detail.source}` : ''}
-        </div>
-      )}
-      {detail.keySource && (
-        <div style={{ fontSize: '0.85rem', color: detail.keySource === 'env' ? '#92400e' : 'var(--text-muted, #6b7280)' }}>
-          {detail.keySource === 'env'
-            ? 'API key: .env backup (no key stored in the database)'
-            : 'API key: stored in the database'}
-        </div>
-      )}
-      {detail.message && (
-        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted, #6b7280)' }}>{detail.message}</div>
-      )}
-      {canTest && (
-        <button
-          type="button"
-          className="btn btn-sm btn-outline"
-          onClick={test}
-          disabled={testing}
-          style={{ alignSelf: 'flex-start' }}
-        >
-          {testing ? 'Testing…' : 'Test Connection'}
-        </button>
-      )}
-      {testMsg && <div style={{ fontSize: '0.85rem' }}>{testMsg}</div>}
     </div>
   )
 }

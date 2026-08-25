@@ -20,6 +20,16 @@ const STATUS_LABELS: Record<string, string> = {
   no_show: 'No Show',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  requested: 'badge-info',
+  pending_confirmation: 'badge-warning',
+  confirmed: 'badge-primary',
+  rescheduled: 'badge-warning',
+  cancelled: 'badge-error',
+  completed: 'badge-success',
+  no_show: 'badge-error',
+}
+
 export default async function MyViewings() {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
@@ -35,7 +45,7 @@ export default async function MyViewings() {
   })
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="My Viewings"
         description="Upcoming and past private property viewings scheduled with agents"
@@ -53,15 +63,15 @@ export default async function MyViewings() {
           action={{ href: '/properties', label: 'Explore properties' }}
         />
       ) : (
-        <div className="table-responsive">
-          <table className="dashboard-data-table">
+        <div className="overflow-x-auto rounded-box border border-base-300">
+          <table className="table">
             <thead>
               <tr>
                 <th>Property</th>
                 <th>Scheduled Date & Time</th>
                 <th>Assigned Agent</th>
                 <th>Status</th>
-                <th style={{ textAlign: 'right' }}>Action</th>
+                <th className="text-right">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -72,32 +82,32 @@ export default async function MyViewings() {
                     ? prop.title
                     : (prop?.title as any)?.en ?? 'Property'
                 return (
-                  <tr key={v.id}>
+                  <tr key={v.id} className="border-b border-base-300">
                     <td>
-                      <Link href={`/dashboard/customer/viewings/${v.id}`} className="table-cell-title">
+                      <Link href={`/dashboard/customer/viewings/${v.id}`} className="font-semibold text-base-content hover:text-primary">
                         {title}
                       </Link>
                       {prop?.location?.name && (
-                        <div className="table-cell-sub">{prop.location.name}</div>
+                        <div className="text-sm text-base-content/70">{prop.location.name}</div>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: '#0f172a' }}>
+                      <div className="font-semibold text-base-content">
                         {new Date(v.requestedDate).toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
                       </div>
-                      <div className="table-cell-sub">
+                      <div className="text-sm text-base-content/70">
                         {new Date(v.requestedDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </td>
                     <td>
-                      <span style={{ fontWeight: 500, color: '#0f172a' }}>
+                      <span className="font-medium text-base-content">
                         {v.assignedAgent?.name ?? 'Assigned Agent'}
                       </span>
                     </td>
                     <td>
-                      <span className={`badge ${v.status}`}>{STATUS_LABELS[v.status] ?? v.status}</span>
+                      <span className={`badge badge-sm ${STATUS_BADGE[v.status] ?? 'badge-ghost'}`}>{STATUS_LABELS[v.status] ?? v.status}</span>
                     </td>
-                    <td style={{ textAlign: 'right' }}>
+                    <td className="text-right">
                       <Link href={`/dashboard/customer/viewings/${v.id}`} className="btn btn-ghost btn-sm">
                         View Details
                       </Link>
@@ -112,4 +122,3 @@ export default async function MyViewings() {
     </div>
   )
 }
-

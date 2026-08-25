@@ -72,7 +72,7 @@ export const LeadStatusSelect = ({ leadId, current }: { leadId: number; current:
           </option>
         ))}
       </select>
-      {loading && <span className="text-sm muted">Saving…</span>}
+      {loading && <span className="text-sm text-base-content/70">Saving…</span>}
       {error && <span className="text-sm text-error">{error}</span>}
     </div>
   )

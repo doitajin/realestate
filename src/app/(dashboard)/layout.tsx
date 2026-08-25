@@ -37,9 +37,13 @@ export default async function DashboardLayout(props: { children: React.ReactNode
       <body>
         <ExtensionHydrationFix />
         <Header user={user} logoUrl={brand.logoUrl} companyName={brand.companyName} />
-        <main className="container dashboard-shell">
-          <DashboardNav role={user.role} name={user.name} />
-          <div className="dashboard-content">{children}</div>
+        <main className="container mx-auto max-w-7xl px-4 py-6 lg:py-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+            <div className="w-full lg:w-64 lg:flex-none">
+              <DashboardNav role={user.role} name={user.name} />
+            </div>
+            <div className="dashboard-content min-w-0 flex-1 space-y-8">{children}</div>
+          </div>
         </main>
         <Footer />
       </body>

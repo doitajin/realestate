@@ -41,9 +41,9 @@ export default async function AgentFollowUpsPage() {
 
   const renderList = (items: any[]) =>
     items.length === 0 ? (
-      <p className="muted">None.</p>
+      <p className="text-base-content/70">None.</p>
     ) : (
-      <ul className="simple-list card bg-base-100 shadow-sm p-4 divide-y">
+      <ul className="bg-base-100 rounded-box shadow-sm divide-y divide-base-300">
         {items.map((f: any) => (
           <FollowUpItem
             key={f.id}
@@ -60,30 +60,38 @@ export default async function AgentFollowUpsPage() {
     )
 
   return (
-    <div className="dashboard">
-      <div className="section-head">
-        <h1>Follow-ups & Tasks</h1>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-display font-bold text-base-content">Follow-ups & Tasks</h1>
         <FollowUpForm />
       </div>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4">
-        <h2>Overdue ({overdue.length})</h2>
-        {renderList(overdue)}
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-3">
+          <h2 className="text-lg font-display font-semibold text-base-content">Overdue ({overdue.length})</h2>
+          {renderList(overdue)}
+        </div>
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>Today ({todayItems.length})</h2>
-        {renderList(todayItems)}
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-3">
+          <h2 className="text-lg font-display font-semibold text-base-content">Today ({todayItems.length})</h2>
+          {renderList(todayItems)}
+        </div>
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>Upcoming ({upcoming.length})</h2>
-        {renderList(upcoming)}
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-3">
+          <h2 className="text-lg font-display font-semibold text-base-content">Upcoming ({upcoming.length})</h2>
+          {renderList(upcoming)}
+        </div>
       </section>
 
-      <section className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>Completed / Cancelled ({done.length})</h2>
-        {renderList(done)}
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-3">
+          <h2 className="text-lg font-display font-semibold text-base-content">Completed / Cancelled ({done.length})</h2>
+          {renderList(done)}
+        </div>
       </section>
     </div>
   )

@@ -48,9 +48,9 @@ export const FollowUpItem = ({
         <div className="font-semibold">
           {leadId ? <a href={`/dashboard/agent/leads/${leadId}`}>{title}</a> : title}
         </div>
-        <div className="text-sm muted">
+        <div className="text-sm text-base-content/70">
           {dateStr}
-          {dueTime ? ` · ${dueTime}` : ''} · <span className="status-pill">{priority}</span>
+          {dueTime ? ` · ${dueTime}` : ''} · <span className="badge badge-sm badge-ghost">{priority}</span>
           {overdue ? ' · overdue' : ''}
         </div>
       </div>
@@ -74,7 +74,7 @@ export const FollowUpItem = ({
           </button>
         </div>
       ) : (
-        <span className="status-pill">{status}</span>
+        <span className="badge badge-sm badge-ghost">{status}</span>
       )}
     </li>
   )

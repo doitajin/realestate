@@ -9,18 +9,6 @@ import { formatPrice } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
-const STATUS_LABELS: Record<string, string> = {
-  new: 'New',
-  assigned: 'Assigned',
-  contacted: 'Contacted',
-  qualified: 'Qualified',
-  viewing_requested: 'Viewing Requested',
-  viewing_scheduled: 'Viewing Scheduled',
-  negotiating: 'Negotiating',
-  converted: 'Converted',
-  lost: 'Lost',
-}
-
 const ACTIVITY_LABELS: Record<string, string> = {
   call: 'Call',
   whatsapp: 'WhatsApp',
@@ -62,11 +50,13 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const lead = await getLead(payload, user, leadId)
   if (!lead) {
     return (
-      <div className="dashboard">
-        <h1>Lead not found</h1>
-        <p className="muted">
+      <div className="space-y-6">
+        <h1 className="text-2xl font-display font-bold text-base-content">Lead not found</h1>
+        <p className="text-base-content/70">
           This lead may not be assigned to you.{' '}
-          <Link href="/dashboard/agent/leads">Back to My Leads</Link>
+          <Link href="/dashboard/agent/leads" className="link text-primary">
+            Back to My Leads
+          </Link>
         </p>
       </div>
     )
@@ -108,109 +98,126 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const customer = lead.customer ?? null
 
   return (
-    <div className="dashboard">
-      <div className="section-head">
-        <h1>{lead.reference ?? `Lead #${lead.id}`}</h1>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-display font-bold text-base-content">{lead.reference ?? `Lead #${lead.id}`}</h1>
         <Link href="/dashboard/agent/leads" className="btn btn-ghost btn-sm">
           ← Back
         </Link>
       </div>
 
-      <div className="dashboard-section card bg-base-100 shadow p-4">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h2>Status</h2>
-            <LeadStatusSelect leadId={lead.id} current={lead.status} />
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-display font-semibold text-base-content">Status</h2>
+              <div className="mt-2">
+                <LeadStatusSelect leadId={lead.id} current={lead.status} />
+              </div>
+            </div>
+            <div className="text-base-content/70">
+              Priority: <span className="badge badge-sm badge-ghost">{lead.priority}</span>
+            </div>
           </div>
-          <div className="muted">
-            Priority: <span className="status-pill">{lead.priority}</span>
+
+          <h2 className="text-lg font-display font-semibold text-base-content">Customer</h2>
+          <p>
+            <strong className="text-base-content">{customer?.name ?? lead.guestName ?? 'Unknown'}</strong>
+          </p>
+          <p className="text-base-content/70">
+            {customer?.email ?? lead.guestEmail ?? '—'}{' '}
+            {customer?.phone ?? lead.guestPhone ? `· ${customer?.phone ?? lead.guestPhone}` : ''}
+          </p>
+
+          <h2 className="text-lg font-display font-semibold text-base-content">Interested property</h2>
+          <p className="text-base-content">
+            {lead.property?.title?.en ?? lead.property?.title ?? '—'}{' '}
+            {lead.property?.price ? `· ${formatPrice(lead.property.price, lead.property.currency)}` : ''}
+          </p>
+
+          <h2 className="text-lg font-display font-semibold text-base-content">Requirements</h2>
+          <p className="text-base-content/70">{lead.message || '—'}</p>
+
+          <h2 className="text-lg font-display font-semibold text-base-content">Internal notes</h2>
+          <p className="text-base-content/70">{lead.internalNotes || '—'}</p>
+        </div>
+      </section>
+
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-display font-semibold text-base-content">Activity timeline</h2>
+            <AddActivityForm leadId={lead.id} />
           </div>
+          {activities.docs.length === 0 ? (
+            <p className="text-base-content/70">No activities yet.</p>
+          ) : (
+            <ul className="list">
+              {activities.docs.map((a: any) => (
+                <li key={a.id} className="list-row">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-base-content">
+                      <span className="badge badge-sm badge-ghost">{ACTIVITY_LABELS[a.type] ?? a.type}</span> {a.summary}
+                    </div>
+                    <div className="text-sm text-base-content/70">
+                      {new Date(a.createdAt).toLocaleString('en-GB')}
+                      {a.outcome ? ` · outcome: ${a.outcome}` : ''}
+                      {a.nextAction ? ` · next: ${a.nextAction}` : ''}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
+      </section>
 
-        <h2 className="mt-4">Customer</h2>
-        <p>
-          <strong>{customer?.name ?? lead.guestName ?? 'Unknown'}</strong>
-        </p>
-        <p className="muted">
-          {customer?.email ?? lead.guestEmail ?? '—'} {customer?.phone ?? lead.guestPhone ? `· ${customer?.phone ?? lead.guestPhone}` : ''}
-        </p>
-
-        <h2 className="mt-4">Interested property</h2>
-        <p>
-          {lead.property?.title?.en ?? lead.property?.title ?? '—'}{' '}
-          {lead.property?.price ? `· ${formatPrice(lead.property.price, lead.property.currency)}` : ''}
-        </p>
-
-        <h2 className="mt-4">Requirements</h2>
-        <p className="muted">{lead.message || '—'}</p>
-
-        <h2 className="mt-4">Internal notes</h2>
-        <p className="muted">{lead.internalNotes || '—'}</p>
-      </div>
-
-      <div className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <div className="section-head">
-          <h2>Activity timeline</h2>
-          <AddActivityForm leadId={lead.id} />
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-4">
+          <h2 className="text-lg font-display font-semibold text-base-content">Follow-ups</h2>
+          {followUps.docs.length === 0 ? (
+            <p className="text-base-content/70">None.</p>
+          ) : (
+            <ul className="list">
+              {followUps.docs.map((f: any) => (
+                <li key={f.id} className="list-row">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-base-content">{f.title}</div>
+                    <div className="text-sm text-base-content/70">
+                      {f.dueDate ? new Date(f.dueDate).toLocaleDateString('en-GB') : ''}{' '}
+                      {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="badge badge-sm badge-ghost">{f.status}</span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {activities.docs.length === 0 ? (
-          <p className="muted">No activities yet.</p>
-        ) : (
-          <ul className="simple-list">
-            {activities.docs.map((a: any) => (
-              <li key={a.id} className="py-2 border-b border-base-300">
-                <div className="font-semibold">
-                  <span className="status-pill">{ACTIVITY_LABELS[a.type] ?? a.type}</span> {a.summary}
-                </div>
-                <div className="muted text-sm">
-                  {new Date(a.createdAt).toLocaleString('en-GB')}
-                  {a.outcome ? ` · outcome: ${a.outcome}` : ''}
-                  {a.nextAction ? ` · next: ${a.nextAction}` : ''}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      </section>
 
-      <div className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>Follow-ups</h2>
-        {followUps.docs.length === 0 ? (
-          <p className="muted">None.</p>
-        ) : (
-          <ul className="simple-list">
-            {followUps.docs.map((f: any) => (
-              <li key={f.id} className="py-2 border-b border-base-300">
-                <div className="font-semibold">{f.title}</div>
-                <div className="muted text-sm">
-                  {f.dueDate ? new Date(f.dueDate).toLocaleDateString('en-GB') : ''}{' '}
-                  {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="status-pill">{f.status}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="dashboard-section card bg-base-100 shadow p-4 mt-4">
-        <h2>Viewings</h2>
-        {viewings.docs.length === 0 ? (
-          <p className="muted">No viewing requests for this property.</p>
-        ) : (
-          <ul className="simple-list">
-            {viewings.docs.map((v: any) => (
-              <li key={v.id} className="py-2 border-b border-base-300">
-                <div className="font-semibold">
-                  {v.customer?.name ?? 'Customer'} — <span className="status-pill">{v.status}</span>
-                </div>
-                <div className="muted text-sm">
-                  {v.requestedDate ? new Date(v.requestedDate).toLocaleString('en-GB') : ''}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <section className="card bg-base-100 shadow-sm">
+        <div className="card-body gap-4">
+          <h2 className="text-lg font-display font-semibold text-base-content">Viewings</h2>
+          {viewings.docs.length === 0 ? (
+            <p className="text-base-content/70">No viewing requests for this property.</p>
+          ) : (
+            <ul className="list">
+              {viewings.docs.map((v: any) => (
+                <li key={v.id} className="list-row">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-base-content">
+                      {v.customer?.name ?? 'Customer'} — <span className="badge badge-sm badge-ghost">{v.status}</span>
+                    </div>
+                    <div className="text-sm text-base-content/70">
+                      {v.requestedDate ? new Date(v.requestedDate).toLocaleString('en-GB') : ''}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
     </div>
   )
 }

@@ -3,7 +3,6 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
 
 import { PageHeader } from '@/components/PageHeader'
 import { TemplatePreview } from '@/components/TemplatePreview'
@@ -28,12 +27,12 @@ export default async function NotificationTemplatesPage() {
     .catch(() => [] as any[])
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="Notification Templates"
         description="Manage automated email & in-app notification templates. Edit the source templates in the CMS; preview token substitution here."
         actions={
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div className="flex items-center gap-2">
             <a
               href="/admin/collections/notification-templates"
               target="_blank"
@@ -49,14 +48,14 @@ export default async function NotificationTemplatesPage() {
         }
       />
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Templates ({templates.length})</h2>
+      <section>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Templates ({templates.length})</h2>
           <span className="badge badge-info">Tokens use {'{{variable}}'} syntax</span>
         </div>
 
         {templates.length === 0 ? (
-          <p style={{ color: '#64748b', fontSize: '0.9rem' }}>
+          <p className="text-base-content/70">
             No templates yet. Create one in the{' '}
             <a href="/admin/collections/notification-templates" target="_blank" rel="noreferrer">
               CMS collection
@@ -64,13 +63,7 @@ export default async function NotificationTemplatesPage() {
             .
           </p>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-              gap: '1rem',
-            }}
-          >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {templates.map((t: any) => (
               <TemplatePreview
                 key={t.id}

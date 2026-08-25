@@ -27,23 +27,26 @@ export default async function NotificationsPage() {
   const notes: any[] = result.docs
 
   return (
-    <div className="dashboard">
-      <div className="section-head">
-        <h1>Notifications</h1>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-display font-bold text-base-content">Notifications</h1>
         {notes.length > 0 && <MarkAllReadButton />}
       </div>
 
       {notes.length === 0 ? (
-        <p className="muted">You have no notifications.</p>
+        <p className="text-base-content/70">You have no notifications.</p>
       ) : (
-        <ul className="simple-list card bg-base-100 shadow-sm p-4 divide-y">
+        <ul className="list bg-base-100 rounded-box shadow-sm">
           {notes.map((n: any) => {
             const read = Boolean(n.readAt)
             return (
-              <li key={n.id} className={`notification-row flex items-center justify-between py-3 ${read ? 'opacity-60' : ''}`}>
-                <div>
-                  <strong>{n.title}</strong>
-                  {n.message ? <div className="muted">{n.message}</div> : null}
+              <li
+                key={n.id}
+                className={`list-row ${read ? 'opacity-60' : ''}`}
+              >
+                <div className="min-w-0">
+                  <strong className="text-base-content">{n.title}</strong>
+                  {n.message ? <div className="text-sm text-base-content/70">{n.message}</div> : null}
                 </div>
                 {n.link ? (
                   <Link href={n.link} className="btn btn-ghost btn-sm">

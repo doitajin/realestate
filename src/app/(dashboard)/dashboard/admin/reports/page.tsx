@@ -49,12 +49,12 @@ export default async function ReportsPage() {
   ]
 
   return (
-    <div className="dashboard">
+    <div className="space-y-8">
       <PageHeader
         title="Reports & Analytics"
         description="Comprehensive metrics across properties, leads, viewings, and users"
         actions={
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div className="flex items-center gap-2">
             <ExportBar
               filename="reports-export"
               title="RealEstate.om — Reports & Analytics"
@@ -72,9 +72,9 @@ export default async function ReportsPage() {
         }
       />
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Property Inventory ({propTotal})</h2>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Property Inventory ({propTotal})</h2>
         </div>
         <StatGrid>
           <StatCard label="Total Properties" value={propTotal} accent="primary" />
@@ -88,9 +88,9 @@ export default async function ReportsPage() {
         </StatGrid>
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Lead Pipeline ({leadTotal})</h2>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Lead Pipeline ({leadTotal})</h2>
         </div>
         <StatGrid>
           <StatCard label="Total Leads" value={leadTotal} accent="primary" />
@@ -104,9 +104,9 @@ export default async function ReportsPage() {
         </StatGrid>
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>Viewing Requests ({viewTotal})</h2>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">Viewing Requests ({viewTotal})</h2>
         </div>
         <StatGrid>
           <StatCard label="Total Viewings" value={viewTotal} accent="primary" />
@@ -120,9 +120,9 @@ export default async function ReportsPage() {
         </StatGrid>
       </section>
 
-      <section className="dashboard-section">
-        <div className="section-head">
-          <h2>User Accounts by Role</h2>
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-display font-semibold text-base-content">User Accounts by Role</h2>
         </div>
         <StatGrid>
           <StatCard label="Customers" value={users.customer ?? 0} />

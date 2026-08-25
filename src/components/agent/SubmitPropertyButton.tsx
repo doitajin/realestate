@@ -31,7 +31,7 @@ export function SubmitPropertyButton({ id }: { id: number | string }) {
   }
 
   return (
-    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: '0.25rem', alignItems: 'flex-end' }}>
+    <span className="inline-flex flex-col items-end gap-1">
       <button
         type="button"
         className="btn btn-primary btn-sm"
@@ -41,9 +41,7 @@ export function SubmitPropertyButton({ id }: { id: number | string }) {
         {loading ? 'Submitting…' : 'Submit for review'}
       </button>
       {error && (
-        <span style={{ color: '#dc2626', fontSize: '0.72rem', textAlign: 'right', maxWidth: '12rem' }}>
-          {error}
-        </span>
+        <span className="max-w-[12rem] text-right text-xs text-error">{error}</span>
       )}
     </span>
   )
