@@ -122,6 +122,18 @@
   --primary: #19b3a6;
   --primary-600: #16a093;
   --primary-700: #138a7e;
+
+  /* Dark page canvas: keep the ambient brand tint but on a dark base so any
+     page (property detail, dashboard, etc.) renders a proper dark background
+     even when its content is not wrapped in `bg-base-100`. */
+  body {
+    color: var(--color-base-content);
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(25, 179, 166, 0.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(19, 138, 126, 0.06), transparent 55%),
+      var(--color-base-100);
+    background-attachment: fixed;
+  }
 }
 
 @layer base {
@@ -142,7 +154,7 @@
     background:
       radial-gradient(1200px 600px at 100% -10%, rgba(14, 165, 160, 0.05), transparent 60%),
       radial-gradient(900px 500px at -10% 0%, rgba(12, 97, 90, 0.04), transparent 55%),
-      #f6f7f7;
+      var(--color-base-100);
     background-attachment: fixed;
   }
 

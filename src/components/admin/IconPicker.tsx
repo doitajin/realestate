@@ -39,56 +39,17 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
 
   const select = (key: string) => setValue(key)
 
-  const baseBorder = 'var(--border-color, #e5e7eb)'
-
-  const gridButtonBase: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    padding: '6px 2px',
-    border: `1px solid ${baseBorder}`,
-    borderRadius: 8,
-    background: 'var(--surface-1, #fff)',
-    color: 'var(--text-base, #111827)',
-    cursor: readOnly ? 'default' : 'pointer',
-    fontSize: 10,
-    lineHeight: 1.1,
-    transition: 'background 0.12s ease, border-color 0.12s ease',
-  }
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <label style={{ fontWeight: 600, fontSize: 13 }}>{label}</label>
+    <div className="flex flex-col gap-2">
+      <label className="text-sm font-semibold text-base-content">{label}</label>
 
       {/* Current selection */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          padding: '8px 12px',
-          border: '1px solid var(--border-color, #e5e7eb)',
-          borderRadius: 8,
-          background: 'var(--surface-2, #f9fafb)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <span style={{ fontSize: 24, display: 'inline-flex', color: 'var(--text-base, #111827)' }}>
+      <div className="flex items-center justify-between gap-3 rounded-box border border-base-300 bg-base-200 px-3 py-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="inline-flex text-2xl text-base-content">
             <Icon name={currentValue} fallback="circle-check" />
           </span>
-          <span
-            style={{
-              fontFamily: 'monospace',
-              fontSize: 13,
-              color: 'var(--text-base, #111827)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
+          <span className="overflow-hidden text-ellipsis whitespace-nowrap font-mono text-sm text-base-content">
             {current ? current.key : currentValue || '—'}
           </span>
         </div>
@@ -96,15 +57,7 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
           <button
             type="button"
             onClick={() => setValue('')}
-            style={{
-              border: '1px solid var(--border-color, #e5e7eb)',
-              background: 'transparent',
-              borderRadius: 6,
-              padding: '4px 10px',
-              fontSize: 12,
-              cursor: 'pointer',
-              color: 'var(--text-base, #111827)',
-            }}
+            className="btn btn-outline btn-sm"
           >
             Clear
           </button>
@@ -118,28 +71,12 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search icons (e.g. pool, wifi, security)…"
-          style={{
-            padding: '8px 12px',
-            borderRadius: 8,
-            border: '1px solid var(--border-color, #e5e7eb)',
-            fontSize: 13,
-            width: '100%',
-            boxSizing: 'border-box',
-          }}
+          className="input input-bordered w-full"
         />
       )}
 
       {/* Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))',
-          gap: 6,
-          maxHeight: 280,
-          overflowY: 'auto',
-          padding: 2,
-        }}
-      >
+      <div className="grid max-h-[280px] grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-1.5 overflow-y-auto p-0.5">
         {filtered.map((entry) => {
           const isSelected = entry.key === (current?.key ?? currentValue)
           const Cmp: IconType = entry.component
@@ -150,34 +87,32 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
               title={entry.label}
               disabled={readOnly}
               onClick={() => select(entry.key)}
-              style={{
-                ...gridButtonBase,
-                borderColor: isSelected ? 'var(--brand, #4f46e5)' : baseBorder,
-                background: isSelected ? 'var(--brand-soft, #eef2ff)' : gridButtonBase.background,
-                outline: isSelected ? '2px solid var(--brand, #4f46e5)' : 'none',
-                outlineOffset: -2,
-              }}
+              className={
+                'flex flex-col items-center justify-center gap-0.5 rounded-box border p-1.5 text-[10px] leading-tight transition-colors ' +
+                (isSelected
+                  ? 'border-primary bg-primary/10 text-base-content outline outline-2 outline-primary -outline-offset-2'
+                  : 'border-base-300 bg-base-100 text-base-content hover:bg-base-200')
+              }
             >
-              <span style={{ fontSize: 18, display: 'inline-flex' }}>
+              <span className="inline-flex text-lg">
                 <Cmp />
               </span>
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '100%' }}>
+              <span className="w-full overflow-hidden text-ellipsis whitespace-nowrap">
                 {entry.label}
               </span>
             </button>
           )
         })}
         {filtered.length === 0 && (
-          <div style={{ gridColumn: '1 / -1', padding: 12, color: 'var(--text-muted, #6b7280)', fontSize: 13 }}>
+          <div className="col-span-full p-3 text-sm text-base-content/60">
             No icons match “{query}”.
           </div>
         )}
       </div>
 
       {description && (
-        <p style={{ fontSize: 12, color: 'var(--text-muted, #6b7280)', margin: 0 }}>{description}</p>
+        <p className="text-xs text-base-content/60">{description}</p>
       )}
     </div>
   )
 }
-

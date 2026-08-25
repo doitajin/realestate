@@ -191,34 +191,18 @@ export function PropertyLocationPicker() {
   }, [lat, lng])
 
   return (
-    <div className="property-location-picker">
-      <div className="map-picker-toolbar" style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-2">
         <button
           type="button"
+          className="btn btn-sm btn-outline"
           onClick={useMyLocation}
           disabled={!geoSupported || locating}
           title={geoSupported ? 'Use my current location' : 'Geolocation not available'}
-          style={{
-            padding: '8px 12px',
-            borderRadius: 8,
-            border: '1px solid var(--theme-elevation-200, #ccc)',
-            background: 'var(--theme-bg, #fff)',
-            cursor: geoSupported && !locating ? 'pointer' : 'not-allowed',
-          }}
         >
           {locating ? 'Locating…' : 'Use my location'}
         </button>
-        <button
-          type="button"
-          onClick={clearPin}
-          style={{
-            padding: '8px 12px',
-            borderRadius: 8,
-            border: '1px solid var(--theme-elevation-200, #ccc)',
-            background: 'var(--theme-bg, #fff)',
-            cursor: 'pointer',
-          }}
-        >
+        <button type="button" className="btn btn-sm btn-outline" onClick={clearPin}>
           Clear pin
         </button>
       </div>
@@ -233,7 +217,7 @@ export function PropertyLocationPicker() {
       )}
       <div
         ref={mapElRef}
-        style={{ height: 360, width: '100%', borderRadius: 8, overflow: 'hidden', marginTop: 4 }}
+        className="mt-1 h-[360px] w-full overflow-hidden rounded-box"
         aria-label="Property location map"
       />
     </div>
