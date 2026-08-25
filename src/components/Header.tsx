@@ -4,6 +4,7 @@ import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { LogoutButton } from '@/components/LogoutButton'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 type HeaderUser = { id: number | string; name?: string; role?: string; email?: string } | null
 
@@ -106,6 +107,7 @@ export const Header = ({
       </div>
 
       <div className="navbar-end gap-3">
+        <ThemeToggle />
         {user ? (
           <div className="flex items-center gap-3">
             {/* Notification Bell */}

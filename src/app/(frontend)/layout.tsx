@@ -11,6 +11,7 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from '@/lib/siteSettings'
 import { loadCurrencyConfig } from '@/lib/format'
+import { ThemeInitScript } from '@/components/ThemeInitScript'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   return (
     <html lang="en" dir="ltr">
       <head>
+        <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
         {brand.faviconUrl && (
           <link rel="icon" href={brand.faviconUrl} />

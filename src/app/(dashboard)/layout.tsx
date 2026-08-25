@@ -10,6 +10,7 @@ import { DashboardNav } from '@/components/DashboardNav'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
 import { getSiteSettings, getSiteBrand, themeToCssVars } from '@/lib/siteSettings'
 import { loadCurrencyConfig } from '@/lib/format'
+import { ThemeInitScript } from '@/components/ThemeInitScript'
 import './../(frontend)/globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -29,6 +30,7 @@ export default async function DashboardLayout(props: { children: React.ReactNode
   return (
     <html lang="en">
       <head>
+        <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
         {brand.faviconUrl && <link rel="icon" href={brand.faviconUrl} />}
       </head>

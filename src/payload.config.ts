@@ -350,6 +350,9 @@ async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfi
 
   // Apply visibility gating on collections
   for (const c of sanitized.collections || []) {
+    // Never touch Payload's internal collections; they default to hidden and
+    // should stay hidden from everyone (incl. admin / super_admin).
+    if (c.slug.startsWith('payload-')) continue
     if (!agentVisibleSlugs.has(c.slug)) {
       c.admin = {
         ...(c.admin ?? {}),
