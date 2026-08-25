@@ -87,6 +87,15 @@ function getEmbedVideoUrl(url: string, provider?: string): string | null {
   return url
 }
 
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+      <span className="h-px w-6 bg-primary/55" />
+      {children}
+    </span>
+  )
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -452,7 +461,7 @@ export default async function PropertyPage({
           {(shortDescription || description) && (
             <section className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Overview</span>
+                <Eyebrow>Overview</Eyebrow>
                 <h2>
                   About This Residence
                 </h2>
@@ -473,7 +482,7 @@ export default async function PropertyPage({
           {/* Comprehensive Specifications & Fact Sheet Grid */}
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <span className="section-eyebrow">Specifications</span>
+              <Eyebrow>Specifications</Eyebrow>
               <h2>
                 Property Details &amp; Features
               </h2>
@@ -598,7 +607,7 @@ export default async function PropertyPage({
           {floorPlans.length > 0 && (
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Floor Plans &amp; Layouts</span>
+                <Eyebrow>Floor Plans &amp; Layouts</Eyebrow>
                 <h2>
                   Architectural Blueprints
                 </h2>
@@ -680,7 +689,7 @@ export default async function PropertyPage({
           {(virtualTours.length > 0 || videos.length > 0) && (
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Media Walkthrough</span>
+                <Eyebrow>Media Walkthrough</Eyebrow>
                 <h2>
                   Virtual Tour &amp; Video Walkthrough
                 </h2>
@@ -742,7 +751,7 @@ export default async function PropertyPage({
           {(features.length > 0 || amenities.length > 0) && (
             <section className="flex flex-col gap-6">
               <div className="flex flex-col gap-1">
-                <span className="section-eyebrow">Amenities &amp; Features</span>
+                <Eyebrow>Amenities &amp; Features</Eyebrow>
                 <h2>
                   Included Amenities &amp; Lifestyle Highlights
                 </h2>
@@ -803,7 +812,7 @@ export default async function PropertyPage({
             <section className="flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
-                  <span className="section-eyebrow">Neighborhood</span>
+                  <Eyebrow>Neighborhood</Eyebrow>
                   <h2>
                     Location &amp; Coordinates
                   </h2>

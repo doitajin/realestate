@@ -11,7 +11,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `reset-password`
 - `verify-email`
 
-### Public / Marketing
+### Public / Marketing - completed
 - `/` (home) *
 - `about`
 - `contact`
@@ -27,7 +27,7 @@ Scope: all pages under `src/app/(frontend)/` and the components that serve them.
 - `locations/[slug]` *
 - `favorites`
 
-### Property Search & Detail
+### Property Search & Detail - completed
 - `properties` *
 - `properties/search` *
 - `properties/[slug]`
