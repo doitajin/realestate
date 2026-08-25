@@ -24,6 +24,7 @@ export default async function AgentProfilePage() {
       <h1>My Profile</h1>
       <div className="card bg-base-100 shadow-sm p-4 max-w-md mt-4">
         <ProfileForm
+          showPropertyPreferences={false}
           currencyCode={currency.code}
           initial={{
             name: full?.name ?? user.name ?? '',

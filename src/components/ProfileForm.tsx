@@ -24,10 +24,14 @@ type Initial = {
 export const ProfileForm = ({
   initial,
   currencyCode = 'OMR',
+  showPropertyPreferences,
 }: {
   initial: Initial
   currencyCode?: string
+  /** Only meaningful for customers (house-hunting prefs). Hidden on agent profiles. */
+  showPropertyPreferences?: boolean
 }) => {
+  const showPrefs = showPropertyPreferences !== false
   const router = useRouter()
   const [name, setName] = useState(initial.name)
   const [phone, setPhone] = useState(initial.phone)
@@ -45,19 +49,20 @@ export const ProfileForm = ({
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [resendError, setResendError] = useState('')
 
-  const getValues = () => ({
-    name,
-    phone,
-    preferredLanguage,
-    buyRentPreference,
-    budgetMin: budgetMin === '' ? null : budgetMin,
-    budgetMax: budgetMax === '' ? null : budgetMax,
-    preferredLocations: preferredLocations
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean),
-    password,
-  })
+  const getValues = () => {
+    const base = { name, phone, preferredLanguage, password }
+    if (!showPrefs) return base
+    return {
+      ...base,
+      buyRentPreference,
+      budgetMin: budgetMin === '' ? null : budgetMin,
+      budgetMax: budgetMax === '' ? null : budgetMax,
+      preferredLocations: preferredLocations
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    }
+  }
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
     profileSchema,
     getValues,
@@ -169,52 +174,55 @@ export const ProfileForm = ({
         </select>
       </FormField>
 
-      <fieldset className="fieldset border border-base-300 rounded-box p-3">
-        <legend className="fieldset-legend text-sm">Property preferences</legend>
-        <FormField label="Looking to">
-          <select
-            className="select select-bordered"
-            value={buyRentPreference}
-            onChange={(e) => setBuyRentPreference(e.target.value)}
-          >
-            <option value="buy">Buy</option>
-            <option value="rent">Rent</option>
-            <option value="either">Either</option>
-          </select>
-        </FormField>
-        <FormGrid cols={2}>
-          <FormField label={`Budget min (${currencyCode})`} error={err('budgetMin')}>
+      {showPrefs && (
+        <fieldset className="fieldset border border-base-300 rounded-box p-3">
+          <legend className="fieldset-legend text-sm">Property preferences</legend>
+          <FormField label="Looking to">
+            <select
+              className="select select-bordered"
+              value={buyRentPreference}
+              onChange={(e) => setBuyRentPreference(e.target.value)}
+            >
+              <option value="buy">Buy</option>
+              <option value="rent">Rent</option>
+              <option value="either">Either</option>
+            </select>
+          </FormField>
+          <FormGrid cols={2}>
+            <FormField label={`Budget min (${currencyCode})`} error={err('budgetMin')}>
+              <input
+                className="input input-bordered"
+                type="number"
+                min={0}
+                value={budgetMin}
+                aria-invalid={!!err('budgetMin')}
+                onBlur={() => { touch('budgetMin'); revalidate('budgetMin') }}
+                onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
+              />
+            </FormField>
+            <FormField label={`Budget max (${currencyCode})`} error={err('budgetMax')}>
+              <input
+                className="input input-bordered"
+                type="number"
+                min={0}
+                value={budgetMax}
+                aria-invalid={!!err('budgetMax')}
+                onBlur={() => { touch('budgetMax'); revalidate('budgetMax') }}
+                onChange={(e) => { setBudgetMax(e.target.value); revalidate('budgetMax') }}
+              />
+            </FormField>
+          </FormGrid>
+          <FormField label="Preferred locations (comma separated)">
             <input
               className="input input-bordered"
-              type="number"
-              min={0}
-              value={budgetMin}
-              aria-invalid={!!err('budgetMin')}
-              onBlur={() => { touch('budgetMin'); revalidate('budgetMin') }}
-              onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
+              value={preferredLocations}
+              placeholder="Muscat, Sohar"
+              onChange={(e) => setPreferredLocations(e.target.value)}
             />
           </FormField>
-          <FormField label={`Budget max (${currencyCode})`} error={err('budgetMax')}>
-            <input
-              className="input input-bordered"
-              type="number"
-              min={0}
-              value={budgetMax}
-              aria-invalid={!!err('budgetMax')}
-              onBlur={() => { touch('budgetMax'); revalidate('budgetMax') }}
-              onChange={(e) => { setBudgetMax(e.target.value); revalidate('budgetMax') }}
-            />
-          </FormField>
-        </FormGrid>
-        <FormField label="Preferred locations (comma separated)">
-          <input
-            className="input input-bordered"
-            value={preferredLocations}
-            placeholder="Muscat, Sohar"
-            onChange={(e) => setPreferredLocations(e.target.value)}
-          />
-        </FormField>
-      </fieldset>
+        </fieldset>
+      )}
+
 
       <FormField label="New password (optional)" error={err('password')}>
         <input
