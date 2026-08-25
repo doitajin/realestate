@@ -116,12 +116,15 @@ export function ProjectEnquiryCard({
   )}`
 
   return (
-    <div className="rounded-3xl p-1.5 bg-base-200/80 ring-1 ring-base-content/5 shadow-soft">
-      <div className="rounded-[calc(1.5rem-0.375rem)] bg-base-100 p-6 flex flex-col gap-5 border border-base-200">
+    <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+      <div className="card-body gap-5 p-6">
         {/* Card Header */}
         <div className="flex flex-col gap-1">
-          <span className="section-eyebrow mb-1">Exclusive Access</span>
-          <h3 className="text-xl font-bold font-display text-base-content leading-tight">
+          <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            <span className="h-px w-6 bg-primary/60" />
+            Exclusive Access
+          </span>
+          <h3 className="card-title text-xl">
             Inquire About {projectName}
           </h3>
           <p className="text-xs text-base-content/70">

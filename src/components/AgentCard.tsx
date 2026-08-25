@@ -12,54 +12,61 @@ export const AgentCard = ({ agent }: { agent: any }) => {
   const email = agent.email || ''
 
   return (
-    <div className="card bg-base-100 border border-base-200/80 shadow-2xs hover:shadow-lg transition-all duration-300 rounded-3xl p-6 flex flex-col items-center text-center group">
-      <div className="relative mb-4">
-        {agent.avatar?.url ? (
-          <img
-            src={agent.avatar.url}
-            alt={name}
-            className="w-24 h-24 rounded-full object-cover border-4 border-base-200 shadow-sm group-hover:border-primary transition-colors"
-          />
-        ) : (
-          <div className="w-24 h-24 rounded-full bg-primary/10 text-primary font-display font-bold text-2xl flex items-center justify-center border-4 border-base-200 shadow-sm group-hover:border-primary transition-colors">
-            {initials}
+    <div className="card group bg-base-100 shadow-sm ring-1 ring-base-300/60 transition-all duration-300 hover:shadow-md hover:ring-primary/40">
+      <div className="card-body items-center text-center gap-4">
+        <div className="relative">
+          <div className="avatar">
+            <div className="w-24 rounded-full ring-4 ring-base-200 group-hover:ring-primary transition-colors">
+              {agent.avatar?.url ? (
+                <img
+                  src={agent.avatar.url}
+                  alt={name}
+                  className="object-cover"
+                />
+              ) : (
+                <span className="font-display font-bold text-2xl text-primary bg-primary/10 flex items-center justify-center h-full w-full">
+                  {initials}
+                </span>
+              )}
+            </div>
           </div>
-        )}
-        <span className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title="Online / Active">
-          ✓
+          <span className="absolute -bottom-0 right-0 size-6 rounded-full bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title="Online / Active">
+            ✓
+          </span>
+        </div>
+
+        <span className="badge badge-soft badge-success gap-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          Verified Specialist
         </span>
-      </div>
 
-      <div className="flex items-center gap-1.5 bg-success/10 text-success px-2.5 py-1 rounded-full text-xs font-semibold mb-2">
-        <span>Verified Specialist</span>
-      </div>
+        <div>
+          <h3 className="card-title justify-center text-xl">{name}</h3>
+          <p className="text-xs text-base-content/60 font-medium">
+            Oman Real Estate Advisory Partner
+          </p>
+        </div>
 
-      <h3 className="text-xl font-display font-bold text-base-content mb-1 tracking-tight">
-        {name}
-      </h3>
-      <p className="text-xs text-base-content/60 font-medium mb-5">
-        Oman Real Estate Advisory Partner
-      </p>
-
-      <div className="w-full flex flex-col gap-2.5 mt-auto">
-        {phone && (
-          <a
-            href={`https://api.whatsapp.com/send?phone=${phone.replace(/[^0-9]/g, '')}&text=Hi%20${encodeURIComponent(name)},%20I%20found%20your%20profile%20on%20RealEstate%20Portal.`}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-primary btn-sm rounded-xl text-xs font-semibold gap-1.5 w-full shadow-xs"
-          >
-            <span>WhatsApp Advisor</span>
-          </a>
-        )}
-        {email && (
-          <a
-            href={`mailto:${email}`}
-            className="btn btn-outline btn-sm rounded-xl text-xs font-semibold gap-1.5 w-full text-base-content/80 hover:text-primary"
-          >
-            <span>Send Email</span>
-          </a>
-        )}
+        <div className="card-actions w-full flex-col mt-1">
+          {phone && (
+            <a
+              href={`https://api.whatsapp.com/send?phone=${phone.replace(/[^0-9]/g, '')}&text=Hi%20${encodeURIComponent(name)},%20I%20found%20your%20profile%20on%20RealEstate%20Portal.`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-primary btn-sm w-full gap-1.5"
+            >
+              <span>WhatsApp Advisor</span>
+            </a>
+          )}
+          {email && (
+            <a
+              href={`mailto:${email}`}
+              className="btn btn-outline btn-sm w-full"
+            >
+              <span>Send Email</span>
+            </a>
+          )}
+        </div>
       </div>
     </div>
   )

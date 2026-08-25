@@ -25,9 +25,9 @@ export const PropertyCard = ({
   const src = mediaUrl(property.primaryImage, 'card')
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl bg-white border border-base-200 shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300">
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-base-200">
-        <Link href={`/properties/${property.slug}`} className="block relative w-full h-full">
+    <article className="card group relative bg-base-100 shadow-sm ring-1 ring-base-300/60 transition-all duration-300 hover:shadow-md hover:ring-primary/40 overflow-hidden">
+      <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
+        <Link href={`/properties/${property.slug}`} className="block relative h-full w-full">
           {src ? (
             <Image
               src={src}
@@ -56,22 +56,20 @@ export const PropertyCard = ({
         </Link>
 
         <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span className={`text-xs font-bold px-3 py-1 rounded-full shadow-sm text-white ${property.purpose === 'sale' ? 'bg-[#0f5132]' : 'bg-slate-700'}`}>
+          <span className={`badge ${property.purpose === 'sale' ? 'badge-primary' : 'badge-neutral'}`}>
             {property.purpose === 'sale' ? 'For Sale' : 'For Rent'}
           </span>
           {property.featured && (
-            <span className="text-xs font-bold px-3 py-1 rounded-full shadow-sm text-white bg-amber-600">
-              Featured
-            </span>
+            <span className="badge badge-warning">Featured</span>
           )}
         </div>
 
         <div className="absolute top-3 right-3 z-10">
-          <FavoriteButton propertyId={property.id} className="favorite-btn-compact bg-white/80 backdrop-blur-md rounded-full p-2 shadow-sm hover:bg-white transition-colors" />
+          <FavoriteButton propertyId={property.id} />
         </div>
-      </div>
+      </figure>
 
-      <div className="p-5 flex flex-col gap-3">
+      <div className="card-body gap-3 p-5">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5 text-xs text-base-content/60 font-medium">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-primary">
@@ -80,8 +78,8 @@ export const PropertyCard = ({
             </svg>
             <span>{property.location?.name ?? 'Oman'}</span>
           </div>
-          <h3 className="text-lg font-bold text-base-content line-clamp-1 group-hover:text-primary transition-colors">
-            <Link href={`/properties/${property.slug}`} className="no-underline text-inherit">
+          <h3 className="card-title text-lg">
+            <Link href={`/properties/${property.slug}`} className="no-underline hover:text-primary transition-colors">
               {property.title}
             </Link>
           </h3>
@@ -91,21 +89,21 @@ export const PropertyCard = ({
           {priceLabel}
         </div>
 
-        <div className="flex items-center gap-4 pt-3 border-t border-base-100 text-xs text-base-content/70 font-medium">
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-base-200 text-xs text-base-content/70 font-medium">
           {property.bedrooms ? (
-            <span className="flex items-center gap-1 bg-base-200/50 px-2.5 py-1 rounded-lg">
+            <span className="badge badge-soft gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" /></svg>
               {property.bedrooms} Beds
             </span>
           ) : null}
           {property.bathrooms ? (
-            <span className="flex items-center gap-1 bg-base-200/50 px-2.5 py-1 rounded-lg">
+            <span className="badge badge-soft gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1C4.7 2.5 4 3.2 4 4v3h16V4c0-.8-.7-1.5-1.5-1.5a1.5 1.5 0 0 0-1 1L15 6M4 12v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M2 12h20" /></svg>
               {property.bathrooms} Baths
             </span>
           ) : null}
           {property.area ? (
-            <span className="flex items-center gap-1 bg-base-200/50 px-2.5 py-1 rounded-lg">
+            <span className="badge badge-soft gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
               {property.area} m²
             </span>

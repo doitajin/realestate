@@ -146,7 +146,10 @@
     background-attachment: fixed;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
     line-height: 1.12;
@@ -159,15 +162,18 @@
     line-height: 1.1;
     font-weight: 600;
   }
+
   h2 {
     font-size: clamp(1.35rem, 2.2vw, 1.6rem);
     line-height: 1.15;
     font-weight: 600;
   }
+
   h3 {
     font-size: 1.125rem;
     font-weight: 600;
   }
+
   h4 {
     font-size: 0.95rem;
     font-weight: 600;
@@ -194,6 +200,7 @@
     outline-offset: 2px;
     border-radius: 4px;
   }
+
   /* Remove default focus ring when the element also has a focus ring utility */
   :focus:not(:focus-visible) {
     outline: none;
@@ -206,6 +213,7 @@
 }
 
 @layer components {
+
   /* Skip link for keyboard users */
   .skip-link {
     position: absolute;
@@ -220,6 +228,7 @@
     font-size: 0.9rem;
     transition: top 0.2s var(--ease-haptic);
   }
+
   .skip-link:focus {
     top: 1rem;
   }
@@ -247,6 +256,7 @@
     color: var(--color-primary);
     margin-bottom: 0.85rem;
   }
+
   .section-eyebrow::before {
     content: '';
     width: 24px;
@@ -264,6 +274,7 @@
     flex-direction: column;
     gap: 0.75rem;
   }
+
   .editorial-item {
     display: flex;
     align-items: flex-start;
@@ -274,10 +285,12 @@
     border-radius: var(--radius-card, 0.75rem);
     transition: border-color 0.2s var(--ease-haptic), transform 0.2s var(--ease-haptic);
   }
+
   .editorial-item:hover {
     border-color: var(--color-primary);
     transform: translateY(-1px);
   }
+
   .editorial-icon {
     width: 36px;
     height: 36px;
@@ -291,6 +304,7 @@
     font-weight: 700;
     line-height: 1;
   }
+
   .editorial-title {
     display: block;
     font-weight: 600;
@@ -298,6 +312,7 @@
     margin-bottom: 0.15rem;
     font-family: var(--font-display);
   }
+
   .editorial-desc {
     display: block;
     color: var(--color-muted, #5b6770);
@@ -315,10 +330,12 @@
     padding-bottom: 1rem;
     scrollbar-width: none;
   }
+
   .carousel::-webkit-scrollbar {
     display: none;
   }
-  .carousel > * {
+
+  .carousel>* {
     scroll-snap-align: start;
     flex: 0 0 300px;
   }
@@ -334,11 +351,13 @@
       filter 0.7s var(--ease-haptic);
     will-change: transform, opacity;
   }
+
   .reveal.is-visible {
     opacity: 1;
     transform: none;
     filter: none;
   }
+
   @media (prefers-reduced-motion: reduce) {
     .reveal {
       opacity: 1;
@@ -346,6 +365,7 @@
       filter: none;
       transition: none;
     }
+
     html {
       scroll-behavior: auto;
     }
@@ -354,6 +374,7 @@
   .text-balance {
     text-wrap: balance;
   }
+
   .tracking-tightest {
     letter-spacing: -0.03em;
   }
@@ -362,6 +383,7 @@
   .press {
     transition: transform 0.15s var(--ease-haptic);
   }
+
   .press:active {
     transform: scale(0.97);
   }

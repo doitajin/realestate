@@ -38,7 +38,7 @@ function VerifyEmailContent() {
   }, [token])
 
   return (
-    <div className="flex items-center justify-center p-6 sm:p-10">
+    <div className="flex min-h-screen items-center justify-center p-6 sm:p-10">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-6 inline-flex items-center gap-0.5 font-display text-xl font-semibold tracking-tight">
           RealEstate<span className="text-primary opacity-70">.om</span>
@@ -70,7 +70,7 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <Suspense fallback={
-      <div className="flex items-center justify-center p-6">
+      <div className="flex min-h-screen items-center justify-center p-6">
         <span className="loading loading-spinner loading-md" />
       </div>
     }>

@@ -25,9 +25,9 @@ export const ProjectCard = ({ project }: { project: any }) => {
   return (
     <Link
       href={`/projects/${project.slug}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl bg-white border border-base-200 shadow-sm hover:shadow-xl hover:border-primary/40 transition-all duration-300 no-underline"
+      className="card group relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/60 hover:shadow-md hover:ring-primary/40 transition-all duration-300 no-underline"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-base-200">
+      <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -45,18 +45,16 @@ export const ProjectCard = ({ project }: { project: any }) => {
         )}
 
         <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span className={`text-xs font-bold px-3 py-1 rounded-full shadow-sm text-white ${project.status === 'completed' ? 'bg-[#0f5132]' : 'bg-slate-700'}`}>
+          <span className={`badge ${project.status === 'completed' ? 'badge-primary' : 'badge-neutral'}`}>
             {status}
           </span>
           {project.featured && (
-            <span className="text-xs font-bold px-3 py-1 rounded-full shadow-sm text-white bg-amber-600">
-              Featured
-            </span>
+            <span className="badge badge-warning">Featured</span>
           )}
         </div>
-      </div>
+      </figure>
 
-      <div className="p-5 flex flex-col gap-3">
+      <div className="card-body gap-3 p-5">
         <div className="flex flex-col gap-1">
           {location && (
             <div className="flex items-center gap-1.5 text-xs text-base-content/60 font-medium">
@@ -67,19 +65,19 @@ export const ProjectCard = ({ project }: { project: any }) => {
               <span>{location}</span>
             </div>
           )}
-          <h3 className="text-lg font-bold text-base-content line-clamp-1 group-hover:text-primary transition-colors">
+          <h3 className="card-title text-lg">
             {name}
           </h3>
         </div>
 
-        <div className="flex items-center gap-3 pt-3 border-t border-base-100 text-xs text-base-content/70 font-medium">
+        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-base-200 text-xs text-base-content/70 font-medium">
           {project.completionStatus ? (
-            <span className="flex items-center gap-1 bg-base-200/50 px-2.5 py-1 rounded-lg">
+            <span className="badge badge-soft gap-1">
               🏗️ {project.completionStatus.replace(/_/g, ' ')}
             </span>
           ) : null}
           {project.totalUnits ? (
-            <span className="flex items-center gap-1 bg-base-200/50 px-2.5 py-1 rounded-lg">
+            <span className="badge badge-soft gap-1">
               🏢 {project.totalUnits} Units
             </span>
           ) : null}
