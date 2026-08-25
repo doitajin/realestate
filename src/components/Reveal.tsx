@@ -3,9 +3,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 /**
- * Lightweight scroll-reveal wrapper. Adds `.is-visible` when the element
- * enters the viewport, driving the CSS `.reveal` transition (transform +
- * opacity only — GPU friendly, respects prefers-reduced-motion).
+ * Lightweight scroll-reveal wrapper. Fades + lifts + un-blurs content as it
+ * enters the viewport, using Tailwind utilities only (no custom CSS). Respects
+ * prefers-reduced-motion. GPU friendly — transform + opacity + filter only.
  */
 export function Reveal({
   children,
@@ -25,8 +25,7 @@ export function Reveal({
     const el = ref.current
     if (!el) return
     if (typeof IntersectionObserver === 'undefined') {
-      // No observer support: reveal immediately without setState-in-effect.
-      el.classList.add('is-visible')
+      setVisible(true)
       return
     }
     const obs = new IntersectionObserver(
@@ -48,7 +47,11 @@ export function Reveal({
   return (
     <Component
       ref={ref as never}
-      className={`reveal ${visible ? 'is-visible' : ''} ${className}`}
+      className={`transition-all duration-700 [transition-timing-function:cubic-bezier(0.32,0.72,0,1)] will-change-transform ${
+        visible
+          ? 'opacity-100 translate-y-0 blur-0'
+          : 'opacity-0 translate-y-4 blur-[5px]'
+      } motion-reduce:transition-none motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:blur-0 ${className}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

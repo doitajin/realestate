@@ -61,7 +61,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <MaintenanceGate>
           <ToastProvider>
             <Header user={user ?? null} logoUrl={brand.logoUrl} companyName={brand.companyName} />
-            <main id="main" className="container">
+            <main id="main" className="container mx-auto">
               {children}
             </main>
             <Footer />
