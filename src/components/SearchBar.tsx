@@ -85,11 +85,11 @@ export const SearchBar = ({
           ))}
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
           <select
             name="location"
             defaultValue={initial?.location ?? ''}
-            className="select select-bordered w-full sm:w-auto sm:flex-1"
+            className="select select-bordered w-full sm:col-span-2 xl:col-span-1"
           >
             <option value="">All Locations in Oman</option>
             {locations.map((l) => (
@@ -103,19 +103,19 @@ export const SearchBar = ({
             type="number"
             placeholder={`Min Price (${currencyCode})`}
             defaultValue={initial?.minPrice ?? ''}
-            className="input input-bordered w-full sm:w-auto sm:flex-1"
+            className="input input-bordered w-full xl:col-span-1"
           />
           <input
             name="maxPrice"
             type="number"
             placeholder={`Max Price (${currencyCode})`}
             defaultValue={initial?.maxPrice ?? ''}
-            className="input input-bordered w-full sm:w-auto sm:flex-1"
+            className="input input-bordered w-full xl:col-span-1"
           />
           <select
             name="bedrooms"
             defaultValue={initial?.bedrooms ?? ''}
-            className="select select-bordered w-full sm:w-auto sm:flex-1"
+            className="select select-bordered w-full sm:col-span-2 xl:col-span-1"
           >
             {bedroomOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -125,7 +125,7 @@ export const SearchBar = ({
               </option>
             ))}
           </select>
-          <button type="submit" className="btn btn-primary w-full sm:w-auto">
+          <button type="submit" className="btn btn-primary w-full sm:col-span-2 xl:col-span-1 xl:w-auto">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />

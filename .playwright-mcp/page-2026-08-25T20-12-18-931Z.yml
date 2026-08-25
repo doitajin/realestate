@@ -1,0 +1,363 @@
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - link "N Ngl Property" [ref=e5] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e6]: "N"
+      - generic [ref=e7]: Ngl Property
+    - generic [ref=e8]:
+      - button "Switch to dark mode" [ref=e9] [cursor=pointer]
+      - generic [ref=e12]:
+        - link "Login" [ref=e13] [cursor=pointer]:
+          - /url: /login
+        - link "Sign up" [ref=e14] [cursor=pointer]:
+          - /url: /register
+      - button "Toggle navigation" [ref=e15] [cursor=pointer]
+  - main [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e22]:
+        - generic [ref=e24]:
+          - generic [ref=e25]: Verified Omani Luxury & Residential Portfolios
+          - heading "Find Your Sanctuary in the Sultanate" [level=1] [ref=e27]
+          - paragraph [ref=e28]: Discover hand-picked villas, beachfront estates, and prime developments across Muscat and Oman with absolute transparency.
+          - generic [ref=e29]:
+            - generic [ref=e30]:
+              - generic [ref=e31]: LM
+              - generic [ref=e33]: SH
+              - generic [ref=e35]: FA
+              - generic [ref=e37]: +2k
+            - paragraph [ref=e39]: Trusted by 2,400+ families & investors across Oman
+          - generic [ref=e40]:
+            - generic [ref=e41]: "Popular:"
+            - link "Muscat" [ref=e42] [cursor=pointer]:
+              - /url: /properties/search?location=Muscat
+            - link "Al Mouj" [ref=e43] [cursor=pointer]:
+              - /url: /properties/search?location=Al%20Mouj
+            - link "Qurum" [ref=e44] [cursor=pointer]:
+              - /url: /properties/search?location=Qurum
+            - link "Jebel Sifah" [ref=e45] [cursor=pointer]:
+              - /url: /properties/search?location=Jebel%20Sifah
+        - generic [ref=e48]:
+          - generic [ref=e49]:
+            - button "For Sale" [ref=e50] [cursor=pointer]
+            - button "For Rent" [ref=e51] [cursor=pointer]
+            - button "For Lease" [ref=e52] [cursor=pointer]
+          - generic [ref=e53]:
+            - combobox [ref=e54]:
+              - option "All Locations in Oman" [selected]
+              - option "Qurum Heights"
+              - option "Madinat Al Sultan Qaboos (MQ)"
+              - option "Muscat Hills"
+              - option "Muscat Governorate"
+              - option "Test Loc 1787526024727"
+              - option "Test Loc 1787138132969"
+              - option "VL 1787137887004"
+              - option "VL 1787137872691"
+              - option "Test Loc 1787135989836"
+              - option "Qurum"
+              - option "Shati Al Qurum"
+              - option "Al Mouj"
+              - option "Al Khuwair"
+              - option "Muscat"
+              - option "Muscat"
+            - spinbutton "Min Price (INR)" [ref=e55]
+            - spinbutton "Max Price (INR)" [ref=e56]
+            - combobox [ref=e57]:
+              - option "Any Bedrooms" [selected]
+              - option "1+ Bedroom"
+              - option "2+ Bedrooms"
+              - option "3+ Bedrooms"
+              - option "4+ Bedrooms"
+              - option "5+ Bedrooms"
+            - button "Search" [ref=e58] [cursor=pointer]
+      - generic [ref=e62]:
+        - generic [ref=e64]:
+          - heading "Explore Prime Locations" [level=2] [ref=e66]
+          - link "View all locations →" [ref=e67] [cursor=pointer]:
+            - /url: /locations
+        - generic [ref=e68]:
+          - link "0 Properties Qurum Heights Elevated luxury enclave overlooking the Gulf of Oman and the vibrant city skyline. Explore listings" [ref=e70] [cursor=pointer]:
+            - /url: /properties/search?location=81
+            - generic [ref=e71]:
+              - generic [ref=e72]: 0 Properties
+              - heading "Qurum Heights" [level=3] [ref=e78]
+              - paragraph [ref=e79]: Elevated luxury enclave overlooking the Gulf of Oman and the vibrant city skyline.
+              - generic [ref=e80]: Explore listings
+          - link "0 Properties Madinat Al Sultan Qaboos (MQ) Centrally located high-end residential neighborhood renowned for foreign embassies, gardens, and cafes. Explore listings" [ref=e85] [cursor=pointer]:
+            - /url: /properties/search?location=80
+            - generic [ref=e86]:
+              - generic [ref=e87]: 0 Properties
+              - heading "Madinat Al Sultan Qaboos (MQ)" [level=3] [ref=e93]
+              - paragraph [ref=e94]: Centrally located high-end residential neighborhood renowned for foreign embassies, gardens, and cafes.
+              - generic [ref=e95]: Explore listings
+          - link "0 Properties Muscat Hills Exclusive residential master development centered around a PGA-standard 18-hole golf course. Explore listings" [ref=e100] [cursor=pointer]:
+            - /url: /properties/search?location=79
+            - generic [ref=e101]:
+              - generic [ref=e102]: 0 Properties
+              - heading "Muscat Hills" [level=3] [ref=e108]
+              - paragraph [ref=e109]: Exclusive residential master development centered around a PGA-standard 18-hole golf course.
+              - generic [ref=e110]: Explore listings
+          - link "0 Properties Muscat Governorate Explore verified villas, apartments, and developments in Muscat Governorate. Explore listings" [ref=e115] [cursor=pointer]:
+            - /url: /properties/search?location=78
+            - generic [ref=e116]:
+              - generic [ref=e117]: 0 Properties
+              - heading "Muscat Governorate" [level=3] [ref=e123]
+              - paragraph [ref=e124]: Explore verified villas, apartments, and developments in Muscat Governorate.
+              - generic [ref=e125]: Explore listings
+          - link "0 Properties Test Loc 1787526024727 Explore verified villas, apartments, and developments in Test Loc 1787526024727. Explore listings" [ref=e130] [cursor=pointer]:
+            - /url: /properties/search?location=63
+            - generic [ref=e131]:
+              - generic [ref=e132]: 0 Properties
+              - heading "Test Loc 1787526024727" [level=3] [ref=e138]
+              - paragraph [ref=e139]: Explore verified villas, apartments, and developments in Test Loc 1787526024727.
+              - generic [ref=e140]: Explore listings
+          - link "0 Properties Test Loc 1787138132969 Explore verified villas, apartments, and developments in Test Loc 1787138132969. Explore listings" [ref=e145] [cursor=pointer]:
+            - /url: /properties/search?location=31
+            - generic [ref=e146]:
+              - generic [ref=e147]: 0 Properties
+              - heading "Test Loc 1787138132969" [level=3] [ref=e153]
+              - paragraph [ref=e154]: Explore verified villas, apartments, and developments in Test Loc 1787138132969.
+              - generic [ref=e155]: Explore listings
+          - link "0 Properties VL 1787137887004 Explore verified villas, apartments, and developments in VL 1787137887004. Explore listings" [ref=e160] [cursor=pointer]:
+            - /url: /properties/search?location=26
+            - generic [ref=e161]:
+              - generic [ref=e162]: 0 Properties
+              - heading "VL 1787137887004" [level=3] [ref=e168]
+              - paragraph [ref=e169]: Explore verified villas, apartments, and developments in VL 1787137887004.
+              - generic [ref=e170]: Explore listings
+          - link "0 Properties VL 1787137872691 Explore verified villas, apartments, and developments in VL 1787137872691. Explore listings" [ref=e175] [cursor=pointer]:
+            - /url: /properties/search?location=25
+            - generic [ref=e176]:
+              - generic [ref=e177]: 0 Properties
+              - heading "VL 1787137872691" [level=3] [ref=e183]
+              - paragraph [ref=e184]: Explore verified villas, apartments, and developments in VL 1787137872691.
+              - generic [ref=e185]: Explore listings
+      - generic [ref=e189]:
+        - generic [ref=e191]:
+          - heading "Featured Residences" [level=2] [ref=e193]
+          - link "Explore all properties →" [ref=e194] [cursor=pointer]:
+            - /url: /properties
+        - generic [ref=e195]:
+          - article [ref=e197]:
+            - figure [ref=e198]:
+              - link [ref=e199] [cursor=pointer]:
+                - /url: /properties/modern-2-bed-marina-view-apartment
+                - img "interior living png" [ref=e200]
+              - generic [ref=e201]:
+                - generic [ref=e202]: For Rent
+                - generic [ref=e203]: Featured
+              - generic [ref=e204]:
+                - button "Add to favorites" [disabled]
+            - generic [ref=e205]:
+              - generic [ref=e206]:
+                - generic [ref=e207]: Al Mouj
+                - heading [level=3] [ref=e212]:
+                  - link "Modern 2-Bedroom Marina View Apartment" [ref=e213] [cursor=pointer]:
+                    - /url: /properties/modern-2-bed-marina-view-apartment
+              - generic [ref=e214]: ₹ 850.00 / mo
+              - generic [ref=e215]:
+                - generic [ref=e216]: 2 Beds
+                - generic [ref=e219]: 3 Baths
+          - article [ref=e223]:
+            - figure [ref=e224]:
+              - link [ref=e225] [cursor=pointer]:
+                - /url: /properties/golf-course-view-penthouse-muscat-hills
+                - img "villa detail png ssdasds" [ref=e226]
+              - generic [ref=e227]:
+                - generic [ref=e228]: For Sale
+                - generic [ref=e229]: Featured
+              - generic [ref=e230]:
+                - button "Add to favorites" [disabled]
+            - generic [ref=e231]:
+              - generic [ref=e232]:
+                - generic [ref=e233]: Muscat Hills
+                - heading [level=3] [ref=e238]:
+                  - link "Golf Course View Penthouse at Muscat Hills" [ref=e239] [cursor=pointer]:
+                    - /url: /properties/golf-course-view-penthouse-muscat-hills
+              - generic [ref=e240]: ₹ 245,000.00
+              - generic [ref=e241]:
+                - generic [ref=e242]: 3 Beds
+                - generic [ref=e245]: 4 Baths
+          - article [ref=e249]:
+            - figure [ref=e250]:
+              - link [ref=e251] [cursor=pointer]:
+                - /url: /properties/ultra-luxury-5-bed-beachfront-villa-al-mouj
+                - img "hero villa png" [ref=e252]
+              - generic [ref=e253]:
+                - generic [ref=e254]: For Sale
+                - generic [ref=e255]: Featured
+              - generic [ref=e256]:
+                - button "Add to favorites" [disabled]
+            - generic [ref=e257]:
+              - generic [ref=e258]:
+                - generic [ref=e259]: Al Mouj
+                - heading [level=3] [ref=e264]:
+                  - link "Ultra-Luxury 5-Bedroom Beachfront Villa in Al Mouj" [ref=e265] [cursor=pointer]:
+                    - /url: /properties/ultra-luxury-5-bed-beachfront-villa-al-mouj
+              - generic [ref=e266]: ₹ 580,000.00
+              - generic [ref=e267]:
+                - generic [ref=e268]: 5 Beds
+                - generic [ref=e271]: 6 Baths
+      - generic [ref=e275]:
+        - generic [ref=e276]:
+          - heading "A Calmer, Verified Way to Find a Home in Oman" [level=2] [ref=e277]
+          - paragraph [ref=e278]: Every listing is independently checked, every agent is licensed, and every neighbourhood is mapped. Search without noise, tour with confidence, and secure your new home with complete peace of mind.
+          - list [ref=e279]:
+            - listitem [ref=e280]:
+              - generic [ref=e284]:
+                - generic [ref=e285]: 100% Verified Listings
+                - generic [ref=e286]: Each property is vetted for title authenticity and pricing accuracy before going live.
+            - listitem [ref=e287]:
+              - generic [ref=e291]:
+                - generic [ref=e292]: Licensed Local Advisors
+                - generic [ref=e293]: Connect directly with certified property specialists with in-depth neighbourhood expertise.
+            - listitem [ref=e294]:
+              - generic [ref=e298]:
+                - generic [ref=e299]: Real-Time Instant Alerts
+                - generic [ref=e300]: Receive curated notifications the moment a property matching your criteria enters the market.
+          - generic [ref=e301]:
+            - generic [ref=e302]: 15+
+            - generic [ref=e303]: verified properties active across Oman
+          - link "Explore Available Properties →" [ref=e305] [cursor=pointer]:
+            - /url: /properties
+        - img "Bright minimalist living room in a modern Oman apartment with sea views" [ref=e307]
+      - generic [ref=e309]:
+        - generic [ref=e311]:
+          - generic [ref=e312]:
+            - generic [ref=e313]: Just Added
+            - heading "Newly Listed" [level=2] [ref=e315]
+          - link "View all properties →" [ref=e316] [cursor=pointer]:
+            - /url: /properties
+        - generic [ref=e317]:
+          - article [ref=e319]:
+            - figure [ref=e320]:
+              - link [ref=e321] [cursor=pointer]:
+                - /url: /properties/prime-residential-villa-plot-qurum-heights
+                - img "muscat skyline png" [ref=e322]
+              - generic [ref=e323]: For Sale
+              - generic [ref=e325]:
+                - button "Add to favorites" [disabled]
+            - generic [ref=e326]:
+              - generic [ref=e327]:
+                - generic [ref=e328]: Qurum Heights
+                - heading [level=3] [ref=e333]:
+                  - link "Prime Residential Villa Plot in Qurum Heights" [ref=e334] [cursor=pointer]:
+                    - /url: /properties/prime-residential-villa-plot-qurum-heights
+              - generic [ref=e335]: ₹ 145,000.00
+          - article [ref=e338]:
+            - figure [ref=e339]:
+              - link [ref=e340] [cursor=pointer]:
+                - /url: /properties/grade-a-fitted-commercial-office-al-khuwair
+                - img "muscat skyline png" [ref=e341]
+              - generic [ref=e342]: For Rent
+              - generic [ref=e344]:
+                - button "Add to favorites" [disabled]
+            - generic [ref=e345]:
+              - generic [ref=e346]:
+                - generic [ref=e347]: Al Khuwair
+                - heading [level=3] [ref=e352]:
+                  - link "Grade-A Fitted Commercial Office in Al Khuwair" [ref=e353] [cursor=pointer]:
+                    - /url: /properties/grade-a-fitted-commercial-office-al-khuwair
+              - generic [ref=e354]: ₹ 1,400.00 / mo
+              - generic [ref=e355]: 2 Baths
+          - article [ref=e360]:
+            - figure [ref=e361]:
+              - link [ref=e362] [cursor=pointer]:
+                - /url: /properties/executive-4-bed-townhouse-shatti-al-qurum
+                - img "hero villa png" [ref=e363]
+              - generic [ref=e364]: For Sale
+              - generic [ref=e366]:
+                - button "Add to favorites" [disabled]
+            - generic [ref=e367]:
+              - generic [ref=e368]:
+                - generic [ref=e369]: Shati Al Qurum
+                - heading [level=3] [ref=e374]:
+                  - link "Executive 4-Bedroom Townhouse in Shatti Al Qurum" [ref=e375] [cursor=pointer]:
+                    - /url: /properties/executive-4-bed-townhouse-shatti-al-qurum
+              - generic [ref=e376]: ₹ 310,000.00
+              - generic [ref=e377]:
+                - generic [ref=e378]: 4 Beds
+                - generic [ref=e381]: 5 Baths
+      - generic [ref=e385]:
+        - generic [ref=e387]:
+          - generic [ref=e388]: Trusted in the Sultanate
+          - heading "What Our Clients Say" [level=2] [ref=e390]
+          - paragraph [ref=e391]: We guide families, investors, and expatriates to find their ideal residences across Muscat and coastal Oman.
+        - generic [ref=e392]:
+          - generic [ref=e395]:
+            - paragraph [ref=e396]: “RealEstate.om made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent's transparency was refreshing.”
+            - generic [ref=e397]:
+              - generic [ref=e398]: T
+              - generic [ref=e400]:
+                - heading "Tariq Al-Said" [level=4] [ref=e401]
+                - generic [ref=e402]: Private Investor · Muscat
+          - generic [ref=e405]:
+            - paragraph [ref=e406]: “The only platform in Oman where we didn't waste time on stale or duplicate listings. Every detail, from the size to the title deed, was completely verified.”
+            - generic [ref=e407]:
+              - generic [ref=e408]: S
+              - generic [ref=e410]:
+                - heading "Sarah Harrison" [level=4] [ref=e411]
+                - generic [ref=e412]: Expatriate Homeowner · Jebel Sifah
+          - generic [ref=e415]:
+            - paragraph [ref=e416]: “As a property owner, listing with them was the best decision. Their focus on luxury standards and certified advisors attracted qualified buyers within weeks.”
+            - generic [ref=e417]:
+              - generic [ref=e418]: F
+              - generic [ref=e420]:
+                - heading "Faisal Al-Balushi" [level=4] [ref=e421]
+                - generic [ref=e422]: Developer · Qurum
+        - generic [ref=e424]:
+          - generic [ref=e428]:
+            - generic [ref=e429]: RERA Certified Broker
+            - generic [ref=e430]: License No. 1042/2026
+          - generic [ref=e435]:
+            - generic [ref=e436]: 100% Title Deed Audited
+            - generic [ref=e437]: Verified Property Authenticity
+          - generic [ref=e441]:
+            - generic [ref=e442]: Sultanate Premier Agency
+            - generic [ref=e443]: Excellence in Omani Real Estate
+      - generic [ref=e446]:
+        - generic [ref=e447]:
+          - heading "Explore Muscat, Neighbourhood by Neighbourhood" [level=2] [ref=e448]
+          - paragraph [ref=e449]: From the vibrant marina at Al Mouj to the serene hills of Qurum and coastal luxury at Jebel Sifah, find the area that fits your lifestyle.
+        - link "Browse Neighbourhood Guides →" [ref=e450] [cursor=pointer]:
+          - /url: /locations
+  - contentinfo [ref=e451]:
+    - generic [ref=e452]:
+      - generic [ref=e453]:
+        - generic [ref=e454]:
+          - generic [ref=e455]: Ngl Property
+          - paragraph [ref=e456]: The Sultanate of Oman's premier verified real estate portal. Connecting discerning buyers, tenants, and investors with vetted properties and licensed advisors.
+          - generic [ref=e457]: Oman Regulatory Compliant
+        - navigation [ref=e459]:
+          - heading "Discover" [level=6] [ref=e460]
+          - link "All Properties" [ref=e461] [cursor=pointer]:
+            - /url: /properties
+          - link "For Sale" [ref=e462] [cursor=pointer]:
+            - /url: /properties?purpose=sale
+          - link "For Rent" [ref=e463] [cursor=pointer]:
+            - /url: /properties?purpose=rent
+          - link "New Developments" [ref=e464] [cursor=pointer]:
+            - /url: /projects
+        - navigation [ref=e465]:
+          - heading "Explore" [level=6] [ref=e466]
+          - link "Governorates & Areas" [ref=e467] [cursor=pointer]:
+            - /url: /locations
+          - link "Developers" [ref=e468] [cursor=pointer]:
+            - /url: /developers
+          - link "Licensed Agents" [ref=e469] [cursor=pointer]:
+            - /url: /agents
+          - link "Partner With Us" [ref=e470] [cursor=pointer]:
+            - /url: /become-an-agent
+        - navigation [ref=e471]:
+          - heading "Advisory" [level=6] [ref=e472]
+          - link "Muscat Headquarters" [ref=e473] [cursor=pointer]:
+            - /url: /contact
+      - generic [ref=e474]:
+        - paragraph [ref=e475]: © 2026 Ngl Property. All rights reserved. Registered in Muscat, Sultanate of Oman.
+        - generic [ref=e476]:
+          - link "Privacy Policy" [ref=e477] [cursor=pointer]:
+            - /url: /privacy
+          - link "Terms of Service" [ref=e478] [cursor=pointer]:
+            - /url: /terms
+  - button "Open Next.js Dev Tools" [ref=e484] [cursor=pointer]
