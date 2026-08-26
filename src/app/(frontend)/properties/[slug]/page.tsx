@@ -237,8 +237,23 @@ export default async function PropertyPage({
   const floorPlans = Array.isArray(p.floorPlans) ? p.floorPlans : []
   const videos = Array.isArray(p.videos) ? p.videos : []
   const virtualTours = Array.isArray(p.virtualTours) ? p.virtualTours : []
+  // Role hierarchy for document access. A document is visible to a viewer if
+  // the viewer's rank is >= the document's required accessLevel rank.
+  const ACCESS_RANK: Record<string, number> = {
+    public: 0,
+    customer: 1,
+    agent: 2,
+    manager: 3,
+    admin: 4,
+    super_admin: 5,
+  }
+  const viewerRank = user?.role ? (ACCESS_RANK[user.role] ?? 0) : 0
   const propertyDocuments = Array.isArray(p.propertyDocuments)
-    ? p.propertyDocuments.filter((doc: any) => doc.accessLevel === 'public' && doc.file?.url)
+    ? p.propertyDocuments.filter((doc: any) => {
+        if (!doc?.file?.url) return false
+        const required = doc.accessLevel || 'public'
+        return viewerRank >= (ACCESS_RANK[required] ?? 0)
+      })
     : []
 
   // Project & Developer

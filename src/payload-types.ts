@@ -1287,7 +1287,7 @@ export interface Property {
          */
         documentType: number | DocumentType;
         /**
-         * Choose the minimum role required to view and download this document.
+         * Choose the minimum role required to view and download this document. Defaults to Public so documents appear on the listing — change to a higher role to restrict sensitive files (e.g. title deeds, NOCs).
          */
         accessLevel?: ('public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin') | null;
         /**

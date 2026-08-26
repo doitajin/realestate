@@ -39,19 +39,13 @@ const LOCAL_MIME: Record<string, string> = {
   '.mp3': 'audio/mpeg',
 }
 
-function fileKey(docPrefix: string | undefined, filename: string): string {
+// All media is stored flat under `media/<filename>` (the cloud-storage plugin
+// injects `prefix` as a readOnly field, so a dynamic per-type subfolder prefix
+// returned from the adapter is stripped on persist and never survives — keeping
+// it flat is what the pre-folder-restructure behaviour did, and it is reliable).
+function fileKey(_docPrefix: string | undefined, filename: string): string {
   const safe = filename.replace(/^\/+/, '')
-  if (docPrefix) return `${docPrefix.replace(/\/+$/, '')}/${safe}`
   return `${COLLECTION_PREFIX}/${safe}`
-}
-
-// Map a MIME type to the on-disk subfolder under `media/`.
-function subForMime(mime?: string): string {
-  if (!mime) return 'misc'
-  if (mime.startsWith('image/')) return 'photos'
-  if (mime === 'application/pdf') return 'documents'
-  if (mime.startsWith('video/')) return 'videos'
-  return 'misc'
 }
 
 // Resolve the uploaded bytes. Payload passes `file.data` as `buffer`, but for
@@ -97,11 +91,13 @@ export const multiProviderS3Adapter: Adapter = () => {
   const handleUpload: HandleUpload = async ({ data, file, req }) => {
     const cfg = await getActiveStorageConfig()
     if (!cfg) {
-      // Local storage: write the file (and its resized sizes) into a
-      // type-based subfolder under `media/`, and return sub-prefixed URLs.
-      const sub = subForMime(file.mimeType)
-      const prefix = `${COLLECTION_PREFIX}/${sub}`
-      const dir = path.join(process.cwd(), COLLECTION_PREFIX, sub)
+      // Local storage: write the file (and its resized sizes) flat under
+      // `media/`. We deliberately do NOT use a per-type subfolder — the
+      // cloud-storage plugin injects `prefix` as a readOnly field, so a dynamic
+      // subfolder prefix returned here is stripped on persist and the file ends
+      // up in the wrong place. Flat storage is reliable and matches the
+      // pre-folder-restructure behaviour.
+      const dir = path.join(process.cwd(), COLLECTION_PREFIX)
       await fs.mkdir(dir, { recursive: true })
 
       const mainBuffer = await readUploadBuffer(file)
@@ -120,12 +116,12 @@ export const multiProviderS3Adapter: Adapter = () => {
           const buf = sizes[sizeName]
           if (buf && sizeData?.filename) {
             await fs.writeFile(path.join(dir, sizeData.filename), buf)
-            sizeUrls[sizeName] = { url: `/media/${sub}/${sizeData.filename}` }
+            sizeUrls[sizeName] = { url: `/media/${sizeData.filename}` }
           }
         }
       }
 
-      const url = `/media/${sub}/${file.filename}`
+      const url = `/media/${file.filename}`
       return { url, sizes: sizeUrls } as any
     }
     const client = getS3Client(cfg)

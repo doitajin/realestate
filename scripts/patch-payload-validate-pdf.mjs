@@ -7,7 +7,9 @@
 // and is a no-op once already patched. Safe to run on every install.
 //
 // If Payload is upgraded and the code no longer matches, the script logs a
-// warning but never fails the install.
+// warning but never fails the install. A version guard below makes a Payload
+// upgrade LOUD so the patch can be re-derived (otherwise modern PDFs would
+// silently 400 again).
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -15,6 +17,26 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const target = path.resolve(__dirname, '..', 'node_modules', 'payload', 'dist', 'utilities', 'validatePDF.js')
+const EXPECTED_PAYLOAD_VERSION = '3.88.0'
+
+// Version guard: warn loudly (but don't fail install) if Payload moved off the
+// version this patch was written for — the validatePDF heuristic may need to be
+// re-derived for the new version.
+try {
+  const payloadPkg = path.resolve(__dirname, '..', 'node_modules', 'payload', 'package.json')
+  if (existsSync(payloadPkg)) {
+    const version = JSON.parse(readFileSync(payloadPkg, 'utf8')).version
+    if (version !== EXPECTED_PAYLOAD_VERSION) {
+      console.warn(
+        `[patch-payload] Payload is v${version}, but this validatePDF patch targets ` +
+          `v${EXPECTED_PAYLOAD_VERSION}. The patch may no longer apply / PDF uploads may 400. ` +
+          `Re-derive scripts/patch-payload-validate-pdf.mjs for the new version.`,
+      )
+    }
+  }
+} catch {
+  /* ignore — best-effort guard */
+}
 
 const OLD = `export function validatePDF(buffer) {
     // Check for PDF header
