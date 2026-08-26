@@ -150,10 +150,10 @@ export default async function PropertyPage({
   const locationName = locText(p.location?.name) || 'Oman'
   const locationSlug = p.location?.slug
 
-  // Normalize gallery media: support both new propertyMedia and legacy media.
-  // Surface the "Main Cover Photo" first (isPrimary, then sortOrder) so the
-  // detail-page hero matches the card/thumbnail.
-  const galleryMedia = (Array.isArray(p.propertyMedia) && p.propertyMedia.length > 0)
+  // Normalize gallery media from `propertyMedia`. Surface the "Main Cover
+  // Photo" first (isPrimary, then sortOrder) so the detail-page hero matches
+  // the card/thumbnail.
+  const galleryMedia = Array.isArray(p.propertyMedia) && p.propertyMedia.length > 0
     ? [...p.propertyMedia]
         .sort((a: any, b: any) => {
           const pa = a?.isPrimary ? 1 : 0
@@ -163,7 +163,7 @@ export default async function PropertyPage({
         })
         .map((pm: any) => (typeof pm.media === 'object' && pm.media !== null ? { ...pm.media, alt: pm.altText || pm.caption } : pm.media))
         .filter(Boolean)
-    : (Array.isArray(p.media) ? p.media : [])
+    : []
 
   // Price formatting
   const priceLabel = formatPrice(p.price, p.currency ?? 'OMR')

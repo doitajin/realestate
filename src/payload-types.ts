@@ -1274,10 +1274,6 @@ export interface Property {
       }[]
     | null;
   /**
-   * This field is kept for older listings migrated from the previous system. For new listings, use "Property Photos & Files" above instead.
-   */
-  mediaLegacy?: (number | Media)[] | null;
-  /**
    * Upload important documents such as title deeds, NOC letters, permits, or survey reports. Set who is allowed to download each document.
    */
   propertyDocuments?:
@@ -2456,7 +2452,6 @@ export interface PropertiesSelect<T extends boolean = true> {
         sortOrder?: T;
         id?: T;
       };
-  mediaLegacy?: T;
   propertyDocuments?:
     | T
     | {

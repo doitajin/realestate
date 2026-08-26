@@ -10,13 +10,11 @@ function getLocalized(value: unknown, locale = 'en'): string {
   return ''
 }
 
-function mapImage(media: any): { url: string; alt?: string } | null {
-  if (!media) return null
-  if (Array.isArray(media) && media.length) {
-    const m = media[0]
-    return { url: m?.url ?? '', alt: m?.alt ?? '' }
-  }
-  return { url: media?.url ?? '', alt: media?.alt ?? '' }
+function mapPrimaryMedia(mediaArray: any): { url: string; alt?: string } | null {
+  if (!Array.isArray(mediaArray) || !mediaArray.length) return null
+  const primary = mediaArray.find((m: any) => m?.isPrimary) ?? mediaArray[0]
+  const media = primary?.media ?? primary
+  return { url: media?.url ?? '', alt: primary?.altText ?? media?.alt ?? '' }
 }
 
 /**
@@ -31,13 +29,6 @@ export async function resolveCurrency(payload: Payload): Promise<string> {
   } catch {
     return 'OMR'
   }
-}
-
-function mapPrimaryMedia(mediaArray: any): { url: string; alt?: string } | null {
-  if (!Array.isArray(mediaArray) || !mediaArray.length) return null
-  const primary = mediaArray.find((m: any) => m?.isPrimary) ?? mediaArray[0]
-  const media = primary?.media ?? primary
-  return { url: media?.url ?? '', alt: primary?.altText ?? media?.alt ?? '' }
 }
 
 /**
@@ -73,7 +64,7 @@ export function toPublicProperty(doc: any, locale = 'en', currency = 'OMR'): Pub
           slug: doc.location.slug,
         }
       : null,
-    primaryImage: mapPrimaryMedia(doc.propertyMedia) ?? mapImage(doc.mediaLegacy),
+    primaryImage: mapPrimaryMedia(doc.propertyMedia),
     agent: doc.assignedAgent
       ? {
           id: doc.assignedAgent.id,

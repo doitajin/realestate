@@ -1217,14 +1217,6 @@ export const Properties: CollectionConfig = {
               ],
             },
             {
-              name: 'mediaLegacy',
-              type: 'upload',
-              label: 'Legacy Media (Older Listings Only)',
-              relationTo: 'media',
-              hasMany: true,
-              admin: { description: 'This field is kept for older listings migrated from the previous system. For new listings, use "Property Photos & Files" above instead.' },
-            },
-            {
               name: 'propertyDocuments',
               type: 'array',
               label: 'Legal & Property Documents',
