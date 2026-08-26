@@ -54,6 +54,24 @@ function subForMime(mime?: string): string {
   return 'misc'
 }
 
+// Resolve the uploaded bytes. Payload passes `file.data` as `buffer`, but for
+// larger uploads (e.g. PDFs) the multipart parser keeps the file on disk at
+// `tempFilePath` and leaves `buffer` empty — so we must fall back to reading it.
+async function readUploadBuffer(file: any): Promise<Buffer> {
+  if (file?.buffer && Buffer.isBuffer(file.buffer) && file.buffer.length > 0) return file.buffer
+  if (typeof file?.buffer === 'string' && file.buffer.length > 0) return Buffer.from(file.buffer)
+  if (file?.data && Buffer.isBuffer(file.data) && file.data.length > 0) return file.data
+  if (file?.tempFilePath) {
+    try {
+      const fromDisk = await fs.readFile(file.tempFilePath)
+      if (fromDisk.length > 0) return fromDisk
+    } catch {
+      /* ignore and fall through */
+    }
+  }
+  return Buffer.alloc(0)
+}
+
 /** Build the public URL for a stored object. */
 function publicUrl(cfg: NonNullable<Awaited<ReturnType<typeof getActiveStorageConfig>>>, key: string): string {
   if (cfg.publicBaseUrl) return `${cfg.publicBaseUrl.replace(/\/+$/, '')}/${key}`
@@ -86,7 +104,10 @@ export const multiProviderS3Adapter: Adapter = () => {
       const dir = path.join(process.cwd(), COLLECTION_PREFIX, sub)
       await fs.mkdir(dir, { recursive: true })
 
-      const mainBuffer = typeof file.buffer === 'string' ? Buffer.from(file.buffer) : file.buffer
+      const mainBuffer = await readUploadBuffer(file)
+      if (mainBuffer.length === 0) {
+        throw new Error(`[storage] failed to read upload buffer for ${file.filename}`)
+      }
       await fs.writeFile(path.join(dir, file.filename), mainBuffer)
 
       const sizes = (req.payloadUploadSizes as Record<string, Buffer> | undefined) ?? {}
@@ -104,14 +125,8 @@ export const multiProviderS3Adapter: Adapter = () => {
         }
       }
 
-      // Persist the subfolder prefix so the URL is regenerated correctly on read.
-      ;(data as any).prefix = prefix
-
       const url = `/media/${sub}/${file.filename}`
-      // Return `prefix` as well so the plugin's afterChange hook persists it on
-      // the doc — otherwise the stored `prefix` stays null and `buildMediaUrl`
-      // emits a flat `/media/<file>` URL while the file lives in a subfolder.
-      return { url, sizes: sizeUrls, prefix } as any
+      return { url, sizes: sizeUrls } as any
     }
     const client = getS3Client(cfg)
     const docPrefix = (data as any)?.prefix as string | undefined
@@ -129,7 +144,10 @@ export const multiProviderS3Adapter: Adapter = () => {
       )
 
     // Main file
-    const mainBuffer = typeof file.buffer === 'string' ? Buffer.from(file.buffer) : file.buffer
+    const mainBuffer = await readUploadBuffer(file)
+    if (mainBuffer.length === 0) {
+      throw new Error(`[storage] failed to read upload buffer for ${file.filename}`)
+    }
     await put(mainBuffer, file.mimeType, file.filename)
 
     // Resized sizes (if present on this upload request)
