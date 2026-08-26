@@ -392,7 +392,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'serviceCharge',
                   type: 'number',
-                  label: 'Annual Service Charge (OMR/year)',
+                  label: 'Annual Service Charge (/year)',
                   min: 0,
                   admin: {
                     width: '50%',
@@ -402,7 +402,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'maintenanceFee',
                   type: 'number',
-                  label: 'Annual Maintenance Fee (OMR/year)',
+                  label: 'Annual Maintenance Fee (/year)',
                   min: 0,
                   admin: {
                     width: '50%',
@@ -417,7 +417,7 @@ export const Properties: CollectionConfig = {
                 {
                   name: 'hoaFee',
                   type: 'number',
-                  label: 'Homeowners Association (HOA) Fee (OMR/year)',
+                  label: 'Homeowners Association (HOA) Fee (/year)',
                   min: 0,
                   admin: {
                     width: '50%',
