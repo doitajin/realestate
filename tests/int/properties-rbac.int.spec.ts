@@ -77,7 +77,7 @@ describe('Properties RBAC', () => {
         featured: true,
         internalNotes: 'agent secret',
         commissionAmount: 999,
-        ownerId: 'OWNER-1',
+        ownerId: agent.id,
         currency: 'USD',
         price: 100,
         propertyType: type.id,

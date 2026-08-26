@@ -1338,9 +1338,9 @@ export interface Property {
    */
   assignedAgent?: (number | null) | User;
   /**
-   * Internal tracking ID for the property owner. Visible to staff only.
+   * The user account that owns this property. Internal tracking only — visible to staff.
    */
-  ownerId?: string | null;
+  ownerId?: (number | null) | User;
   /**
    * Is the property owned by a private individual, a company, or a developer? Internal use only.
    */

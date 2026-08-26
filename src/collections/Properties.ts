@@ -1310,7 +1310,7 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'ownerId', type: 'text', label: 'Owner ID (Staff Only)', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Internal tracking ID for the property owner. Visible to staff only.' } },
+                { name: 'ownerId', type: 'relationship', label: 'Owner ID (Staff Only)', relationTo: 'users', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'The user account that owns this property. Internal tracking only — visible to staff.' } },
                 {
                   name: 'ownerType',
                   type: 'select',

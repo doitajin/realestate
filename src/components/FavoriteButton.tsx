@@ -87,7 +87,7 @@ export const FavoriteButton = ({
   return (
     <button
       type="button"
-      className={`btn btn-circle btn-ghost border border-base-200/60 bg-white/90 backdrop-blur-md shadow-md transition-all hover:bg-white hover:shadow-lg ${active ? 'text-rose-500' : 'text-slate-600'} ${className}`.trim()}
+      className={`btn btn-circle btn-ghost btn-xs border border-base-200/60 bg-white/90 backdrop-blur-md shadow-md transition-all hover:bg-white hover:shadow-lg ${active ? 'text-rose-500' : 'text-slate-600'} ${className}`.trim()}
       onClick={toggle}
       aria-pressed={active}
       aria-label={active ? 'Remove from favorites' : 'Add to favorites'}

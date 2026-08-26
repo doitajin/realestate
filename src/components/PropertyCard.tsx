@@ -56,11 +56,11 @@ export const PropertyCard = ({
         </Link>
 
         <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span className={`badge ${property.purpose === 'sale' ? 'badge-primary' : 'badge-neutral'}`}>
+          <span className={`badge ${property.purpose === 'sale' ? 'badge-primary badge-sm ' : 'badge-neutral badge-sm'}`}>
             {property.purpose === 'sale' ? 'For Sale' : 'For Rent'}
           </span>
           {property.featured && (
-            <span className="badge badge-warning">Featured</span>
+            <span className="badge badge-warning badge-sm">Featured</span>
           )}
         </div>
 

@@ -45,11 +45,11 @@ export const ProjectCard = ({ project }: { project: any }) => {
         )}
 
         <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span className={`badge ${project.status === 'completed' ? 'badge-primary' : 'badge-neutral'}`}>
+          <span className={`badge ${project.status === 'completed' ? 'badge-primary badge-sm' : 'badge-neutral badge-sm'}`}>
             {status}
           </span>
           {project.featured && (
-            <span className="badge badge-warning">Featured</span>
+            <span className="badge badge-warning badge-sm">Featured</span>
           )}
         </div>
       </figure>
