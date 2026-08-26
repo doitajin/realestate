@@ -1338,11 +1338,11 @@ export interface Property {
    */
   assignedAgent?: (number | null) | User;
   /**
-   * The user account that owns this property. Internal tracking only — visible to staff.
+   * The user account that owns this property (the individual, company, or developer account). Internal staff tracking only — never shown publicly.
    */
   ownerId?: (number | null) | User;
   /**
-   * Is the property owned by a private individual, a company, or a developer? Internal use only.
+   * The type of owner selected above — an individual person, a company, or a developer. This is the only "ownership type" field; do not look for a second one.
    */
   ownerType?: ('individual' | 'company' | 'developer') | null;
   /**
@@ -1373,10 +1373,6 @@ export interface Property {
    * The overall physical condition of the property at the time of listing.
    */
   propertyCondition?: ('new' | 'excellent' | 'good' | 'needs_renovation' | 'under_renovation') | null;
-  /**
-   * Internal classification of how this property is owned. Never shown publicly.
-   */
-  ownershipType?: ('individual' | 'company' | 'developer') | null;
   /**
    * An automatic audit trail of all listing status changes. This is filled in automatically — you cannot edit it.
    */
@@ -1411,7 +1407,7 @@ export interface Property {
    */
   verifiedAt?: string | null;
   /**
-   * Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Only use if you know what you are doing.
+   * Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Hidden from the editor UI; only used by developers via the API.
    */
   customFieldValues?:
     | {
@@ -2483,7 +2479,6 @@ export interface PropertiesSelect<T extends boolean = true> {
   legalStatus?: T;
   reference?: T;
   propertyCondition?: T;
-  ownershipType?: T;
   statusHistory?:
     | T
     | {

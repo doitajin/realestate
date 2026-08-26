@@ -1310,18 +1310,18 @@ export const Properties: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'ownerId', type: 'relationship', label: 'Owner ID (Staff Only)', relationTo: 'users', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'The user account that owns this property. Internal tracking only — visible to staff.' } },
+                { name: 'ownerId', type: 'relationship', label: 'Property Owner (Staff Only)', relationTo: 'users', access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'The user account that owns this property (the individual, company, or developer account). Internal staff tracking only — never shown publicly.' } },
                 {
                   name: 'ownerType',
                   type: 'select',
-                  label: 'Owner Type (Staff Only)',
+                  label: 'Owner Category (Staff Only)',
                   options: [
                     { label: 'Individual / Private Owner', value: 'individual' },
                     { label: 'Company / Corporate Owner', value: 'company' },
                     { label: 'Developer', value: 'developer' },
                   ],
                   access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
-                  admin: { width: '50%', description: 'Is the property owned by a private individual, a company, or a developer? Internal use only.' },
+                  admin: { width: '50%', description: 'The type of owner selected above — an individual person, a company, or a developer. This is the only "ownership type" field; do not look for a second one.' },
                 },
               ],
             },
@@ -1388,18 +1388,6 @@ export const Properties: CollectionConfig = {
               admin: { description: 'The overall physical condition of the property at the time of listing.' },
             },
             {
-                  name: 'ownershipType',
-                  type: 'select',
-                  label: 'Ownership Structure (Internal)',
-                  options: [
-                    { label: 'Individual / Private Person', value: 'individual' },
-                    { label: 'Company / Corporate Entity', value: 'company' },
-                    { label: 'Developer / Project Company', value: 'developer' },
-                  ],
-                  access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
-              admin: { description: 'Internal classification of how this property is owned. Never shown publicly.' },
-            },
-            {
               name: 'statusHistory',
               type: 'array',
               label: 'Status Change History (Automatic Log)',
@@ -1431,7 +1419,7 @@ export const Properties: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'verifiedAt', type: 'date', label: 'Verified On (Admin Only)', access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: 'Date and time this listing was officially verified by the admin team.' } },
-                { name: 'customFieldValues', type: 'json', label: 'Extra Custom Data (Advanced)', admin: { description: 'Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Only use if you know what you are doing.', width: '50%' } },
+                { name: 'customFieldValues', type: 'json', label: 'Extra Custom Data (Advanced — Developers Only)', admin: { hidden: true, description: 'Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Hidden from the editor UI; only used by developers via the API.', width: '50%' } },
               ],
             },
             {
