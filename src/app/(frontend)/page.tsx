@@ -7,6 +7,7 @@ import { LocationCard } from '@/components/LocationCard'
 import { EmptyState } from '@/components/EmptyState'
 import { SearchBar } from '@/components/SearchBar'
 import { getSiteSettings, getSiteBrand } from '@/lib/siteSettings'
+import { loadCurrencyConfig } from '@/lib/format'
 import { Reveal } from '@/components/Reveal'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
@@ -37,6 +38,7 @@ function SectionHeader({ title, link, eyebrow }: { title: string; link?: { href:
 
 export default async function HomePage() {
   const payload = await getPayload({ config: await config })
+  await loadCurrencyConfig()
 
   const [featuredRes, latestRes, locationsRes, countRes, filterData] = await Promise.all([
     searchProperties(payload, { sort: 'newest', limit: 12 }, 'en').catch(() => emptyResult),

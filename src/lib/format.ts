@@ -26,7 +26,7 @@ export function slugify(input: string): string {
  * Resolved currency configuration (from the site-settings global).
  * `null` means "not loaded yet" — callers should warm it via loadCurrencyConfig().
  */
-interface ResolvedCurrency {
+export interface ResolvedCurrency {
   code: string
   symbol: string
   position: 'before' | 'after'
@@ -123,4 +123,23 @@ export function formatPrice(amount: number, currency?: string, locale = 'en'): s
   } catch {
     return `${amount.toLocaleString()} ${code}`
   }
+}
+
+/**
+ * Awaitable variant of the resolver. Server components that render prices should
+ * call this once per request (or rely on <CurrencyProvider>) so the module cache
+ * is populated before any formatPrice() call. Returns the resolved config.
+ */
+export async function getCurrency(): Promise<ResolvedCurrency> {
+  return loadCurrencyConfig()
+}
+
+/**
+ * Synchronous read of the already-resolved currency config. Intended for use
+ * AFTER `loadCurrencyConfig()` (or `getCurrency()`) has been awaited — e.g. inside
+ * the CurrencyProvider server component, which awaits the warm before reading.
+ * Returns FALLBACK if the cache was never populated.
+ */
+export function getResolvedCurrencySync(): ResolvedCurrency {
+  return cachedCurrency ?? FALLBACK
 }

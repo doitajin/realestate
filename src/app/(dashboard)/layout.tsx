@@ -9,7 +9,8 @@ import { Footer } from '@/components/Footer'
 import { DashboardNav } from '@/components/DashboardNav'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
 import { getSiteSettings, getSiteBrand, themeToCssVars } from '@/lib/siteSettings'
-import { loadCurrencyConfig } from '@/lib/format'
+import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
+import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
 import './../(frontend)/globals.css'
 
@@ -25,7 +26,8 @@ export default async function DashboardLayout(props: { children: React.ReactNode
   const settings = await getSiteSettings()
   const themeStyle = themeToCssVars(settings?.theme)
   const brand = await getSiteBrand()
-  loadCurrencyConfig()
+  await loadCurrencyConfig()
+  const currency = getResolvedCurrencySync()
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -36,16 +38,18 @@ export default async function DashboardLayout(props: { children: React.ReactNode
       </head>
       <body>
         <ExtensionHydrationFix />
-        <Header user={user} logoUrl={brand.logoUrl} companyName={brand.companyName} />
-        <main className="container mx-auto max-w-7xl px-4 py-6 lg:py-8">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-            <div className="w-full lg:w-64 lg:flex-none">
-              <DashboardNav role={user.role} name={user.name} />
+        <CurrencyProvider value={currency}>
+          <Header user={user} logoUrl={brand.logoUrl} companyName={brand.companyName} />
+          <main className="container mx-auto max-w-7xl px-4 py-6 lg:py-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+              <div className="w-full lg:w-64 lg:flex-none">
+                <DashboardNav role={user.role} name={user.name} />
+              </div>
+              <div className="dashboard-content min-w-0 flex-1 space-y-8">{children}</div>
             </div>
-            <div className="dashboard-content min-w-0 flex-1 space-y-8">{children}</div>
-          </div>
-        </main>
-        <Footer />
+          </main>
+          <Footer />
+        </CurrencyProvider>
       </body>
     </html>
   )

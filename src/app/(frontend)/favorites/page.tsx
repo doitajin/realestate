@@ -5,12 +5,14 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { PropertyCard } from '@/components/PropertyCard'
 import { searchProperties } from '@/services/property.service'
+import { loadCurrencyConfig } from '@/lib/format'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
 export const dynamic = 'force-dynamic'
 
 export default async function FavoritesPage() {
   const payload = await getPayload({ config: await config })
+  await loadCurrencyConfig()
   const { user } = await authenticate(payload, await headers())
   if (!user) redirect('/login')
 
@@ -34,7 +36,7 @@ export default async function FavoritesPage() {
         : null,
       status: p.status,
       price: p.price,
-      currency: p.currency ?? 'OMR',
+      currency: p.currency,
       pricePeriod: p.pricePeriod,
       bedrooms: p.bedrooms ?? undefined,
       bathrooms: p.bathrooms ?? undefined,

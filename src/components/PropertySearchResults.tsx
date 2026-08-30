@@ -7,7 +7,7 @@ import { FilterPanel } from '@/components/FilterPanel'
 import { Pagination } from '@/components/Pagination'
 import { SortSelect } from '@/components/SortSelect'
 import { EmptyState } from '@/components/EmptyState'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { getSiteBrand } from '@/lib/siteSettings'
 import type { PropertySearchParams } from '@/services/property.types'
 
@@ -46,6 +46,7 @@ export async function PropertySearchResults({
   const params = parseParams(sp)
   const payload = await getPayload({ config: await config })
   const brand = await getSiteBrand()
+  await loadCurrencyConfig()
 
   const [result, filterData] = await Promise.all([
     searchProperties(payload, params, 'en'),

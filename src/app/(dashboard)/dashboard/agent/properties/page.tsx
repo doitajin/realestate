@@ -3,7 +3,7 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
@@ -44,6 +44,7 @@ export default async function AgentPropertiesPage({
 }) {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
+  await loadCurrencyConfig()
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect('/login')
 

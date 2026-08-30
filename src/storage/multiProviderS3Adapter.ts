@@ -91,38 +91,13 @@ export const multiProviderS3Adapter: Adapter = () => {
   const handleUpload: HandleUpload = async ({ data, file, req }) => {
     const cfg = await getActiveStorageConfig()
     if (!cfg) {
-      // Local storage: write the file (and its resized sizes) flat under
-      // `media/`. We deliberately do NOT use a per-type subfolder — the
-      // cloud-storage plugin injects `prefix` as a readOnly field, so a dynamic
-      // subfolder prefix returned here is stripped on persist and the file ends
-      // up in the wrong place. Flat storage is reliable and matches the
-      // pre-folder-restructure behaviour.
-      const dir = path.join(process.cwd(), COLLECTION_PREFIX)
-      await fs.mkdir(dir, { recursive: true })
-
-      const mainBuffer = await readUploadBuffer(file)
-      if (mainBuffer.length === 0) {
-        throw new Error(`[storage] failed to read upload buffer for ${file.filename}`)
-      }
-      await fs.writeFile(path.join(dir, file.filename), mainBuffer)
-
-      const sizes = (req.payloadUploadSizes as Record<string, Buffer> | undefined) ?? {}
-      const sizeFilenames = (data as any)?.sizes as
-        | Record<string, { filename?: string; mimeType?: string }>
-        | undefined
-      const sizeUrls: Record<string, { url: string }> = {}
-      if (sizeFilenames && typeof sizeFilenames === 'object') {
-        for (const [sizeName, sizeData] of Object.entries(sizeFilenames)) {
-          const buf = sizes[sizeName]
-          if (buf && sizeData?.filename) {
-            await fs.writeFile(path.join(dir, sizeData.filename), buf)
-            sizeUrls[sizeName] = { url: `/media/${sizeData.filename}` }
-          }
-        }
-      }
-
-      const url = `/media/${file.filename}`
-      return { url, sizes: sizeUrls } as any
+      // Local fallback: with `disableLocalStorage: false`, Payload already wrote
+      // the file to the local staticDir (`media/`). Do NOT re-read/re-write the
+      // buffer here — for large/temp-file uploads (e.g. PDFs) the temp file is
+      // already consumed/removed by the time this runs, which made PDF uploads
+      // fail with HTTP 400. Returning lets Payload own local storage, matching
+      // the pre-folder-restructure behaviour that worked for every file type.
+      return
     }
     const client = getS3Client(cfg)
     const docPrefix = (data as any)?.prefix as string | undefined

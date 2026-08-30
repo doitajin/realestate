@@ -5,7 +5,7 @@ import { headers } from 'next/headers'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { authenticate } from '@/lib/auth'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { PropertyCard } from '@/components/PropertyCard'
 import { EmptyState } from '@/components/EmptyState'
 import { ShareButtons } from '@/components/ShareButtons'
@@ -78,6 +78,7 @@ export default async function ProjectPage({
   const { slug } = await params
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
+  await loadCurrencyConfig()
 
   const { docs } = await payload.find({
     collection: 'projects',
@@ -124,11 +125,11 @@ export default async function ProjectPage({
   const calculatedMinPrice = prices.length > 0 ? Math.min(...prices) : null
   const startingPrice = project.startingPrice ?? calculatedMinPrice
   const startingPriceLabel = startingPrice
-    ? formatPrice(startingPrice, project.currency ?? properties[0]?.currency ?? 'OMR')
+    ? formatPrice(startingPrice, project.currency ?? properties[0]?.currency)
     : null
   const priceRangeMaxLabel =
     typeof project.priceRangeMax === 'number' && project.priceRangeMax > 0
-      ? formatPrice(project.priceRangeMax, project.currency ?? 'OMR')
+      ? formatPrice(project.priceRangeMax, project.currency)
       : null
 
   const bedCounts = properties
@@ -440,7 +441,7 @@ export default async function ProjectPage({
                           <div className="pt-3 border-t border-base-200 flex justify-between items-center text-xs">
                             <span className="text-base-content/60">Starting From</span>
                             <span className="font-bold font-display text-primary text-sm">
-                              {formatPrice(plan.startingPrice, project.currency ?? 'OMR')}
+                              {formatPrice(plan.startingPrice, project.currency)}
                             </span>
                           </div>
                         )}

@@ -4,7 +4,7 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
 import { EmptyState } from '@/components/EmptyState'
@@ -31,6 +31,7 @@ const STATUS_BADGE: Record<string, string> = {
 export default async function CustomerDashboard() {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
+  await loadCurrencyConfig()
   if (!user || user.role !== 'customer') redirect('/login')
 
   const [enquiries, viewings, favorites] = await Promise.all([

@@ -564,7 +564,6 @@ export interface Project {
   totalUnits?: number | null;
   availableUnits?: number | null;
   ownershipType?: ('freehold' | 'gcc_only' | 'citizen_only' | 'leasehold') | null;
-  currency?: 'OMR' | null;
   status: 'draft' | 'planning' | 'active' | 'completed' | 'archived';
   completionStatus?: ('ready' | 'under_construction' | 'off_plan') | null;
   /**
@@ -747,7 +746,7 @@ export interface Property {
    */
   internalTitle?: string | null;
   /**
-   * The listed sale or rent price in Omani Rials. For rentals, this is the price per period (see "Price is Per" below).
+   * The listed sale or rent price. The currency is set globally in Site Settings (Currency tab). For rentals, this is the price per period (see "Price is Per" below).
    */
   price: number;
   /**
@@ -787,13 +786,9 @@ export interface Property {
    */
   commissionAmount?: number | null;
   /**
-   * Is the commission a fixed OMR amount or a percentage of the sale/rent price?
+   * Is the commission a fixed amount or a percentage of the sale/rent price?
    */
   commissionType?: ('fixed' | 'percent') | null;
-  /**
-   * The currency for all prices on this listing. Currently fixed to OMR. Change the global currency in Site Settings.
-   */
-  currency: 'OMR';
   /**
    * Select the general area or district where this property is located. Locations are managed in the Catalog section.
    */
@@ -2222,7 +2217,6 @@ export interface ProjectsSelect<T extends boolean = true> {
   totalUnits?: T;
   availableUnits?: T;
   ownershipType?: T;
-  currency?: T;
   status?: T;
   completionStatus?: T;
   expectedCompletionDate?: T;
@@ -2309,7 +2303,6 @@ export interface PropertiesSelect<T extends boolean = true> {
   hoaFee?: T;
   commissionAmount?: T;
   commissionType?: T;
-  currency?: T;
   location?: T;
   address?:
     | T

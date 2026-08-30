@@ -307,7 +307,7 @@ export const Properties: CollectionConfig = {
                   min: 0,
                   admin: {
                     width: '50%',
-                    description: 'The listed sale or rent price in Omani Rials. For rentals, this is the price per period (see "Price is Per" below).',
+                    description: 'The listed sale or rent price. The currency is set globally in Site Settings (Currency tab). For rentals, this is the price per period (see "Price is Per" below).',
                   },
                 },
                 {
@@ -448,21 +448,9 @@ export const Properties: CollectionConfig = {
               defaultValue: 'fixed',
               access: { create: fieldAdminOnly, read: fieldAdminOnly, update: fieldAdminOnly },
               admin: {
-                description: 'Is the commission a fixed OMR amount or a percentage of the sale/rent price?',
+                width: '50%',
+                description: 'Is the commission a fixed amount or a percentage of the sale/rent price?',
               },
-            },
-            {
-              name: 'currency',
-              type: 'select',
-              label: 'Currency',
-              options: [{ label: 'OMR — Omani Rial', value: 'OMR' }],
-              defaultValue: 'OMR',
-              required: true,
-              admin: {
-                readOnly: true,
-                description: 'The currency for all prices on this listing. Currently fixed to OMR. Change the global currency in Site Settings.',
-              },
-              access: { create: fieldAdminOnly, update: fieldAdminOnly },
             },
           ],
         },

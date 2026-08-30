@@ -78,7 +78,6 @@ describe('Properties RBAC', () => {
         internalNotes: 'agent secret',
         commissionAmount: 999,
         ownerId: agent.id,
-        currency: 'USD',
         price: 100,
         propertyType: type.id,
         location: location.id,
@@ -96,7 +95,8 @@ describe('Properties RBAC', () => {
     // Admin/workflow fields must default to safe values (never the agent's input)
     expect(s.status).toBe('draft')
     expect(s.featured).toBe(false)
-    expect(s.currency).toBe('OMR')
+    // Currency is no longer stored per-property; it is resolved globally from
+    // Site Settings (Currency tab) at render time, so there is no field to assert here.
     // Internal/staff fields must be empty — agents can't write them
     expect(s.internalNotes).toBeNull()
     expect(s.commissionAmount).toBeNull()

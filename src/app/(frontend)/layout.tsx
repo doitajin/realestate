@@ -10,7 +10,8 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from '@/lib/siteSettings'
-import { loadCurrencyConfig } from '@/lib/format'
+import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
+import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
 import './globals.css'
 
@@ -44,6 +45,13 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const themeStyle = themeToCssVars(settings?.theme)
   const brand = await getSiteBrand()
 
+  // Warm the global currency (Site Settings → Currency) so every price rendered
+  // on this request — including inside client components via <CurrencyProvider> —
+  // reflects the configured currency. Refreshed on each request; the Site
+  // Settings afterChange hook invalidates the cache on save (no restart needed).
+  await loadCurrencyConfig()
+  const currency = getResolvedCurrencySync()
+
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
@@ -59,13 +67,15 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         </a>
         <ExtensionHydrationFix />
         <MaintenanceGate>
-          <ToastProvider>
-            <Header user={user ?? null} logoUrl={brand.logoUrl} companyName={brand.companyName} />
-            <main id="main">
-              {children}
-            </main>
-            <Footer />
-          </ToastProvider>
+          <CurrencyProvider value={currency}>
+            <ToastProvider>
+              <Header user={user ?? null} logoUrl={brand.logoUrl} companyName={brand.companyName} />
+              <main id="main">
+                {children}
+              </main>
+              <Footer />
+            </ToastProvider>
+          </CurrencyProvider>
         </MaintenanceGate>
       </body>
     </html>

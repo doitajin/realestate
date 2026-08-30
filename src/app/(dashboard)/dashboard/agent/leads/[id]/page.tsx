@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
 import { AddActivityForm } from '@/components/agent/AddActivityForm'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -40,6 +40,7 @@ async function getLead(payload: any, user: any, id: number) {
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
+  await loadCurrencyConfig()
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect('/login')
 

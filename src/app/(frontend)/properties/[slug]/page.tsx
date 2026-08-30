@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { ShareButtons } from '@/components/ShareButtons'
 import { PropertyGallery } from '@/components/PropertyGallery'
@@ -129,6 +129,7 @@ export default async function PropertyPage({
   const { slug } = await params
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
+  await loadCurrencyConfig()
 
   const { docs } = await payload.find({
     collection: 'properties',
@@ -165,8 +166,8 @@ export default async function PropertyPage({
         .filter(Boolean)
     : []
 
-  // Price formatting
-  const priceLabel = formatPrice(p.price, p.currency ?? 'OMR')
+  // Price formatting (currency resolved from Site Settings)
+  const priceLabel = formatPrice(p.price, p.currency)
   const pricePeriodLabel =
     p.purpose === 'rent' || p.purpose === 'lease'
       ? p.pricePeriod === 'monthly'
@@ -180,7 +181,7 @@ export default async function PropertyPage({
 
   const originalPriceLabel =
     typeof p.originalPrice === 'number' && p.originalPrice > p.price
-      ? formatPrice(p.originalPrice, p.currency ?? 'OMR')
+      ? formatPrice(p.originalPrice, p.currency)
       : null
 
   // Address

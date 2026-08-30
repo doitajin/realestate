@@ -1,6 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
-import { formatPrice } from '@/lib/format'
+import { formatPriceFromContext } from '@/components/CurrencyProvider'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { mediaUrl } from '@/lib/mediaUrl'
 import type { PublicPropertyDTO } from '@/services/property.types'
@@ -14,13 +16,13 @@ export const PropertyCard = ({
 }) => {
   const priceLabel =
     property.purpose === 'rent'
-      ? `${formatPrice(property.price, property.currency)} / ${property.pricePeriod === 'monthly'
+      ? `${formatPriceFromContext(property.price, property.currency)} / ${property.pricePeriod === 'monthly'
         ? 'mo'
         : property.pricePeriod === 'yearly'
           ? 'yr'
           : property.pricePeriod ?? ''
       }`
-      : formatPrice(property.price, property.currency)
+      : formatPriceFromContext(property.price, property.currency)
 
   const src = mediaUrl(property.primaryImage, 'card')
 

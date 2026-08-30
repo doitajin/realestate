@@ -9,12 +9,14 @@ import { SavedSearchDeleteButton } from '@/components/SavedSearchDeleteButton'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { getSiteSettings } from '@/lib/siteSettings'
+import { loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
 export default async function SavedSearchesPage() {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
+  await loadCurrencyConfig()
   if (!user || user.role !== 'customer') redirect('/login')
 
   const result = await payload

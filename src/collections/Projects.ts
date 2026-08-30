@@ -187,13 +187,6 @@ export const Projects: CollectionConfig = {
                   defaultValue: 'freehold',
                   admin: { width: '50%' },
                 },
-                {
-                  name: 'currency',
-                  type: 'select',
-                  options: [{ label: 'OMR', value: 'OMR' }],
-                  defaultValue: 'OMR',
-                  admin: { width: '50%', readOnly: true },
-                },
               ],
             },
           ],

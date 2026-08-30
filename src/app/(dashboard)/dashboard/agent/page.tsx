@@ -7,7 +7,7 @@ import { ReviewProperty } from '@/components/ReviewProperty'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
 import { EmptyState } from '@/components/EmptyState'
-import { formatPrice } from '@/lib/format'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -47,6 +47,7 @@ function startOfToday() {
 export default async function AgentDashboard() {
   const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
+  await loadCurrencyConfig()
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin')) {
     redirect('/login')
   }
