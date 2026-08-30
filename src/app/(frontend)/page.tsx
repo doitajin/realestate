@@ -156,26 +156,7 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Floating market-pulse card over the hero image */}
-        <div className="card glass absolute right-10 top-16 hidden w-80 shadow-2xl lg:block">
-          <div className="card-body gap-4">
-            <span className="badge badge-primary w-fit">Market Pulse</span>
-            <div className="flex items-end gap-2">
-              <span className="font-display text-5xl font-bold leading-none text-base-content">{totalListings.toLocaleString()}+</span>
-              <span className="pb-1 text-sm text-base-content/70">live listings</span>
-            </div>
-            <p className="text-sm leading-relaxed text-base-content/80">
-              Across 8 prime neighbourhoods in Muscat &amp; coastal Oman — every title audited.
-            </p>
-            <div className="flex items-center gap-2">
-              <span className="badge badge-success gap-1.5">
-                <span className="size-2 rounded-full bg-success" />
-                Verified
-              </span>
-              <span className="text-sm text-base-content/70">updated daily</span>
-            </div>
-          </div>
-        </div>
+
       </section>
 
       {/* ── Browse by location ── */}
