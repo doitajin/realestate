@@ -215,7 +215,7 @@ const aiPlugin = aiConfigured
         developers: true,
       },
       uploadCollectionSlug: 'media',
-      generatePromptOnInit: process.env.NODE_ENV !== 'production',
+      generatePromptOnInit: false,
       disableSponsorMessage: true,
       // generationModels injects the CENTRAL Site Settings → AI model (resolved live
       // per request) ahead of the plugin's default models, so all field-level text

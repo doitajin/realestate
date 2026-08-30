@@ -523,8 +523,8 @@ export const SiteSettings: GlobalConfig = {
                       })),
                     ),
                   ],
-                  filterOptions: ({ siblingData }) => {
-                    const provider = (siblingData as any)?.ai?.provider as AIProvider | undefined
+                  filterOptions: ({ siblingData, data }) => {
+                    const provider = ((siblingData as any)?.provider || (siblingData as any)?.ai?.provider || (data as any)?.ai?.provider) as AIProvider | undefined
                     if (!provider) {
                       return [{ label: '(automatic free default)', value: '' }]
                     }

@@ -52,6 +52,34 @@ export async function GET(request: Request) {
       } catch (err) {
         // Fall back to merged local catalog if network fetch fails
       }
+    } else if (refresh && targetProvider === 'google') {
+      const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.AI_API_KEY
+      if (apiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`)
+          if (res.ok) {
+            const data = await res.json()
+            if (Array.isArray(data?.models)) {
+              const googleModels: ModelOption[] = data.models
+                .filter((m: any) => m.name && m.supportedGenerationMethods?.includes('generateContent'))
+                .map((m: any) => {
+                  const val = m.name.replace(/^models\//, '')
+                  return {
+                    value: val,
+                    label: `${m.displayName || val} (Google API)`,
+                    free: val.includes('flash'),
+                  }
+                })
+              const existingValues = new Set(models.map((m) => m.value))
+              const uniqueLive = googleModels.filter((m) => !existingValues.has(m.value))
+              models = [...models, ...uniqueLive]
+              refreshed = true
+            }
+          }
+        } catch {
+          // Fall back to merged local catalog
+        }
+      }
     }
 
     return NextResponse.json({
