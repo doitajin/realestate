@@ -1,4 +1,7 @@
-import type { Payload } from 'payload'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
+import { getPayload, type Payload } from 'payload'
+import config from '@/payload.config'
 import type { PublicPropertyDTO, PropertySearchParams, PropertySearchResult } from './property.types'
 
 function getLocalized(value: unknown, locale = 'en'): string {
@@ -17,19 +20,31 @@ function mapPrimaryMedia(mediaArray: any): { url: string; alt?: string } | null 
   return { url: media?.url ?? '', alt: primary?.altText ?? media?.alt ?? '' }
 }
 
+const fetchCurrency = unstable_cache(
+  async (): Promise<string> => {
+    try {
+      const payload = await getPayload({ config: await config })
+      const settings = await payload.findGlobal({ slug: 'site-settings' })
+      const code = (settings as any)?.defaultCurrencyCode
+      return typeof code === 'string' && code ? code : 'OMR'
+    } catch {
+      return 'OMR'
+    }
+  },
+  ['site-currency-global'],
+  {
+    revalidate: 300,
+    tags: ['site-settings'],
+  },
+)
+
 /**
  * Resolve the active global currency from Site Settings (spec §17). The platform
- * uses a single global currency rather than a per-property field.
+ * uses a single global currency rather than a per-property field. Cached and deduplicated.
  */
-export async function resolveCurrency(payload: Payload): Promise<string> {
-  try {
-    const settings = await payload.findGlobal({ slug: 'site-settings' })
-    const code = (settings as any)?.defaultCurrencyCode
-    return typeof code === 'string' && code ? code : 'OMR'
-  } catch {
-    return 'OMR'
-  }
-}
+export const resolveCurrency = cache(async (_payload?: Payload): Promise<string> => {
+  return fetchCurrency()
+})
 
 /**
  * Transform a raw Payload property document into a public-safe DTO.
@@ -162,118 +177,130 @@ export interface SearchFilterData {
   furnishingOptions: SearchFilterOption[]
 }
 
+const fetchSearchFilterData = unstable_cache(
+  async (_locale = 'en'): Promise<SearchFilterData> => {
+    const payload = await getPayload({ config: await config })
+    const [typesRes, locationsRes, propertiesRes] = await Promise.all([
+      payload
+        .find({
+          collection: 'property-types',
+          where: { enabled: { equals: true } },
+          depth: 0,
+          limit: 100,
+          sort: 'sortOrder',
+        })
+        .catch(() => ({ docs: [] as any[] })),
+      payload
+        .find({
+          collection: 'locations',
+          where: { isActive: { equals: true } },
+          depth: 0,
+          limit: 100,
+          sort: 'sortOrder',
+        })
+        .catch(() => ({ docs: [] as any[] })),
+      payload
+        .find({
+          collection: 'properties',
+          where: { status: { equals: 'published' } },
+          depth: 0,
+          limit: 200,
+          select: { bedrooms: true, furnishing: true, purpose: true },
+        })
+        .catch(() => ({ docs: [] as any[] })),
+    ])
+
+    // 1. Dynamically compute purpose options (e.g. For Sale, For Rent, For Lease)
+    const purposeSet = new Set<string>()
+    const bedSet = new Set<number>()
+    const furnishSet = new Set<string>()
+
+    for (const doc of propertiesRes.docs) {
+      if (typeof doc.purpose === 'string' && doc.purpose.trim()) {
+        purposeSet.add(doc.purpose.trim())
+      }
+      if (typeof doc.bedrooms === 'number' && doc.bedrooms > 0) {
+        bedSet.add(doc.bedrooms)
+      }
+      if (typeof doc.furnishing === 'string' && doc.furnishing.trim()) {
+        furnishSet.add(doc.furnishing.trim())
+      }
+    }
+
+    const PURPOSE_LABELS: Record<string, string> = {
+      sale: 'For Sale',
+      rent: 'For Rent',
+      lease: 'For Lease',
+    }
+
+    const allPurposeKeys = Array.from(
+      new Set(['sale', 'rent', 'lease', ...Array.from(purposeSet)]),
+    )
+
+    const purposeOptions: SearchFilterOption[] = allPurposeKeys.map((p) => ({
+      value: p,
+      label: PURPOSE_LABELS[p] ?? p.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    }))
+
+    // 2. Dynamically compute bedroom increments from active listings
+    const maxBedrooms = Math.max(5, ...Array.from(bedSet))
+    const bedroomNumbers = Array.from(
+      new Set([
+        ...Array.from(bedSet),
+        ...Array.from({ length: maxBedrooms }, (_, i) => i + 1),
+      ]),
+    ).sort((a, b) => a - b)
+
+    const bedroomOptions: SearchFilterOption[] = [
+      { value: '', label: 'Any' },
+      ...bedroomNumbers.map((b) => ({
+        value: String(b),
+        label: `${b}+`,
+      })),
+    ]
+
+    // 3. Dynamically compute furnishing categories
+    const FURNISHING_LABELS: Record<string, string> = {
+      unfurnished: 'Unfurnished',
+      semi_furnished: 'Semi Furnished',
+      fully_furnished: 'Fully Furnished',
+    }
+
+    const allFurnishKeys = Array.from(
+      new Set(['unfurnished', 'semi_furnished', 'fully_furnished', ...Array.from(furnishSet)]),
+    )
+
+    const furnishingOptions: SearchFilterOption[] = [
+      { value: '', label: 'Any Furnishing' },
+      ...allFurnishKeys.map((f) => ({
+        value: f,
+        label: FURNISHING_LABELS[f] ?? f.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      })),
+    ]
+
+    return {
+      types: typesRes.docs,
+      locations: locationsRes.docs,
+      purposeOptions,
+      bedroomOptions,
+      furnishingOptions,
+    }
+  },
+  ['search-filter-data-global'],
+  {
+    revalidate: 120, // 2 minutes
+    tags: ['search-filter-data', 'properties', 'locations', 'property-types'],
+  },
+)
+
 /**
  * Dynamically extract available search filter metadata including
  * active locations, property types, listing purposes, available bedroom increments, and furnishing categories.
+ * Cached cross-request and deduplicated per-request.
  */
-export async function getSearchFilterData(
-  payload: Payload,
-  locale = 'en',
-): Promise<SearchFilterData> {
-  const [typesRes, locationsRes, propertiesRes] = await Promise.all([
-    payload
-      .find({
-        collection: 'property-types',
-        where: { enabled: { equals: true } },
-        depth: 0,
-        limit: 100,
-        sort: 'sortOrder',
-      })
-      .catch(() => ({ docs: [] as any[] })),
-    payload
-      .find({
-        collection: 'locations',
-        where: { isActive: { equals: true } },
-        depth: 0,
-        limit: 100,
-        sort: 'sortOrder',
-      })
-      .catch(() => ({ docs: [] as any[] })),
-    payload
-      .find({
-        collection: 'properties',
-        where: { status: { equals: 'published' } },
-        depth: 0,
-        limit: 200,
-        select: { bedrooms: true, furnishing: true, purpose: true },
-      })
-      .catch(() => ({ docs: [] as any[] })),
-  ])
-
-  // 1. Dynamically compute purpose options (e.g. For Sale, For Rent, For Lease)
-  const purposeSet = new Set<string>()
-  const bedSet = new Set<number>()
-  const furnishSet = new Set<string>()
-
-  for (const doc of propertiesRes.docs) {
-    if (typeof doc.purpose === 'string' && doc.purpose.trim()) {
-      purposeSet.add(doc.purpose.trim())
-    }
-    if (typeof doc.bedrooms === 'number' && doc.bedrooms > 0) {
-      bedSet.add(doc.bedrooms)
-    }
-    if (typeof doc.furnishing === 'string' && doc.furnishing.trim()) {
-      furnishSet.add(doc.furnishing.trim())
-    }
-  }
-
-  const PURPOSE_LABELS: Record<string, string> = {
-    sale: 'For Sale',
-    rent: 'For Rent',
-    lease: 'For Lease',
-  }
-
-  const allPurposeKeys = Array.from(
-    new Set(['sale', 'rent', 'lease', ...Array.from(purposeSet)]),
-  )
-
-  const purposeOptions: SearchFilterOption[] = allPurposeKeys.map((p) => ({
-    value: p,
-    label: PURPOSE_LABELS[p] ?? p.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-  }))
-
-  // 2. Dynamically compute bedroom increments from active listings
-  const maxBedrooms = Math.max(5, ...Array.from(bedSet))
-  const bedroomNumbers = Array.from(
-    new Set([
-      ...Array.from(bedSet),
-      ...Array.from({ length: maxBedrooms }, (_, i) => i + 1),
-    ]),
-  ).sort((a, b) => a - b)
-
-  const bedroomOptions: SearchFilterOption[] = [
-    { value: '', label: 'Any' },
-    ...bedroomNumbers.map((b) => ({
-      value: String(b),
-      label: `${b}+`,
-    })),
-  ]
-
-  // 3. Dynamically compute furnishing categories
-  const FURNISHING_LABELS: Record<string, string> = {
-    unfurnished: 'Unfurnished',
-    semi_furnished: 'Semi Furnished',
-    fully_furnished: 'Fully Furnished',
-  }
-
-  const allFurnishKeys = Array.from(
-    new Set(['unfurnished', 'semi_furnished', 'fully_furnished', ...Array.from(furnishSet)]),
-  )
-
-  const furnishingOptions: SearchFilterOption[] = [
-    { value: '', label: 'Any Furnishing' },
-    ...allFurnishKeys.map((f) => ({
-      value: f,
-      label: FURNISHING_LABELS[f] ?? f.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-    })),
-  ]
-
-  return {
-    types: typesRes.docs,
-    locations: locationsRes.docs,
-    purposeOptions,
-    bedroomOptions,
-    furnishingOptions,
-  }
-}
+export const getSearchFilterData = cache(
+  async (_payload?: Payload, locale = 'en'): Promise<SearchFilterData> => {
+    return fetchSearchFilterData(locale)
+  },
+)
 

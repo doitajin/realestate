@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
 import {
   FaWandMagicSparkles,
   FaPaperPlane,
@@ -13,38 +14,74 @@ interface Message {
   content: string
 }
 
-// Render simple markdown: **bold**, [link](url), and newlines
-function renderMarkdown(text: string) {
-  const parts = text.split(/(\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\n)/g)
-  const output: React.ReactNode[] = []
-  let i = 0
-  while (i < parts.length) {
-    const part = parts[i]
-    if (!part) { i++; continue }
-    if (part === '\n') {
-      output.push(<br key={i} />)
-    } else if (part.startsWith('[') && part.includes('](')) {
-      const linkText = parts[i + 1]
-      const href = parts[i + 2]
-      if (linkText && href) {
-        output.push(
-          <a key={i} href={href} className="link link-primary font-medium underline">{linkText}</a>
-        )
-        i += 3
-        continue
+// Robust parser for **bold**, [markdown links](url), raw URLs, and newlines
+function renderMarkdown(content: string) {
+  if (!content) return null
+  const lines = content.split('\n')
+
+  return lines.map((line, lineIdx) => {
+    const elements: React.ReactNode[] = []
+    let lastIndex = 0
+    const regex = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s)]+)/g
+    let match: RegExpExecArray | null
+
+    while ((match = regex.exec(line)) !== null) {
+      if (match.index > lastIndex) {
+        elements.push(line.substring(lastIndex, match.index))
       }
-    } else if (part.startsWith('**') && part.endsWith('**')) {
-      output.push(<strong key={i}>{part.slice(2, -2)}</strong>)
-    } else if (parts[i + 3]) {
-      output.push(<strong key={i + 3}>{parts[i + 3]}</strong>)
-      i += 4
-      continue
-    } else {
-      output.push(part)
+
+      if (match[1] && match[2]) {
+        // [Link Title](url)
+        const title = match[1]
+        const href = match[2]
+        elements.push(
+          <Link
+            key={`md-link-${lineIdx}-${match.index}`}
+            href={href}
+            className="text-primary font-bold underline underline-offset-2 hover:opacity-80 cursor-pointer inline-flex items-center gap-0.5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {title}
+          </Link>
+        )
+      } else if (match[3]) {
+        // **bold**
+        elements.push(
+          <strong key={`md-b-${lineIdx}-${match.index}`} className="font-bold text-base-content">
+            {match[3]}
+          </strong>
+        )
+      } else if (match[4]) {
+        // raw URL
+        const rawUrl = match[4]
+        elements.push(
+          <a
+            key={`md-raw-${lineIdx}-${match.index}`}
+            href={rawUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary font-bold underline underline-offset-2 hover:opacity-80 cursor-pointer"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {rawUrl}
+          </a>
+        )
+      }
+
+      lastIndex = regex.lastIndex
     }
-    i++
-  }
-  return output
+
+    if (lastIndex < line.length) {
+      elements.push(line.substring(lastIndex))
+    }
+
+    return (
+      <React.Fragment key={`line-${lineIdx}`}>
+        {elements}
+        {lineIdx < lines.length - 1 && <br />}
+      </React.Fragment>
+    )
+  })
 }
 
 export function ListingAssistant({

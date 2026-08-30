@@ -1,5 +1,5 @@
 /**
- * POST /api/admin/qdrant-sync
+ * GET / POST /api/admin/qdrant-sync
  *
  * One-time bulk indexing of all published properties into Qdrant Cloud.
  * Use this to seed Qdrant on first setup or after re-indexing is needed.
@@ -21,13 +21,13 @@ export const dynamic = 'force-dynamic'
 // Generous timeout — large collections may take a while to embed
 export const maxDuration = 300
 
-export async function POST(req: NextRequest) {
+async function handleSync(req: NextRequest) {
   const payload = await getPayload({ config: await config })
 
   // Admin-only access
   const { user } = await authenticate(payload, await headers())
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
+    return NextResponse.json({ error: 'Unauthorized. Please login as admin first.' }, { status: 403 })
   }
 
   if (!isQdrantConfigured()) {
@@ -80,6 +80,14 @@ export async function POST(req: NextRequest) {
     indexed,
     skipped,
     errors,
-    message: `Sync complete. ${indexed} properties indexed into Qdrant.`,
+    message: `Sync complete. ${indexed} properties indexed into Qdrant Cloud.`,
   })
+}
+
+export async function GET(req: NextRequest) {
+  return handleSync(req)
+}
+
+export async function POST(req: NextRequest) {
+  return handleSync(req)
 }
