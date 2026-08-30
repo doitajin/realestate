@@ -30,7 +30,7 @@ export function MobileEnquiryBar({
       </div>
       <button
         type="button"
-        className="btn btn-primary h-12 flex-shrink-0 rounded-full px-8 text-base font-bold"
+        className="btn btn-primary h-12 flex-shrink-0 px-8 text-base font-bold"
         onClick={handleEnquire}
       >
         Enquire

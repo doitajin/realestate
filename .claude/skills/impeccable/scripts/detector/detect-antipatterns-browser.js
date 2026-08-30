@@ -2618,7 +2618,7 @@ function scanCssTextForPulsingDot(content, markup = content) {
     const inLandmark = indexInSourceRanges(cm.index, heroRanges);
     findings.push({
       id: 'pulsing-dot',
-      snippet: `animate-${anim[1]} on tiny rounded-full element${inLandmark ? ' in header/nav' : ''}`,
+      snippet: `animate-${anim[1]} on tiny element${inLandmark ? ' in header/nav' : ''}`,
       ...(inLandmark ? { severity: 'error' } : {}),
     });
   }

@@ -21,7 +21,7 @@ export function WhyUsSection({ totalListings }: { totalListings: number }) {
               ['Real-Time Instant Alerts', 'Receive curated notifications the moment a property matching your criteria enters the market.'],
             ].map(([t, d]) => (
               <li key={t} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-success/15 text-success" aria-hidden>
+                <span className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center bg-success/15 text-success" aria-hidden>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
                 </span>
                 <div>

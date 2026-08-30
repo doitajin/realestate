@@ -135,13 +135,13 @@ export async function PropertySearchResults({
                 {activeFilters.map((f) => (
                   <span
                     key={f.param}
-                    className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm text-primary"
+                    className="flex items-center gap-1 bg-primary/10 px-3 py-1 text-sm text-primary"
                   >
                     {f.label}
                     <Link
                       href={removeParam(f.param)}
                       aria-label={`Remove ${f.label}`}
-                      className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-primary/20"
+                      className="flex h-4 w-4 items-center justify-center hover:bg-primary/20"
                     >
                       &times;
                     </Link>

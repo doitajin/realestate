@@ -40,9 +40,9 @@ export function ProjectTimeline({
               {constructionProgress}%
             </span>
           </div>
-          <div className="w-full bg-base-200 h-2.5 rounded-full overflow-hidden">
+          <div className="w-full bg-base-200 h-2.5 overflow-hidden">
             <div
-              className="bg-primary h-full rounded-full transition-all duration-1000 ease-out"
+              className="bg-primary h-full transition-all duration-1000 ease-out"
               style={{ width: `${Math.min(100, Math.max(0, constructionProgress))}%` }}
             />
           </div>
@@ -71,7 +71,7 @@ export function ProjectTimeline({
                 </div>
                 <div className="timeline-middle">
                   {isDone ? (
-                    <span className="w-7 h-7 rounded-full bg-primary text-primary-content flex items-center justify-center shadow-sm">
+                    <span className="w-7 h-7 bg-primary text-primary-content flex items-center justify-center shadow-sm">
                       <svg
                         width="14"
                         height="14"
@@ -88,36 +88,34 @@ export function ProjectTimeline({
                     </span>
                   ) : isCurrent ? (
                     <span className="relative flex h-7 w-7 items-center justify-center">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/40 opacity-75" />
-                      <span className="relative inline-flex rounded-full h-6 w-6 bg-primary text-primary-content items-center justify-center shadow-md">
-                        <span className="w-2 h-2 rounded-full bg-white" />
+                      <span className="animate-ping absolute inline-flex h-full w-full bg-primary/40 opacity-75" />
+                      <span className="relative inline-flex h-6 w-6 bg-primary text-primary-content items-center justify-center shadow-md">
+                        <span className="w-2 h-2 bg-white" />
                       </span>
                     </span>
                   ) : (
-                    <span className="w-6 h-6 rounded-full bg-base-200 border-2 border-base-300 flex items-center justify-center text-base-content/40 text-xs font-bold">
+                    <span className="w-6 h-6 bg-base-200 border-2 border-base-300 flex items-center justify-center text-base-content/40 text-xs font-bold">
                       {idx + 1}
                     </span>
                   )}
                 </div>
                 <div
-                  className={`timeline-end timeline-box rounded-2xl p-4 my-2 border transition-all ${
-                    isCurrent
+                  className={`timeline-end timeline-box rounded-2xl p-4 my-2 border transition-all ${isCurrent
                       ? 'bg-base-100 border-primary/40 shadow-sm ring-1 ring-primary/20'
                       : isDone
                         ? 'bg-base-100/80 border-base-200 opacity-90'
                         : 'bg-base-200/40 border-base-300/60 opacity-60'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     {step.timeframe && (
                       <span
-                        className={`badge badge-sm font-semibold ${
-                          isDone
+                        className={`badge badge-sm font-semibold ${isDone
                             ? 'badge-success text-white'
                             : isCurrent
                               ? 'badge-primary text-white'
                               : 'badge-ghost text-base-content/60'
-                        }`}
+                          }`}
                       >
                         {step.timeframe}
                       </span>

@@ -365,7 +365,7 @@ export default function MfaClient({
             {/* Step 1: Apps */}
             <div className="flex flex-col gap-2.5">
               <h2 className="text-base font-bold font-display text-base-content flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center font-mono font-bold">
+                <span className="w-6 h-6 bg-primary text-white text-xs flex items-center justify-center font-mono font-bold">
                   1
                 </span>
                 <span>Get an Authenticator App</span>
@@ -394,7 +394,7 @@ export default function MfaClient({
             {/* Step 2: Scan QR or Copy Key */}
             <div className="flex flex-col gap-3">
               <h2 className="text-base font-bold font-display text-base-content flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center font-mono font-bold">
+                <span className="w-6 h-6 bg-primary text-white text-xs flex items-center justify-center font-mono font-bold">
                   2
                 </span>
                 <span>Scan QR Code or Enter Manual Key</span>
@@ -487,7 +487,7 @@ export default function MfaClient({
             {/* Step 3: Verification */}
             <div className="flex flex-col gap-3 pt-2">
               <h2 className="text-base font-bold font-display text-base-content flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center font-mono font-bold">
+                <span className="w-6 h-6 bg-primary text-white text-xs flex items-center justify-center font-mono font-bold">
                   3
                 </span>
                 <span>Enter 6-Digit Code to Confirm</span>

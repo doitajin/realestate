@@ -15,7 +15,7 @@ export default function ContactForm({ email }: { email?: string }) {
     return (
       <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
         <div className="card-body items-center gap-3 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-success/15 text-success">
+          <span className="flex size-12 items-center justify-center bg-success/15 text-success">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m5 12 4 4 10-10" />
             </svg>

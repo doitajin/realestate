@@ -71,7 +71,7 @@ export const EnquiryForm = ({
   if (status === 'success') {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-success/20 bg-success/5 p-8 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-success text-white text-xl shadow-sm">
+        <div className="flex size-12 items-center justify-center bg-success text-white text-xl shadow-sm">
           <FaCheck />
         </div>
         <h3 className="font-display text-base font-bold text-base-content">Enquiry Sent Successfully</h3>

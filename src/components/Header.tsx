@@ -121,7 +121,7 @@ export const Header = ({
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                 <path d="M10 21a2 2 0 0 0 4 0" />
               </svg>
-              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary animate-pulse" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-primary animate-pulse" />
             </Link>
 
             {/* User Dropdown */}
@@ -131,7 +131,7 @@ export const Header = ({
                 role="button"
                 className="btn btn-sm btn-circle avatar placeholder"
               >
-                <div className="w-9 rounded-full bg-primary text-primary-content">
+                <div className="w-9 bg-primary text-primary-content">
                   <span>{userInitials}</span>
                 </div>
               </div>
@@ -165,7 +165,7 @@ export const Header = ({
             </Link>
             <Link
               href="/register"
-              className="btn btn-primary btn-sm rounded-full px-5 font-medium shadow-xs hover:shadow-md transition-all"
+              className="btn btn-primary btn-sm px-5 font-medium shadow-xs hover:shadow-md transition-all"
             >
               Sign up
             </Link>

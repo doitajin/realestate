@@ -78,7 +78,7 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
                   type="button"
                   onClick={() => ask(sq)}
                   disabled={loading}
-                  className="btn btn-sm btn-ghost rounded-full border border-base-200 normal-case"
+                  className="btn btn-sm btn-ghost border border-base-200 normal-case"
                 >
                   {sq}
                 </button>

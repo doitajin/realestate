@@ -29,7 +29,7 @@ export function HeroSection({
         <div className="grid items-center gap-10 lg:min-h-[56vh] lg:grid-cols-12">
           <div className="flex max-w-2xl flex-col items-start gap-6 lg:col-span-7">
             <span className="badge badge-soft badge-primary gap-2 px-3 py-1.5 text-xs">
-              <span className="size-2 rounded-full bg-primary" />
+              <span className="size-2 bg-primary" />
               Verified Omani Luxury &amp; Residential Portfolios
             </span>
 

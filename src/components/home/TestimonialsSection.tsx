@@ -51,7 +51,7 @@ export function TestimonialsSection() {
                   <p className="text-sm leading-relaxed text-base-content/80 italic">&ldquo;{item.quote}&rdquo;</p>
                   <div className="flex items-center gap-3 border-t border-base-200/50 pt-4">
                     <div className="avatar placeholder">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-content">
+                      <div className="flex h-9 w-9 items-center justify-center bg-primary text-sm font-bold text-primary-content">
                         {item.author[0]}
                       </div>
                     </div>

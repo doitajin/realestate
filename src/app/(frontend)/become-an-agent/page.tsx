@@ -30,10 +30,10 @@ export default function BecomeAnAgentPage() {
 
   const set =
     (key: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((f) => ({ ...f, [key]: e.target.value }))
-      revalidate(key)
-    }
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        setForm((f) => ({ ...f, [key]: e.target.value }))
+        revalidate(key)
+      }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -73,7 +73,7 @@ export default function BecomeAnAgentPage() {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 md:py-24">
         <div className="card bg-base-100 border border-base-200 shadow-xl rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center gap-6">
-          <div className="w-20 h-20 rounded-full bg-success/10 text-success flex items-center justify-center text-4xl shadow-xs">
+          <div className="w-20 h-20 bg-success/10 text-success flex items-center justify-center text-4xl shadow-xs">
             <FaCheck />
           </div>
           <div className="flex flex-col gap-2">

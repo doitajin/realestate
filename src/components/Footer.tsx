@@ -33,7 +33,7 @@ export const Footer = async () => {
               The Sultanate of Oman&apos;s premier verified real estate portal. Connecting discerning buyers, tenants, and investors with vetted properties and licensed advisors.
             </p>
             <span className="badge badge-soft badge-primary w-fit gap-2">
-              <span className="size-2 rounded-full bg-primary" /> Oman Regulatory Compliant
+              <span className="size-2 bg-primary" /> Oman Regulatory Compliant
             </span>
           </div>
 

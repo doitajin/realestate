@@ -16,7 +16,7 @@ export const AgentCard = ({ agent }: { agent: any }) => {
       <div className="card-body items-center text-center gap-4">
         <div className="relative">
           <div className="avatar">
-            <div className="w-24 rounded-full ring-4 ring-base-200 group-hover:ring-primary transition-colors">
+            <div className="w-24 ring-4 ring-base-200 group-hover:ring-primary transition-colors">
               {agent.avatar?.url ? (
                 <img
                   src={agent.avatar.url}
@@ -30,7 +30,7 @@ export const AgentCard = ({ agent }: { agent: any }) => {
               )}
             </div>
           </div>
-          <span className="absolute -bottom-0 right-0 size-6 rounded-full bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title="Online / Active">
+          <span className="absolute -bottom-0 right-0 size-6 bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title="Online / Active">
             ✓
           </span>
         </div>

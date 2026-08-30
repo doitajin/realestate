@@ -91,7 +91,7 @@ export default function RegisterPage() {
 
         <div className="relative space-y-6">
           <div className="space-y-3">
-            <span className="inline-flex rounded-full bg-primary-content/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
+            <span className="inline-flex bg-primary-content/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider">
               Get started
             </span>
             <h2 className="font-display text-3xl font-semibold leading-tight xl:text-4xl">
@@ -109,7 +109,7 @@ export default function RegisterPage() {
               'Get alerts the moment a match appears',
             ].map((item) => (
               <li key={item} className="flex items-center gap-3">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-content/20">
+                <span className="flex size-6 shrink-0 items-center justify-center bg-primary-content/20">
                   <CheckIcon />
                 </span>
                 <span className="text-primary-content/90">{item}</span>
