@@ -7,24 +7,29 @@ import { EmptyState } from '@/components/EmptyState'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaBuilding } from 'react-icons/fa6'
 
+import type { Metadata } from 'next'
+
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata({
-  title: 'Real Estate Developers',
-  description: 'Explore verified master developers and architectural visionaries building Oman’s premier residential communities.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Real Estate Developers',
+    description: 'Explore verified master developers and architectural visionaries building Oman’s premier residential communities.',
+  })
+}
 
 export default async function DevelopersPage() {
   const payload = await getPayload({ config: await config })
 
-  const { docs: developers } = await payload
-    .find({ collection: 'developers', limit: 100, depth: 1, locale: 'en' })
-    .catch(() => ({ docs: [] as any[] }))
+  const [{ docs: developers }, { docs: projects }] = await Promise.all([
+    payload
+      .find({ collection: 'developers', limit: 100, depth: 1, locale: 'en' })
+      .catch(() => ({ docs: [] as any[] })),
+    payload
+      .find({ collection: 'projects', where: { status: { equals: 'active' } }, limit: 500, depth: 0 })
+      .catch(() => ({ docs: [] as any[] })),
+  ])
 
-  // Count active projects per developer.
-  const { docs: projects } = await payload
-    .find({ collection: 'projects', where: { status: { equals: 'active' } }, limit: 500, depth: 0 })
-    .catch(() => ({ docs: [] as any[] }))
   const counts = new Map<string, number>()
   for (const proj of projects) {
     if (!proj.developer) continue

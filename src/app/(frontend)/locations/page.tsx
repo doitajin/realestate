@@ -15,12 +15,16 @@ const TYPE_LABELS: Record<string, string> = {
   landmark: 'Landmarks',
 }
 
+import type { Metadata } from 'next'
+
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata({
-  title: 'Locations',
-  description: 'Browse properties across Oman by area.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Locations',
+    description: 'Browse properties across Oman by area.',
+  })
+}
 
 export default async function LocationsPage() {
   const payload = await getPayload({ config: await config })

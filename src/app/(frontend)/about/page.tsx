@@ -1,21 +1,20 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
-import Link from 'next/link'
-import { buildPageMetadata } from '@/lib/siteSettings'
+import type { Metadata } from 'next'
+import { buildPageMetadata, getSiteSettings } from '@/lib/siteSettings'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata({
-  title: 'About Us',
-  description: 'Learn more about our real estate portal and the team behind it.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'About Us',
+    description: 'Learn more about our real estate portal and the team behind it.',
+  })
+}
 
 export default async function AboutPage() {
-  const payload = await getPayload({ config: await config })
-  const settings = await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
-  const company = (settings as any)?.companyName ?? 'Real Estate'
+  const settings = await getSiteSettings()
+  const company = settings?.companyName ?? 'Real Estate'
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">

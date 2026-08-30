@@ -1,21 +1,20 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
-import Link from 'next/link'
-import { buildPageMetadata } from '@/lib/siteSettings'
+import type { Metadata } from 'next'
+import { buildPageMetadata, getSiteSettings } from '@/lib/siteSettings'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { ContactInfo, type ContactDetail } from '@/components/ContactInfo'
 import ContactForm from './ContactForm'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata({
-  title: 'Contact Us',
-  description: 'Get in touch with our team about properties, viewings and enquiries.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Contact Us',
+    description: 'Get in touch with our team about properties, viewings and enquiries.',
+  })
+}
 
 export default async function ContactPage() {
-  const payload = await getPayload({ config: await config })
-  const settings = (await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)) as any
+  const settings = (await getSiteSettings()) as any
   const company = settings?.companyName ?? 'Real Estate'
   const phone = settings?.phone
   const whatsapp = settings?.whatsapp

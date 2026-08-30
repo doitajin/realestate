@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
@@ -24,17 +25,21 @@ const TYPE_LABELS: Record<string, string> = {
   landmark: 'Landmark',
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params
+const getLocation = cache(async (slug: string) => {
   const payload = await getPayload({ config: await config })
   const { docs } = await payload.find({
     collection: 'locations',
     where: { slug: { equals: slug }, isActive: { equals: true } },
     limit: 1,
-    depth: 0,
+    depth: 2,
     locale: 'en',
   })
-  const location = docs[0]
+  return docs[0] ?? null
+})
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const location = await getLocation(slug)
   if (!location) return buildPageMetadata({ title: 'Location not found' })
   const name = locText((location as any).name) || 'Location'
   return buildPageMetadata({
@@ -46,24 +51,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function LocationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const payload = await getPayload({ config: await config })
+  const [payload, location] = await Promise.all([
+    getPayload({ config: await config }),
+    getLocation(slug),
+  ])
 
-  const { docs } = await payload.find({
-    collection: 'locations',
-    where: { slug: { equals: slug }, isActive: { equals: true } },
-    limit: 1,
-    depth: 2,
-    locale: 'en',
-  })
-  const location = docs[0] as any
   if (!location) notFound()
 
-  const name = locText(location.name)
-  const description = locText(location.description)
+  const loc = location as any
+  const name = locText(loc.name)
+  const description = locText(loc.description)
 
   // Resolve parent chain for the breadcrumb.
   const chain: any[] = []
-  let node = location
+  let node = loc
   let guard = 0
   while (node.parent && guard < 5) {
     chain.unshift(node.parent)
@@ -71,23 +72,24 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
     guard++
   }
 
-  // Child locations.
-  const { docs: children } = await payload
-    .find({
-      collection: 'locations',
-      where: { parent: { equals: location.id }, isActive: { equals: true } },
-      sort: 'sortOrder',
-      limit: 100,
-      depth: 0,
-      locale: 'en',
-    })
-    .catch(() => ({ docs: [] as any[] }))
-
-  const { docs: properties } = await searchProperties(
-    payload,
-    { location: location.id, sort: 'newest', limit: 12 },
-    'en',
-  ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 12 }))
+  // Fetch child locations and properties in parallel.
+  const [{ docs: children }, { docs: properties }] = await Promise.all([
+    payload
+      .find({
+        collection: 'locations',
+        where: { parent: { equals: loc.id }, isActive: { equals: true } },
+        sort: 'sortOrder',
+        limit: 100,
+        depth: 0,
+        locale: 'en',
+      })
+      .catch(() => ({ docs: [] as any[] })),
+    searchProperties(
+      payload,
+      { location: loc.id, sort: 'newest', limit: 12 },
+      'en',
+    ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 12 })),
+  ])
 
   const breadcrumbItems = [
     { label: 'Home', href: '/' },

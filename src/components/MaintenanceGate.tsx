@@ -1,24 +1,23 @@
 import { authenticate } from '../lib/auth'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { headers } from 'next/headers'
+import { getSiteSettings } from '@/lib/siteSettings'
 
 // Server-side maintenance gate (spec §56–62). Reads the site-settings global;
 // if maintenance mode is on and the visitor is not an admin/super_admin, the
 // public site is replaced with a maintenance notice. Admins can still work.
 //
-// The data fetch is wrapped in try/catch (no JSX inside it) to satisfy the
-// react-hooks/error-boundaries lint rule; rendering happens afterwards.
+// Uses the shared getSiteSettings() cache so this component shares the same
+// DB query already made by the root layout — zero extra database roundtrips.
 export default async function MaintenanceGate({ children }: { children: React.ReactNode }) {
   let showMaintenance = false
   let message = ''
 
   try {
-    const payload = await getPayload({ config: await config })
-    const settings = await payload
-      .findGlobal({ slug: 'site-settings' as any, depth: 0, overrideAccess: true })
-      .catch(() => null)
+    const settings = await getSiteSettings()
     if (settings?.maintenanceMode) {
+      const { getPayload } = await import('payload')
+      const config = (await import('@/payload.config')).default
+      const payload = await getPayload({ config: await config })
       const { user } = await authenticate(payload, await headers())
       const isAdmin = !!user && (user.role === 'super_admin' || user.role === 'admin')
       if (!isAdmin) {

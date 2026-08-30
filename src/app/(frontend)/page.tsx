@@ -2,7 +2,6 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { searchProperties, getSearchFilterData } from '@/services/property.service'
 import { getSiteSettings, getSiteBrand } from '@/lib/siteSettings'
-import { loadCurrencyConfig } from '@/lib/format'
 import type { PublicPropertyDTO } from '@/services/property.types'
 import { HeroSection } from '@/components/home/HeroSection'
 import { BrowseLocationsSection } from '@/components/home/BrowseLocationsSection'
@@ -18,11 +17,18 @@ const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }
 
 export default async function HomePage() {
   const payload = await getPayload({ config: await config })
-  await loadCurrencyConfig()
 
-  const [featuredRes, latestRes, locationsRes, countRes, filterData] = await Promise.all([
-    searchProperties(payload, { sort: 'newest', limit: 12 }, 'en').catch(() => emptyResult),
-    searchProperties(payload, { sort: 'newest', limit: 6 }, 'en').catch(() => emptyResult),
+  // Single batch: fetch all homepage data in parallel
+  const [
+    propertiesRes,
+    locationsRes,
+    countRes,
+    filterData,
+    siteSettings,
+    brand,
+  ] = await Promise.all([
+    // Fetch enough properties for both featured (up to 6) and latest (up to 6) sections
+    searchProperties(payload, { sort: 'newest', limit: 18 }, 'en').catch(() => emptyResult),
     payload
       .find({
         collection: 'locations',
@@ -30,18 +36,22 @@ export default async function HomePage() {
         limit: 8,
         depth: 1,
         sort: 'sortOrder',
+        select: { id: true, name: true, slug: true, type: true, image: true },
       })
       .catch(() => ({ docs: [] as any[] })),
     payload
-      .find({ collection: 'properties', where: { status: { equals: 'published' } }, limit: 1, depth: 0 })
+      .find({ collection: 'properties', where: { status: { equals: 'published' } }, limit: 1, depth: 0, select: { id: true } })
       .then((r: any) => r.totalDocs)
       .catch(() => 0),
     getSearchFilterData(payload, 'en'),
+    getSiteSettings(),
+    getSiteBrand(),
+    // Note: loadCurrencyConfig() is already called in layout.tsx — no need to repeat it here
   ])
 
-  const featured = featuredRes.docs.filter((p) => p.featured).slice(0, 6)
+  const featured = propertiesRes.docs.filter((p) => p.featured).slice(0, 6)
   const featuredIds = new Set(featured.map((p) => p.id))
-  const latest = latestRes.docs.filter((p) => !featuredIds.has(p.id))
+  const latest = propertiesRes.docs.filter((p) => !featuredIds.has(p.id)).slice(0, 6)
   const searchLocations = filterData.locations.map((loc: any) => ({
     id: loc.id,
     name: loc.name?.en ?? loc.name,
@@ -53,8 +63,7 @@ export default async function HomePage() {
 
   // Currency code from site settings, so the search bar shows the configured
   // currency (e.g. AED/USD) instead of a hardcoded OMR.
-  const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
-  const brand = await getSiteBrand()
+  const currencyCode = siteSettings?.currency?.defaultCurrencyCode || 'OMR'
 
   return (
     <div className="bg-base-100">

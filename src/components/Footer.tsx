@@ -1,18 +1,17 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { getSiteBrand } from '@/lib/siteSettings'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
+import { getSiteBrand, getSiteSettings } from '@/lib/siteSettings'
 
 export const Footer = async () => {
-  const { companyName, logoUrl } = await getSiteBrand()
+  const [{ companyName, logoUrl }, settings] = await Promise.all([
+    getSiteBrand(),
+    getSiteSettings(),
+  ])
   const company = companyName ?? 'Real Estate'
-  const payload = await getPayload({ config: await config })
-  const settings = (await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)) as any
-  const phone = settings?.phone
-  const email = settings?.email
-  const address = settings?.address
+  const phone = (settings as any)?.phone
+  const email = (settings as any)?.email
+  const address = (settings as any)?.address
 
   return (
     <footer className="bg-base-100 text-base-content border-t border-base-200">

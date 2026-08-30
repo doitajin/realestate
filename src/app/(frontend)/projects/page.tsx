@@ -4,12 +4,16 @@ import { ProjectGrid } from '@/components/primitives/ProjectGrid'
 import { EmptyState } from '@/components/EmptyState'
 import { buildPageMetadata } from '@/lib/siteSettings'
 
+import type { Metadata } from 'next'
+
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata({
-  title: 'Projects',
-  description: 'Discover residential and commercial projects across Oman.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Projects',
+    description: 'Discover residential and commercial projects across Oman.',
+  })
+}
 
 export default async function ProjectsPage() {
   const payload = await getPayload({ config: await config })

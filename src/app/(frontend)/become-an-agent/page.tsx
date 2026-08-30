@@ -1,12 +1,15 @@
+import type { Metadata } from 'next'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { BecomeAgentForm } from '@/components/BecomeAgentForm'
 import { buildPageMetadata } from '@/lib/siteSettings'
 
-export const metadata = await buildPageMetadata({
-  title: 'Become an Agent',
-  description: 'Expand your portfolio, connect with qualified buyers and investors, and showcase luxury listings across Oman.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Become an Agent',
+    description: 'Expand your portfolio, connect with qualified buyers and investors, and showcase luxury listings across Oman.',
+  })
+}
 
 export default function BecomeAnAgentPage() {
   return (

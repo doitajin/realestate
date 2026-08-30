@@ -1,6 +1,6 @@
 import { authenticate } from '../../lib/auth'
 import React from 'react'
-import type { Viewport } from 'next'
+import type { Viewport, Metadata } from 'next'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
@@ -18,10 +18,9 @@ import './globals.css'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata()
-
-// Make price formatting currency-aware for this whole request.
-loadCurrencyConfig()
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata()
+}
 
 // themeColor is driven by the backend theme (fallback pine/emerald).
 export async function generateViewport(): Promise<Viewport> {
@@ -37,20 +36,18 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
-  const payload = await getPayload({ config: await config })
+  const [payload, settings, brand] = await Promise.all([
+    getPayload({ config: await config }),
+    getSiteSettings(),
+    getSiteBrand(),
+  ])
+
   const { user } = await authenticate(payload, await headers())
-
-  // Backend-driven theme + brand: override the static daisyUI tokens and render
-  // the CMS logo/favicon at runtime.
-  const settings = await getSiteSettings()
   const themeStyle = themeToCssVars(settings?.theme)
-  const brand = await getSiteBrand()
 
-  // Warm the global currency (Site Settings → Currency) so every price rendered
-  // on this request — including inside client components via <CurrencyProvider> —
-  // reflects the configured currency. Refreshed on each request; the Site
-  // Settings afterChange hook invalidates the cache on save (no restart needed).
-  await loadCurrencyConfig()
+  // Derive currency from the already-fetched site settings (no extra DB call).
+  // loadCurrencyConfig() is still called so formatPrice() works everywhere.
+  await loadCurrencyConfig(settings)
   const currency = getResolvedCurrencySync()
 
   return (

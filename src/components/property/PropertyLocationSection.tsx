@@ -1,8 +1,20 @@
 import React from 'react'
+import dynamic from 'next/dynamic'
 import { Eyebrow } from '@/components/primitives/Eyebrow'
-import { MapView } from '@/components/map/MapView'
 import type { MapSettings } from '@/lib/map/settings'
 import { FaLocationDot } from 'react-icons/fa6'
+
+const MapView = dynamic(
+  () => import('@/components/map/MapView').then((mod) => mod.MapView),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[360px] w-full items-center justify-center bg-base-200/50 text-xs text-base-content/40">
+        <span className="loading loading-spinner loading-sm mr-2" /> Loading interactive map…
+      </div>
+    ),
+  },
+)
 
 export function PropertyLocationSection({
   locationName,

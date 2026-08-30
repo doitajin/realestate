@@ -60,16 +60,19 @@ const FALLBACK: ResolvedCurrency = {
  * in a root layout) makes formatPrice() everywhere currency-aware without
  * needing every call site to be async. Safe to call repeatedly; subsequent
  * calls reuse the cached promise.
+ *
+ * Optionally accepts a pre-fetched `siteSettings` object (e.g. from the cached
+ * getSiteSettings() call in layout) to skip the redundant DB roundtrip.
  */
-export async function loadCurrencyConfig(): Promise<ResolvedCurrency> {
+export async function loadCurrencyConfig(siteSettings?: any): Promise<ResolvedCurrency> {
   if (cachedCurrency) return cachedCurrency
   if (!pendingCurrency) {
     pendingCurrency = (async () => {
       try {
-        const payload = await getPayload({ config: await config })
-        const settings = (await payload
-          .findGlobal({ slug: 'site-settings' })
-          .catch(() => null)) as any
+        const settings = siteSettings ?? await (async () => {
+          const payload = await getPayload({ config: await config })
+          return (await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)) as any
+        })()
         const c = settings?.currency
         if (c) {
           const resolved: ResolvedCurrency = {

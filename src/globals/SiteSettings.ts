@@ -95,13 +95,6 @@ export const SiteSettings: GlobalConfig = {
       // symbol, decimals, separators) take effect without a server restart.
       () => {
         invalidateCurrencyConfig()
-        try {
-          // Dynamic import / safe revalidation for Next.js Data Cache
-          import('next/cache').then(({ revalidateTag }) => {
-            revalidateTag('site-settings')
-            revalidateTag('search-filter-data')
-          }).catch(() => {})
-        } catch {}
         return undefined
       },
     ],

@@ -1,5 +1,4 @@
 import { cache } from 'react'
-import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
 import type { PublicPropertyDTO, PropertySearchParams, PropertySearchResult } from './property.types'
@@ -20,30 +19,19 @@ function mapPrimaryMedia(mediaArray: any): { url: string; alt?: string } | null 
   return { url: media?.url ?? '', alt: primary?.altText ?? media?.alt ?? '' }
 }
 
-const fetchCurrency = unstable_cache(
-  async (): Promise<string> => {
-    try {
-      const payload = await getPayload({ config: await config })
-      const settings = await payload.findGlobal({ slug: 'site-settings' })
-      const code = (settings as any)?.defaultCurrencyCode
-      return typeof code === 'string' && code ? code : 'OMR'
-    } catch {
-      return 'OMR'
-    }
-  },
-  ['site-currency-global'],
-  {
-    revalidate: 300,
-    tags: ['site-settings'],
-  },
-)
-
 /**
  * Resolve the active global currency from Site Settings (spec §17). The platform
- * uses a single global currency rather than a per-property field. Cached and deduplicated.
+ * uses a single global currency rather than a per-property field.
  */
-export const resolveCurrency = cache(async (_payload?: Payload): Promise<string> => {
-  return fetchCurrency()
+export const resolveCurrency = cache(async (payload?: Payload): Promise<string> => {
+  try {
+    const p = payload ?? (await getPayload({ config: await config }))
+    const settings = await p.findGlobal({ slug: 'site-settings' })
+    const code = (settings as any)?.defaultCurrencyCode
+    return typeof code === 'string' && code ? code : 'OMR'
+  } catch {
+    return 'OMR'
+  }
 })
 
 /**
@@ -151,6 +139,29 @@ export async function searchProperties(
     limit,
     locale: locale as any,
     depth: 1,
+    // Only fetch fields needed by toPublicProperty — avoids fetching
+    // heavy richtext, documents, videos, floor plans, etc.
+    select: {
+      id: true,
+      reference: true,
+      title: true,
+      slug: true,
+      shortDescription: true,
+      purpose: true,
+      propertyType: true,
+      status: true,
+      price: true,
+      currency: true,
+      pricePeriod: true,
+      bedrooms: true,
+      bathrooms: true,
+      area: true,
+      location: true,
+      propertyMedia: true,
+      assignedAgent: true,
+      featured: true,
+      publishedAt: true,
+    },
   })
 
   const currency = await resolveCurrency(payload)
@@ -177,11 +188,16 @@ export interface SearchFilterData {
   furnishingOptions: SearchFilterOption[]
 }
 
-const fetchSearchFilterData = unstable_cache(
-  async (_locale = 'en'): Promise<SearchFilterData> => {
-    const payload = await getPayload({ config: await config })
+/**
+ * Dynamically extract available search filter metadata including
+ * active locations, property types, listing purposes, available bedroom increments, and furnishing categories.
+ * Deduplicated per-request via React cache().
+ */
+export const getSearchFilterData = cache(
+  async (payload?: Payload, _locale = 'en'): Promise<SearchFilterData> => {
+    const p = payload ?? (await getPayload({ config: await config }))
     const [typesRes, locationsRes, propertiesRes] = await Promise.all([
-      payload
+      p
         .find({
           collection: 'property-types',
           where: { enabled: { equals: true } },
@@ -190,7 +206,7 @@ const fetchSearchFilterData = unstable_cache(
           sort: 'sortOrder',
         })
         .catch(() => ({ docs: [] as any[] })),
-      payload
+      p
         .find({
           collection: 'locations',
           where: { isActive: { equals: true } },
@@ -199,7 +215,7 @@ const fetchSearchFilterData = unstable_cache(
           sort: 'sortOrder',
         })
         .catch(() => ({ docs: [] as any[] })),
-      payload
+      p
         .find({
           collection: 'properties',
           where: { status: { equals: 'published' } },
@@ -285,22 +301,6 @@ const fetchSearchFilterData = unstable_cache(
       bedroomOptions,
       furnishingOptions,
     }
-  },
-  ['search-filter-data-global'],
-  {
-    revalidate: 120, // 2 minutes
-    tags: ['search-filter-data', 'properties', 'locations', 'property-types'],
-  },
-)
-
-/**
- * Dynamically extract available search filter metadata including
- * active locations, property types, listing purposes, available bedroom increments, and furnishing categories.
- * Cached cross-request and deduplicated per-request.
- */
-export const getSearchFilterData = cache(
-  async (_payload?: Payload, locale = 'en'): Promise<SearchFilterData> => {
-    return fetchSearchFilterData(locale)
   },
 )
 

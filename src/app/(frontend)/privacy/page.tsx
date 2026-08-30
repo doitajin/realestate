@@ -1,9 +1,12 @@
+import type { Metadata } from 'next'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { ContentPage } from '@/components/ContentPage'
 
-export const metadata = await buildPageMetadata({
-  title: 'Privacy Policy',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Privacy Policy',
+  })
+}
 
 const sections = [
   {

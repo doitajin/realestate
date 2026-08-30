@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
@@ -12,21 +13,25 @@ import { ProjectDetail } from '@/components/project/ProjectDetail'
 
 export const dynamic = 'force-dynamic'
 
+const getProject = cache(async (slug: string) => {
+  const payload = await getPayload({ config: await config })
+  const { docs } = await payload.find({
+    collection: 'projects',
+    where: { slug: { equals: slug }, status: { equals: 'active' } },
+    limit: 1,
+    depth: 2,
+    locale: 'en',
+  })
+  return docs[0] ?? null
+})
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const payload = await getPayload({ config: await config })
-  const { docs } = await payload.find({
-    collection: 'projects',
-    where: { slug: { equals: slug }, status: { equals: 'active' } },
-    limit: 1,
-    depth: 0,
-    locale: 'en',
-  })
-  const project = docs[0]
+  const project = await getProject(slug)
   if (!project) return buildPageMetadata({ title: 'Project not found' })
   const name = locText((project as any).name) || 'Project'
   return buildPageMetadata({
@@ -42,21 +47,17 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
-  await loadCurrencyConfig()
 
-  const { docs } = await payload.find({
-    collection: 'projects',
-    where: { slug: { equals: slug }, status: { equals: 'active' } },
-    limit: 1,
-    depth: 2,
-    locale: 'en',
-  })
-  const project = docs[0]
+  const [payload, project, mapSettings] = await Promise.all([
+    getPayload({ config: await config }),
+    getProject(slug),
+    getMapSettings(),
+    loadCurrencyConfig(),
+  ])
+
   if (!project) notFound()
 
-  const mapSettings = await getMapSettings()
+  const { user } = await authenticate(payload, await headers())
 
   return (
     <ProjectDetail project={project} user={user} mapSettings={mapSettings} slug={slug} payload={payload} />

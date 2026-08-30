@@ -10,18 +10,6 @@ export const SeoSettings: GlobalConfig = {
     read: () => true,
     update: ({ req: { user } }) => !!user && (user.role === 'admin' || user.role === 'super_admin'),
   },
-  hooks: {
-    afterChange: [
-      () => {
-        try {
-          import('next/cache').then(({ revalidateTag }) => {
-            revalidateTag('seo-settings')
-          }).catch(() => {})
-        } catch {}
-        return undefined
-      },
-    ],
-  },
   fields: [
     {
       name: 'defaultTitle',

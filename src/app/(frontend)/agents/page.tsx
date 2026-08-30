@@ -8,12 +8,16 @@ import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaUserTie, FaHandshake } from 'react-icons/fa6'
 import Link from 'next/link'
 
+import type { Metadata } from 'next'
+
 export const dynamic = 'force-dynamic'
 
-export const metadata = await buildPageMetadata({
-  title: 'Our Real Estate Agents',
-  description: 'Meet our trusted licensed real estate advisors and property experts in Oman.',
-})
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({
+    title: 'Our Real Estate Agents',
+    description: 'Meet our trusted licensed real estate advisors and property experts in Oman.',
+  })
+}
 
 export default async function AgentsPage() {
   const payload = await getPayload({ config: await config })

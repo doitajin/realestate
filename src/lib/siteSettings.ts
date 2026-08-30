@@ -9,7 +9,6 @@
  * so a future daisyUI var-name change is a one-file fix.
  */
 import { cache } from 'react'
-import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { Metadata } from 'next'
@@ -17,25 +16,14 @@ import { DEFAULT_THEME, type ThemeValues } from '@/lib/themeValidation'
 
 export type SiteSettingsTheme = ThemeValues
 
-const fetchSiteSettings = unstable_cache(
-  async (): Promise<any | null> => {
-    try {
-      const payload = await getPayload({ config: await config })
-      return await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
-    } catch {
-      return null
-    }
-  },
-  ['site-settings-global'],
-  {
-    revalidate: 300, // 5 minutes
-    tags: ['site-settings'],
-  },
-)
-
-/** Read site-settings globally; cached across requests and deduplicated per-request. Never throws. */
+/** Read site-settings globally; never throws (returns null if unavailable). */
 export const getSiteSettings = cache(async (): Promise<any | null> => {
-  return fetchSiteSettings()
+  try {
+    const payload = await getPayload({ config: await config })
+    return await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
+  } catch {
+    return null
+  }
 })
 
 export interface SiteBrand {
@@ -50,37 +38,26 @@ function mediaUrlFrom(m: any): string | null {
   return null
 }
 
-const fetchSiteBrand = unstable_cache(
-  async (): Promise<SiteBrand> => {
-    try {
-      const payload = await getPayload({ config: await config })
-      const settings = (await payload
-        .findGlobal({ slug: 'site-settings', depth: 1 })
-        .catch(() => null)) as any
-      const mediaUrl = (m: any) => (m && typeof m === 'object' && m.url ? m.url : null)
-      return {
-        companyName: settings?.companyName ?? 'Real Estate',
-        logoUrl: mediaUrlFrom(settings?.logo),
-        faviconUrl: mediaUrl(settings?.favicon),
-      }
-    } catch {
-      return { companyName: 'Real Estate', logoUrl: null, faviconUrl: null }
-    }
-  },
-  ['site-brand-global'],
-  {
-    revalidate: 300, // 5 minutes
-    tags: ['site-settings'],
-  },
-)
-
 /**
  * Read the brand fields (company name + logo + favicon media) from
  * site-settings. `depth: 1` so the `logo`/`favicon` upload relations resolve
  * to their media documents (we only need `.url`). Never throws.
  */
 export const getSiteBrand = cache(async (): Promise<SiteBrand> => {
-  return fetchSiteBrand()
+  try {
+    const payload = await getPayload({ config: await config })
+    const settings = (await payload
+      .findGlobal({ slug: 'site-settings', depth: 1 })
+      .catch(() => null)) as any
+    const mediaUrl = (m: any) => (m && typeof m === 'object' && m.url ? m.url : null)
+    return {
+      companyName: settings?.companyName ?? 'Real Estate',
+      logoUrl: mediaUrlFrom(settings?.logo),
+      faviconUrl: mediaUrl(settings?.favicon),
+    }
+  } catch {
+    return { companyName: 'Real Estate', logoUrl: null, faviconUrl: null }
+  }
 })
 
 /**
@@ -124,31 +101,20 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
 }`
 }
 
-const fetchSeo = unstable_cache(
-  async (): Promise<any | null> => {
-    try {
-      const payload = await getPayload({ config: await config })
-      return await payload
-        .findGlobal({ slug: 'seo-settings', depth: 1 })
-        .catch(() => null)
-    } catch {
-      return null
-    }
-  },
-  ['seo-settings-global'],
-  {
-    revalidate: 300, // 5 minutes
-    tags: ['seo-settings'],
-  },
-)
-
 /**
  * Read the SEO Settings global. Falls back gracefully (null) so callers can
  * supply their own defaults. `depth: 1` resolves the `defaultOGImage` media
  * upload to its document (we only need `.url`). Never throws.
  */
 export const getSeo = cache(async (): Promise<any | null> => {
-  return fetchSeo()
+  try {
+    const payload = await getPayload({ config: await config })
+    return await payload
+      .findGlobal({ slug: 'seo-settings', depth: 1 })
+      .catch(() => null)
+  } catch {
+    return null
+  }
 })
 
 const mediaUrl = (m: any): string | null => {
