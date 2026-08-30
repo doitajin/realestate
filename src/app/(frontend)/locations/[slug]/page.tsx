@@ -8,17 +8,9 @@ import { EmptyState } from '@/components/EmptyState'
 import { LocationCard } from '@/components/LocationCard'
 import { searchProperties } from '@/services/property.service'
 import { buildPageMetadata } from '@/lib/siteSettings'
+import { locText } from '@/lib/i18n-text'
 
 export const dynamic = 'force-dynamic'
-
-function locText(value: unknown): string {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const en = (value as Record<string, unknown>).en
-    return typeof en === 'string' ? en : ''
-  }
-  return ''
-}
 
 const TYPE_LABELS: Record<string, string> = {
   governorate: 'Governorate',

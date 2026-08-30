@@ -56,11 +56,11 @@ export const Header = ({
   const companyInitial = (companyName?.[0] || 'R').toUpperCase()
   const userInitials = user?.name
     ? user.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2)
     : 'U'
 
   return (
@@ -69,7 +69,7 @@ export const Header = ({
       <div className="navbar-start">
         <Link
           href="/"
-          className="btn btn-ghost text-xl gap-2 normal-case px-2 hover:bg-transparent"
+          className="btn btn-sm text-xl gap-2 normal-case px-2 hover:bg-transparent"
           onClick={() => setOpen(false)}
         >
           {logoUrl ? (
@@ -114,7 +114,7 @@ export const Header = ({
             {/* Notification Bell */}
             <Link
               href="/dashboard/notifications"
-              className="btn btn-ghost btn-circle text-base-content/70 hover:text-base-content relative"
+              className="btn btn-sm btn-circle text-base-content/70 hover:text-base-content relative"
               aria-label="Notifications"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -129,7 +129,7 @@ export const Header = ({
               <div
                 tabIndex={0}
                 role="button"
-                className="btn btn-ghost btn-circle avatar placeholder"
+                className="btn btn-sm btn-circle avatar placeholder"
               >
                 <div className="w-9 rounded-full bg-primary text-primary-content">
                   <span>{userInitials}</span>
@@ -160,7 +160,7 @@ export const Header = ({
           </>
         ) : (
           <div className="flex items-center gap-2">
-            <Link href="/login" className="btn btn-ghost btn-sm font-medium hidden sm:flex">
+            <Link href="/login" className="btn btn-sm font-medium hidden sm:flex">
               Login
             </Link>
             <Link

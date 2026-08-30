@@ -12,15 +12,6 @@ export const metadata = await buildPageMetadata({
   description: 'Browse properties across Oman by area.',
 })
 
-function locText(value: unknown): string {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const en = (value as Record<string, unknown>).en
-    return typeof en === 'string' ? en : ''
-  }
-  return ''
-}
-
 const TYPE_LABELS: Record<string, string> = {
   governorate: 'Governorates',
   wilayat: 'Wilayats',

@@ -5,18 +5,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ProjectCard } from '@/components/ProjectCard'
 import { buildPageMetadata } from '@/lib/siteSettings'
+import { locText } from '@/lib/i18n-text'
 import { FaBuilding, FaGlobe, FaPhone, FaEnvelope, FaShieldHalved } from 'react-icons/fa6'
 
 export const dynamic = 'force-dynamic'
-
-function locText(value: unknown): string {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const en = (value as Record<string, unknown>).en
-    return typeof en === 'string' ? en : ''
-  }
-  return ''
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params

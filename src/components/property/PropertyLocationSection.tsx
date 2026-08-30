@@ -1,0 +1,75 @@
+import React from 'react'
+import { Eyebrow } from '@/components/primitives/Eyebrow'
+import { MapView } from '@/components/map/MapView'
+import type { MapSettings } from '@/lib/map/settings'
+import { FaLocationDot } from 'react-icons/fa6'
+
+export function PropertyLocationSection({
+  locationName,
+  addressLine,
+  landmark,
+  lat,
+  lng,
+  mapSettings,
+  eyebrow = 'Neighborhood',
+  heading = 'Location & Coordinates',
+  description,
+  zoom = 15,
+}: {
+  locationName: string
+  addressLine?: string | null
+  landmark?: string | null
+  lat: number | string
+  lng: number | string
+  mapSettings: MapSettings
+  eyebrow?: string
+  heading?: string
+  description?: string
+  zoom?: number
+}) {
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-1">
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <h2>{heading}</h2>
+          <p className="text-sm text-base-content/70">
+            {description ?? `Situated in ${locationName}, providing convenient access to major highways and city amenities.`}
+          </p>
+          {(addressLine || landmark) && (
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-base-content/60">
+              <FaLocationDot className="flex-shrink-0 text-primary/70" />
+              <span>
+                {addressLine ? addressLine : ''}
+                {landmark ? ` (Near ${landmark})` : ''}
+              </span>
+            </p>
+          )}
+        </div>
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
+          target="_blank"
+          rel="noreferrer"
+          className="btn btn-outline btn-sm self-start gap-1.5 rounded-xl text-xs font-semibold sm:self-auto"
+        >
+          <span>Open in Google Maps</span>
+          <span>↗</span>
+        </a>
+      </div>
+
+      <div className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+        <div className="overflow-hidden rounded-[calc(1.5rem-0.375rem)]">
+          <MapView
+            lat={Number(lat)}
+            lng={Number(lng)}
+            zoom={zoom}
+            height={360}
+            provider={mapSettings.provider}
+            googleMapsApiKey={mapSettings.googleMapsApiKey}
+            maplibreStyleUrl={mapSettings.maplibreStyleUrl}
+          />
+        </div>
+      </div>
+    </section>
+  )
+}
