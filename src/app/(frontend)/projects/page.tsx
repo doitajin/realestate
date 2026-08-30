@@ -1,6 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { ProjectCard } from '@/components/ProjectCard'
+import { ProjectGrid } from '@/components/primitives/ProjectGrid'
 import { EmptyState } from '@/components/EmptyState'
 import { buildPageMetadata } from '@/lib/siteSettings'
 
@@ -33,7 +33,7 @@ export default async function ProjectsPage() {
             <span className="h-px w-6 bg-primary/60" />
             Developments in Oman
           </span>
-          <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             Projects &amp; Master Communities
           </h1>
           <p className="mt-3 max-w-2xl text-lg text-base-content/70">
@@ -43,18 +43,15 @@ export default async function ProjectsPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        {projects.length === 0 ? (
-          <EmptyState
-            title="No projects published yet"
-            description="Check back soon for the latest developments across Oman."
-          />
-        ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((p) => (
-              <ProjectCard key={p.id} project={p} />
-            ))}
-          </div>
-        )}
+        <ProjectGrid
+          projects={projects}
+          empty={
+            <EmptyState
+              title="No projects published yet"
+              description="Check back soon for the latest developments across Oman."
+            />
+          }
+        />
       </section>
     </div>
   )
