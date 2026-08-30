@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { generateText } from 'ai'
+import { streamText } from 'ai'
 import { getAISettings, isAIConfigured } from '@/lib/ai/config'
 import { createProviderModel } from '@/lib/ai/provider'
 import { AIError, aiErrorResponse } from '@/lib/ai/errors'
@@ -12,12 +12,17 @@ export const dynamic = 'force-dynamic'
 
 const SYSTEM_PROMPT_BASE =
   'You are a polite, professional real-estate assistant for an Oman property portal. ' +
-  'Answer ONLY using the listings provided in the context. If no listing matches the question, ' +
-  'say so honestly and suggest the customer browse all properties. Keep answers concise and helpful. ' +
-  'Prices are shown in the platform currency. Do not invent listings, prices, or details.'
+  'ONLY answer questions related to real estate, properties on this platform, Oman buying/renting procedures, ' +
+  'payment plans, or scheduling viewings. ' +
+  'If the user asks about anything unrelated (coding, general trivia, recipes, weather, etc.), ' +
+  'politely decline in exactly one short sentence: ' +
+  '"I can only assist with real estate inquiries and property listings on this platform." ' +
+  'Answer ONLY using the listings and property context provided. Do not invent listings, prices, or details. ' +
+  'Keep answers concise, factual, and structured with bullet points where helpful. ' +
+  'Prices are shown in the platform currency.'
 
 export async function POST(req: NextRequest) {
-  // Central AI configuration (docs §13): resolve through the single resolver so
+  // Central AI configuration: resolve through the single resolver so
   // this customer chatbot uses the exact same provider/key/model as every other
   // AI feature. No hardcoded provider/key here.
   const settings = await getAISettings()
@@ -33,58 +38,112 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  let question: unknown
+  let messages: Array<{ role: 'user' | 'assistant'; content: string }> | undefined
+  let question: string | undefined
+  let propertyContext: Record<string, any> | undefined
+
   try {
     const body = await req.json()
-    question = body?.question
+    // Support both multi-turn (messages[]) and legacy single-turn (question) formats
+    if (Array.isArray(body?.messages)) {
+      messages = body.messages
+    } else if (typeof body?.question === 'string') {
+      question = body.question
+    }
+    if (body?.propertyContext && typeof body.propertyContext === 'object') {
+      propertyContext = body.propertyContext
+    }
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  if (typeof question !== 'string' || question.trim().length === 0) {
-    return NextResponse.json({ error: 'question is required' }, { status: 400 })
-  }
-  if (question.length > 500) {
-    return NextResponse.json({ error: 'question too long (max 500 chars)' }, { status: 400 })
+  // Validate input
+  if (!messages && (!question || question.trim().length === 0)) {
+    return NextResponse.json({ error: 'messages or question is required' }, { status: 400 })
   }
 
   const payload = await getPayload({ config: await config })
 
-  // Platform currency (from site settings) so the assistant states prices in
-  // the configured currency instead of a hardcoded OMR.
+  // Platform currency (from site settings)
   const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
 
-  const { docs } = await payload.find({
-    collection: 'properties',
-    where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
-    limit: 25,
-    depth: 1,
-    locale: 'en',
-  })
+  // Build context: specific property (if on listing page) OR general published listings
+  let contextBlock = ''
 
-  const context = (docs as Array<Record<string, any>>)
-    .map((p) => {
-      const title = typeof p.title === 'string' ? p.title : p.title?.en ?? 'Untitled'
-      const short = typeof p.shortDescription === 'string' ? p.shortDescription : p.shortDescription?.en ?? ''
-      const location = p.location?.name ? (typeof p.location.name === 'string' ? p.location.name : p.location.name?.en) : 'Oman'
-      return `- ${title}: ${short} (${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location})`
+  if (propertyContext) {
+    // Specific property page — use injected property facts
+    contextBlock = `
+SPECIFIC PROPERTY CONTEXT (the listing this user is viewing):
+- Title: ${propertyContext.title || 'N/A'}
+- Purpose: ${propertyContext.purpose === 'rent' ? 'For Rent' : 'For Sale'}
+- Price: ${propertyContext.price ? `${propertyContext.price} ${propertyContext.currency || currencyCode}` : 'Contact for Price'}
+- Location: ${propertyContext.location || 'Oman'}
+- Type: ${propertyContext.type || 'Residential'}
+- Bedrooms: ${propertyContext.bedrooms ?? 'N/A'} | Bathrooms: ${propertyContext.bathrooms ?? 'N/A'}
+- Area: ${propertyContext.area ? `${propertyContext.area} sqft` : 'N/A'}
+- Features: ${Array.isArray(propertyContext.features) ? propertyContext.features.join(', ') : 'N/A'}
+- Amenities: ${Array.isArray(propertyContext.amenities) ? propertyContext.amenities.join(', ') : 'N/A'}
+- Description: ${propertyContext.description || 'Verified luxury property listing in Oman.'}
+Answer questions specifically about this property using these facts.
+`.trim()
+  } else {
+    // Global chatbot — fetch general published listings for context
+    const { docs } = await payload.find({
+      collection: 'properties',
+      where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
+      limit: 20,
+      depth: 1,
+      locale: 'en',
     })
-    .join('\n')
 
-  let answer: string
+    const listingLines = (docs as Array<Record<string, any>>)
+      .map((p) => {
+        const title = typeof p.title === 'string' ? p.title : p.title?.en ?? 'Untitled'
+        const short = typeof p.shortDescription === 'string' ? p.shortDescription : p.shortDescription?.en ?? ''
+        const location = p.location?.name
+          ? typeof p.location.name === 'string'
+            ? p.location.name
+            : p.location.name?.en
+          : 'Oman'
+        return `- ${title}: ${short} (${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location})`
+      })
+      .join('\n')
+
+    contextBlock = `AVAILABLE LISTINGS:\n${listingLines || '(none published yet)'}`
+  }
+
   try {
     const model = await createProviderModel({
       provider: settings!.provider,
       apiKey: settings!.apiKey,
       model: settings!.model,
     })
-    const { text } = await generateText({
+
+    const systemPrompt = `${SYSTEM_PROMPT_BASE} The platform currency is ${currencyCode}.\n\n${contextBlock}`
+
+    // Multi-turn: use messages array, cap to last 4 turns to save tokens
+    if (messages) {
+      const recentMessages = messages.slice(-4)
+      const result = streamText({
+        model,
+        system: systemPrompt,
+        messages: recentMessages,
+        maxOutputTokens: 400,
+        temperature: 0.3,
+      })
+      return result.toTextStreamResponse()
+    }
+
+    // Legacy single-turn (used by old ListingAssistant)
+    const { streamText: _streamText } = await import('ai')
+    const result = _streamText({
       model,
-      system: SYSTEM_PROMPT_BASE + ` The platform currency is ${currencyCode}.`,
-      prompt: `Available listings:\n${context || '(none published)'}\n\nCustomer question: ${question}`,
-      maxOutputTokens: 1200,
+      system: systemPrompt,
+      prompt: `Customer question: ${question}`,
+      maxOutputTokens: 400,
+      temperature: 0.3,
     })
-    answer = text
+    return result.toTextStreamResponse()
   } catch (err) {
     if (err instanceof AIError) {
       return NextResponse.json(aiErrorResponse(err), { status: err.status })
@@ -92,6 +151,4 @@ export async function POST(req: NextRequest) {
     console.error('[ai/assistant] generation failed:', err)
     return NextResponse.json({ error: 'Failed to generate a response' }, { status: 502 })
   }
-
-  return NextResponse.json({ answer })
 }

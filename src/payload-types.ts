@@ -1737,7 +1737,7 @@ export interface PluginAiInstruction {
    */
   'field-type'?: ('text' | 'textarea' | 'upload' | 'richText') | null;
   'relation-to'?: string | null;
-  'model-id'?: 'central' | null;
+  'model-id'?: ('central' | 'GEMINI-text' | 'GEMINI-object' | 'imagen') | null;
   /**
    * Please reload your collection after applying the changes
    */
@@ -1757,6 +1757,50 @@ export interface PluginAiInstruction {
     | null;
   system?: string | null;
   layout?: string | null;
+  'GEMINI-text-settings'?: {
+    model?:
+      | (
+          | 'gemini-3-pro-preview'
+          | 'gemini-2.5-pro'
+          | 'gemini-2.5-flash'
+          | 'gemini-2.5-flash-lite'
+          | 'gemini-2.0-flash'
+          | 'gemini-2.0-flash-lite'
+          | 'gemini-flash-latest'
+        )
+      | null;
+    maxTokens?: number | null;
+    temperature?: number | null;
+    extractAttachments?: boolean | null;
+  };
+  'GEMINI-object-settings'?: {
+    model?:
+      | (
+          | 'gemini-3-pro-preview'
+          | 'gemini-2.5-pro'
+          | 'gemini-2.5-flash'
+          | 'gemini-2.5-flash-lite'
+          | 'gemini-2.0-flash'
+          | 'gemini-2.0-flash-lite'
+          | 'gemini-flash-latest'
+        )
+      | null;
+    maxTokens?: number | null;
+    temperature?: number | null;
+    extractAttachments?: boolean | null;
+  };
+  'imagen-settings'?: {
+    model?:
+      | (
+          | 'imagen-4.0-fast-generate-001'
+          | 'imagen-4.0-generate-001'
+          | 'imagen-4.0-ultra-generate-001'
+          | 'imagen-3.0-generate-002'
+        )
+      | null;
+    aspectRatio?: ('1:1' | '3:4' | '4:3' | '9:16' | '16:9') | null;
+    outputMimeType?: ('image/png' | 'image/jpeg') | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2773,6 +2817,29 @@ export interface PluginAiInstructionsSelect<T extends boolean = true> {
       };
   system?: T;
   layout?: T;
+  'GEMINI-text-settings'?:
+    | T
+    | {
+        model?: T;
+        maxTokens?: T;
+        temperature?: T;
+        extractAttachments?: T;
+      };
+  'GEMINI-object-settings'?:
+    | T
+    | {
+        model?: T;
+        maxTokens?: T;
+        temperature?: T;
+        extractAttachments?: T;
+      };
+  'imagen-settings'?:
+    | T
+    | {
+        model?: T;
+        aspectRatio?: T;
+        outputMimeType?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
