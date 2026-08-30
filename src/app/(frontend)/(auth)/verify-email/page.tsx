@@ -2,6 +2,7 @@
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { AuthShell } from '@/components/auth/AuthShell'
 
 function VerifyEmailContent() {
   const params = useSearchParams()
@@ -38,30 +39,23 @@ function VerifyEmailContent() {
   }, [token])
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6 sm:p-10">
-      <div className="w-full max-w-md">
-        <Link href="/" className="mb-6 inline-flex items-center gap-0.5 font-display text-xl font-semibold tracking-tight">
-          RealEstate<span className="text-primary opacity-70">.om</span>
-        </Link>
-        <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
-          <div className="card-body items-center gap-4 text-center">
-            <h1 className="font-display text-2xl font-semibold">Email verification</h1>
-            {!token ? (
-              <p className="text-error">Missing verification token.</p>
-            ) : status === 'loading' ? (
-              <span className="loading loading-spinner loading-md" />
-            ) : status === 'ok' ? (
-              <div role="status" className="alert alert-success alert-soft w-full">
-                <span>Your email is verified. You can now use all account features.</span>
-              </div>
-            ) : (
-              <p className="text-error">{message}</p>
-            )}
-            <Link href="/login" className="btn btn-primary btn-sm">
-              Go to log in
-            </Link>
+    <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+      <div className="card-body items-center gap-4 text-center">
+        <h1 className="font-display text-2xl font-semibold">Email verification</h1>
+        {!token ? (
+          <p className="text-error">Missing verification token.</p>
+        ) : status === 'loading' ? (
+          <span className="loading loading-spinner loading-md" />
+        ) : status === 'ok' ? (
+          <div role="status" className="alert alert-success alert-soft w-full">
+            <span>Your email is verified. You can now use all account features.</span>
           </div>
-        </div>
+        ) : (
+          <p className="text-error">{message}</p>
+        )}
+        <Link href="/login" className="btn btn-primary btn-sm">
+          Go to log in
+        </Link>
       </div>
     </div>
   )
@@ -69,12 +63,16 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={
-      <div className="flex min-h-screen items-center justify-center p-6">
-        <span className="loading loading-spinner loading-md" />
-      </div>
-    }>
-      <VerifyEmailContent />
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center p-6">
+          <span className="loading loading-spinner loading-md" />
+        </div>
+      }
+    >
+      <AuthShell>
+        <VerifyEmailContent />
+      </AuthShell>
     </Suspense>
   )
 }
