@@ -1,0 +1,247 @@
+'use client'
+
+import React, { useState, useRef, useEffect } from 'react'
+import {
+  FaWandMagicSparkles,
+  FaPaperPlane,
+  FaXmark,
+  FaRotateRight,
+  FaRegComments,
+  FaLightbulb,
+} from 'react-icons/fa6'
+
+interface Message {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+const GLOBAL_PROMPTS = [
+  'Villas for sale in Muscat',
+  'Luxury apartments for rent',
+  'Can foreigners buy property in Oman?',
+  'Top investment developments',
+]
+
+export function GlobalChatWidget() {
+  const [open, setOpen] = useState(false)
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      role: 'assistant',
+      content:
+        'Hello! I am your AI Real Estate Concierge for Oman. Ask me about properties, pricing, neighborhoods, or buying procedures across the Sultanate.',
+    },
+  ])
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (open) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [messages, open])
+
+  const send = async (customPrompt?: string) => {
+    const textToSend = (customPrompt ?? input).trim()
+    if (!textToSend || loading) return
+
+    const userMessage: Message = { role: 'user', content: textToSend }
+    const updatedMessages = [...messages, userMessage]
+    setMessages(updatedMessages)
+    setInput('')
+    setLoading(true)
+    setError('')
+
+    // Placeholder for streaming assistant response
+    const assistantIndex = updatedMessages.length
+    setMessages([...updatedMessages, { role: 'assistant', content: '' }])
+
+    try {
+      const res = await fetch('/api/ai/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: updatedMessages,
+        }),
+      })
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Failed to connect to AI Assistant.')
+      }
+
+      if (!res.body) throw new Error('No response stream received.')
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let accumulated = ''
+
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        const chunk = decoder.decode(value, { stream: true })
+        accumulated += chunk
+        setMessages((prev) => {
+          const next = [...prev]
+          if (next[assistantIndex]) {
+            next[assistantIndex] = { role: 'assistant', content: accumulated }
+          }
+          return next
+        })
+      }
+    } catch (err: any) {
+      setError(err.message || 'Something went wrong. Please try again.')
+      // Remove empty assistant placeholder if failed
+      setMessages((prev) => prev.slice(0, assistantIndex))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const resetChat = () => {
+    setMessages([
+      {
+        role: 'assistant',
+        content:
+          'Conversation reset. How can I assist you with Oman properties today?',
+      },
+    ])
+    setError('')
+  }
+
+  return (
+    <div className="fixed bottom-6 right-6 z-50">
+      {/* Floating Toggle Button */}
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="btn btn-primary btn-circle size-14 shadow-xl ring-4 ring-base-100 hover:scale-105 transition-transform flex items-center justify-center"
+          aria-label="Open AI Assistant"
+        >
+          <FaWandMagicSparkles className="text-xl" />
+        </button>
+      )}
+
+      {/* Floating Chat Modal */}
+      {open && (
+        <div className="flex flex-col w-[360px] sm:w-[400px] h-[520px] max-h-[85vh] rounded-3xl bg-base-100 shadow-2xl ring-1 ring-base-300 border border-base-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-3.5 bg-base-200/80 border-b border-base-200">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-content shadow-sm">
+                <FaWandMagicSparkles className="text-sm" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-display text-sm font-bold text-base-content leading-tight">
+                  Real Estate AI Concierge
+                </span>
+                <span className="text-[10px] text-base-content/60 flex items-center gap-1">
+                  <span className="size-1.5 rounded-full bg-success inline-block" /> Online · Verified Oman Listings
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={resetChat}
+                className="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-base-content"
+                title="Reset conversation"
+              >
+                <FaRotateRight className="text-xs" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="btn btn-ghost btn-xs btn-circle text-base-content/50 hover:text-base-content"
+                aria-label="Close Chat"
+              >
+                <FaXmark className="text-sm" />
+              </button>
+            </div>
+          </div>
+
+          {/* Message Stream */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-base-100/50">
+            {messages.map((m, idx) => (
+              <div
+                key={idx}
+                className={`chat ${m.role === 'user' ? 'chat-end' : 'chat-start'}`}
+              >
+                <div
+                  className={`chat-bubble text-xs leading-relaxed max-w-[85%] rounded-2xl whitespace-pre-line ${
+                    m.role === 'user'
+                      ? 'chat-bubble-primary text-white'
+                      : 'bg-base-200 text-base-content border border-base-300/60'
+                  }`}
+                >
+                  {m.content || (
+                    <span className="flex items-center gap-1.5 py-1 text-primary">
+                      <span className="loading loading-dots loading-xs" /> Thinking…
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {error && (
+              <div className="p-3 rounded-2xl bg-error/10 border border-error/20 text-xs text-error">
+                {error}
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick Prompts */}
+          {messages.length <= 2 && (
+            <div className="px-4 py-2 border-t border-base-200/60 bg-base-200/30">
+              <span className="text-[10px] font-semibold text-base-content/50 flex items-center gap-1 mb-1.5">
+                <FaLightbulb className="text-amber-500 text-[9px]" /> Suggested Questions:
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {GLOBAL_PROMPTS.map((p, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => send(p)}
+                    disabled={loading}
+                    className="btn btn-xs btn-ghost border border-base-300 rounded-lg text-[11px] font-normal normal-case hover:bg-base-200"
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Input Box */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              send()
+            }}
+            className="p-3 bg-base-100 border-t border-base-200 flex items-center gap-2"
+          >
+            <input
+              type="text"
+              placeholder="Ask about properties, prices, locations…"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={loading}
+              className="input input-sm input-bordered flex-1 rounded-xl text-xs focus:input-primary"
+            />
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              className="btn btn-primary btn-sm btn-circle shrink-0 disabled:opacity-40"
+              aria-label="Send"
+            >
+              <FaPaperPlane className="text-xs" />
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  )
+}

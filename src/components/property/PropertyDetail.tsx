@@ -301,7 +301,7 @@ export function PropertyDetail({
 
           {propertyDocuments.length > 0 && <PropertyDocumentList documents={propertyDocuments} />}
 
-          <ListingAssistant propertyTitle={title} />
+          <ListingAssistant property={p} propertyTitle={title} />
 
           <ShareBox url={shareUrl} title={title} />
         </aside>

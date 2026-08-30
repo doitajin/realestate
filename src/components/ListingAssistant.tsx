@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import {
   FaWandMagicSparkles,
   FaPaperPlane,
@@ -8,68 +8,166 @@ import {
   FaRotateRight,
 } from 'react-icons/fa6'
 
-export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) {
+interface Message {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export function ListingAssistant({
+  property,
+  propertyTitle,
+}: {
+  property?: any
+  propertyTitle?: string
+}) {
+  const [messages, setMessages] = useState<Message[]>([])
   const [question, setQuestion] = useState('')
-  const [answer, setAnswer] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  const title = property?.title || propertyTitle || 'this property'
+
+  // Extract structured facts for AI context
+  const propertyContext = property
+    ? {
+        title: property.title,
+        purpose: property.purpose,
+        price: property.price,
+        currency: property.currency || 'OMR',
+        location:
+          typeof property.location === 'string'
+            ? property.location
+            : property.location?.name?.en || property.location?.name || 'Oman',
+        type: property.type?.title || property.type || 'Residential',
+        bedrooms: property.bedrooms,
+        bathrooms: property.bathrooms,
+        area: property.builtUpArea || property.plotArea,
+        features: Array.isArray(property.features)
+          ? property.features.map((f: any) => (typeof f === 'string' ? f : f.title || f.name))
+          : [],
+        amenities: Array.isArray(property.amenities)
+          ? property.amenities.map((a: any) => (typeof a === 'string' ? a : a.title || a.name))
+          : [],
+        description: property.description || '',
+      }
+    : { title }
 
   const sampleQuestions = [
-    'What are the payment terms?',
+    'What are the payment terms & schedule?',
+    'What amenities and features are included?',
     'Is the price negotiable?',
-    'Nearby amenities?',
+    'How do I schedule a viewing?',
   ]
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [messages])
 
   const ask = async (customQ?: string) => {
     const q = (customQ ?? question).trim()
     if (!q || loading) return
-    if (customQ) setQuestion(customQ)
+
+    const userMessage: Message = { role: 'user', content: q }
+    const updatedMessages = [...messages, userMessage]
+    setMessages(updatedMessages)
+    setQuestion('')
     setLoading(true)
     setError('')
-    setAnswer('')
+
+    const assistantIndex = updatedMessages.length
+    setMessages([...updatedMessages, { role: 'assistant', content: '' }])
+
     try {
       const res = await fetch('/api/ai/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q, context: propertyTitle }),
+        body: JSON.stringify({
+          messages: updatedMessages,
+          propertyContext,
+        }),
       })
-      const data = await res.json().catch(() => ({}))
+
       if (!res.ok) {
-        setError(data?.error ?? 'Unable to get an answer right now. Please try again.')
-      } else {
-        setAnswer(data.answer ?? '')
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data?.error ?? 'Unable to get an answer right now. Please try again.')
       }
-    } catch {
-      setError('Network error. Please try again.')
+
+      if (!res.body) throw new Error('No stream received from server.')
+
+      const reader = res.body.getReader()
+      const decoder = new TextDecoder()
+      let accumulated = ''
+
+      while (true) {
+        const { value, done } = await reader.read()
+        if (done) break
+        const chunk = decoder.decode(value, { stream: true })
+        accumulated += chunk
+        setMessages((prev) => {
+          const next = [...prev]
+          if (next[assistantIndex]) {
+            next[assistantIndex] = { role: 'assistant', content: accumulated }
+          }
+          return next
+        })
+      }
+    } catch (err: any) {
+      setError(err.message || 'Network error. Please try again.')
+      setMessages((prev) => prev.slice(0, assistantIndex))
     } finally {
       setLoading(false)
     }
   }
 
+  const resetChat = () => {
+    setMessages([])
+    setError('')
+    setQuestion('')
+  }
+
   return (
-    <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
-      <div className="card-body gap-3.5 p-5">
+    <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60 overflow-hidden">
+      <div className="card-body gap-4 p-5">
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-2">
-          <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <FaWandMagicSparkles className="text-sm" />
+        <div className="flex items-center justify-between gap-2 border-b border-base-200 pb-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <FaWandMagicSparkles className="text-base" />
             </div>
             <div className="flex flex-col">
               <h3 className="font-display text-sm font-bold leading-tight text-base-content">
                 Ask AI Assistant
               </h3>
-              <span className="text-[11px] text-base-content/60">Instant answers about this listing</span>
+              <span className="text-[11px] text-base-content/60">
+                Instant verified answers about this listing
+              </span>
             </div>
           </div>
-          <span className="badge badge-soft badge-primary text-[10px] font-semibold">AI Powered</span>
+          <div className="flex items-center gap-1.5">
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={resetChat}
+                className="btn btn-ghost btn-xs text-base-content/50 hover:text-primary gap-1"
+                title="Restart conversation"
+              >
+                <FaRotateRight className="text-[10px]" /> Reset
+              </button>
+            )}
+            <span className="badge badge-soft badge-primary text-[10px] font-semibold">
+              AI Powered
+            </span>
+          </div>
         </div>
 
-        {/* Suggestion Chips */}
-        {!answer && (
-          <div className="flex flex-col gap-1.5">
+        {/* Suggestion Chips (when no messages yet) */}
+        {messages.length === 0 && (
+          <div className="flex flex-col gap-2">
             <span className="flex items-center gap-1 text-[11px] font-medium text-base-content/60">
-              <FaLightbulb className="text-amber-500 text-[10px]" /> Popular Questions:
+              <FaLightbulb className="text-amber-500 text-[10px]" /> Quick Questions:
             </span>
             <div className="flex flex-wrap gap-1.5">
               {sampleQuestions.map((sq, i) => (
@@ -78,7 +176,7 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
                   type="button"
                   onClick={() => ask(sq)}
                   disabled={loading}
-                  className="btn btn-sm btn-ghost border border-base-200 normal-case"
+                  className="btn btn-sm btn-ghost border border-base-200 rounded-xl text-xs font-normal normal-case hover:bg-base-200"
                 >
                   {sq}
                 </button>
@@ -87,37 +185,30 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
           </div>
         )}
 
-        {/* Input Form */}
-        <div className="relative">
-          <textarea
-            className="textarea textarea-bordered w-full resize-none rounded-2xl bg-base-100 pr-10 text-xs leading-relaxed focus:textarea-primary min-h-[70px]"
-            rows={2}
-            placeholder="Ask anything about prices, neighborhood, amenities, or payment plans…"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                ask()
-              }
-            }}
-          />
-          <button
-            type="button"
-            className="btn btn-circle btn-primary btn-xs absolute bottom-3.5 right-2.5 shadow-sm disabled:opacity-40"
-            onClick={() => ask()}
-            disabled={loading || !question.trim()}
-            aria-label="Send Question"
-          >
-            <FaPaperPlane className="text-[10px]" />
-          </button>
-        </div>
-
-        {/* Loading Indicator */}
-        {loading && (
-          <div className="flex items-center gap-2.5 rounded-2xl border border-primary/15 bg-primary/5 p-3.5 text-xs text-primary">
-            <span className="loading loading-spinner loading-xs" />
-            <span className="font-medium">Searching property data and generating answer…</span>
+        {/* Conversation Message Stream */}
+        {messages.length > 0 && (
+          <div className="flex flex-col gap-3 max-h-[320px] overflow-y-auto p-1">
+            {messages.map((m, idx) => (
+              <div
+                key={idx}
+                className={`chat ${m.role === 'user' ? 'chat-end' : 'chat-start'}`}
+              >
+                <div
+                  className={`chat-bubble text-xs leading-relaxed max-w-[90%] rounded-2xl whitespace-pre-line ${
+                    m.role === 'user'
+                      ? 'chat-bubble-primary text-white'
+                      : 'bg-base-200 text-base-content border border-base-300/60'
+                  }`}
+                >
+                  {m.content || (
+                    <span className="flex items-center gap-1.5 py-1 text-primary">
+                      <span className="loading loading-dots loading-xs" /> Answering…
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+            <div ref={messagesEndRef} />
           </div>
         )}
 
@@ -128,25 +219,31 @@ export function ListingAssistant({ propertyTitle }: { propertyTitle?: string }) 
           </div>
         )}
 
-        {/* Answer Box */}
-        {answer && (
-          <div className="flex flex-col gap-2 rounded-2xl border border-base-200 bg-base-200/50 p-4 text-xs">
-            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-base-content/80">
-              <span>Answer</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setAnswer('')
-                  setQuestion('')
-                }}
-                className="flex items-center gap-1 text-[10px] normal-case text-base-content/50 transition-colors hover:text-primary"
-              >
-                <FaRotateRight className="text-[9px]" /> Ask another
-              </button>
-            </div>
-            <p className="whitespace-pre-line leading-relaxed text-base-content/90">{answer}</p>
-          </div>
-        )}
+        {/* Input Form */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            ask()
+          }}
+          className="relative"
+        >
+          <input
+            type="text"
+            className="input input-bordered w-full rounded-2xl bg-base-100 pr-10 text-xs focus:input-primary"
+            placeholder="Ask about payment plans, size, amenities, or viewings…"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            disabled={loading}
+          />
+          <button
+            type="submit"
+            className="btn btn-circle btn-primary btn-xs absolute right-2.5 top-1/2 -translate-y-1/2 shadow-sm disabled:opacity-40"
+            disabled={loading || !question.trim()}
+            aria-label="Send Question"
+          >
+            <FaPaperPlane className="text-[10px]" />
+          </button>
+        </form>
       </div>
     </div>
   )

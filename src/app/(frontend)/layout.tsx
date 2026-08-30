@@ -13,6 +13,7 @@ import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from
 import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
+import { GlobalChatWidget } from '@/components/chat/GlobalChatWidget'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -74,6 +75,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
                 {children}
               </main>
               <Footer />
+              <GlobalChatWidget />
             </ToastProvider>
           </CurrencyProvider>
         </MaintenanceGate>
