@@ -155,8 +155,13 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
             ✕
           </button>
           {mainSrc && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={mainSrc} alt={media[safeIdx]?.alt ?? title} className="w-full rounded-box" />
+            <Image
+              src={mainSrc}
+              alt={media[safeIdx]?.alt ?? title}
+              width={1600}
+              height={1200}
+              className="w-full h-auto rounded-box object-contain"
+            />
           )}
         </div>
         <form method="dialog" className="modal-backdrop" onClick={() => setOpen(false)}>

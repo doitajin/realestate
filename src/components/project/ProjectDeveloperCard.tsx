@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import React from 'react'
 import { FaPhone, FaEnvelope, FaGlobe } from 'react-icons/fa6'
 
@@ -26,8 +27,7 @@ export function ProjectDeveloperCard({
         <div className="flex items-center gap-3.5">
           {developerLogo ? (
             <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-base-300 bg-base-200 p-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={developerLogo} alt={developerName} className="h-full w-full object-contain" />
+              <Image src={developerLogo} alt={developerName} width={56} height={56} className="h-full w-full object-contain" />
             </div>
           ) : (
             <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10 font-display text-xl font-bold text-primary">

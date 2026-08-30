@@ -1,4 +1,5 @@
 import React from 'react'
+import Image from 'next/image'
 import { FaPhone, FaEnvelope, FaGlobe, FaShieldHalved } from 'react-icons/fa6'
 
 export function DeveloperHeader({
@@ -21,8 +22,7 @@ export function DeveloperHeader({
       <div className="flex items-start gap-5 sm:items-center">
         {developerLogo ? (
           <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-base-200 bg-base-100 p-3 shadow-sm sm:h-24 sm:w-24">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={developerLogo} alt={developerName} className="h-full w-full object-contain" />
+            <Image src={developerLogo} alt={developerName} width={96} height={96} className="h-full w-full object-contain" />
           </div>
         ) : (
           <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10 font-display text-2xl font-bold text-primary sm:h-24 sm:w-24">

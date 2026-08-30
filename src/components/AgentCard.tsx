@@ -1,3 +1,5 @@
+import Image from 'next/image'
+
 export const AgentCard = ({ agent }: { agent: any }) => {
   const name: string =
     typeof agent.name === 'string' ? agent.name : String((agent.name as any)?.en ?? '')
@@ -18,9 +20,11 @@ export const AgentCard = ({ agent }: { agent: any }) => {
           <div className="avatar">
             <div className="w-24 ring-4 ring-base-200 group-hover:ring-primary transition-colors">
               {agent.avatar?.url ? (
-                <img
+                <Image
                   src={agent.avatar.url}
                   alt={name}
+                  width={96}
+                  height={96}
                   className="object-cover"
                 />
               ) : (

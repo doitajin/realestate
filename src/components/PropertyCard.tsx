@@ -45,9 +45,11 @@ export const PropertyCard = ({
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
               {brand?.logoUrl ? (
-                <img
+                <Image
                   src={brand.logoUrl}
                   alt={brand.companyName || 'Real Estate'}
+                  width={120}
+                  height={32}
                   className="h-8 w-auto max-w-[70%] object-contain opacity-70"
                 />
               ) : (

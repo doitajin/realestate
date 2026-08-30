@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 
 function locText(value: unknown): string {
   if (typeof value === 'string') return value
@@ -29,11 +30,12 @@ export const ProjectCard = ({ project }: { project: any }) => {
     >
       <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
         {imageUrl ? (
-          <img
+          <Image
             src={imageUrl}
             alt={name}
-            loading="lazy"
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-base-200 to-base-300 text-primary p-6 text-center">

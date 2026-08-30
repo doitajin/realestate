@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 
 export const DeveloperCard = ({ developer }: { developer: any }) => {
   const count = developer.projectCount ?? 0
@@ -8,7 +9,7 @@ export const DeveloperCard = ({ developer }: { developer: any }) => {
         <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
           {developer.logo?.url ? (
             <div style={{ width: '48px', height: '48px', borderRadius: '10px', overflow: 'hidden', background: 'var(--surface-2)', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <img src={developer.logo.url} alt={developer.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+              <Image src={developer.logo.url} alt={developer.name} width={48} height={48} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
             </div>
           ) : (
             <div style={{ width: '48px', height: '48px', borderRadius: '10px', background: 'rgba(20, 99, 86, 0.1)', color: 'var(--primary)', fontWeight: 800, fontSize: '1.1rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

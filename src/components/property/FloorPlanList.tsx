@@ -1,4 +1,5 @@
 import React from 'react'
+import Image from 'next/image'
 import { Eyebrow } from '@/components/primitives/Eyebrow'
 import { FaBed, FaBath, FaRulerCombined, FaArrowUpRightFromSquare } from 'react-icons/fa6'
 
@@ -43,11 +44,12 @@ export function FloorPlanList({ items }: { items: FloorPlanItem[] }) {
                   {plan.isPdf ? (
                     <iframe src={plan.imageUrl} title={plan.title} className="h-full w-full border-0" />
                   ) : (
-                    <img
+                    <Image
                       src={plan.imageUrl}
-                      alt={plan.title}
-                      className="h-full w-full object-contain transition-transform group-hover:scale-105"
-                      loading="lazy"
+                      alt={plan.title || 'Floor plan layout'}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-contain transition-transform group-hover:scale-105"
                     />
                   )}
                   <div className="absolute inset-0 flex items-center justify-center gap-1.5 rounded-2xl bg-black/40 text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">

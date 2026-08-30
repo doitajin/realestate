@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import React from 'react'
 import { SearchBar, type SearchBarLocation, type SearchBarOption } from '@/components/SearchBar'
 
@@ -16,11 +17,13 @@ export function HeroSection({
   return (
     <section className="relative overflow-hidden bg-base-100">
       {/* Full-bleed property image, revealed from the right on lg+ */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src="/images/hero-villa.png"
         alt="Modern Omani villa with a private pool overlooking the sea"
-        className="absolute inset-y-0 right-0 hidden h-full w-1/2 object-cover lg:block"
+        fill
+        priority
+        sizes="50vw"
+        className="hidden object-cover lg:block !left-auto !right-0 !w-1/2"
       />
       {/* Light wash keeps the left content readable and lets the image breathe on the right */}
       <div className="absolute inset-0 bg-gradient-to-r from-base-100 via-base-100/95 to-base-100/40 lg:to-transparent" />

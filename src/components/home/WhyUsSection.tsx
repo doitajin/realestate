@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import React from 'react'
 import { Reveal } from '@/components/Reveal'
 
@@ -42,11 +43,12 @@ export function WhyUsSection({ totalListings }: { totalListings: number }) {
           </div>
         </Reveal>
         <Reveal delay={120} className="relative min-h-[280px] bg-base-200 lg:min-h-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/interior-living.png"
             alt="Bright minimalist living room in a modern Oman apartment with sea views"
-            className="absolute inset-0 h-full w-full object-cover"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-base-100/30 via-transparent to-transparent" />
         </Reveal>

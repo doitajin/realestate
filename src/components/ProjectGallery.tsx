@@ -249,11 +249,12 @@ export function ProjectGallery({
 
           <div className="relative my-4 flex min-h-0 w-full flex-1 items-center justify-center">
             {allMedia[lightboxIdx]?.url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 src={mediaUrl(allMedia[lightboxIdx], 'large') || allMedia[lightboxIdx].url}
                 alt={allMedia[lightboxIdx]?.alt || title}
-                className="max-h-[75vh] max-w-full select-none rounded-box object-contain"
+                width={1600}
+                height={1200}
+                className="max-h-[75vh] w-auto max-w-full select-none rounded-box object-contain"
               />
             )}
 
@@ -286,11 +287,11 @@ export function ProjectGallery({
                   key={m?.id ?? i}
                   type="button"
                   onClick={() => setLightboxIdx(i)}
-                  className={`h-10 w-14 flex-shrink-0 overflow-hidden rounded-lg transition-all ${
+                  className={`relative h-10 w-14 flex-shrink-0 overflow-hidden rounded-lg transition-all ${
                     i === lightboxIdx ? 'scale-105 opacity-100 ring-2 ring-primary' : 'opacity-40 hover:opacity-80'
                   }`}
                 >
-                  <img src={mediaUrl(m, 'thumbnail') || m.url} alt="" className="h-full w-full object-cover" />
+                  <Image src={mediaUrl(m, 'thumbnail') || m.url} alt="" fill sizes="56px" className="object-cover" />
                 </button>
               ))}
             </div>

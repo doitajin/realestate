@@ -5,6 +5,7 @@ import { mfaCodeSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import QRCode from 'qrcode'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   FaShieldHalved,
   FaQrcode,
@@ -405,7 +406,7 @@ export default function MfaClient({
                 <div className="sm:col-span-5 flex flex-col items-center justify-center">
                   <div className="p-3 bg-white rounded-2xl border border-base-300 shadow-sm flex items-center justify-center min-w-[190px] min-h-[190px]">
                     {qrDataUrl ? (
-                      <img src={qrDataUrl} alt="2FA QR Code" className="w-44 h-44 object-contain" />
+                      <Image src={qrDataUrl} alt="2FA QR Code" width={176} height={176} unoptimized className="w-44 h-44 object-contain" />
                     ) : qrError ? (
                       <div className="w-44 h-44 flex flex-col items-center justify-center text-xs text-error gap-2 text-center p-2">
                         <FaTriangleExclamation className="text-xl" />

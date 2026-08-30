@@ -1,4 +1,5 @@
 import React from 'react'
+import Image from 'next/image'
 import { Eyebrow } from '@/components/primitives/Eyebrow'
 import { FaMapLocationDot } from 'react-icons/fa6'
 
@@ -12,10 +13,11 @@ export function ProjectSitePlanSection({ masterPlanUrl, name }: { masterPlanUrl:
       <div className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
         <div className="rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-2">
           <a href={masterPlanUrl} target="_blank" rel="noreferrer" className="group relative block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={masterPlanUrl}
               alt={`${name} Master Plan`}
+              width={1200}
+              height={800}
               className="h-auto max-h-[500px] w-full rounded-xl object-contain"
             />
             <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-xl bg-black/40 text-sm font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">

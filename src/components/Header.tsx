@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { LogoutButton } from '@/components/LogoutButton'
@@ -73,7 +74,7 @@ export const Header = ({
           onClick={() => setOpen(false)}
         >
           {logoUrl ? (
-            <img src={logoUrl} alt="Logo" className="h-8 w-auto object-contain" />
+            <Image src={logoUrl} alt="Logo" width={128} height={32} className="h-8 w-auto object-contain" />
           ) : (
             <div className="w-8 h-8 rounded-lg bg-primary text-primary-content flex items-center justify-center font-bold shadow-sm">
               {companyInitial}

@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { getSiteBrand } from '@/lib/siteSettings'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
@@ -20,9 +21,11 @@ export const Footer = async () => {
           <div className="lg:col-span-2 flex flex-col gap-4">
             <div className="font-display text-xl font-bold tracking-tight">
               {logoUrl ? (
-                <img
+                <Image
                   src={logoUrl}
                   alt={company}
+                  width={144}
+                  height={36}
                   className="h-9 w-auto object-contain"
                 />
               ) : (
