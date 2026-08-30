@@ -18,36 +18,39 @@ const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }
 export default async function HomePage() {
   const payload = await getPayload({ config: await config })
 
-  // Single batch: fetch all homepage data in parallel
-  const [
-    propertiesRes,
-    locationsRes,
-    countRes,
-    filterData,
-    siteSettings,
-    brand,
-  ] = await Promise.all([
-    // Fetch enough properties for both featured (up to 6) and latest (up to 6) sections
-    searchProperties(payload, { sort: 'newest', limit: 18 }, 'en').catch(() => emptyResult),
-    payload
-      .find({
-        collection: 'locations',
-        where: { isActive: { equals: true }, type: { in: ['area', 'city', 'neighborhood', 'governorate'] } },
-        limit: 8,
-        depth: 1,
-        sort: 'sortOrder',
-        select: { id: true, name: true, slug: true, type: true, image: true },
-      })
-      .catch(() => ({ docs: [] as any[] })),
-    payload
-      .find({ collection: 'properties', where: { status: { equals: 'published' } }, limit: 1, depth: 0, select: { id: true } })
-      .then((r: any) => r.totalDocs)
-      .catch(() => 0),
-    getSearchFilterData(payload, 'en'),
-    getSiteSettings(),
-    getSiteBrand(),
-    // Note: loadCurrencyConfig() is already called in layout.tsx — no need to repeat it here
+  const t0 = Date.now()
+  console.log('[HomePage] starting queries')
+
+  const propertiesResP = searchProperties(payload, { sort: 'newest', limit: 18 }, 'en').catch(() => emptyResult)
+  const locationsResP = payload
+    .find({
+      collection: 'locations',
+      where: { isActive: { equals: true }, type: { in: ['area', 'city', 'neighborhood', 'governorate'] } },
+      limit: 8,
+      depth: 1,
+      sort: 'sortOrder',
+      select: { id: true, name: true, slug: true, type: true, image: true },
+    })
+    .catch(() => ({ docs: [] as any[] }))
+  const countResP = payload
+    .count({ collection: 'properties', where: { status: { equals: 'published' } } })
+    .then((r) => r.totalDocs)
+    .catch(() => 0)
+  const filterDataP = getSearchFilterData(payload, 'en')
+  const siteSettingsP = getSiteSettings()
+  const brandP = getSiteBrand()
+
+  propertiesResP.then(() => console.log(`[HomePage] searchProperties done in ${Date.now() - t0}ms`))
+  locationsResP.then(() => console.log(`[HomePage] locations done in ${Date.now() - t0}ms`))
+  countResP.then(() => console.log(`[HomePage] count done in ${Date.now() - t0}ms`))
+  filterDataP.then(() => console.log(`[HomePage] filterData done in ${Date.now() - t0}ms`))
+  siteSettingsP.then(() => console.log(`[HomePage] siteSettings done in ${Date.now() - t0}ms`))
+  brandP.then(() => console.log(`[HomePage] brand done in ${Date.now() - t0}ms`))
+
+  const [propertiesRes, locationsRes, countRes, filterData, siteSettings, brand] = await Promise.all([
+    propertiesResP, locationsResP, countResP, filterDataP, siteSettingsP, brandP,
   ])
+  console.log(`[HomePage] ALL queries done in ${Date.now() - t0}ms`)
 
   const featured = propertiesRes.docs.filter((p) => p.featured).slice(0, 6)
   const featuredIds = new Set(featured.map((p) => p.id))

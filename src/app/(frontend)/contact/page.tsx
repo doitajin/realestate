@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { buildPageMetadata, getSiteSettings } from '@/lib/siteSettings'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { ContactInfo, type ContactDetail } from '@/components/ContactInfo'
