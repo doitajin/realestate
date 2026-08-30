@@ -19,7 +19,9 @@ const SYSTEM_PROMPT_BASE =
   '"I can only assist with real estate inquiries and property listings on this platform." ' +
   'Answer ONLY using the listings and property context provided. Do not invent listings, prices, or details. ' +
   'Keep answers concise, factual, and structured with bullet points where helpful. ' +
-  'Prices are shown in the platform currency.'
+  'Prices are shown in the platform currency. ' +
+  'IMPORTANT: Whenever you mention a specific property by name, always include a clickable markdown link to it using the URL provided in the context. ' +
+  'Format links as: [Property Name](/properties/slug). Always do this so users can navigate directly to listings.'
 
 export async function POST(req: NextRequest) {
   // Central AI configuration: resolve through the single resolver so
@@ -72,9 +74,10 @@ export async function POST(req: NextRequest) {
 
   if (propertyContext) {
     // Specific property page — use injected property facts
+    const propertyUrl = propertyContext.slug ? `/properties/${propertyContext.slug}` : null
     contextBlock = `
 SPECIFIC PROPERTY CONTEXT (the listing this user is viewing):
-- Title: ${propertyContext.title || 'N/A'}
+- Title: ${propertyContext.title || 'N/A'}${propertyUrl ? ` | URL: ${propertyUrl}` : ''}
 - Purpose: ${propertyContext.purpose === 'rent' ? 'For Rent' : 'For Sale'}
 - Price: ${propertyContext.price ? `${propertyContext.price} ${propertyContext.currency || currencyCode}` : 'Contact for Price'}
 - Location: ${propertyContext.location || 'Oman'}
@@ -84,7 +87,7 @@ SPECIFIC PROPERTY CONTEXT (the listing this user is viewing):
 - Features: ${Array.isArray(propertyContext.features) ? propertyContext.features.join(', ') : 'N/A'}
 - Amenities: ${Array.isArray(propertyContext.amenities) ? propertyContext.amenities.join(', ') : 'N/A'}
 - Description: ${propertyContext.description || 'Verified luxury property listing in Oman.'}
-Answer questions specifically about this property using these facts.
+Answer questions specifically about this property using these facts.${propertyUrl ? ` When referencing this property, always link to it as [${propertyContext.title || 'this property'}](${propertyUrl}).` : ''}
 `.trim()
   } else {
     // Global chatbot — fetch general published listings for context
@@ -105,11 +108,12 @@ Answer questions specifically about this property using these facts.
             ? p.location.name
             : p.location.name?.en
           : 'Oman'
-        return `- ${title}: ${short} (${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location})`
+        const slug = p.slug ? `/properties/${p.slug}` : null
+        return `- ${title}${slug ? ` (URL: ${slug})` : ''}: ${short} | ${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location}`
       })
       .join('\n')
 
-    contextBlock = `AVAILABLE LISTINGS:\n${listingLines || '(none published yet)'}`
+    contextBlock = `AVAILABLE LISTINGS (always link property names using the URL provided):\n${listingLines || '(none published yet)'}`
   }
 
   try {

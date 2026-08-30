@@ -13,6 +13,40 @@ interface Message {
   content: string
 }
 
+// Render simple markdown: **bold**, [link](url), and newlines
+function renderMarkdown(text: string) {
+  const parts = text.split(/(\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\n)/g)
+  const output: React.ReactNode[] = []
+  let i = 0
+  while (i < parts.length) {
+    const part = parts[i]
+    if (!part) { i++; continue }
+    if (part === '\n') {
+      output.push(<br key={i} />)
+    } else if (part.startsWith('[') && part.includes('](')) {
+      const linkText = parts[i + 1]
+      const href = parts[i + 2]
+      if (linkText && href) {
+        output.push(
+          <a key={i} href={href} className="link link-primary font-medium underline">{linkText}</a>
+        )
+        i += 3
+        continue
+      }
+    } else if (part.startsWith('**') && part.endsWith('**')) {
+      output.push(<strong key={i}>{part.slice(2, -2)}</strong>)
+    } else if (parts[i + 3]) {
+      output.push(<strong key={i + 3}>{parts[i + 3]}</strong>)
+      i += 4
+      continue
+    } else {
+      output.push(part)
+    }
+    i++
+  }
+  return output
+}
+
 export function ListingAssistant({
   property,
   propertyTitle,
@@ -32,6 +66,7 @@ export function ListingAssistant({
   const propertyContext = property
     ? {
         title: property.title,
+        slug: property.slug,
         purpose: property.purpose,
         price: property.price,
         currency: property.currency || 'OMR',
@@ -200,7 +235,7 @@ export function ListingAssistant({
                       : 'bg-base-200 text-base-content border border-base-300/60'
                   }`}
                 >
-                  {m.content || (
+                  {m.content ? renderMarkdown(m.content) : (
                     <span className="flex items-center gap-1.5 py-1 text-primary">
                       <span className="loading loading-dots loading-xs" /> Answering…
                     </span>
