@@ -6,6 +6,7 @@ import { getAISettings, isAIConfigured } from '@/lib/ai/config'
 import { createProviderModel } from '@/lib/ai/provider'
 import { AIError, aiErrorResponse } from '@/lib/ai/errors'
 import { getSiteSettings } from '@/lib/siteSettings'
+import { searchProperties, isQdrantConfigured } from '@/lib/qdrant'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -64,16 +65,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'messages or question is required' }, { status: 400 })
   }
 
-  const payload = await getPayload({ config: await config })
-
   // Platform currency (from site settings)
   const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
 
-  // Build context: specific property (if on listing page) OR general published listings
+  // Build context: specific property (listing page) OR semantic search via Qdrant / raw fallback
   let contextBlock = ''
 
   if (propertyContext) {
-    // Specific property page — use injected property facts
+    // ── Listing page: use injected property facts ──────────────────────────
     const propertyUrl = propertyContext.slug ? `/properties/${propertyContext.slug}` : null
     contextBlock = `
 SPECIFIC PROPERTY CONTEXT (the listing this user is viewing):
@@ -90,30 +89,58 @@ SPECIFIC PROPERTY CONTEXT (the listing this user is viewing):
 Answer questions specifically about this property using these facts.${propertyUrl ? ` When referencing this property, always link to it as [${propertyContext.title || 'this property'}](${propertyUrl}).` : ''}
 `.trim()
   } else {
-    // Global chatbot — fetch general published listings for context
-    const { docs } = await payload.find({
-      collection: 'properties',
-      where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
-      limit: 20,
-      depth: 1,
-      locale: 'en',
-    })
+    // ── Global chatbot: semantic search via Qdrant OR raw listing fallback ──
+    const userQuery = messages
+      ? (messages.filter((m) => m.role === 'user').pop()?.content ?? '')
+      : (question ?? '')
 
-    const listingLines = (docs as Array<Record<string, any>>)
-      .map((p) => {
-        const title = typeof p.title === 'string' ? p.title : p.title?.en ?? 'Untitled'
-        const short = typeof p.shortDescription === 'string' ? p.shortDescription : p.shortDescription?.en ?? ''
-        const location = p.location?.name
-          ? typeof p.location.name === 'string'
-            ? p.location.name
-            : p.location.name?.en
-          : 'Oman'
-        const slug = p.slug ? `/properties/${p.slug}` : null
-        return `- ${title}${slug ? ` (URL: ${slug})` : ''}: ${short} | ${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location}`
+    let listingLines = ''
+
+    if (isQdrantConfigured() && userQuery) {
+      // Semantic search — top 5 most relevant properties from Qdrant
+      const results = await searchProperties(userQuery, 5)
+
+      if (results.length > 0) {
+        listingLines = results
+          .map((p) => {
+            const url = p.slug ? `/properties/${p.slug}` : null
+            const purposeLabel = p.purpose === 'rent' ? 'For Rent' : 'For Sale'
+            const priceLabel = p.price != null ? `${p.price} ${p.currency}` : 'Contact for Price'
+            const bedsLabel = p.bedrooms != null ? `${p.bedrooms}BR` : ''
+            return `- ${p.title}${url ? ` (URL: ${url})` : ''}: ${p.shortDescription} | ${purposeLabel}, ${priceLabel}${bedsLabel ? `, ${bedsLabel}` : ''}, ${p.location}`
+          })
+          .join('\n')
+        contextBlock = `MOST RELEVANT LISTINGS (semantic search via Qdrant — always link property names):\n${listingLines}`
+      } else {
+        contextBlock = 'AVAILABLE LISTINGS: No matching properties found for this query. Let the user know and suggest they browse all properties.'
+      }
+    } else {
+      // Fallback: raw Payload query (Qdrant not configured or empty query)
+      const payload = await getPayload({ config: await config })
+      const { docs } = await payload.find({
+        collection: 'properties',
+        where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
+        limit: 20,
+        depth: 1,
+        locale: 'en',
       })
-      .join('\n')
 
-    contextBlock = `AVAILABLE LISTINGS (always link property names using the URL provided):\n${listingLines || '(none published yet)'}`
+      listingLines = (docs as Array<Record<string, any>>)
+        .map((p) => {
+          const title = typeof p.title === 'string' ? p.title : p.title?.en ?? 'Untitled'
+          const short = typeof p.shortDescription === 'string' ? p.shortDescription : p.shortDescription?.en ?? ''
+          const location = p.location?.name
+            ? typeof p.location.name === 'string'
+              ? p.location.name
+              : p.location.name?.en
+            : 'Oman'
+          const slug = p.slug ? `/properties/${p.slug}` : null
+          return `- ${title}${slug ? ` (URL: ${slug})` : ''}: ${short} | ${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location}`
+        })
+        .join('\n')
+
+      contextBlock = `AVAILABLE LISTINGS (always link property names using the URL provided):\n${listingLines || '(none published yet)'}`
+    }
   }
 
   try {
@@ -138,9 +165,8 @@ Answer questions specifically about this property using these facts.${propertyUr
       return result.toTextStreamResponse()
     }
 
-    // Legacy single-turn (used by old ListingAssistant)
-    const { streamText: _streamText } = await import('ai')
-    const result = _streamText({
+    // Legacy single-turn
+    const result = streamText({
       model,
       system: systemPrompt,
       prompt: `Customer question: ${question}`,

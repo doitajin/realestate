@@ -9,6 +9,7 @@ import {
   isAdminOrAgent,
 } from '@/access'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
+import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
 import { writeAudit } from '@/lib/audit'
 import { coerceRichText } from '@/lib/richtext'
 
@@ -1435,6 +1436,7 @@ export const Properties: CollectionConfig = {
       },
     ],
     afterChange: [
+      syncPropertyToQdrant,
       async ({ doc, previousDoc, req, operation }) => {
         if (operation === 'update') {
           if (previousDoc?.status !== doc.status) {
