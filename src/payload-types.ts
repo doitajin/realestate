@@ -2924,7 +2924,7 @@ export interface SiteSetting {
      */
     provider: 'google' | 'openai' | 'anthropic' | 'mistral' | 'openrouter';
     /**
-     * Which specific AI model to use. Leave as "(automatic free default)" to use the provider’s free model. You normally never need to change this — it applies to every page automatically once set here.
+     * Select a multimodal model or leave as "(automatic free default)" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.
      */
     model?:
       | (
@@ -2933,8 +2933,10 @@ export interface SiteSetting {
           | 'gemini-2.5-flash-lite'
           | 'gemini-3-flash'
           | 'gemini-3.1-flash-lite'
+          | 'gemini-2.5-pro'
           | 'gpt-4.1-mini'
           | 'gpt-4o-mini'
+          | 'gpt-4.5-preview'
           | 'claude-haiku-4-5'
           | 'claude-sonnet-4-5'
           | 'claude-opus-4-5'
@@ -2946,6 +2948,7 @@ export interface SiteSetting {
           | 'meta-llama/llama-4-scout:free'
           | 'deepseek/deepseek-r1:free'
           | 'qwen/qwen3-coder:free'
+          | 'anthropic/claude-3.7-sonnet'
         )
       | null;
     /**

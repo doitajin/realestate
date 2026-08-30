@@ -74,15 +74,41 @@ export const FREE_MODELS: Record<AIProvider, { value: string; label: string; fre
   ],
 }
 
-/** Flat set of every known valid model value across all providers. */
-export const KNOWN_MODELS: Set<string> = new Set(
-  Object.values(FREE_MODELS).flatMap((list) => list.map((m) => m.value)),
-)
+import customModelsConfig from '@/config/ai-models.json'
+
+export type ModelOption = { value: string; label: string; free: boolean }
+
+export function getMergedModelsForProvider(provider: AIProvider): ModelOption[] {
+  const base = FREE_MODELS[provider] || []
+  const custom = (customModelsConfig as Record<string, ModelOption[]>)?.[provider] || []
+  const existingValues = new Set(base.map((m) => m.value))
+  const uniqueCustom = custom.filter((m) => m && typeof m.value === 'string' && !existingValues.has(m.value))
+  return [...base, ...uniqueCustom]
+}
+
+export function getAllModelsCatalog(): Record<AIProvider, ModelOption[]> {
+  const result = {} as Record<AIProvider, ModelOption[]>
+  for (const provider of AI_PROVIDERS) {
+    result[provider] = getMergedModelsForProvider(provider)
+  }
+  return result
+}
+
+/** Flat set of every known valid model value across all providers (including custom models). */
+export function getKnownModelsSet(): Set<string> {
+  const catalog = getAllModelsCatalog()
+  return new Set(Object.values(catalog).flatMap((list) => list.map((m) => m.value)))
+}
+
+export const KNOWN_MODELS: Set<string> = getKnownModelsSet()
 
 export function isAIProvider(value: unknown): value is AIProvider {
   return typeof value === 'string' && (AI_PROVIDERS as readonly string[]).includes(value)
 }
 
 export function isKnownModel(value: string): boolean {
-  return KNOWN_MODELS.has(value)
+  if (!value || typeof value !== 'string') return false
+  if (KNOWN_MODELS.has(value)) return true
+  // Allow custom format model strings (e.g. provider/model or valid model IDs)
+  return value.trim().length > 0
 }

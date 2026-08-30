@@ -4,7 +4,15 @@ import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
 import { invalidateCurrencyConfig } from '@/lib/format'
 import { encryptSecret, decryptSecret } from '@/lib/ai/crypto'
-import { isAIProvider, isKnownModel, FREE_MODELS, DEFAULT_MODELS, AIProvider } from '@/lib/ai/models'
+import {
+  isAIProvider,
+  isKnownModel,
+  FREE_MODELS,
+  DEFAULT_MODELS,
+  AIProvider,
+  getMergedModelsForProvider,
+  getAllModelsCatalog,
+} from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
@@ -508,7 +516,7 @@ export const SiteSettings: GlobalConfig = {
                   // selected provider so the dropdown only shows valid models.
                   options: [
                     { label: '(automatic free default)', value: '' },
-                    ...Object.entries(FREE_MODELS).flatMap(([provider, models]) =>
+                    ...Object.entries(getAllModelsCatalog()).flatMap(([provider, models]) =>
                       models.map((m) => ({
                         label: `${m.label}${m.free ? ' · free' : ''}`,
                         value: m.value,
@@ -517,12 +525,13 @@ export const SiteSettings: GlobalConfig = {
                   ],
                   filterOptions: ({ siblingData }) => {
                     const provider = (siblingData as any)?.ai?.provider as AIProvider | undefined
-                    if (!provider || !FREE_MODELS[provider]) {
+                    if (!provider) {
                       return [{ label: '(automatic free default)', value: '' }]
                     }
+                    const merged = getMergedModelsForProvider(provider)
                     return [
                       { label: '(automatic free default)', value: '' },
-                      ...FREE_MODELS[provider].map((m) => ({
+                      ...merged.map((m) => ({
                         label: `${m.label}${m.free ? ' · free' : ''}`,
                         value: m.value,
                       })),
@@ -530,13 +539,13 @@ export const SiteSettings: GlobalConfig = {
                   },
                   validate: (val: unknown) => {
                     if (val === undefined || val === null || val === '') return true
-                    if (typeof val === 'string' && isKnownModel(val)) return true
-                    return 'Unknown model ID. Pick a value from the dropdown for the selected provider.'
+                    if (typeof val === 'string' && val.trim().length > 0) return true
+                    return 'Invalid model string.'
                   },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
                     description:
-                      'Which specific AI model to use. Leave as "(automatic free default)" to use the provider’s free model. You normally never need to change this — it applies to every page automatically once set here.',
+                      'Select a multimodal model or leave as "(automatic free default)" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.',
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
