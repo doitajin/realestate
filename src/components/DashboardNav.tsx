@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-type LinkItem = { href: string; label: string }
+type LinkItem = { href: string; label: string; external?: boolean }
 type Group = { label: string; links: LinkItem[] }
 
 const roleGroups = (role: string): Group[] => {
@@ -14,11 +14,11 @@ const roleGroups = (role: string): Group[] => {
         label: 'Manage',
         links: [
           { href: '/dashboard/admin/reports', label: 'Reports' },
-          { href: '/dashboard/admin#approvals', label: 'Approvals' },
-          { href: '/dashboard/admin#leads', label: 'Leads' },
-          { href: '/dashboard/admin#viewings', label: 'Viewings' },
-          { href: '/dashboard/admin#customers', label: 'Customers' },
-          { href: '/dashboard/admin#agents', label: 'Agents' },
+          { href: '/admin/collections/properties', label: 'Approvals', external: true },
+          { href: '/admin/collections/enquiries', label: 'Leads', external: true },
+          { href: '/admin/collections/viewing-requests', label: 'Viewings', external: true },
+          { href: '/admin/collections/users', label: 'Customers', external: true },
+          { href: '/admin/collections/agents', label: 'Agents', external: true },
         ],
       },
       { label: 'Tools', links: [
@@ -97,16 +97,18 @@ export const DashboardNav = ({ role, name }: { role: string; name: string }) => 
 
   const items = groups.flatMap((g) => [
     <li key={`t-${g.label}`} className="menu-title px-2 first:pt-0">{g.label}</li>,
-    ...g.links.map((l) => (
-      <li key={l.href}>
-        <Link
-          href={l.href}
-          className={isActive(pathname, l.href) ? 'bg-primary/10 text-primary font-semibold' : ''}
-        >
-          {l.label}
-        </Link>
-      </li>
-    )),
+      ...g.links.map((l) => (
+        <li key={l.href}>
+          <Link
+            href={l.href}
+            target={l.external ? '_blank' : undefined}
+            rel={l.external ? 'noreferrer' : undefined}
+            className={isActive(pathname, l.href) ? 'bg-primary/10 text-primary font-semibold' : ''}
+          >
+            {l.label}
+          </Link>
+        </li>
+      )),
   ])
 
   return (

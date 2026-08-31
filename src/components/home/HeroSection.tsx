@@ -22,6 +22,7 @@ export function HeroSection({
         alt="Modern Omani villa with a private pool overlooking the sea"
         fill
         priority
+        loading="eager"
         sizes="50vw"
         className="hidden object-cover lg:block !left-auto !right-0 !w-1/2"
       />
