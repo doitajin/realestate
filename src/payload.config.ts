@@ -256,6 +256,10 @@ const plugins = [
 // project keeps its current local-only behavior (local disk media, no MCP, no AI).
 
 export default buildConfigWithRbacTweaks({
+  // Disable anonymous telemetry. The payload telemetry endpoint is unreachable
+  // from this environment and the fetch has no timeout, which blocks every
+  // getPayload() call (~55s per request) and makes the whole site hang.
+  telemetry: false,
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
   email: emailAdapter,
   admin: {

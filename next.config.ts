@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
         // Local disk media served by Payload (used when S3 is not configured)
         pathname: '/media/**',
       },
+      {
+        // Static public assets under /public/images (e.g. hero-villa.png)
+        pathname: '/images/**',
+      },
     ],
     remotePatterns: (() => {
       const patterns: Array<{

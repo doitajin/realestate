@@ -43,7 +43,13 @@ export async function getActiveStorageConfig(): Promise<ResolvedStorageConfig | 
   inflight = (async () => {
     try {
       const payload = await getPayload({ config: (await config) as any })
-      const settings = await payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
+      // IMPORTANT: use the raw DB read (db.findGlobal), NOT payload.findGlobal.
+      // The full findGlobal runs afterRead, which re-resolves upload-field URLs
+      // through the storage adapter -> getActiveStorageConfig -> findGlobal again,
+      // and the `inflight` guard turns that into a circular await (deadlock that
+      // hangs every page ~30s–5min). The raw read skips afterRead and breaks the
+      // recursion while still returning the stored `storage` config.
+      const settings = await payload.db.findGlobal({ slug: 'site-settings' }).catch(() => null)
       const resolved = resolveStorageConfig(extractStorageInput(settings))
       cached = { value: resolved, at: Date.now() }
       return resolved
