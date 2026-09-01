@@ -6,7 +6,7 @@ import { ProjectGrid } from '@/components/primitives/ProjectGrid'
 import { EmptyState } from '@/components/EmptyState'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { DeveloperHeader } from '@/components/developer/DeveloperHeader'
-import { buildPageMetadata } from '@/lib/siteSettings'
+import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { FaBuilding } from 'react-icons/fa6'
 
@@ -19,15 +19,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     collection: 'developers',
     where: { slug: { equals: slug } },
     limit: 1,
-    depth: 0,
+    depth: 2,
     locale: 'en',
   })
   const developer = docs[0]
   if (!developer) return buildPageMetadata({ title: 'Developer not found' })
-  const name = (developer as any).name ?? 'Developer'
+  const seo = extractEntitySeo(developer)
+  const fallbackTitle = (developer as any).name ?? 'Developer'
+  const title = seo.title || fallbackTitle
+  const description = (
+    seo.description ||
+    locText((developer as any).description)
+  )?.slice(0, 160)
   return buildPageMetadata({
-    title: name,
-    description: locText((developer as any).description)?.slice(0, 160) || undefined,
+    title,
+    description: description || undefined,
+    image: seo.image,
     path: `/developers/${slug}`,
   })
 }

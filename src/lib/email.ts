@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import { BRAND_FROM_EMAIL } from '@/lib/brand'
 
 /**
  * Env-driven email transport.
@@ -43,7 +44,7 @@ function getTransporter(): nodemailer.Transporter | null {
 }
 
 export async function sendEmail(msg: EmailMessage): Promise<{ sent: boolean; reason?: string }> {
-  const from = process.env.SMTP_FROM ?? 'no-reply@realestate.om'
+  const from = process.env.SMTP_FROM ?? BRAND_FROM_EMAIL
   const transport = getTransporter()
 
   if (!transport) {

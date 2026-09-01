@@ -7,7 +7,7 @@ import { headers } from 'next/headers'
 import type { Metadata } from 'next'
 import { loadCurrencyConfig } from '@/lib/format'
 import { getMapSettings } from '@/lib/map/settings'
-import { buildPageMetadata } from '@/lib/siteSettings'
+import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { PropertyDetail } from '@/components/property/PropertyDetail'
 
@@ -33,11 +33,14 @@ export async function generateMetadata({
   const { slug } = await params
   const prop = await getProperty(slug)
   if (!prop) return buildPageMetadata({ title: 'Property not found' })
-  const title = locText((prop as any).title) || 'Exclusive Property'
-  const desc = locText((prop as any).shortDescription) || locText((prop as any).description)
+  const seo = extractEntitySeo(prop)
+  const fallbackTitle = locText((prop as any).title) || 'Exclusive Property'
+  const title = seo.title || fallbackTitle
+  const description = (seo.description || locText((prop as any).description))?.slice(0, 160)
   return buildPageMetadata({
     title,
-    description: desc ? desc.slice(0, 160) : undefined,
+    description: description || undefined,
+    image: seo.image,
     path: `/properties/${slug}`,
   })
 }

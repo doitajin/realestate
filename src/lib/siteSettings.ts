@@ -124,6 +124,47 @@ const mediaUrl = (m: any): string | null => {
 }
 
 /**
+ * Extract the curated SEO values for a single entity, honoring the precedence
+ * `entity.meta → entity display field → null` so callers can pass the result
+ * straight into `buildPageMetadata` (which then layers the site-wide SEO
+ * Settings global underneath).
+ *
+ * Used by entity detail page `generateMetadata` (properties, projects,
+ * developers, locations) so the SEO plugin's `meta.title` / `meta.description`
+ * / `meta.image` — the only fields editors can curate in the Payload admin —
+ * actually surface on the frontend.
+ *
+ * - `title`: `meta.title || entity.title || entity.name`
+ * - `description`: `meta.description || entity.shortDescription || entity.description`
+ * - `image`: `mediaUrl(meta.image) || mediaUrl(entity.image) || mediaUrl(entity.logo) || null`
+ *
+ * All values are plain strings or `null` so the build-page-metadata fallback
+ * chain can kick in cleanly.
+ */
+export function extractEntitySeo(entity: unknown): {
+  title: string | null
+  description: string | null
+  image: string | null
+} {
+  const e = entity as Record<string, any> | null | undefined
+  if (!e) return { title: null, description: null, image: null }
+  const meta = (e.meta ?? {}) as { title?: unknown; description?: unknown; image?: unknown }
+  const metaTitle = typeof meta.title === 'string' ? meta.title.trim() : ''
+  const metaDesc = typeof meta.description === 'string' ? meta.description.trim() : ''
+  const displayTitle = (e.title ?? e.name) as unknown
+  const displayDesc = (e.shortDescription ?? e.description) as unknown
+  const title = metaTitle || (typeof displayTitle === 'string' ? displayTitle.trim() : '') || null
+  const description = metaDesc || (typeof displayDesc === 'string' ? displayDesc.trim() : '') || null
+  const image =
+    mediaUrl(meta.image) ||
+    mediaUrl(e.image) ||
+    mediaUrl(e.logo) ||
+    (Array.isArray(e.media) ? mediaUrl(e.media[0]) : null) ||
+    null
+  return { title, description, image }
+}
+
+/**
  * Merge page/entity-level SEO over the site-wide SEO Settings global.
  *
  * Rules (per the user requirement):
@@ -143,9 +184,14 @@ export async function buildPageMetadata(input: {
   image?: string | null
   path?: string
 } = {}): Promise<Metadata> {
-  const seo = await getSeo().catch(() => null)
-  const siteName = (seo?.defaultTitle as string) || 'RealEstate.om'
-  const fallbackTitle = (seo?.defaultTitle as string) || 'RealEstate.om'
+  const [seo, brand] = await Promise.all([getSeo().catch(() => null), getSiteBrand()])
+  // Brand name precedence: SEO default title (operator-controlled marketing
+  // string) → site-settings `companyName` → 'RealEstate.om'. The SEO global
+  // wins so operators can override the marketing name independently of the
+  // legal company name shown in the Header / Footer.
+  const siteName =
+    (seo?.defaultTitle as string) || brand.companyName || 'RealEstate.om'
+  const fallbackTitle = siteName
   const fallbackDesc =
     (seo?.defaultDescription as string) ||
     'Buy, rent, and discover verified properties, projects, and developers across Muscat and Oman.'

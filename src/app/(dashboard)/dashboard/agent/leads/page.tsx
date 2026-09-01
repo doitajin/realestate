@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { ExportBar } from '@/components/ExportBar'
 import { Pagination } from '@/components/Pagination'
+import { getSiteBrand } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -67,6 +68,9 @@ export default async function AgentLeadsPage({
     .find({ collection: 'enquiries', where, depth: 1, limit: PAGE_SIZE, page, sort: '-createdAt', user })
     .catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 0, page: 1 }))
 
+  const { companyName } = await getSiteBrand()
+  const brand = companyName || 'RealEstate.om'
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -75,7 +79,7 @@ export default async function AgentLeadsPage({
         actions={
           <ExportBar
             filename="my-leads-export"
-            title="RealEstate.om — My Leads"
+            title={`${brand} — My Leads`}
             rows={result.docs.map((e: any) => ({
               reference: e.reference ?? `Lead #${e.id}`,
               property: e.property?.title?.en ?? e.property?.title ?? 'General Enquiry',

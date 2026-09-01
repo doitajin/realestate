@@ -234,7 +234,7 @@ const aiPlugin = aiConfigured
 
 const plugins = [
   seoPlugin({
-    collections: ['properties', 'projects', 'developers'],
+    collections: ['properties', 'projects', 'developers', 'locations'],
     generateTitle: ({ doc }) => {
       const title = typeof doc.title === 'string' ? doc.title : (doc.title as { en?: string })?.en
       return `Real Estate${title ? ` | ${title}` : ''}`

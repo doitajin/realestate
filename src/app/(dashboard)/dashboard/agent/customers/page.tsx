@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { ExportBar } from '@/components/ExportBar'
+import { getSiteBrand } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -50,6 +51,9 @@ export default async function AgentCustomersPage() {
     }
   })
 
+  const { companyName } = await getSiteBrand()
+  const brand = companyName || 'RealEstate.om'
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -58,7 +62,7 @@ export default async function AgentCustomersPage() {
         actions={
           <ExportBar
             filename="my-clients-export"
-            title="RealEstate.om — My Clients"
+            title={`${brand} — My Clients`}
             rows={enriched.map((c: any) => ({
               name: c.name || 'Anonymous Customer',
               email: c.email ?? '—',

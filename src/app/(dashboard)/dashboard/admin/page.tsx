@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
 import { ExportBar } from '@/components/ExportBar'
 import { getEffectivePermissions } from '@/lib/effectivePermissions'
+import { getSiteBrand } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -115,6 +116,8 @@ export default async function SuperAdminDashboard({
   ).length
 
   const perms = await getEffectivePermissions(payload, user)
+  const { companyName } = await getSiteBrand()
+  const brand = companyName || 'RealEstate.om'
 
   return (
     <div className="space-y-8">
@@ -177,7 +180,7 @@ export default async function SuperAdminDashboard({
           <div className="flex items-center gap-2">
             <ExportBar
               filename="users-export"
-              title="RealEstate.om — User Accounts"
+              title={`${brand} — User Accounts`}
               rows={userList.map((u: any) => ({
                 id: u.id,
                 name: u.name || '',
@@ -294,7 +297,7 @@ export default async function SuperAdminDashboard({
           <div className="flex items-center gap-2">
             <ExportBar
               filename="audit-log-export"
-              title="RealEstate.om — Audit Log"
+              title={`${brand} — Audit Log`}
               rows={audit.map((a: any) => ({
                 action: a.action || '',
                 resource: a.resource || '',

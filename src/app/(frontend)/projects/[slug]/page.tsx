@@ -7,7 +7,7 @@ import type { Metadata } from 'next'
 import { authenticate } from '@/lib/auth'
 import { loadCurrencyConfig } from '@/lib/format'
 import { getMapSettings } from '@/lib/map/settings'
-import { buildPageMetadata } from '@/lib/siteSettings'
+import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { ProjectDetail } from '@/components/project/ProjectDetail'
 
@@ -33,10 +33,18 @@ export async function generateMetadata({
   const { slug } = await params
   const project = await getProject(slug)
   if (!project) return buildPageMetadata({ title: 'Project not found' })
-  const name = locText((project as any).name) || 'Project'
+  const seo = extractEntitySeo(project)
+  const fallbackTitle = locText((project as any).name) || 'Project'
+  const title = seo.title || fallbackTitle
+  const description = (
+    seo.description ||
+    locText((project as any).shortDescription) ||
+    locText((project as any).description)
+  )?.slice(0, 160)
   return buildPageMetadata({
-    title: name,
-    description: locText((project as any).description)?.slice(0, 160) || undefined,
+    title,
+    description: description || undefined,
+    image: seo.image,
     path: `/projects/${slug}`,
   })
 }

@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
 import { ExportBar } from '@/components/ExportBar'
+import { getSiteBrand } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,6 +49,9 @@ export default async function ReportsPage() {
     ...Object.entries(users).map(([k, v]) => ({ group: 'Users', segment: k, count: v })),
   ]
 
+  const { companyName } = await getSiteBrand()
+  const brand = companyName || 'RealEstate.om'
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -57,7 +61,7 @@ export default async function ReportsPage() {
           <div className="flex items-center gap-2">
             <ExportBar
               filename="reports-export"
-              title="RealEstate.om — Reports & Analytics"
+              title={`${brand} — Reports & Analytics`}
               rows={reportRows}
               columns={[
                 { header: 'Group', key: 'group' },

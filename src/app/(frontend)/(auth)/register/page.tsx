@@ -7,6 +7,7 @@ import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel'
 import { PasswordInput } from '@/components/auth/PasswordInput'
+import { BRAND_NAME } from '@/lib/brand'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -66,7 +67,7 @@ export default function RegisterPage() {
       brand={
         <AuthBrandPanel
           eyebrow="Get started"
-          title="Join RealEstate.om"
+          title={`Join ${BRAND_NAME}`}
           description="Create an account to shortlist homes, track enquiries, and move in with confidence."
           bullets={[
             'Save searches and favourite listings',

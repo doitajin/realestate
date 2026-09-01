@@ -11,7 +11,7 @@ import { PageHeader } from '@/components/primitives/PageHeader'
 import { SectionHeader } from '@/components/primitives/SectionHeader'
 import { PropertyGrid } from '@/components/primitives/PropertyGrid'
 import { searchProperties } from '@/services/property.service'
-import { buildPageMetadata } from '@/lib/siteSettings'
+import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 
 export const dynamic = 'force-dynamic'
@@ -41,10 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const location = await getLocation(slug)
   if (!location) return buildPageMetadata({ title: 'Location not found' })
+  const seo = extractEntitySeo(location)
   const name = locText((location as any).name) || 'Location'
+  const fallbackTitle = `Properties in ${name}`
+  const title = seo.title || fallbackTitle
+  const description = (seo.description || locText((location as any).description))?.slice(0, 160)
   return buildPageMetadata({
-    title: `Properties in ${name}`,
-    description: locText((location as any).description)?.slice(0, 160) || undefined,
+    title,
+    description: description || undefined,
+    image: seo.image,
     path: `/locations/${slug}`,
   })
 }

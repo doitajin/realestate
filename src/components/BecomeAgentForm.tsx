@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { becomeAgentSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { FaCheck } from 'react-icons/fa6'
+import { BRAND_DOMAIN } from '@/lib/brand'
 
 export function BecomeAgentForm() {
   const [form, setForm] = useState({
@@ -127,7 +128,7 @@ export function BecomeAgentForm() {
             </label>
             <input
               type="email"
-              placeholder="mohammed@realestate.om"
+              placeholder={`mohammed@${BRAND_DOMAIN}`}
               className={`input input-bordered w-full rounded-xl text-sm ${field('email') ? 'input-error' : 'focus:border-primary'}`}
               value={form.email}
               onChange={set('email')}

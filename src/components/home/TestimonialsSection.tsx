@@ -1,10 +1,11 @@
 import React from 'react'
 import { Reveal } from '@/components/Reveal'
+import { getSiteBrand } from '@/lib/siteSettings'
 
 const TESTIMONIALS = [
   {
     quote:
-      'RealEstate.om made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent’s transparency was refreshing.',
+      '{brand} made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent’s transparency was refreshing.',
     author: 'Tariq Al-Said',
     role: 'Private Investor',
     location: 'Muscat',
@@ -25,7 +26,9 @@ const TESTIMONIALS = [
   },
 ]
 
-export function TestimonialsSection() {
+export async function TestimonialsSection() {
+  const { companyName } = await getSiteBrand()
+  const brand = companyName || 'RealEstate.om'
   return (
     <section className="bg-base-200/40 py-12 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -48,7 +51,7 @@ export function TestimonialsSection() {
             <Reveal key={item.author} delay={item.author === 'Sarah Harrison' ? 100 : i * 50}>
               <div className="card h-full bg-base-100 shadow-sm ring-1 ring-base-300/60">
                 <div className="card-body flex flex-col justify-between gap-6">
-                  <p className="text-sm leading-relaxed text-base-content/80 italic">&ldquo;{item.quote}&rdquo;</p>
+                  <p className="text-sm leading-relaxed text-base-content/80 italic">&ldquo;{item.quote.replace('{brand}', brand)}&rdquo;</p>
                   <div className="flex items-center gap-3 border-t border-base-200/50 pt-4">
                     <div className="avatar placeholder">
                       <div className="flex h-9 w-9 items-center justify-center bg-primary text-sm font-bold text-primary-content">
