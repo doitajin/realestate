@@ -1,0 +1,30 @@
+diff --git a/node_modules/payload/dist/utilities/validatePDF.js b/node_modules/payload/dist/utilities/validatePDF.js
+index 002e69b..40e6a37 100644
+--- a/node_modules/payload/dist/utilities/validatePDF.js
++++ b/node_modules/payload/dist/utilities/validatePDF.js
+@@ -4,10 +4,21 @@ export function validatePDF(buffer) {
+     if (!header.startsWith('%PDF-')) {
+         return false;
+     }
+-    // Check for EOF marker and xref table
+-    const endSize = Math.min(1024, buffer.length);
+-    const end = buffer.subarray(buffer.length - endSize).toString('latin1');
+-    if (!end.includes('%%EOF') || !end.includes('xref')) {
++    // Accept either a classic `xref` table or a cross-reference *stream*
++    // (`startxref` -> `/Type /XRef`), which modern tools (PDF 1.5+/2.0,
++    // Acrobat/CAD/design exports) emit without a literal `xref` keyword.
++    const full = buffer.toString('latin1');
++    const hasXrefTable =
++        full.includes('xref\n') || full.includes(' xref') || full.includes('xref ');
++    const hasXrefStream =
++        full.includes('startxref') ||
++        full.includes('/Type /XRef') ||
++        full.includes('/Type/XRef');
++    if (!hasXrefTable && !hasXrefStream) {
++        return false;
++    }
++    // `%%EOF` may live anywhere before the end of file.
++    if (!full.includes('%%EOF')) {
+         return false;
+     }
+     return true;

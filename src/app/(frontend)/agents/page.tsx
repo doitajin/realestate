@@ -4,6 +4,7 @@ import { AgentCard } from '@/components/AgentCard'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaUserTie, FaHandshake } from 'react-icons/fa6'
 import Link from 'next/link'
@@ -12,6 +13,8 @@ import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 
+const PAGE_SIZE = 12
+
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     title: 'Our Real Estate Agents',
@@ -19,18 +22,26 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-export default async function AgentsPage() {
+export default async function AgentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
 
-  const { docs: agents } = await payload
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+
+  const result = await payload
     .find({
       collection: 'users',
       where: { role: { equals: 'agent' }, status: { equals: 'active' } },
-      limit: 100,
+      limit: PAGE_SIZE,
+      page,
       depth: 1,
       overrideAccess: true,
     })
-    .catch(() => ({ docs: [] as any[] }))
+    .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1, totalDocs: 0 }))
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">
@@ -46,7 +57,7 @@ export default async function AgentsPage() {
               <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
                 Active Advisors
               </div>
-              <div className="stat-value font-display text-2xl font-bold text-primary">{agents.length}</div>
+              <div className="stat-value font-display text-2xl font-bold text-primary">{result.totalDocs}</div>
             </div>
           </div>
         }
@@ -61,7 +72,7 @@ export default async function AgentsPage() {
         }
       />
 
-      {agents.length === 0 ? (
+      {result.docs.length === 0 ? (
         <EmptyState
           title="No active agents listed yet"
           description="Please check back soon as our advisory team expands."
@@ -69,11 +80,20 @@ export default async function AgentsPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {agents.map((agent) => (
+          {result.docs.map((agent) => (
             <AgentCard key={agent.id} agent={agent} />
           ))}
         </div>
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={result.page ?? 1}
+          totalPages={result.totalPages}
+          basePath="/agents"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </article>
   )
 }

@@ -2,11 +2,14 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { ProjectGrid } from '@/components/primitives/ProjectGrid'
 import { EmptyState } from '@/components/EmptyState'
+import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
+
+const PAGE_SIZE = 12
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -15,19 +18,27 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-export default async function ProjectsPage() {
+export default async function ProjectsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
 
-  const { docs: projects } = await payload
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+
+  const result = await payload
     .find({
       collection: 'projects',
       where: { status: { equals: 'active' } },
       sort: '-featured,-publishedAt',
-      limit: 50,
+      limit: PAGE_SIZE,
+      page,
       depth: 1,
       locale: 'en',
     })
-    .catch(() => ({ docs: [] as any[] }))
+    .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1 }))
 
   return (
     <div className="bg-base-100">
@@ -48,7 +59,7 @@ export default async function ProjectsPage() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <ProjectGrid
-          projects={projects}
+          projects={result.docs}
           empty={
             <EmptyState
               title="No projects published yet"
@@ -56,6 +67,15 @@ export default async function ProjectsPage() {
             />
           }
         />
+
+        <div className="mt-8 flex justify-center">
+          <Pagination
+            page={result.page ?? 1}
+            totalPages={result.totalPages}
+            basePath="/projects"
+            params={sp as Record<string, string>}
+          />
+        </div>
       </section>
     </div>
   )

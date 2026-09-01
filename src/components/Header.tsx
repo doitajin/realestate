@@ -80,9 +80,11 @@ export const Header = ({
               {companyInitial}
             </div>
           )}
-          <span className="font-extrabold tracking-tighter text-base-content text-lg">
-            {companyName || 'Real Estate'}
-          </span>
+          {!logoUrl ? (
+            <span className="font-extrabold tracking-tighter text-base-content text-lg">
+              {companyName || 'Real Estate'}
+            </span>
+          ) : ''}
         </Link>
       </div>
 

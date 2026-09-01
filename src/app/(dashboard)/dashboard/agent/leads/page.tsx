@@ -7,8 +7,11 @@ import Link from 'next/link'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { ExportBar } from '@/components/ExportBar'
+import { Pagination } from '@/components/Pagination'
 
 export const dynamic = 'force-dynamic'
+
+const PAGE_SIZE = 25
 
 const STATUS_LABELS: Record<string, string> = {
   new: 'New',
@@ -54,14 +57,15 @@ export default async function AgentLeadsPage({
   const sp = await searchParams
   const status = typeof sp.status === 'string' ? sp.status : ''
   const priority = typeof sp.priority === 'string' ? sp.priority : ''
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
   const where: Record<string, any> = { assignedAgent: { equals: user.id } }
   if (status) where.status = { equals: status }
   if (priority) where.priority = { equals: priority }
 
   const result = await payload
-    .find({ collection: 'enquiries', where, depth: 1, limit: 50, sort: '-createdAt', user })
-    .catch(() => ({ docs: [] as any[], totalDocs: 0 }))
+    .find({ collection: 'enquiries', where, depth: 1, limit: PAGE_SIZE, page, sort: '-createdAt', user })
+    .catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 0, page: 1 }))
 
   return (
     <div className="space-y-8">
@@ -191,6 +195,15 @@ export default async function AgentLeadsPage({
           </table>
         </div>
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={result.page ?? 1}
+          totalPages={result.totalPages}
+          basePath="/dashboard/agent/leads"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </div>
   )
 }

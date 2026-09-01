@@ -7,8 +7,11 @@ import Link from 'next/link'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Pagination } from '@/components/Pagination'
 
 export const dynamic = 'force-dynamic'
+
+const PAGE_SIZE = 25
 
 const STATUS_LABELS: Record<string, string> = {
   requested: 'Requested',
@@ -30,16 +33,24 @@ const STATUS_BADGE: Record<string, string> = {
   no_show: 'badge-error',
 }
 
-export default async function MyViewings() {
+export default async function MyViewings({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   if (!user || user.role !== 'customer') redirect('/login')
 
-  const { docs } = await payload.find({
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+
+  const { docs, totalPages } = await payload.find({
     collection: 'viewing-requests',
     where: { customer: { equals: user.id } },
     sort: '-requestedDate',
-    limit: 50,
+    limit: PAGE_SIZE,
+    page,
     depth: 2,
     user,
   })
@@ -119,6 +130,15 @@ export default async function MyViewings() {
           </table>
         </div>
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          basePath="/dashboard/customer/viewings"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </div>
   )
 }

@@ -7,9 +7,12 @@ import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Pagination } from '@/components/Pagination'
 import { SubmitPropertyButton } from '@/components/agent/SubmitPropertyButton'
 
 export const dynamic = 'force-dynamic'
+
+const PAGE_SIZE = 20
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Draft',
@@ -51,14 +54,15 @@ export default async function AgentPropertiesPage({
   const sp = await searchParams
   const status = typeof sp.status === 'string' ? sp.status : ''
   const purpose = typeof sp.purpose === 'string' ? sp.purpose : ''
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
   const where: Record<string, any> = { assignedAgent: { equals: user.id } }
   if (status) where.status = { equals: status }
   if (purpose) where.purpose = { equals: purpose }
 
   const result = await payload
-    .find({ collection: 'properties', where, depth: 1, limit: 50, sort: '-updatedAt', user })
-    .catch(() => ({ docs: [] as any[], totalDocs: 0 }))
+    .find({ collection: 'properties', where, depth: 1, limit: PAGE_SIZE, page, sort: '-updatedAt', user })
+    .catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 0, page: 1 }))
 
   return (
     <div className="space-y-8">
@@ -169,6 +173,15 @@ export default async function AgentPropertiesPage({
           </table>
         </div>
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={result.page ?? 1}
+          totalPages={result.totalPages}
+          basePath="/dashboard/agent/properties"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </div>
   )
 }

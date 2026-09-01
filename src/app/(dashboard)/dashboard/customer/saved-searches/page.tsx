@@ -8,27 +8,38 @@ import { SavedSearchDeleteButton } from '@/components/SavedSearchDeleteButton'
 
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Pagination } from '@/components/Pagination'
 import { getSiteSettings } from '@/lib/siteSettings'
 import { loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
-export default async function SavedSearchesPage() {
+const PAGE_SIZE = 20
+
+export default async function SavedSearchesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   await loadCurrencyConfig()
   if (!user || user.role !== 'customer') redirect('/login')
+
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
   const result = await payload
     .find({
       collection: 'saved-searches',
       where: { customer: { equals: user.id } },
       sort: '-createdAt',
-      limit: 100,
+      limit: PAGE_SIZE,
+      page,
       depth: 0,
       user,
     })
-    .catch(() => ({ docs: [] as any[] }))
+    .catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 0, page: 1 }))
 
   const searches: any[] = result.docs
 
@@ -101,6 +112,15 @@ export default async function SavedSearchesPage() {
           </div>
         )}
       </section>
+
+      <div className="flex justify-center">
+        <Pagination
+          page={result.page ?? 1}
+          totalPages={result.totalPages ?? 1}
+          basePath="/dashboard/customer/saved-searches"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </div>
   )
 }

@@ -4,12 +4,15 @@ import { DeveloperCard } from '@/components/DeveloperCard'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaBuilding } from 'react-icons/fa6'
 
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
+
+const PAGE_SIZE = 12
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
@@ -18,13 +21,20 @@ export async function generateMetadata(): Promise<Metadata> {
   })
 }
 
-export default async function DevelopersPage() {
+export default async function DevelopersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
 
-  const [{ docs: developers }, { docs: projects }] = await Promise.all([
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+
+  const [result, { docs: projects }] = await Promise.all([
     payload
-      .find({ collection: 'developers', limit: 100, depth: 1, locale: 'en' })
-      .catch(() => ({ docs: [] as any[] })),
+      .find({ collection: 'developers', limit: PAGE_SIZE, page, depth: 1, locale: 'en' })
+      .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1, totalDocs: 0 })),
     payload
       .find({ collection: 'projects', where: { status: { equals: 'active' } }, limit: 500, depth: 0 })
       .catch(() => ({ docs: [] as any[] })),
@@ -51,13 +61,13 @@ export default async function DevelopersPage() {
               <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
                 Verified Partners
               </div>
-              <div className="stat-value font-display text-2xl font-bold text-primary">{developers.length}</div>
+              <div className="stat-value font-display text-2xl font-bold text-primary">{result.totalDocs}</div>
             </div>
           </div>
         }
       />
 
-      {developers.length === 0 ? (
+      {result.docs.length === 0 ? (
         <EmptyState
           title="No developers listed yet"
           description="Please check back soon as we onboard new partners."
@@ -65,11 +75,20 @@ export default async function DevelopersPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {developers.map((d: any) => (
+          {result.docs.map((d: any) => (
             <DeveloperCard key={d.id} developer={{ ...d, projectCount: counts.get(String(d.id)) ?? 0 }} />
           ))}
         </div>
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={result.page ?? 1}
+          totalPages={result.totalPages}
+          basePath="/developers"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </article>
   )
 }

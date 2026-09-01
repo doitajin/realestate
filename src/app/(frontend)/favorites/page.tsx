@@ -6,22 +6,33 @@ import { redirect } from 'next/navigation'
 import { PropertyGrid } from '@/components/primitives/PropertyGrid'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/primitives/PageHeader'
+import { Pagination } from '@/components/Pagination'
 import { loadCurrencyConfig } from '@/lib/format'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
 export const dynamic = 'force-dynamic'
 
-export default async function FavoritesPage() {
+const PAGE_SIZE = 12
+
+export default async function FavoritesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
   await loadCurrencyConfig()
   const { user } = await authenticate(payload, await headers())
   if (!user) redirect('/login')
 
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+
   const favs = await payload.find({
     collection: 'favorites',
     where: { customer: { equals: user.id } },
     depth: 2,
-    limit: 50,
+    limit: PAGE_SIZE,
+    page,
   })
 
   const properties: PublicPropertyDTO[] = (favs.docs as any[])
@@ -71,6 +82,15 @@ export default async function FavoritesPage() {
               action={{ href: '/properties', label: 'Browse properties' }}
             />
           }
+        />
+      </div>
+
+      <div className="mt-8 flex justify-center">
+        <Pagination
+          page={favs.page ?? 1}
+          totalPages={favs.totalPages}
+          basePath="/favorites"
+          params={sp as Record<string, string>}
         />
       </div>
     </div>

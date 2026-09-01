@@ -5,24 +5,35 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { MarkAllReadButton } from '@/components/MarkAllReadButton'
+import { Pagination } from '@/components/Pagination'
 
 export const dynamic = 'force-dynamic'
 
-export default async function NotificationsPage() {
+const PAGE_SIZE = 25
+
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   if (!user || user.role !== 'customer') redirect('/login')
+
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
   const result = await payload
     .find({
       collection: 'notifications',
       where: { user: { equals: user.id } },
       sort: '-createdAt',
-      limit: 50,
+      limit: PAGE_SIZE,
+      page,
       depth: 0,
       user,
     })
-    .catch(() => ({ docs: [] as any[] }))
+    .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1 }))
 
   const notes: any[] = result.docs
 
@@ -58,6 +69,15 @@ export default async function NotificationsPage() {
           })}
         </ul>
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={result.page ?? 1}
+          totalPages={result.totalPages ?? 1}
+          basePath="/dashboard/customer/notifications"
+          params={sp as Record<string, string>}
+        />
+      </div>
     </div>
   )
 }
