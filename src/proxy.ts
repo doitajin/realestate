@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import payloadConfig from '@/payload.config'
 import createIntlMiddleware from 'next-intl/middleware'
-import { routing } from './i18n/routing'
+import { routing, type AppLocale } from './i18n/routing'
 
 // Proxy (Next 16 edge/node request interception).
 //
@@ -30,12 +30,22 @@ function isStaticAsset(pathname: string): boolean {
   return /\.[a-z0-9]+$/i.test(pathname)
 }
 
+function detectLocale(pathname: string): AppLocale {
+  const seg = pathname.split('/').filter(Boolean)[0]
+  return (routing.locales as readonly string[]).includes(seg) ? (seg as AppLocale) : 'en'
+}
+
+function localize(locale: AppLocale, path: string): string {
+  return `/${locale}${path === '/' ? '' : path}`
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
   if (isStaticAsset(pathname)) return NextResponse.next()
 
   const token = req.cookies.get('payload-token')?.value
+  const locale = detectLocale(pathname)
 
   // (1) Inject Authorization header from cookie so downstream handlers
   // (Payload REST + payload.auth) resolve the user correctly.
@@ -46,7 +56,7 @@ export async function proxy(req: NextRequest) {
   if (pathname.startsWith('/admin')) {
     if (!token) {
       const url = req.nextUrl.clone()
-      url.pathname = '/login'
+      url.pathname = localize(locale, '/login')
       return NextResponse.redirect(url)
     }
     try {
@@ -58,20 +68,20 @@ export async function proxy(req: NextRequest) {
         const mfaCookie = req.cookies.get('mfa_verified')?.value
         if ((user as any).mfaEnabled && mfaCookie !== String((user as any).id)) {
           const url = req.nextUrl.clone()
-          url.pathname = '/dashboard/mfa'
+          url.pathname = localize(locale, '/dashboard/mfa')
           return NextResponse.redirect(url)
         }
         return NextResponse.next({ request: { headers } })
       }
 
       const url = req.nextUrl.clone()
-      if (role === 'agent') url.pathname = '/dashboard/agent'
-      else if (role === 'customer') url.pathname = '/dashboard/customer'
-      else url.pathname = '/dashboard'
+      if (role === 'agent') url.pathname = localize(locale, '/dashboard/agent')
+      else if (role === 'customer') url.pathname = localize(locale, '/dashboard/customer')
+      else url.pathname = localize(locale, '/dashboard')
       return NextResponse.redirect(url)
     } catch {
       const url = req.nextUrl.clone()
-      url.pathname = '/login'
+      url.pathname = localize(locale, '/login')
       return NextResponse.redirect(url)
     }
   }

@@ -2,6 +2,12 @@
 
 import { useEffect } from 'react'
 
+declare global {
+  interface Window {
+    __czGuard?: boolean
+  }
+}
+
 export function ExtensionHydrationFix() {
   useEffect(() => {
     try {

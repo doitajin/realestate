@@ -58,5 +58,46 @@
     "submit": "Submit",
     "viewAll": "View all",
     "noResults": "No results found"
+  },
+  "dashboard": {
+    "groups": {
+      "overview": "Overview",
+      "manage": "Manage",
+      "tools": "Tools",
+      "work": "Work",
+      "account": "Account",
+      "activity": "Activity"
+    },
+    "common": {
+      "dashboard": "Dashboard",
+      "profile": "Profile",
+      "notifications": "Notifications"
+    },
+    "admin": {
+      "controlCenter": "Control Center",
+      "reports": "Reports",
+      "approvals": "Approvals",
+      "leads": "Leads",
+      "viewings": "Viewings",
+      "customers": "Customers",
+      "agents": "Agents",
+      "mfa": "MFA Settings",
+      "notificationTemplates": "Notification Templates"
+    },
+    "agent": {
+      "myProperties": "My Properties",
+      "myLeads": "My Leads",
+      "followUps": "Follow-ups",
+      "calendar": "Calendar",
+      "availability": "Availability",
+      "customers": "Customers",
+      "performance": "Performance"
+    },
+    "customer": {
+      "myEnquiries": "My Enquiries",
+      "myViewings": "My Viewings",
+      "savedSearches": "Saved Searches",
+      "favorites": "Favorites"
+    }
   }
 }

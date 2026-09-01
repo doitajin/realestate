@@ -58,5 +58,46 @@
     "submit": "إرسال",
     "viewAll": "عرض الكل",
     "noResults": "لا توجد نتائج"
+  },
+  "dashboard": {
+    "groups": {
+      "overview": "نظرة عامة",
+      "manage": "إدارة",
+      "tools": "أدوات",
+      "work": "العمل",
+      "account": "الحساب",
+      "activity": "النشاط"
+    },
+    "common": {
+      "dashboard": "لوحة التحكم",
+      "profile": "الملف الشخصي",
+      "notifications": "الإشعارات"
+    },
+    "admin": {
+      "controlCenter": "مركز التحكم",
+      "reports": "التقارير",
+      "approvals": "الموافقات",
+      "leads": "العملاء المحتملون",
+      "viewings": "المعاينات",
+      "customers": "العملاء",
+      "agents": "الوكلاء",
+      "mfa": "إعدادات المصادقة الثنائية",
+      "notificationTemplates": "قوالب الإشعارات"
+    },
+    "agent": {
+      "myProperties": "عقاراتي",
+      "myLeads": "عملائي المحتملون",
+      "followUps": "المتابعات",
+      "calendar": "التقويم",
+      "availability": "التوفّر",
+      "customers": "العملاء",
+      "performance": "الأداء"
+    },
+    "customer": {
+      "myEnquiries": "استفساراتي",
+      "myViewings": "معايناتي",
+      "savedSearches": "عمليات البحث المحفوظة",
+      "favorites": "المحفوظات"
+    }
   }
 }
