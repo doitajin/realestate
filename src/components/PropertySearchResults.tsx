@@ -10,6 +10,8 @@ import { EmptyState } from '@/components/EmptyState'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { getSiteBrand } from '@/lib/siteSettings'
 import type { PropertySearchParams } from '@/services/property.types'
+import { getLocale } from 'next-intl/server'
+import { pickLocalized } from '@/i18n/localized'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,13 +46,16 @@ export async function PropertySearchResults({
 }) {
   const sp = await searchParams
   const params = parseParams(sp)
-  const payload = await getPayload({ config: await config })
-  const brand = await getSiteBrand()
+  const [payload, brand, locale] = await Promise.all([
+    getPayload({ config: await config }),
+    getSiteBrand(),
+    getLocale(),
+  ])
   await loadCurrencyConfig()
 
   const [result, filterData] = await Promise.all([
-    searchProperties(payload, params, 'en'),
-    getSearchFilterData(payload, 'en'),
+    searchProperties(payload, params, locale),
+    getSearchFilterData(payload, locale),
   ])
 
   const activePurpose = params.purpose === 'rent' ? 'rent' : 'sale'
@@ -64,7 +69,7 @@ export async function PropertySearchResults({
     if (!id) return undefined
     const loc = filterData.locations.find((l: any) => String(l.id) === String(id))
     if (!loc) return id
-    return typeof loc.name === 'string' ? loc.name : (loc.name as any)?.en ?? id
+    return pickLocalized(loc.name, locale, 'en')
   }
 
   const furnishName = (val?: string) => {

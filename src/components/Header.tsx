@@ -4,24 +4,34 @@ import Link from 'next/link'
 import Image from 'next/image'
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { useLocale, useTranslations } from 'next-intl'
 import { LogoutButton } from '@/components/LogoutButton'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { LocaleSwitcher } from '@/components/LocaleSwitcher'
+import { getLocalizedPath } from '@/i18n/path'
 
 type HeaderUser = { id: number | string; name?: string; role?: string; email?: string } | null
 
-const NAV = [
-  { href: '/properties', label: 'Buy' },
-  { href: '/properties?purpose=rent', label: 'Rent' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/developers', label: 'Developers' },
-  { href: '/locations', label: 'Locations' },
-  { href: '/agents', label: 'Agents' },
-]
+function useNavItems() {
+  const t = useTranslations('nav')
+  return [
+    { href: '/properties', label: t('buy') },
+    { href: '/properties?purpose=rent', label: t('rent') },
+    { href: '/projects', label: t('projects') },
+    { href: '/developers', label: t('developers') },
+    { href: '/locations', label: t('locations') },
+    { href: '/agents', label: t('agents') },
+  ]
+}
 
-const dashboardHref = (role?: string) => {
-  if (role === 'super_admin' || role === 'admin') return '/admin'
-  if (role === 'agent') return '/dashboard/agent'
-  return '/dashboard/customer'
+const dashboardHref = (locale: string, role?: string) => {
+  const base =
+    role === 'super_admin' || role === 'admin'
+      ? '/admin'
+      : role === 'agent'
+        ? '/dashboard/agent'
+        : '/dashboard/customer'
+  return getLocalizedPath(locale, base)
 }
 
 const isActive = (pathname: string, href: string) => {
@@ -42,6 +52,9 @@ export const Header = ({
   companyName?: string | null
 }) => {
   const pathname = usePathname()
+  const locale = useLocale()
+  const tNav = useTranslations('nav')
+  const NAV = useNavItems()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -64,12 +77,14 @@ export const Header = ({
       .slice(0, 2)
     : 'U'
 
+  const localize = (href: string) => getLocalizedPath(locale, href)
+
   return (
     <header className="navbar bg-base-100 border-b border-base-200 shadow-sm sticky top-0 z-50 px-4 sm:px-8">
       {/* Brand */}
       <div className="navbar-start">
         <Link
-          href="/"
+          href={localize('/')}
           className="btn btn-sm text-xl gap-2 normal-case px-2 hover:bg-transparent"
           onClick={() => setOpen(false)}
         >
@@ -92,11 +107,12 @@ export const Header = ({
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1 gap-1.5">
           {NAV.map((item) => {
-            const active = isActive(pathname, item.href)
+            const href = localize(item.href)
+            const active = isActive(pathname, href)
             return (
               <li key={item.href}>
                 <Link
-                  href={item.href}
+                  href={href}
                   className={active ? 'text-primary font-semibold' : 'text-base-content/80'}
                   onClick={() => setOpen(false)}
                 >
@@ -110,13 +126,14 @@ export const Header = ({
 
       {/* Actions */}
       <div className="navbar-end gap-2">
+        <LocaleSwitcher />
         <ThemeToggle />
 
         {user ? (
           <>
             {/* Notification Bell */}
             <Link
-              href="/dashboard/notifications"
+              href={localize('/dashboard/notifications')}
               className="btn btn-sm btn-circle text-base-content/70 hover:text-base-content relative"
               aria-label="Notifications"
             >
@@ -146,13 +163,13 @@ export const Header = ({
                   {user.email || user.role || 'Signed in'}
                 </li>
                 <li>
-                  <Link href={dashboardHref(user.role)}>Dashboard</Link>
+                  <Link href={dashboardHref(locale, user.role)}>{tNav('dashboard')}</Link>
                 </li>
                 <li>
-                  <Link href="/dashboard/profile">Profile Settings</Link>
+                  <Link href={localize('/dashboard/profile')}>{tNav('profile')}</Link>
                 </li>
                 <li>
-                  <Link href="/favorites">Saved Favorites</Link>
+                  <Link href={localize('/favorites')}>{tNav('favorites')}</Link>
                 </li>
                 <li className="divider my-1" />
                 <li>
@@ -163,14 +180,14 @@ export const Header = ({
           </>
         ) : (
           <div className="flex items-center gap-2">
-            <Link href="/login" className="btn btn-sm font-medium hidden sm:flex">
-              Login
+            <Link href={localize('/login')} className="btn btn-sm font-medium hidden sm:flex">
+              {tNav('login')}
             </Link>
             <Link
-              href="/register"
+              href={localize('/register')}
               className="btn btn-primary btn-sm px-5 font-medium shadow-xs hover:shadow-md transition-all"
             >
-              Sign up
+              {tNav('signup')}
             </Link>
           </div>
         )}
@@ -195,14 +212,15 @@ export const Header = ({
 
       {/* Mobile drawer overlay */}
       {open && (
-        <div className="absolute top-full left-0 w-full bg-base-100/95 backdrop-blur-2xl p-6 lg:hidden shadow-2xl border-t border-base-200/60">
+        <div className="absolute top-full inset-x-0 w-full bg-base-100/95 backdrop-blur-2xl p-6 lg:hidden shadow-2xl border-t border-base-200/60">
           <ul className="menu gap-2">
             {NAV.map((item) => {
-              const active = isActive(pathname, item.href)
+              const href = localize(item.href)
+              const active = isActive(pathname, href)
               return (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={href}
                     className={active ? 'bg-primary/10 text-primary font-semibold' : ''}
                     onClick={() => setOpen(false)}
                   >
@@ -214,13 +232,13 @@ export const Header = ({
             {!user && (
               <>
                 <li className="mt-2">
-                  <Link href="/login" className="btn btn-outline btn-block rounded-xl font-medium">
-                    Login
+                  <Link href={localize('/login')} className="btn btn-outline btn-block rounded-xl font-medium">
+                    {tNav('login')}
                   </Link>
                 </li>
                 <li className="mt-1">
-                  <Link href="/register" className="btn btn-primary btn-block rounded-xl font-medium">
-                    Sign up
+                  <Link href={localize('/register')} className="btn btn-primary btn-block rounded-xl font-medium">
+                    {tNav('signup')}
                   </Link>
                 </li>
               </>

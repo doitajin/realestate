@@ -2,9 +2,13 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { getLocalizedPath } from '@/i18n/path'
 
 export const LogoutButton = () => {
   const router = useRouter()
+  const locale = useLocale()
+  const tNav = useTranslations('nav')
   const [loading, setLoading] = useState(false)
 
   const handleLogout = async () => {
@@ -17,14 +21,14 @@ export const LogoutButton = () => {
     } catch {
       // ignore network errors; still redirect to clear UI state
     } finally {
-      router.push('/')
+      router.push(getLocalizedPath(locale, '/'))
       router.refresh()
     }
   }
 
   return (
     <button type="button" className="btn btn-ghost btn-sm w-full justify-start" onClick={handleLogout} disabled={loading}>
-      {loading ? 'Logging out…' : 'Logout'}
+      {loading ? '…' : tNav('logout')}
     </button>
   )
 }

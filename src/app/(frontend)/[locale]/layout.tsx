@@ -1,0 +1,107 @@
+import { authenticate } from '@/lib/auth'
+import React from 'react'
+import type { Viewport, Metadata } from 'next'
+import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
+import { ExtensionHydrationFix } from '@/components/ExtensionHydrationFix'
+import { ToastProvider } from '@/components/Toast'
+import MaintenanceGate from '@/components/MaintenanceGate'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from '@/lib/siteSettings'
+import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
+import { CurrencyProvider } from '@/components/CurrencyProvider'
+import { ThemeInitScript } from '@/components/ThemeInitScript'
+import { GlobalChatWidget } from '@/components/chat/GlobalChatWidget'
+import { NextIntlClientProvider, hasLocale } from 'next-intl'
+import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server'
+import { notFound } from 'next/navigation'
+import { routing, getDir, type AppLocale } from '@/i18n/routing'
+import './globals.css'
+
+export const dynamic = 'force-dynamic'
+
+type Props = {
+  children: React.ReactNode
+  params: Promise<{ locale: string }>
+}
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }))
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata()
+}
+
+// themeColor is driven by the backend theme (fallback pine/emerald).
+export async function generateViewport(): Promise<Viewport> {
+  const settings = await getSiteSettings()
+  const primary = settings?.theme?.primary ?? '#146356'
+  return {
+    themeColor: primary,
+    width: 'device-width',
+    initialScale: 1,
+  }
+}
+
+export default async function LocaleLayout({ children, params }: Props) {
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) {
+    notFound()
+  }
+  setRequestLocale(locale)
+
+  const [payload, settings, brand, messages, t] = await Promise.all([
+    getPayload({ config: await config }),
+    getSiteSettings(),
+    getSiteBrand(),
+    getMessages(),
+    getTranslations({ locale, namespace: 'common' }),
+  ])
+
+  const { user } = await authenticate(payload, await headers())
+  const themeStyle = themeToCssVars(settings?.theme)
+
+  await loadCurrencyConfig(settings)
+  const currency = getResolvedCurrencySync()
+
+  const dir = getDir(locale)
+  const appLocale = locale as AppLocale
+  void t // reserved for future per-locale metadata
+
+  return (
+    <html lang={appLocale} dir={dir} suppressHydrationWarning>
+      <head>
+        <ThemeInitScript />
+        <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
+        {brand.faviconUrl && (
+          <link rel="icon" href={brand.faviconUrl} />
+        )}
+      </head>
+      <body className={`grain ${dir === 'rtl' ? 'font-arabic' : ''}`}>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <NextIntlClientProvider locale={appLocale} messages={messages}>
+          <ExtensionHydrationFix />
+          <MaintenanceGate>
+            <CurrencyProvider value={currency}>
+              <ToastProvider>
+                <Header
+                  user={user ?? null}
+                  logoUrl={brand.logoUrl}
+                  companyName={brand.companyName}
+                />
+                <main id="main">{children}</main>
+                <Footer />
+                <GlobalChatWidget />
+              </ToastProvider>
+            </CurrencyProvider>
+          </MaintenanceGate>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  )
+}

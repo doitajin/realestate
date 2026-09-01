@@ -20,12 +20,17 @@ export function extractLexicalText(node: unknown): string {
   return ''
 }
 
-export function locText(value: unknown): string {
+export function locText(value: unknown, locale: string = 'en'): string {
   if (typeof value === 'string') return value
   if (value && typeof value === 'object') {
     const obj = value as Record<string, unknown>
-    const en = obj.en
-    if (typeof en === 'string') return en
+
+    const direct = obj[locale]
+    if (typeof direct === 'string' && direct.length > 0) return direct
+
+    const fallback = obj.en
+    if (typeof fallback === 'string') return fallback
+
     if ('root' in obj) {
       try {
         return extractLexicalText(obj.root)

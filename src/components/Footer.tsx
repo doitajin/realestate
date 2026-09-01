@@ -2,16 +2,24 @@ import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getSiteBrand, getSiteSettings } from '@/lib/siteSettings'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { getLocalizedPath } from '@/i18n/path'
 
 export const Footer = async () => {
-  const [{ companyName, logoUrl }, settings] = await Promise.all([
+  const [{ companyName, logoUrl }, settings, locale, tFooter, tNav] = await Promise.all([
     getSiteBrand(),
     getSiteSettings(),
+    getLocale(),
+    getTranslations('footer'),
+    getTranslations('nav'),
   ])
+
   const company = companyName ?? 'Real Estate'
   const phone = (settings as any)?.phone
   const email = (settings as any)?.email
   const address = (settings as any)?.address
+
+  const localize = (path: string) => getLocalizedPath(locale, path)
 
   return (
     <footer className="bg-base-100 text-base-content border-t border-base-200">
@@ -32,49 +40,78 @@ export const Footer = async () => {
               )}
             </div>
             <p className="max-w-sm text-sm text-base-content/70 leading-relaxed">
-              The Sultanate of Oman&apos;s premier verified real estate portal. Connecting discerning buyers, tenants, and investors with vetted properties and licensed advisors.
+              {tFooter('tagline')}
             </p>
             <span className="badge badge-soft badge-primary w-fit gap-2">
-              <span className="size-2 bg-primary" /> Oman Regulatory Compliant
+              <span className="size-2 bg-primary" /> {tFooter('compliance')}
             </span>
           </div>
 
           <nav className="flex flex-col gap-2">
-            <h6 className="footer-title">Discover</h6>
-            <Link href="/properties" className="link link-hover">All Properties</Link>
-            <Link href="/properties?purpose=sale" className="link link-hover">For Sale</Link>
-            <Link href="/properties?purpose=rent" className="link link-hover">For Rent</Link>
-            <Link href="/projects" className="link link-hover">New Developments</Link>
+            <h6 className="footer-title">{tFooter('discover')}</h6>
+            <Link href={localize('/properties')} className="link link-hover">
+              {tFooter('allProperties')}
+            </Link>
+            <Link href={localize('/properties?purpose=sale')} className="link link-hover">
+              {tFooter('forSale')}
+            </Link>
+            <Link href={localize('/properties?purpose=rent')} className="link link-hover">
+              {tFooter('forRent')}
+            </Link>
+            <Link href={localize('/projects')} className="link link-hover">
+              {tFooter('newDevelopments')}
+            </Link>
           </nav>
 
           <nav className="flex flex-col gap-2">
-            <h6 className="footer-title">Explore</h6>
-            <Link href="/locations" className="link link-hover">Governorates &amp; Areas</Link>
-            <Link href="/developers" className="link link-hover">Developers</Link>
-            <Link href="/agents" className="link link-hover">Licensed Agents</Link>
-            <Link href="/become-an-agent" className="link link-hover">Partner With Us</Link>
+            <h6 className="footer-title">{tFooter('explore')}</h6>
+            <Link href={localize('/locations')} className="link link-hover">
+              {tFooter('areas')}
+            </Link>
+            <Link href={localize('/developers')} className="link link-hover">
+              {tFooter('developers')}
+            </Link>
+            <Link href={localize('/agents')} className="link link-hover">
+              {tFooter('agents')}
+            </Link>
+            <Link href={localize('/become-an-agent')} className="link link-hover">
+              {tFooter('partner')}
+            </Link>
           </nav>
 
           <nav className="flex flex-col gap-2">
-            <h6 className="footer-title">Advisory</h6>
+            <h6 className="footer-title">{tFooter('advisory')}</h6>
             {phone && (
-              <a href={`tel:${phone.replace(/\s+/g, '')}`} className="link link-hover font-medium">{phone}</a>
+              <a href={`tel:${phone.replace(/\s+/g, '')}`} className="link link-hover font-medium">
+                {phone}
+              </a>
             )}
             {email && (
-              <a href={`mailto:${email}`} className="link link-hover">{email}</a>
+              <a href={`mailto:${email}`} className="link link-hover">
+                {email}
+              </a>
             )}
             {address && <span className="text-xs text-base-content/60 leading-normal">{address}</span>}
-            <Link href="/contact" className="link link-hover">Muscat Headquarters</Link>
+            <Link href={localize('/contact')} className="link link-hover">
+              {tFooter('headquarters')}
+            </Link>
+            <Link href={localize('/')} className="link link-hover text-base-content/70 mt-2">
+              {tNav('favorites')}
+            </Link>
           </nav>
         </div>
 
         <div className="border-t border-base-200 pt-8 mt-12 flex flex-wrap justify-between items-center gap-4 text-xs text-base-content/60">
           <p>
-            &copy; {new Date().getFullYear()} {company}. All rights reserved. Registered in Muscat, Sultanate of Oman.
+            &copy; {new Date().getFullYear()} {company}. {tFooter('rights')}
           </p>
           <div className="flex gap-6">
-            <Link href="/privacy" className="link link-hover">Privacy Policy</Link>
-            <Link href="/terms" className="link link-hover">Terms of Service</Link>
+            <Link href={localize('/privacy')} className="link link-hover">
+              {tFooter('privacy')}
+            </Link>
+            <Link href={localize('/terms')} className="link link-hover">
+              {tFooter('terms')}
+            </Link>
           </div>
         </div>
       </div>

@@ -1,0 +1,62 @@
+{
+  "nav": {
+    "buy": "Buy",
+    "rent": "Rent",
+    "projects": "Projects",
+    "developers": "Developers",
+    "locations": "Locations",
+    "agents": "Agents",
+    "favorites": "Saved Favorites",
+    "login": "Login",
+    "signup": "Sign up",
+    "dashboard": "Dashboard",
+    "profile": "Profile Settings",
+    "logout": "Logout"
+  },
+  "footer": {
+    "tagline": "The Sultanate of Oman's premier verified real estate portal. Connecting discerning buyers, tenants, and investors with vetted properties and licensed advisors.",
+    "compliance": "Oman Regulatory Compliant",
+    "discover": "Discover",
+    "allProperties": "All Properties",
+    "forSale": "For Sale",
+    "forRent": "For Rent",
+    "newDevelopments": "New Developments",
+    "explore": "Explore",
+    "areas": "Governorates & Areas",
+    "developers": "Developers",
+    "agents": "Licensed Agents",
+    "partner": "Partner With Us",
+    "advisory": "Advisory",
+    "headquarters": "Muscat Headquarters",
+    "rights": "All rights reserved. Registered in Muscat, Sultanate of Oman.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "language": "Language"
+  },
+  "auth": {
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Welcome back to your account",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Join Oman's verified real estate portal",
+    "email": "Email",
+    "password": "Password",
+    "name": "Full name",
+    "forgot": "Forgot password?",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signInCta": "Sign in",
+    "signUpCta": "Create account",
+    "orContinueWith": "or continue with email",
+    "verifyEmailTitle": "Verify your email",
+    "verifyEmailBody": "We've sent a verification link to your inbox."
+  },
+  "common": {
+    "loading": "Loading…",
+    "search": "Search",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "viewAll": "View all",
+    "noResults": "No results found"
+  }
+}
