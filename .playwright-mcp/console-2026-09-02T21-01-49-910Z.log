@@ -1,0 +1,2 @@
+[   11845ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/favicon.ico:0
+[   15588ms] [WARNING] The resource http://localhost:3000/_next/static/chunks/src_app_(frontend)_%5Blocale%5D_globals_0q7htyb.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally. @ http://localhost:3000/api/media?locale=ar&limit=1:0

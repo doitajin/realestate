@@ -35,6 +35,7 @@ import { PromptEditorField as PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73
 import { default as default_818c03bd2d1805855e4e5373b5a37a82 } from '@/components/admin/ColorPicker'
 import { default as default_d51398846d0db14e7d491d0e87b3ac4b } from '@/components/admin/AISecretField'
 import { default as default_5106e47ff5783b87fdc590d9b1665665 } from '@/components/admin/AIStatusPanel'
+import { LocaleLanguageSynchronizer as LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30 } from '@/components/payload/LocaleLanguageSynchronizer'
 import { InstructionsProvider as InstructionsProvider_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -77,6 +78,7 @@ export const importMap = {
   "@/components/admin/ColorPicker#default": default_818c03bd2d1805855e4e5373b5a37a82,
   "@/components/admin/AISecretField#default": default_d51398846d0db14e7d491d0e87b3ac4b,
   "@/components/admin/AIStatusPanel#default": default_5106e47ff5783b87fdc590d9b1665665,
+  "@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer": LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30,
   "@ai-stack/payloadcms/client#InstructionsProvider": InstructionsProvider_4490b89d4413c1ffaecdacfe72efaf73,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

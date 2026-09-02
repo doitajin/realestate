@@ -271,6 +271,9 @@ export default buildConfigWithRbacTweaks({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      providers: ['@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer'],
+    },
   },
   i18n: {
     fallbackLanguage: 'en',

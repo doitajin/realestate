@@ -1,0 +1,87 @@
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - link "R Real Estate" [ref=e5] [cursor=pointer]:
+      - /url: /en
+      - generic [ref=e6]: R
+      - generic [ref=e7]: Real Estate
+    - generic [ref=e8]:
+      - button "Switch language" [ref=e10] [cursor=pointer]:
+        - generic [ref=e14]: English
+      - button "Switch to dark mode" [ref=e15] [cursor=pointer]
+      - generic [ref=e18]:
+        - link "Login" [ref=e19] [cursor=pointer]:
+          - /url: /en/login
+        - link "Sign up" [ref=e20] [cursor=pointer]:
+          - /url: /en/register
+      - button "Toggle navigation" [ref=e21] [cursor=pointer]
+  - main [ref=e24]:
+    - main [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]: RealEstate.om
+        - generic [ref=e31]:
+          - generic [ref=e32]:
+            - heading "Sign in" [level=1] [ref=e33]
+            - paragraph [ref=e34]: Welcome back to your account
+          - generic [ref=e35]:
+            - group "Email" [ref=e36]:
+              - textbox [ref=e42]:
+                - /placeholder: you@example.com
+            - group "Password" [ref=e43]:
+              - generic [ref=e45]:
+                - textbox "Show password" [ref=e49]:
+                  - /placeholder: ••••••••
+                - button "Show password" [ref=e50] [cursor=pointer]
+            - button "Sign in" [ref=e54] [cursor=pointer]
+          - generic [ref=e55]: or continue with email
+          - generic [ref=e56]:
+            - paragraph [ref=e57]:
+              - text: Don't have an account?
+              - link "Create account" [ref=e58] [cursor=pointer]:
+                - /url: /register
+            - paragraph [ref=e59]:
+              - link "Forgot password?" [ref=e60] [cursor=pointer]:
+                - /url: /forgot-password
+  - contentinfo [ref=e61]:
+    - generic [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e65]: Real Estate
+          - paragraph [ref=e66]: The Sultanate of Oman's premier verified real estate portal. Connecting discerning buyers, tenants, and investors with vetted properties and licensed advisors.
+          - generic [ref=e67]: Oman Regulatory Compliant
+        - navigation [ref=e69]:
+          - heading "Discover" [level=6] [ref=e70]
+          - link "All Properties" [ref=e71] [cursor=pointer]:
+            - /url: /en/properties
+          - link "For Sale" [ref=e72] [cursor=pointer]:
+            - /url: /en/properties?purpose=sale
+          - link "For Rent" [ref=e73] [cursor=pointer]:
+            - /url: /en/properties?purpose=rent
+          - link "New Developments" [ref=e74] [cursor=pointer]:
+            - /url: /en/projects
+        - navigation [ref=e75]:
+          - heading "Explore" [level=6] [ref=e76]
+          - link "Governorates & Areas" [ref=e77] [cursor=pointer]:
+            - /url: /en/locations
+          - link "Developers" [ref=e78] [cursor=pointer]:
+            - /url: /en/developers
+          - link "Licensed Agents" [ref=e79] [cursor=pointer]:
+            - /url: /en/agents
+          - link "Partner With Us" [ref=e80] [cursor=pointer]:
+            - /url: /en/become-an-agent
+        - navigation [ref=e81]:
+          - heading "Advisory" [level=6] [ref=e82]
+          - link "Muscat Headquarters" [ref=e83] [cursor=pointer]:
+            - /url: /en/contact
+          - link "Saved Favorites" [ref=e84] [cursor=pointer]:
+            - /url: /en
+      - generic [ref=e85]:
+        - paragraph [ref=e86]: © 2026 Real Estate. All rights reserved. Registered in Muscat, Sultanate of Oman.
+        - generic [ref=e87]:
+          - link "Privacy Policy" [ref=e88] [cursor=pointer]:
+            - /url: /en/privacy
+          - link "Terms of Service" [ref=e89] [cursor=pointer]:
+            - /url: /en/terms
+  - button "Open AI Assistant" [ref=e91] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=e99] [cursor=pointer]
