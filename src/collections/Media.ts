@@ -46,12 +46,12 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
-      label: labels['media'].fields.alt,
+      localized: true, label: labels['media'].fields.alt,
     },
     {
       name: 'caption',
       type: 'text',
-      label: labels['media'].fields.caption,
+      localized: true, label: labels['media'].fields.caption,
     },
     {
       name: 'type',
@@ -68,3 +68,4 @@ export const Media: CollectionConfig = {
     },
   ],
 }
+

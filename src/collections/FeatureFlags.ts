@@ -29,12 +29,12 @@ export const FeatureFlags: CollectionConfig = {
     {
       name: 'label',
       type: 'text',
-      label: labels['feature-flags'].fields.label,
+      localized: true, label: labels['feature-flags'].fields.label,
     },
     {
       name: 'description',
       type: 'textarea',
-      label: labels['feature-flags'].fields.description,
+      localized: true, label: labels['feature-flags'].fields.description,
     },
     {
       name: 'enabled',
@@ -64,3 +64,5 @@ export const FeatureFlags: CollectionConfig = {
     },
   ],
 }
+
+

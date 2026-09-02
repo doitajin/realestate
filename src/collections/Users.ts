@@ -103,14 +103,14 @@ export const Users: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'name', type: 'text', required: true, admin: { width: '50%' }, label: labels['users'].fields.name },
+                { name: 'name', type: 'text', required: true, localized: true, admin: { width: "50%" }, label: labels['users'].fields.name },
                 { name: 'email', type: 'email', required: true, admin: { width: '50%' }, label: labels['users'].fields.email },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', admin: { width: '50%' }, label: labels['users'].fields.phone },
+                { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['users'].fields.phone },
                 {
                   name: 'preferredLanguage',
                   type: 'select',
@@ -205,7 +205,7 @@ export const Users: CollectionConfig = {
                   defaultValue: 'buy',
                   admin: { width: '50%' },
                 },
-                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' }, label: labels['users'].fields.timezone },
+                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', localized: true, admin: { width: "50%" }, label: labels['users'].fields.timezone },
               ],
             },
             {
@@ -215,7 +215,7 @@ export const Users: CollectionConfig = {
                 { name: 'budgetMax', type: 'number', label: labels['users'].fields.budgetMax, min: 0, admin: { width: '50%' } },
               ],
             },
-            { name: 'preferredLocations', type: 'text', label: labels['users'].fields.preferredLocations, hasMany: true },
+            { name: 'preferredLocations', type: 'text', localized: true, label: labels['users'].fields.preferredLocations, hasMany: true },
           ],
         },
         {
@@ -339,3 +339,7 @@ export const Users: CollectionConfig = {
     ],
   },
 }
+
+
+
+

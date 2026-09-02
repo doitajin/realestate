@@ -55,14 +55,14 @@ export const Enquiries: CollectionConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'guestName', type: 'text', label: labels['enquiries'].fields.guestName },
+                    { name: 'guestName', type: 'text', localized: true, label: labels['enquiries'].fields.guestName },
                     { name: 'guestEmail', type: 'email', label: labels['enquiries'].fields.guestEmail },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'guestPhone', type: 'text', label: labels['enquiries'].fields.guestPhone },
+                    { name: 'guestPhone', type: 'text', localized: true, label: labels['enquiries'].fields.guestPhone },
                     {
                       name: 'preferredContactMethod',
                       type: 'select',
@@ -128,7 +128,7 @@ export const Enquiries: CollectionConfig = {
                     },
                   ],
                 },
-                { name: 'message', type: 'textarea', required: true, label: labels['enquiries'].fields.message },
+                { name: 'message', type: 'textarea', required: true, localized: true, label: labels['enquiries'].fields.message },
               ],
             },
           ],
@@ -201,7 +201,7 @@ export const Enquiries: CollectionConfig = {
               label: { en: 'System & Notes', ar: 'النظام والملاحظات' },
               fields: [
                 { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['enquiries'].fields.reference },
-                { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, label: labels['enquiries'].fields.internalNotes },
+                { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, localized: true, label: labels['enquiries'].fields.internalNotes },
               ],
             },
           ],
@@ -210,3 +210,7 @@ export const Enquiries: CollectionConfig = {
     },
   ],
 }
+
+
+
+

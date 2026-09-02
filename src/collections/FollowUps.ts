@@ -62,7 +62,7 @@ export const FollowUps: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'title', type: 'text', required: true, admin: { width: '50%' }, label: labels['follow-ups'].fields.title },
+        { name: 'title', type: 'text', required: true, localized: true, admin: { width: "50%" }, label: labels['follow-ups'].fields.title },
         { name: 'priority', type: 'select',
           label: labels['follow-ups'].fields.priority,
           options: [
@@ -79,10 +79,10 @@ export const FollowUps: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'dueDate', type: 'date', required: true, index: true, admin: { width: '50%' }, label: labels['follow-ups'].fields.dueDate },
-        { name: 'dueTime', type: 'text', admin: { width: '50%' }, label: labels['follow-ups'].fields.dueTime },
+        { name: 'dueTime', type: 'text', admin: { width: '50%' }, localized: true, label: labels['follow-ups'].fields.dueTime },
       ],
     },
-    { name: 'notes', type: 'textarea', label: labels['follow-ups'].fields.notes },
+    { name: 'notes', type: 'textarea', localized: true, label: labels['follow-ups'].fields.notes },
     {
       type: 'row',
       fields: [
@@ -104,3 +104,6 @@ export const FollowUps: CollectionConfig = {
     },
   ],
 }
+
+
+

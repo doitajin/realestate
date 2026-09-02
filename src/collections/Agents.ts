@@ -34,7 +34,7 @@ export const Agents: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true, admin: { width: '50%' }, label: labels['agents'].fields.name },
+        { name: 'name', type: 'text', required: true, localized: true, admin: { width: "50%" }, label: labels['agents'].fields.name },
         { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true, admin: { width: '50%' }, label: labels['agents'].fields.user },
       ],
     },
@@ -42,7 +42,7 @@ export const Agents: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'licenseNumber', type: 'text', admin: { width: '50%' }, label: labels['agents'].fields.licenseNumber },
-        { name: 'phone', type: 'text', admin: { width: '50%' }, label: labels['agents'].fields.phone },
+        { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['agents'].fields.phone },
       ],
     },
     {
@@ -55,3 +55,5 @@ export const Agents: CollectionConfig = {
     { name: 'bio', type: 'textarea', localized: true, label: labels['agents'].fields.bio },
   ],
 }
+
+

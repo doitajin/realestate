@@ -52,7 +52,7 @@ export const AgentAvailability: CollectionConfig = {
                   required: true,
                   index: true,
                   admin: { width: '50%' } },
-                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' }, label: labels['agent-availability'].fields.timezone },
+                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', localized: true, admin: { width: "50%" }, label: labels['agent-availability'].fields.timezone },
               ],
             },
             { name: 'enabled', type: 'checkbox', defaultValue: true, label: labels['agent-availability'].fields.enabled },
@@ -78,10 +78,10 @@ export const AgentAvailability: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'startTime', type: 'text',
-                  label: labels['agent-availability'].fields.startTime,
+                  localized: true, label: labels['agent-availability'].fields.startTime,
                   admin: { description: { en: '24h time, e.g. 09:00', ar: 'وقت بصيغة 24 ساعة، مثل: 09:00' }, condition: (data) => data?.kind === 'recurring', width: '50%' } },
                 { name: 'endTime', type: 'text',
-                  label: labels['agent-availability'].fields.endTime,
+                  localized: true, label: labels['agent-availability'].fields.endTime,
                   admin: { description: { en: '24h time, e.g. 17:00', ar: 'وقت بصيغة 24 ساعة، مثل: 17:00' }, condition: (data) => data?.kind === 'recurring', width: '50%' } },
               ],
             },
@@ -114,3 +114,6 @@ export const AgentAvailability: CollectionConfig = {
     },
   ],
 }
+
+
+

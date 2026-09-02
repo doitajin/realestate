@@ -89,7 +89,7 @@ export const ViewingRequests: CollectionConfig = {
         {
           label: { en: 'Customer', ar: 'العميل' },
           fields: [
-            { name: 'customerNotes', type: 'textarea', label: labels['viewing-requests'].fields.customerNotes },
+            { name: 'customerNotes', type: 'textarea', localized: true, label: labels['viewing-requests'].fields.customerNotes },
             {
               type: 'row',
               fields: [
@@ -102,7 +102,7 @@ export const ViewingRequests: CollectionConfig = {
                     { label: { en: 'Not Interested', ar: 'غير مهتم' }, value: 'not_interested' },
                   ],
                   admin: { width: '50%' } },
-                { name: 'nextAction', type: 'text', admin: { width: '50%' }, label: labels['viewing-requests'].fields.nextAction },
+                { name: 'nextAction', type: 'text', localized: true, admin: { width: "50%" }, label: labels['viewing-requests'].fields.nextAction },
               ],
             },
           ],
@@ -111,11 +111,15 @@ export const ViewingRequests: CollectionConfig = {
           label: { en: 'Internal', ar: 'داخلي' },
           fields: [
             { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['viewing-requests'].fields.reference },
-            { name: 'customerFeedback', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, label: labels['viewing-requests'].fields.customerFeedback },
-            { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, label: labels['viewing-requests'].fields.internalNotes },
+            { name: 'customerFeedback', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, localized: true, label: labels['viewing-requests'].fields.customerFeedback },
+            { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, localized: true, label: labels['viewing-requests'].fields.internalNotes },
           ],
         },
       ],
     },
   ],
 }
+
+
+
+

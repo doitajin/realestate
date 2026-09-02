@@ -65,10 +65,10 @@ export const LeadActivities: CollectionConfig = {
           required: true,
           index: true,
           admin: { width: '50%' } },
-        { name: 'summary', type: 'text', required: true, admin: { width: '50%' }, label: labels['lead-activities'].fields.summary },
+        { name: 'summary', type: 'text', required: true, localized: true, admin: { width: "50%" }, label: labels['lead-activities'].fields.summary },
       ],
     },
-    { name: 'notes', type: 'textarea', label: labels['lead-activities'].fields.notes },
+    { name: 'notes', type: 'textarea', localized: true, label: labels['lead-activities'].fields.notes },
     {
       type: 'row',
       fields: [
@@ -86,6 +86,9 @@ export const LeadActivities: CollectionConfig = {
         { name: 'durationMinutes', type: 'number', min: 0, admin: { width: '50%' }, label: labels['lead-activities'].fields.durationMinutes },
       ],
     },
-    { name: 'nextAction', type: 'text', label: labels['lead-activities'].fields.nextAction },
+    { name: 'nextAction', type: 'text', localized: true, label: labels['lead-activities'].fields.nextAction },
   ],
 }
+
+
+

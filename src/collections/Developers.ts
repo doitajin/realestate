@@ -66,7 +66,7 @@ export const Developers: CollectionConfig = {
           name: 'website',
           type: 'text',
           admin: { width: '50%' },
-          label: labels['developers'].fields.website,
+          localized: true, label: labels['developers'].fields.website,
         },
         {
           name: 'logo',
@@ -85,3 +85,4 @@ export const Developers: CollectionConfig = {
     },
   ],
 }
+

@@ -41,7 +41,7 @@ export const SavedSearches: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'name', type: 'text', required: true, admin: { width: '50%' }, label: labels['saved-searches'].fields.name },
+                { name: 'name', type: 'text', required: true, localized: true, admin: { width: "50%" }, label: labels['saved-searches'].fields.name },
                 { name: 'purpose', type: 'select',
                   label: labels['saved-searches'].fields.purpose,
                   options: [
@@ -54,8 +54,8 @@ export const SavedSearches: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'propertyType', type: 'text', admin: { width: '50%' }, label: labels['saved-searches'].fields.propertyType },
-                { name: 'location', type: 'text', admin: { width: '50%' }, label: labels['saved-searches'].fields.location },
+                { name: 'propertyType', type: 'text', localized: true, admin: { width: "50%" }, label: labels['saved-searches'].fields.propertyType },
+                { name: 'location', type: 'text', localized: true, admin: { width: "50%" }, label: labels['saved-searches'].fields.location },
               ],
             },
           ],
@@ -103,3 +103,6 @@ export const SavedSearches: CollectionConfig = {
     },
   ],
 }
+
+
+

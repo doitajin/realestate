@@ -150,19 +150,19 @@ export const AgentApplications: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'fullName', type: 'text', required: true, admin: { width: '50%' }, label: labels['agent-applications'].fields.fullName },
+                { name: 'fullName', type: 'text', required: true, localized: true, admin: { width: "50%" }, label: labels['agent-applications'].fields.fullName },
                 { name: 'email', type: 'email', required: true, index: true, admin: { width: '50%' }, label: labels['agent-applications'].fields.email },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', admin: { width: '50%' }, label: labels['agent-applications'].fields.phone },
-                { name: 'agency', type: 'text', label: labels['agent-applications'].fields.agency, admin: { width: '50%' } },
+                { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['agent-applications'].fields.phone },
+                { name: 'agency', type: 'text', localized: true, label: labels['agent-applications'].fields.agency, admin: { width: '50%' } },
               ],
             },
             { name: 'photo', type: 'upload', relationTo: 'media', label: labels['agent-applications'].fields.photo },
-            { name: 'location', type: 'text', label: labels['agent-applications'].fields.location },
+            { name: 'location', type: 'text', localized: true, label: labels['agent-applications'].fields.location },
           ],
         },
         {
@@ -175,7 +175,7 @@ export const AgentApplications: CollectionConfig = {
                 { name: 'experienceYears', type: 'number', label: labels['agent-applications'].fields.experienceYears, min: 0, admin: { width: '50%' } },
               ],
             },
-            { name: 'bio', type: 'textarea', label: labels['agent-applications'].fields.bio },
+            { name: 'bio', type: 'textarea', localized: true, label: labels['agent-applications'].fields.bio },
           ],
         },
         {
@@ -192,7 +192,7 @@ export const AgentApplications: CollectionConfig = {
               required: true,
               index: true,
               access: { update: fieldAdminOnly } },
-            { name: 'reviewNotes', type: 'textarea', label: labels['agent-applications'].fields.reviewNotes,
+            { name: 'reviewNotes', type: 'textarea', localized: true, label: labels['agent-applications'].fields.reviewNotes,
               access: { update: fieldAdminOnly, read: fieldAdminOnly } },
             { name: 'agreeToTerms', type: 'checkbox', required: true,
               label: labels['agent-applications'].fields.agreeToTerms,
@@ -204,3 +204,7 @@ export const AgentApplications: CollectionConfig = {
     },
   ],
 }
+
+
+
+

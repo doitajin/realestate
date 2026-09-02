@@ -40,7 +40,7 @@ export const Notifications: CollectionConfig = {
     {
       name: 'message',
       type: 'textarea',
-      label: labels['notifications'].fields.message,
+      localized: true, label: labels['notifications'].fields.message,
     },
     {
       name: 'type',
@@ -67,3 +67,4 @@ export const Notifications: CollectionConfig = {
     },
   ],
 }
+

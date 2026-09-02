@@ -6,10 +6,7 @@ import arMessages from './messages.ar.json'
 export { enCollections, arCollections, enMessages, arMessages }
 
 type CollectionLabels = {
-  labels: {
-    singular: string | ((args: { i18n: any; t: any }) => string)
-    plural: string | ((args: { i18n: any; t: any }) => string)
-  }
+  labels: { singular: { en: string; ar: string }; plural: { en: string; ar: string } }
   group: { en: string; ar: string }
   fields: Record<string, { en: string; ar: string }>
 }
@@ -27,16 +24,7 @@ function unflattenCollections(
     const [, slug, path] = match
     if (!result[slug]) {
       result[slug] = {
-        labels: {
-          singular: {
-            en: en[`collections.${slug}.labels.singular`],
-            ar: ar[`collections.${slug}.labels.singular`],
-          },
-          plural: {
-            en: en[`collections.${slug}.labels.plural`],
-            ar: ar[`collections.${slug}.labels.plural`],
-          },
-        },
+        labels: { singular: { en: '', ar: '' }, plural: { en: '', ar: '' } },
         group: { en: '', ar: '' },
         fields: {},
       }
@@ -45,7 +33,11 @@ function unflattenCollections(
     const enVal = en[key]
     const arVal = ar[key] ?? enVal
 
-    if (path === 'group') {
+    if (path === 'labels.singular') {
+      result[slug].labels.singular = { en: enVal, ar: arVal }
+    } else if (path === 'labels.plural') {
+      result[slug].labels.plural = { en: enVal, ar: arVal }
+    } else if (path === 'group') {
       result[slug].group = { en: enVal, ar: arVal }
     } else if (path.startsWith('fields.')) {
       const fieldKey = path.slice(7)
