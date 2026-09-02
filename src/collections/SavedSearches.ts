@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { collections as labels } from '@/i18n/payload/collection-labels'
+import { collections as labels } from '@/i18n'
 
 const ownOrAdmin = ({ req: { user } }: any) => {
   if (!user) return false

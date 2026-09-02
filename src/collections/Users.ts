@@ -7,8 +7,8 @@ import {
   canAssignRole,
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
-import { collections as labels } from '@/i18n/payload/collection-labels'
-import { authMessages, tReplace } from '@/i18n/messages'
+import { collections as labels } from '@/i18n'
+import { t, tReplace } from '@/i18n'
 
 const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
@@ -25,7 +25,22 @@ export const Users: CollectionConfig = {
       generateEmailHTML: ({ token, user }: any) => {
         const url = `${SERVER_URL}/reset-password?token=${token}`
         const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
-        const m = authMessages[lang]
+        const m = {
+          en: {
+            'auth.resetPasswordTitle': t('auth.resetPasswordTitle', 'en'),
+            'auth.resetPasswordGreeting': t('auth.resetPasswordGreeting', 'en'),
+            'auth.resetPasswordButton': t('auth.resetPasswordButton', 'en'),
+            'auth.resetPasswordPaste': t('auth.resetPasswordPaste', 'en'),
+            'auth.resetPasswordIgnore': t('auth.resetPasswordIgnore', 'en'),
+          },
+          ar: {
+            'auth.resetPasswordTitle': t('auth.resetPasswordTitle', 'ar'),
+            'auth.resetPasswordGreeting': t('auth.resetPasswordGreeting', 'ar'),
+            'auth.resetPasswordButton': t('auth.resetPasswordButton', 'ar'),
+            'auth.resetPasswordPaste': t('auth.resetPasswordPaste', 'ar'),
+            'auth.resetPasswordIgnore': t('auth.resetPasswordIgnore', 'ar'),
+          },
+        }[lang]
         return `<!doctype html><html><head><meta charset="utf-8"><title>${m['auth.resetPasswordTitle']}</title></head>
 <body style="margin:0;background:#f3f4f6;font-family:system-ui,Arial,sans-serif;color:#111827;">
 <div style="max-width:520px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);">
@@ -39,7 +54,7 @@ export const Users: CollectionConfig = {
       },
       generateEmailSubject: ({ user }: any) => {
         const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
-        return authMessages[lang]['auth.resetPasswordSubject']
+        return t('auth.resetPasswordSubject', lang)
       },
     },
   },
@@ -254,7 +269,7 @@ export const Users: CollectionConfig = {
         ) {
           const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
           const key = user.status === 'pending' ? 'auth.accountPending' : 'auth.accountInactive'
-          throw new Error(authMessages[lang][key])
+          throw new Error(t(key, lang))
         }
         return user
       },

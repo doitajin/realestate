@@ -105,7 +105,10 @@
     "experiencePlaceholder": "e.g. 5",
     "optional": "Optional",
     "saveChanges": "Save changes",
-    "saved": "Profile updated."
+    "saved": "Profile updated.",
+    "save": "Save searches and shortlist favourites",
+    "message": "Message agents directly, no noise",
+    "viewAll": "Get alerted the moment a match appears"
   },
   "badges": {
     "verified": "Verified",

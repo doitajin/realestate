@@ -10,7 +10,7 @@ import {
   setProjectReferenceAndDates,
   enforceProjectStatusTransition,
 } from '@/hooks/project.hooks'
-import { collections as labels } from '@/i18n/payload/collection-labels'
+import { collections as labels } from '@/i18n'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',

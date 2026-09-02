@@ -5,7 +5,7 @@ import {
   fieldInternalOnly,
   fieldWriteAdminOrAgent,
 } from '@/access'
-import { collections as labels } from '@/i18n/payload/collection-labels'
+import { collections as labels } from '@/i18n'
 
 export const Enquiries: CollectionConfig = {
   slug: 'enquiries',

@@ -12,7 +12,7 @@ import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransi
 import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
 import { writeAudit } from '@/lib/audit'
 import { coerceRichText } from '@/lib/richtext'
-import { collections as labels } from '@/i18n/payload/collection-labels'
+import { collections as labels } from '@/i18n'
 
 export const Properties: CollectionConfig = {
   slug: 'properties',

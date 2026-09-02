@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permRead, permUpdate, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
-import { collections as labels } from '@/i18n/payload/collection-labels'
-import { notificationMessages, tReplace } from '@/i18n/messages'
+import { collections as labels } from '@/i18n'
+import { t, tReplace } from '@/i18n'
 
 const randomPassword = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
@@ -81,12 +81,12 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
         data: {
           user: userDoc.id,
           title: {
-            en: notificationMessages.en['notification.agentApprovedTitle'],
-            ar: notificationMessages.ar['notification.agentApprovedTitle'],
+            en: t('notification.agentApprovedTitle', 'en'),
+            ar: t('notification.agentApprovedTitle', 'ar'),
           },
           message: {
-            en: notificationMessages.en['notification.agentApprovedBody'],
-            ar: notificationMessages.ar['notification.agentApprovedBody'],
+            en: t('notification.agentApprovedBody', 'en'),
+            ar: t('notification.agentApprovedBody', 'ar'),
           },
           type: 'system',
           link: '/dashboard',
@@ -103,12 +103,12 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
         data: {
           user: userDoc.id,
           title: {
-            en: notificationMessages.en['notification.agentRejectedTitle'],
-            ar: notificationMessages.ar['notification.agentRejectedTitle'],
+            en: t('notification.agentRejectedTitle', 'en'),
+            ar: t('notification.agentRejectedTitle', 'ar'),
           },
           message: {
-            en: tReplace(notificationMessages.en[bodyKey], bodyParams as Record<string, string>),
-            ar: tReplace(notificationMessages.ar[bodyKey], bodyParams as Record<string, string>),
+            en: tReplace(t(bodyKey, 'en'), bodyParams as Record<string, string>),
+            ar: tReplace(t(bodyKey, 'ar'), bodyParams as Record<string, string>),
           },
           type: 'system',
           link: '/dashboard',

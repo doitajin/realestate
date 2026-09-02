@@ -105,7 +105,10 @@
     "experiencePlaceholder": "e.g. 5",
     "optional": "Optional",
     "saveChanges": "Save changes",
-    "saved": "Profile updated."
+    "saved": "Profile updated.",
+    "save": "احفظ عمليات البحث والقوائم المفضلة",
+    "message": "تواصل مع الوكلاء مباشرةً، بدون ضوضاء",
+    "viewAll": "احصل على تنبيه لحظة ظهور تطابق"
   },
   "badges": {
     "verified": "موثوق",

@@ -1,0 +1,67 @@
+import enCollections from './collections.en.json'
+import arCollections from './collections.ar.json'
+import enMessages from './messages.en.json'
+import arMessages from './messages.ar.json'
+
+export { enCollections, arCollections, enMessages, arMessages }
+
+type CollectionLabels = {
+  labels: { singular: { en: string; ar: string }; plural: { en: string; ar: string } }
+  group: { en: string; ar: string }
+  fields: Record<string, { en: string; ar: string }>
+}
+
+function unflattenCollections(
+  en: Record<string, string>,
+  ar: Record<string, string>,
+): Record<string, CollectionLabels> {
+  const result: Record<string, CollectionLabels> = {}
+
+  for (const key of Object.keys(en)) {
+    const match = key.match(/^collections\.([^.]+)\.(.+)$/)
+    if (!match) continue
+
+    const [, slug, path] = match
+    if (!result[slug]) {
+      result[slug] = {
+        labels: { singular: { en: '', ar: '' }, plural: { en: '', ar: '' } },
+        group: { en: '', ar: '' },
+        fields: {},
+      }
+    }
+
+    const enVal = en[key]
+    const arVal = ar[key] ?? enVal
+
+    if (path === 'labels.singular') {
+      result[slug].labels.singular = { en: enVal, ar: arVal }
+    } else if (path === 'labels.plural') {
+      result[slug].labels.plural = { en: enVal, ar: arVal }
+    } else if (path === 'group') {
+      result[slug].group = { en: enVal, ar: arVal }
+    } else if (path.startsWith('fields.')) {
+      const fieldKey = path.slice(7)
+      result[slug].fields[fieldKey] = { en: enVal, ar: arVal }
+    }
+  }
+
+  return result
+}
+
+export const collections = unflattenCollections(enCollections, arCollections)
+
+export const payloadI18n: Record<'en' | 'ar', Record<string, string>> = {
+  en: { ...enCollections, ...enMessages },
+  ar: { ...arCollections, ...arMessages },
+}
+
+export function t(key: string, lang: 'en' | 'ar' = 'en'): string {
+  return payloadI18n[lang][key] ?? key
+}
+
+export function tReplace(str: string, vars: Record<string, string>): string {
+  return Object.entries(vars).reduce(
+    (acc, [k, v]) => acc.replace(new RegExp(`{{${k}}}`, 'g'), v),
+    str,
+  )
+}

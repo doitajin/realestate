@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdminOrAgent, deleteSuperAdminOnly } from '@/access'
-import { collections as labels } from '@/i18n/payload/collection-labels'
+import { collections as labels } from '@/i18n'
 
 const agentScopedRead = ({ req: { user } }: any) => {
   if (!user) return false

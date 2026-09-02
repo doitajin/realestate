@@ -5,7 +5,7 @@ import {
   isAdminOrAgent,
   deleteSuperAdminOnly,
 } from '@/access'
-import { collections as labels } from '@/i18n/payload/collection-labels'
+import { collections as labels } from '@/i18n'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',

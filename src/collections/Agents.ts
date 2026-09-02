@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
-import { collections as labels } from '@/i18n/payload/collection-labels'
-import { authMessages } from '@/i18n/messages'
+import { collections as labels } from '@/i18n'
+import { t } from '@/i18n'
 
 export const Agents: CollectionConfig = {
   slug: 'agents',
@@ -24,7 +24,7 @@ export const Agents: CollectionConfig = {
         const user = await req.payload.findByID({ collection: 'users', id: String(data.user) })
         if (!user || (user as any).role !== 'agent') {
           const lang = (req.user as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
-          throw new Error(authMessages[lang]['auth.agentRoleRequired'])
+          throw new Error(t('auth.agentRoleRequired', lang))
         }
         return data
       },
