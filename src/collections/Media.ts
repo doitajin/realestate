@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: labels['media'].labels,
+  labels: { singular: { en: labels["media"].labels.singular.en, ar: labels["media"].labels.singular.ar }, plural: { en: labels["media"].labels.plural.en, ar: labels["media"].labels.plural.ar } },
   admin: {
     useAsTitle: 'alt',
     group: labels['media'].group,

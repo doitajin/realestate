@@ -14,7 +14,10 @@ const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 export const Users: CollectionConfig = {
   slug: 'users',
-  labels: labels['users'].labels,
+  labels: {
+    singular: { en: labels['users'].labels.singular.en, ar: labels['users'].labels.singular.ar },
+    plural: { en: labels['users'].labels.plural.en, ar: labels['users'].labels.plural.ar },
+  },
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7, // 7 days
     cookies: {

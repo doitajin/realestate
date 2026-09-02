@@ -18,7 +18,7 @@ const agentScopedWrite = ({ req: { user } }: any) => {
 
 export const LeadActivities: CollectionConfig = {
   slug: 'lead-activities',
-  labels: labels['lead-activities'].labels,
+  labels: { singular: { en: labels["lead-activities"].labels.singular.en, ar: labels["lead-activities"].labels.singular.ar }, plural: { en: labels["lead-activities"].labels.plural.en, ar: labels["lead-activities"].labels.plural.ar } },
   admin: {
     useAsTitle: 'summary',
     group: labels['lead-activities'].group,

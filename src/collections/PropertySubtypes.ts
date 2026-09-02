@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const PropertySubtypes: CollectionConfig = {
   slug: 'property-subtypes',
-  labels: labels['property-subtypes'].labels,
+  labels: { singular: { en: labels["property-subtypes"].labels.singular.en, ar: labels["property-subtypes"].labels.singular.ar }, plural: { en: labels["property-subtypes"].labels.plural.en, ar: labels["property-subtypes"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['property-subtypes'].group,

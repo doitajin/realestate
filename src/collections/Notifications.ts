@@ -10,7 +10,7 @@ const ownOrAdmin = ({ req: { user } }: any) => {
 
 export const Notifications: CollectionConfig = {
   slug: 'notifications',
-  labels: labels['notifications'].labels,
+  labels: { singular: { en: labels["notifications"].labels.singular.en, ar: labels["notifications"].labels.singular.ar }, plural: { en: labels["notifications"].labels.plural.en, ar: labels["notifications"].labels.plural.ar } },
   admin: {
     useAsTitle: 'title',
     group: labels['notifications'].group,

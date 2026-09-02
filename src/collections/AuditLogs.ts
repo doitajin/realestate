@@ -3,7 +3,7 @@ import { collections as labels } from '@/i18n'
 
 export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
-  labels: labels['audit-logs'].labels,
+  labels: { singular: { en: labels["audit-logs"].labels.singular.en, ar: labels["audit-logs"].labels.singular.ar }, plural: { en: labels["audit-logs"].labels.plural.en, ar: labels["audit-logs"].labels.plural.ar } },
   admin: {
     useAsTitle: 'action',
     group: labels['audit-logs'].group,

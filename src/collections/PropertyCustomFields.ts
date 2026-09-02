@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const PropertyCustomFields: CollectionConfig = {
   slug: 'property-custom-fields',
-  labels: labels['property-custom-fields'].labels,
+  labels: { singular: { en: labels["property-custom-fields"].labels.singular.en, ar: labels["property-custom-fields"].labels.singular.ar }, plural: { en: labels["property-custom-fields"].labels.plural.en, ar: labels["property-custom-fields"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['property-custom-fields'].group,

@@ -6,7 +6,10 @@ import arMessages from './messages.ar.json'
 export { enCollections, arCollections, enMessages, arMessages }
 
 type CollectionLabels = {
-  labels: { singular: { en: string; ar: string }; plural: { en: string; ar: string } }
+  labels: {
+    singular: string | ((args: { i18n: any; t: any }) => string)
+    plural: string | ((args: { i18n: any; t: any }) => string)
+  }
   group: { en: string; ar: string }
   fields: Record<string, { en: string; ar: string }>
 }
@@ -24,7 +27,16 @@ function unflattenCollections(
     const [, slug, path] = match
     if (!result[slug]) {
       result[slug] = {
-        labels: { singular: { en: '', ar: '' }, plural: { en: '', ar: '' } },
+        labels: {
+          singular: {
+            en: en[`collections.${slug}.labels.singular`],
+            ar: ar[`collections.${slug}.labels.singular`],
+          },
+          plural: {
+            en: en[`collections.${slug}.labels.plural`],
+            ar: ar[`collections.${slug}.labels.plural`],
+          },
+        },
         group: { en: '', ar: '' },
         fields: {},
       }
@@ -33,11 +45,7 @@ function unflattenCollections(
     const enVal = en[key]
     const arVal = ar[key] ?? enVal
 
-    if (path === 'labels.singular') {
-      result[slug].labels.singular = { en: enVal, ar: arVal }
-    } else if (path === 'labels.plural') {
-      result[slug].labels.plural = { en: enVal, ar: arVal }
-    } else if (path === 'group') {
+    if (path === 'group') {
       result[slug].group = { en: enVal, ar: arVal }
     } else if (path.startsWith('fields.')) {
       const fieldKey = path.slice(7)
@@ -55,7 +63,7 @@ export const payloadI18n: Record<'en' | 'ar', Record<string, string>> = {
   ar: { ...arCollections, ...arMessages },
 }
 
-export function buildNestedCollections(
+export function buildNestedAdminTranslations(
   flat: Record<string, string>,
 ): Record<string, any> {
   const nested: Record<string, any> = {}
@@ -65,11 +73,14 @@ export function buildNestedCollections(
     if (!match) continue
 
     const [, slug, path] = match
-    if (!nested[slug]) {
-      nested[slug] = {}
+    if (!nested.collections) {
+      nested.collections = {}
+    }
+    if (!nested.collections[slug]) {
+      nested.collections[slug] = {}
     }
 
-    setNestedValue(nested[slug], path, flat[key])
+    setNestedValue(nested.collections[slug], path, flat[key])
   }
 
   return nested
@@ -92,11 +103,11 @@ function setNestedValue(obj: Record<string, any>, path: string, value: string): 
 
 export const payloadAdminTranslations = {
   en: {
-    ...buildNestedCollections(enCollections),
+    ...buildNestedAdminTranslations(enCollections),
     ...enMessages,
   },
   ar: {
-    ...buildNestedCollections(arCollections),
+    ...buildNestedAdminTranslations(arCollections),
     ...arMessages,
   },
 }

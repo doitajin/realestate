@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const AmenityCategories: CollectionConfig = {
   slug: 'amenity-categories',
-  labels: labels['amenity-categories'].labels,
+  labels: { singular: { en: labels["amenity-categories"].labels.singular.en, ar: labels["amenity-categories"].labels.singular.ar }, plural: { en: labels["amenity-categories"].labels.plural.en, ar: labels["amenity-categories"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['amenity-categories'].group,

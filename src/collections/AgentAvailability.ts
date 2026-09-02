@@ -11,7 +11,7 @@ const agentScopedRead = ({ req: { user } }: any) => {
 
 export const AgentAvailability: CollectionConfig = {
   slug: 'agent-availability',
-  labels: labels['agent-availability'].labels,
+  labels: { singular: { en: labels["agent-availability"].labels.singular.en, ar: labels["agent-availability"].labels.singular.ar }, plural: { en: labels["agent-availability"].labels.plural.en, ar: labels["agent-availability"].labels.plural.ar } },
   admin: {
     useAsTitle: 'agent',
     group: labels['agent-availability'].group,

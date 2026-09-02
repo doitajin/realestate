@@ -9,7 +9,7 @@ import { collections as labels } from '@/i18n'
 
 export const ViewingRequests: CollectionConfig = {
   slug: 'viewing-requests',
-  labels: labels['viewing-requests'].labels,
+  labels: { singular: { en: labels["viewing-requests"].labels.singular.en, ar: labels["viewing-requests"].labels.singular.ar }, plural: { en: labels["viewing-requests"].labels.plural.en, ar: labels["viewing-requests"].labels.plural.ar } },
   admin: {
     useAsTitle: 'id',
     group: labels['viewing-requests'].group,

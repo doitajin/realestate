@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const Favorites: CollectionConfig = {
   slug: 'favorites',
-  labels: labels['favorites'].labels,
+  labels: { singular: { en: labels["favorites"].labels.singular.en, ar: labels["favorites"].labels.singular.ar }, plural: { en: labels["favorites"].labels.plural.en, ar: labels["favorites"].labels.plural.ar } },
   admin: {
     useAsTitle: 'id',
     group: labels['favorites'].group,

@@ -16,7 +16,7 @@ import { collections as labels } from '@/i18n'
 
 export const Properties: CollectionConfig = {
   slug: 'properties',
-  labels: labels['properties'].labels,
+  labels: { singular: { en: labels["properties"].labels.singular.en, ar: labels["properties"].labels.singular.ar }, plural: { en: labels["properties"].labels.plural.en, ar: labels["properties"].labels.plural.ar } },
   admin: {
     useAsTitle: 'title',
     group: labels['properties'].group,

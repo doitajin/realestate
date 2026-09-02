@@ -12,7 +12,7 @@ import { payloadAiPlugin, PayloadAiPluginLexicalEditorFeature } from '@ai-stack/
 import { centralGenerationModels } from '@/lib/ai/pluginModel'
 import type { DefaultTranslationsObject, Language } from '@payloadcms/translations'
 import { translations as payloadTranslations } from '@payloadcms/translations/all'
-import { payloadAdminTranslations, payloadI18n } from '@/i18n'
+import { enCollections, arCollections, payloadAdminTranslations, payloadI18n } from '@/i18n'
 
 const payloadEn = (payloadTranslations as Record<string, Language<DefaultTranslationsObject>>).en!
 const payloadAr = (payloadTranslations as Record<string, Language<DefaultTranslationsObject>>).ar!
@@ -277,11 +277,11 @@ export default buildConfigWithRbacTweaks({
     supportedLanguages: {
       en: {
         dateFNSKey: payloadEn.dateFNSKey,
-        translations: { ...payloadEn.translations, ...payloadAdminTranslations.en },
+        translations: { ...payloadEn.translations, ...enCollections },
       },
       ar: {
         dateFNSKey: payloadAr.dateFNSKey,
-        translations: { ...payloadAr.translations, ...payloadAdminTranslations.ar },
+        translations: { ...payloadAr.translations, ...arCollections },
       },
     },
   },

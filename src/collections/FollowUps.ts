@@ -18,7 +18,7 @@ const agentScopedWrite = ({ req: { user } }: any) => {
 
 export const FollowUps: CollectionConfig = {
   slug: 'follow-ups',
-  labels: labels['follow-ups'].labels,
+  labels: { singular: { en: labels["follow-ups"].labels.singular.en, ar: labels["follow-ups"].labels.singular.ar }, plural: { en: labels["follow-ups"].labels.plural.en, ar: labels["follow-ups"].labels.plural.ar } },
   admin: {
     useAsTitle: 'title',
     group: labels['follow-ups'].group,

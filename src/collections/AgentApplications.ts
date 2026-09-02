@@ -125,7 +125,7 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
 
 export const AgentApplications: CollectionConfig = {
   slug: 'agent-applications',
-  labels: labels['agent-applications'].labels,
+  labels: { singular: { en: labels["agent-applications"].labels.singular.en, ar: labels["agent-applications"].labels.singular.ar }, plural: { en: labels["agent-applications"].labels.plural.en, ar: labels["agent-applications"].labels.plural.ar } },
   admin: {
     useAsTitle: 'fullName',
     group: labels['agent-applications'].group,

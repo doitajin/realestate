@@ -5,7 +5,7 @@ import { t } from '@/i18n'
 
 export const Agents: CollectionConfig = {
   slug: 'agents',
-  labels: labels['agents'].labels,
+  labels: { singular: { en: labels["agents"].labels.singular.en, ar: labels["agents"].labels.singular.ar }, plural: { en: labels["agents"].labels.plural.en, ar: labels["agents"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['agents'].group,

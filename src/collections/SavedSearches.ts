@@ -9,7 +9,7 @@ const ownOrAdmin = ({ req: { user } }: any) => {
 
 export const SavedSearches: CollectionConfig = {
   slug: 'saved-searches',
-  labels: labels['saved-searches'].labels,
+  labels: { singular: { en: labels["saved-searches"].labels.singular.en, ar: labels["saved-searches"].labels.singular.ar }, plural: { en: labels["saved-searches"].labels.plural.en, ar: labels["saved-searches"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['saved-searches'].group,

@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const DocumentTypes: CollectionConfig = {
   slug: 'document-types',
-  labels: labels['document-types'].labels,
+  labels: { singular: { en: labels["document-types"].labels.singular.en, ar: labels["document-types"].labels.singular.ar }, plural: { en: labels["document-types"].labels.plural.en, ar: labels["document-types"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['document-types'].group,

@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const Locations: CollectionConfig = {
   slug: 'locations',
-  labels: labels['locations'].labels,
+  labels: { singular: { en: labels["locations"].labels.singular.en, ar: labels["locations"].labels.singular.ar }, plural: { en: labels["locations"].labels.plural.en, ar: labels["locations"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['locations'].group,

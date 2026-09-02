@@ -4,7 +4,7 @@ import { collections as labels } from '@/i18n'
 
 export const NotificationTemplates: CollectionConfig = {
   slug: 'notification-templates',
-  labels: labels['notification-templates'].labels,
+  labels: { singular: { en: labels["notification-templates"].labels.singular.en, ar: labels["notification-templates"].labels.singular.ar }, plural: { en: labels["notification-templates"].labels.plural.en, ar: labels["notification-templates"].labels.plural.ar } },
   admin: {
     useAsTitle: 'name',
     group: labels['notification-templates'].group,
