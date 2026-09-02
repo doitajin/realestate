@@ -1,11 +1,12 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { useField } from '@payloadcms/ui'
+import { useField, useLocale } from '@payloadcms/ui'
 import type { FieldClientComponent } from 'payload'
 import type { IconType } from 'react-icons'
 import { iconRegistry, getIconEntry } from '@/lib/icons/registry'
 import { Icon } from '@/components/Icon'
+import { toLabelString } from '@/lib/adminLabel'
 
 /**
  * Searchable Font Awesome 6 icon picker for the Payload admin. Stores the
@@ -21,8 +22,15 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
   const setValue = fieldState.setValue
   const [query, setQuery] = useState('')
 
-  const label = (field as { label?: string })?.label || 'Icon'
-  const description = (field as { admin?: { description?: string } })?.admin?.description
+  // `label` / `admin.description` are StaticLabels: a string OR a localized
+  // { en, ar } object. Rendering the object directly throws a React child error.
+  const locale = useLocale()
+  const localeCode = (locale as { code?: string } | undefined)?.code
+  const label = toLabelString((field as { label?: unknown })?.label, localeCode) || 'Icon'
+  const description = toLabelString(
+    (field as { admin?: { description?: unknown } })?.admin?.description,
+    localeCode,
+  )
 
   const current = getIconEntry(currentValue)
   const q = query.trim().toLowerCase()

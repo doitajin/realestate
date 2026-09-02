@@ -13,6 +13,7 @@ import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from
 import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
+import { ThemeInitRunner } from '@/components/ThemeInitRunner'
 import { GlobalChatWidget } from '@/components/chat/GlobalChatWidget'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server'
@@ -84,6 +85,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <ThemeInitRunner />
         <NextIntlClientProvider locale={appLocale} messages={messages}>
           <ExtensionHydrationFix />
           <MaintenanceGate>

@@ -66,8 +66,18 @@ export const getSiteBrand = cache(async (): Promise<SiteBrand> => {
  * Font families are escaped for safe embedding in a <style> tag.
  */
 export function themeToCssVars(theme: ThemeValues | null | undefined): string {
-  const t = { ...DEFAULT_THEME, ...(theme ?? {}) }
-  const esc = (v: string) => v.replace(/</g, '\\3c ').replace(/>/g, '\\3e ')
+  // Only accept non-empty strings from the DB. Site Settings stores theme keys
+  // the editor never touched as NULL, and a plain `{...DEFAULT_THEME, ...theme}`
+  // spread lets those NULLs overwrite the defaults — emitting invalid
+  // declarations like `--radius-selector: null;` which the browser then drops.
+  const stored: Record<string, string> = {}
+  for (const [key, value] of Object.entries(theme ?? {})) {
+    if (typeof value === 'string' && value.trim() !== '') {
+      stored[key] = value
+    }
+  }
+  const t = { ...DEFAULT_THEME, ...stored }
+  const esc = (v: string) => String(v).replace(/</g, '\\3c ').replace(/>/g, '\\3e ')
   return `:root {
   --color-primary: ${t.primary};
   --color-primary-content: ${t.primaryContent};

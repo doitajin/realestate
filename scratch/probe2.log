@@ -1,0 +1,44 @@
+=== site-settings global ===
+  companyName : string => "Ngl Property"
+  theme       : {primary,primaryDark,primaryLight,primaryContent,…}
+           primary: string => "#14635f"
+           primaryDark: string => "#0f4d42"
+           primaryLight: string => "#1f8473"
+           primaryContent: string => "#ffffff"
+           base100: string => "#ffffff"
+           base200: string => "#f5f7f7"
+           base300: string => "#e7ecec"
+           baseContent: string => "#1b2227"
+           success: string => "#12815a"
+           warning: string => "#b45309"
+           error: string => "#b42318"
+           info: string => "#1f6feb"
+           radiusField: string => "0.5rem"
+           radiusCard: string => "0.75rem"
+      OBJ! radiusSelector: null => null
+      OBJ! sizeSelector: null => null
+      OBJ! sizeField: null => null
+      OBJ! borderWidth: null => null
+           depth: string => "1"
+           noise: string => "1"
+           fontDisplay: string => "'Google Sans', ui-sans-serif, system-ui, sans-serif"
+           fontBody: string => "'Noto Sans', ui-sans-serif, system-ui, sans-serif"
+
+=== seo-settings global ===
+  defaultTitle: undefined => undefined
+
+=== collections (find limit 1) ===
+  ✗ enquiries            — Failed query: select "enquiries"."id", "enquiries"."guest_email", "enquiries"."preferred_contact_method", "enq
+  ✗ notifications        — Failed query: select "notifications"."id", "notifications"."user_id", "notifications"."title", "notifications"
+  ✗ follow-ups           — Failed query: select "follow_ups"."id", "follow_ups"."lead_id", "follow_ups"."agent_id", "follow_ups"."priorit
+  ✗ lead-activities      — Failed query: select "lead_activities"."id", "lead_activities"."lead_id", "lead_activities"."agent_id", "lead_
+  ✗ saved-searches       — Failed query: select "saved_searches"."id", "saved_searches"."customer_id", "saved_searches"."purpose", "saved
+  ✗ viewing-requests     — Failed query: select "viewing_requests"."id", "viewing_requests"."customer_id", "viewing_requests"."property_i
+  ✗ agent-applications   — Failed query: select "agent_applications"."id", "agent_applications"."email", "agent_applications"."photo_id",
+  ✗ agent-availability   — Failed query: select "agent_availability"."id", "agent_availability"."agent_id", "agent_availability"."kind", 
+  ✗ feature-flags        — Failed query: select "feature_flags"."id", "feature_flags"."key", "feature_flags"."enabled", "feature_flags"."
+  ✗ agents               — Failed query: select "agents"."id", "agents"."user_id", "agents"."license_number", "agents"."email", "agents".
+  ✗ developers           — Failed query: select "developers"."id", "developers"."name", "developers"."slug", "developers"."assigned_agent
+  ✓ media                — OK  sizes={thumbnail,card,medium,large}
+  ✓ properties           — OK  description={root}  address={country,governorate,wilayat,city,…}  meta={title,description}
+  ✓ projects             — OK  meta={title,description}
