@@ -5,8 +5,12 @@ import { becomeAgentSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { FaCheck } from 'react-icons/fa6'
 import { BRAND_DOMAIN } from '@/lib/brand'
+import { useTranslations } from 'next-intl'
 
 export function BecomeAgentForm() {
+  const t = useTranslations('becomeAgent')
+  const tAuth = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -74,13 +78,13 @@ export function BecomeAgentForm() {
             <FaCheck />
           </div>
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-2xl font-bold text-base-content sm:text-3xl">Application Received</h1>
+            <h1 className="font-display text-2xl font-bold text-base-content sm:text-3xl">{t('successTitle')}</h1>
             <p className="text-sm leading-relaxed text-base-content/70 sm:text-base">
-              Thank you for applying to join our verified real estate advisory network. Your account has been created and is now awaiting admin approval. Once approved, you can log in with your email and password to manage listings.
+              {t('successBody')}
             </p>
           </div>
           <Link href="/" className="btn btn-primary mt-2 rounded-xl px-8 font-semibold shadow-md">
-            Back to Home
+            {tCommon('back')}
           </Link>
         </div>
       </div>
@@ -101,13 +105,13 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Full Name <span className="text-error">*</span>
+                {t('fullName')} <span className="text-error">*</span>
               </span>
             </label>
             <input
               type="text"
               maxLength={120}
-              placeholder="e.g. Mohammed Al-Harthy"
+              placeholder={t('fullName')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('fullName') ? 'input-error' : 'focus:border-primary'}`}
               value={form.fullName}
               onChange={set('fullName')}
@@ -123,7 +127,7 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Professional Email <span className="text-error">*</span>
+                {t('email')} <span className="text-error">*</span>
               </span>
             </label>
             <input
@@ -146,12 +150,12 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Phone Number
+                {t('phone')}
               </span>
             </label>
             <input
               type="tel"
-              placeholder="+968 9123 4567"
+              placeholder={tAuth('phonePlaceholder')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('phone') ? 'input-error' : 'focus:border-primary'}`}
               value={form.phone}
               onChange={set('phone')}
@@ -166,12 +170,12 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Real Estate License Number
+                {t('licenseNumber')}
               </span>
             </label>
             <input
               type="text"
-              placeholder="e.g. OMR-LIC-2026-99"
+              placeholder={t('licenseNumber')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('licenseNumber') ? 'input-error' : 'focus:border-primary'}`}
               value={form.licenseNumber}
               onChange={set('licenseNumber')}
@@ -188,12 +192,12 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Agency / Firm Name
+                {t('agency')}
               </span>
             </label>
             <input
               type="text"
-              placeholder="Optional"
+              placeholder={tCommon('optional')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('agency') ? 'input-error' : 'focus:border-primary'}`}
               value={form.agency}
               onChange={set('agency')}
@@ -208,14 +212,14 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Experience (Years)
+                {t('experience')}
               </span>
             </label>
             <input
               type="number"
               min={0}
               max={50}
-              placeholder="e.g. 5"
+              placeholder={tAuth('experiencePlaceholder')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('experienceYears') ? 'input-error' : 'focus:border-primary'}`}
               value={form.experienceYears}
               onChange={set('experienceYears')}
@@ -230,12 +234,12 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Primary Location
+                {t('areas')}
               </span>
             </label>
             <input
               type="text"
-              placeholder="e.g. Muscat / Shatti Al Qurum"
+              placeholder={t('areas')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('location') ? 'input-error' : 'focus:border-primary'}`}
               value={form.location}
               onChange={set('location')}
@@ -251,12 +255,12 @@ export function BecomeAgentForm() {
         <div className="form-control w-full">
           <label className="label">
             <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-              Professional Bio &amp; Background
+              {t('message')}
             </span>
           </label>
           <textarea
             rows={4}
-            placeholder="Tell us about your specialization, closed transactions, and client commitment..."
+            placeholder={t('message')}
             className={`textarea textarea-bordered w-full rounded-2xl text-sm ${field('bio') ? 'textarea-error' : 'focus:border-primary'}`}
             value={form.bio}
             onChange={set('bio')}
@@ -272,13 +276,13 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Password <span className="text-error">*</span>
+                {tAuth('password')} <span className="text-error">*</span>
               </span>
             </label>
             <div className="relative">
               <input
                 type={showPw ? 'text' : 'password'}
-                placeholder="At least 8 characters"
+                placeholder={tAuth('passwordRequirements')}
                 className={`input input-bordered w-full rounded-xl text-sm pr-10 ${field('password') ? 'input-error' : 'focus:border-primary'}`}
                 value={form.password}
                 onChange={set('password')}
@@ -292,9 +296,9 @@ export function BecomeAgentForm() {
                 type="button"
                 className="btn btn-ghost btn-xs absolute right-1 top-1/2 -translate-y-1/2"
                 onClick={() => setShowPw((s) => !s)}
-                aria-label={showPw ? 'Hide password' : 'Show password'}
+                aria-label={showPw ? tCommon('hide') : tCommon('show')}
               >
-                {showPw ? 'Hide' : 'Show'}
+                {showPw ? tCommon('hide') : tCommon('show')}
               </button>
             </div>
             <InlineError message={field('password')} />
@@ -303,12 +307,12 @@ export function BecomeAgentForm() {
           <div className="form-control w-full">
             <label className="label">
               <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                Confirm Password <span className="text-error">*</span>
+                {tAuth('confirmPassword')} <span className="text-error">*</span>
               </span>
             </label>
             <input
               type={showPw ? 'text' : 'password'}
-              placeholder="Re-enter password"
+              placeholder={tAuth('reenterPassword')}
               className={`input input-bordered w-full rounded-xl text-sm ${field('confirm') ? 'input-error' : 'focus:border-primary'}`}
               value={form.confirm}
               onChange={set('confirm')}
@@ -332,17 +336,17 @@ export function BecomeAgentForm() {
               required
             />
             <span className="label-text text-xs text-base-content/80">
-              I agree to platform verification checks, ethical standards, and code of conduct for licensed advisors.
+              {tAuth('agreeTerms')}.
             </span>
           </label>
         </div>
 
         <div className="flex items-center justify-end gap-4 border-t border-base-200 pt-4">
           <Link href="/agents" className="btn btn-ghost rounded-xl text-sm">
-            Cancel
+            {tCommon('cancel')}
           </Link>
           <button type="submit" disabled={loading} className="btn btn-primary rounded-xl px-8 font-semibold shadow-md">
-            {loading ? <span className="loading loading-spinner loading-sm" /> : 'Submit Application'}
+            {loading ? <span className="loading loading-spinner loading-sm" /> : t('submit')}
           </button>
         </div>
       </form>

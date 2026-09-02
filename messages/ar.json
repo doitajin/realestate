@@ -94,7 +94,18 @@
     "verifySubtitle": "أكّد بريدك الإلكتروني لتفعيل حسابك.",
     "resendEmail": "إعادة إرسال رسالة التأكيد",
     "verifyNow": "أكّد الآن",
-    "errorBody": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    "errorBody": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "namePlaceholder": "Jane Doe",
+    "phonePlaceholder": "+968 …",
+    "passwordRequirements": "8+ characters",
+    "reenterPassword": "Re-enter password",
+    "reenterPasswordPlaceholder": "كلمة المرور الجديدة",
+    "experiencePlaceholder": "e.g. 5",
+    "optional": "Optional",
+    "saveChanges": "Save changes",
+    "saved": "Profile updated."
   },
   "badges": {
     "verified": "موثوق",
@@ -186,7 +197,9 @@
     "edit": "تعديل",
     "confirm": "تأكيد",
     "actions": "الإجراءات",
-    "m2": "م²"
+    "m2": "م²",
+    "show": "إظهار",
+    "hide": "إخفاء"
   },
   "contact": {
     "pageTitle": "تواصل معنا",
@@ -455,6 +468,7 @@
     "successBody": "تم إرسال رسالتك بنجاح.",
     "errorTitle": "خطأ",
     "errorBody": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "emailPlaceholder": "you@example.com",
     "requiredField": "هذا الحقل مطلوب",
     "invalidEmail": "يرجى إدخال بريد إلكتروني صالح",
     "scheduleViewing": "احجز معاينة",
@@ -463,6 +477,7 @@
     "date": "التاريخ",
     "time": "الوقت",
     "notes": "ملاحظات",
+    "notesPlaceholder": "اسأل عن خطط الدفع أو موعد التسليم أو اختيار الوحدات...",
     "notesPlaceholder": "هل هناك شيء يجب أن يعرفه الوكيل؟",
     "requestViewing": "طلب معاينة",
     "viewingSuccess": "تم إرسال طلب المعاينة.",
@@ -492,6 +507,10 @@
     "scheduleViewingCta": "احجز معاينة",
     "approveListing": "اعتماد العقار",
     "rejectListing": "رفض العقار"
+  },
+  "chat": {
+    "welcome": "مرحبًا! أنا المساعد الذكي للعقارات في عُمان. اسألني عن العقارات والأسعار والأحياء أو إجراءات الشراء في السلطنة.",
+    "placeholder": "اسأل عن العقارات والأسعار والمواقع…"
   },
   "furnished": {
     "yes": "مفروش",
@@ -745,6 +764,37 @@
     "clearFilters": "مسح كل عوامل التصفية",
     "properties": "العقارات",
     "filters": "الفلاتر"
+  },
+  "profile": {
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "phone": "الهاتف",
+    "preferredLanguage": "اللغة المفضلة",
+    "english": "الإنجليزية",
+    "arabic": "العربية",
+    "verified": "✓ تم التحقق",
+    "notVerified": "لم يتم التحقق",
+    "resendVerification": "إعادة إرسال التحقق",
+    "sending": "جارٍ الإرسال…",
+    "verificationEmailSent": "تم إرسال رسالة التحقق.",
+    "propertyPreferences": "تفضيلات العقارات",
+    "lookingTo": "أريد",
+    "buy": "شراء",
+    "rent": "إيجار",
+    "either": "أي منهما",
+    "budgetMin": "الحد الأدنى للميزانية ({currency})",
+    "budgetMax": "الحد الأقصى للميزانية ({currency})",
+    "preferredLocations": "المواقع المفضلة (مفصولة بفواصل)",
+    "preferredLocationsPlaceholder": "مسقط، صور",
+    "newPasswordOptional": "كلمة مرور جديدة (اختياري)",
+    "leaveBlankPlaceholder": "اتركها فارغة للإبقاء على الحالية",
+    "saving": "جارٍ الحفظ…",
+    "savingChanges": "جارٍ الحفظ…",
+    "saveChanges": "حفظ التغييرات",
+    "profileUpdated": "تم تحديث الملف الشخصي.",
+    "couldNotUpdate": "تعذر تحديث الملف الشخصي.",
+    "couldNotResend": "تعذر إعادة الإرسال.",
+    "genericError": "حدث خطأ ما."
   },
   "propertyType": {
     "apartment": "شقة",

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { FaWhatsapp, FaFileArrowDown, FaCalendarCheck, FaPaperPlane } from 'react-icons/fa6'
+import { useTranslations } from 'next-intl'
 
 export interface ProjectEnquiryCardProps {
   projectId: string | number
@@ -24,6 +25,8 @@ export function ProjectEnquiryCard({
   brochureUrl,
   authenticated = false,
 }: ProjectEnquiryCardProps) {
+  const t = useTranslations('projects')
+  const tForms = useTranslations('forms')
   const [activeTab, setActiveTab] = useState<'inquire' | 'brochure' | 'tour'>('inquire')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -232,10 +235,10 @@ export function ProjectEnquiryCard({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-base-content/80 mb-1 block">Special Requests</label>
+              <label className="text-xs font-semibold text-base-content/80 mb-1 block">{tForms('notes')}</label>
               <textarea
                 rows={2}
-                placeholder="Ask about payment plans, handover schedule, or unit selection..."
+                placeholder={tForms('notesPlaceholder')}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className="textarea textarea-bordered w-full rounded-xl bg-base-100 focus:textarea-primary text-sm"

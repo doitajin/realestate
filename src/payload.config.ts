@@ -10,8 +10,13 @@ import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin, PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
 import { centralGenerationModels } from '@/lib/ai/pluginModel'
+import type { DefaultTranslationsObject, Language } from '@payloadcms/translations'
+import { translations as payloadTranslations } from '@payloadcms/translations/all'
 import { en as rbacEn } from './i18n/payload/en'
 import { ar as rbacAr } from './i18n/payload/ar'
+
+const payloadEn = (payloadTranslations as Record<string, Language<DefaultTranslationsObject>>).en!
+const payloadAr = (payloadTranslations as Record<string, Language<DefaultTranslationsObject>>).ar!
 import nodemailer from 'nodemailer'
 
 import { Users } from './collections/Users'
@@ -269,15 +274,22 @@ export default buildConfigWithRbacTweaks({
     },
   },
   i18n: {
-    translations: {
-      en: rbacEn,
-      ar: rbacAr,
+    fallbackLanguage: 'en',
+    supportedLanguages: {
+      en: {
+        dateFNSKey: payloadEn.dateFNSKey,
+        translations: { ...payloadEn.translations, ...rbacEn },
+      },
+      ar: {
+        dateFNSKey: payloadAr.dateFNSKey,
+        translations: { ...payloadAr.translations, ...rbacAr },
+      },
     },
   },
   localization: {
     locales: [
       { label: 'English', code: 'en' },
-      { label: 'Arabic', code: 'ar' },
+      { label: 'Arabic', code: 'ar', rtl: true },
     ],
     defaultLocale: 'en',
     fallbackLocale: 'en',

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 
 export default function ContactForm({ email }: { email?: string }) {
   const t = useTranslations('contact')
+  const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
   const [sent, setSent] = useState(false)
   const [values, setValues] = useState({ name: '', email: '', phone: '', message: '' })
@@ -62,7 +63,7 @@ export default function ContactForm({ email }: { email?: string }) {
             <input
               className="input w-full"
               type="email"
-              placeholder="you@example.com"
+              placeholder={t('emailPlaceholder')}
               required
               value={values.email}
               onChange={(e) => setValues((s) => ({ ...s, email: e.target.value }))}
@@ -75,7 +76,7 @@ export default function ContactForm({ email }: { email?: string }) {
           <input
             className="input w-full"
             type="tel"
-            placeholder="+968 ..."
+            placeholder={tAuth('phonePlaceholder')}
             value={values.phone}
             onChange={(e) => setValues((s) => ({ ...s, phone: e.target.value }))}
           />

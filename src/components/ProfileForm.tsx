@@ -7,6 +7,7 @@ import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
 import { FormGrid } from '@/components/FormGrid'
+import { useTranslations } from 'next-intl'
 
 type Initial = {
   name: string
@@ -31,6 +32,9 @@ export const ProfileForm = ({
   /** Only meaningful for customers (house-hunting prefs). Hidden on agent profiles. */
   showPropertyPreferences?: boolean
 }) => {
+  const t = useTranslations('profile')
+  const tAuth = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const showPrefs = showPropertyPreferences !== false
   const router = useRouter()
   const [name, setName] = useState(initial.name)
@@ -90,15 +94,15 @@ export const ProfileForm = ({
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setFieldError(data.field, data.error ?? 'Could not update profile.')
-        else setServerError(data?.error || 'Could not update profile.')
+        if (data.field) setFieldError(data.field, data.error ?? t('couldNotUpdate'))
+        else setServerError(data?.error || t('couldNotUpdate'))
         return
       }
       setSuccess(true)
       setPassword('')
       router.refresh()
     } catch {
-      setServerError('Something went wrong.')
+      setServerError(t('genericError'))
     } finally {
       setLoading(false)
     }
@@ -113,18 +117,18 @@ export const ProfileForm = ({
         setResendState('sent')
       } else {
         const data = await res.json().catch(() => ({}))
-        setResendError(data?.error || 'Could not resend.')
+        setResendError(data?.error || t('couldNotResend'))
         setResendState('error')
       }
     } catch {
-      setResendError('Something went wrong.')
+      setResendError(t('genericError'))
       setResendState('error')
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-2xl" noValidate>
-      <FormField label="Name" error={err('name')}>
+      <FormField label={t('name')} error={err('name')}>
         <input
           className="input input-bordered"
           value={name}
@@ -134,27 +138,27 @@ export const ProfileForm = ({
           onChange={(e) => { setName(e.target.value); revalidate('name') }}
         />
       </FormField>
-      <FormField label="Email">
+      <FormField label={t('email')}>
         <input className="input input-bordered" value={initial.email} disabled />
         {initial.emailVerified ? (
-          <span className="text-success text-xs mt-1 block">✓ Verified</span>
+          <span className="text-success text-xs mt-1 block">{t('verified')}</span>
         ) : (
           <span className="text-warning text-xs mt-1 flex items-center gap-2 block">
-            Not verified
+            {t('notVerified')}
             <button
               type="button"
               className="link link-primary text-xs"
               onClick={handleResend}
               disabled={resendState === 'sending'}
             >
-              {resendState === 'sending' ? 'Sending…' : 'Resend verification'}
+              {resendState === 'sending' ? t('sending') : t('resendVerification')}
             </button>
           </span>
         )}
-        {resendState === 'sent' && <span className="text-success text-xs mt-1 block">Verification email sent.</span>}
+        {resendState === 'sent' && <span className="text-success text-xs mt-1 block">{t('verificationEmailSent')}</span>}
         {resendState === 'error' && <span className="text-error text-xs mt-1 block">{resendError}</span>}
       </FormField>
-      <FormField label="Phone" error={err('phone')}>
+      <FormField label={t('phone')} error={err('phone')}>
         <input
           className="input input-bordered"
           value={phone}
@@ -163,33 +167,33 @@ export const ProfileForm = ({
           onChange={(e) => { setPhone(e.target.value); revalidate('phone') }}
         />
       </FormField>
-      <FormField label="Preferred language">
+      <FormField label={t('preferredLanguage')}>
         <select
           className="select select-bordered"
           value={preferredLanguage}
           onChange={(e) => setPreferredLanguage(e.target.value)}
         >
-          <option value="en">English</option>
-          <option value="ar">Arabic</option>
+          <option value="en">{t('english')}</option>
+          <option value="ar">{t('arabic')}</option>
         </select>
       </FormField>
 
       {showPrefs && (
         <fieldset className="fieldset border border-base-300 rounded-box p-3">
-          <legend className="fieldset-legend text-sm">Property preferences</legend>
-          <FormField label="Looking to">
+          <legend className="fieldset-legend text-sm">{t('propertyPreferences')}</legend>
+          <FormField label={t('lookingTo')}>
             <select
               className="select select-bordered"
               value={buyRentPreference}
               onChange={(e) => setBuyRentPreference(e.target.value)}
             >
-              <option value="buy">Buy</option>
-              <option value="rent">Rent</option>
-              <option value="either">Either</option>
+              <option value="buy">{t('buy')}</option>
+              <option value="rent">{t('rent')}</option>
+              <option value="either">{t('either')}</option>
             </select>
           </FormField>
           <FormGrid cols={2}>
-            <FormField label={`Budget min (${currencyCode})`} error={err('budgetMin')}>
+            <FormField label={t('budgetMin', { currency: currencyCode })} error={err('budgetMin')}>
               <input
                 className="input input-bordered"
                 type="number"
@@ -200,7 +204,7 @@ export const ProfileForm = ({
                 onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
               />
             </FormField>
-            <FormField label={`Budget max (${currencyCode})`} error={err('budgetMax')}>
+            <FormField label={t('budgetMax', { currency: currencyCode })} error={err('budgetMax')}>
               <input
                 className="input input-bordered"
                 type="number"
@@ -212,11 +216,11 @@ export const ProfileForm = ({
               />
             </FormField>
           </FormGrid>
-          <FormField label="Preferred locations (comma separated)">
+          <FormField label={t('preferredLocations')}>
             <input
               className="input input-bordered"
               value={preferredLocations}
-              placeholder="Muscat, Sohar"
+              placeholder={t('preferredLocationsPlaceholder')}
               onChange={(e) => setPreferredLocations(e.target.value)}
             />
           </FormField>
@@ -224,11 +228,11 @@ export const ProfileForm = ({
       )}
 
 
-      <FormField label="New password (optional)" error={err('password')}>
+      <FormField label={t('newPasswordOptional')} error={err('password')}>
         <input
           className="input input-bordered"
           type="password"
-          placeholder="Leave blank to keep current"
+          placeholder={t('leaveBlankPlaceholder')}
           minLength={8}
           value={password}
           aria-invalid={!!err('password')}
@@ -237,11 +241,11 @@ export const ProfileForm = ({
         />
       </FormField>
       <button type="submit" className="btn btn-primary" disabled={loading}>
-        {loading ? 'Saving…' : 'Save changes'}
+        {loading ? t('savingChanges') : t('saveChanges')}
       </button>
       <InlineError message={err('_')} />
       {serverError && <p className="text-error text-sm">{serverError}</p>}
-      {success && <p className="text-success text-sm">Profile updated.</p>}
+      {success && <p className="text-success text-sm">{t('profileUpdated')}</p>}
     </form>
   )
 }

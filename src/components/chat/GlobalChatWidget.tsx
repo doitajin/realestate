@@ -10,6 +10,7 @@ import {
   FaRegComments,
   FaLightbulb,
 } from 'react-icons/fa6'
+import { useTranslations } from 'next-intl'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -94,12 +95,13 @@ function renderMarkdown(content: string) {
 }
 
 export function GlobalChatWidget() {
+  const t = useTranslations('chat')
+  const tForms = useTranslations('forms')
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content:
-        'Hello! I am your AI Real Estate Concierge for Oman. Ask me about properties, pricing, neighborhoods, or buying procedures across the Sultanate.',
+      content: t('welcome'),
     },
   ])
   const [input, setInput] = useState('')
@@ -296,7 +298,7 @@ export function GlobalChatWidget() {
           >
             <input
               type="text"
-              placeholder="Ask about properties, prices, locations…"
+              placeholder={tForms('aiAssistantPlaceholder')}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={loading}
@@ -306,7 +308,7 @@ export function GlobalChatWidget() {
               type="submit"
               disabled={loading || !input.trim()}
               className="btn btn-primary btn-sm btn-circle shrink-0 disabled:opacity-40"
-              aria-label="Send"
+              aria-label={tForms('send')}
             >
               <FaPaperPlane className="text-xs" />
             </button>

@@ -94,7 +94,18 @@
     "verifySubtitle": "Confirm your email to unlock your account.",
     "resendEmail": "Resend verification email",
     "verifyNow": "Verify now",
-    "errorBody": "Something went wrong. Please try again."
+    "errorBody": "Something went wrong. Please try again.",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "namePlaceholder": "Jane Doe",
+    "phonePlaceholder": "+968 …",
+    "passwordRequirements": "At least 8 characters",
+    "reenterPassword": "Re-enter password",
+    "reenterPasswordPlaceholder": "Confirm password",
+    "experiencePlaceholder": "e.g. 5",
+    "optional": "Optional",
+    "saveChanges": "Save changes",
+    "saved": "Profile updated."
   },
   "badges": {
     "verified": "Verified",
@@ -186,7 +197,9 @@
     "edit": "Edit",
     "confirm": "Confirm",
     "actions": "Actions",
-    "m2": "m²"
+    "m2": "m²",
+    "show": "Show",
+    "hide": "Hide"
   },
   "contact": {
     "pageTitle": "Contact us",
@@ -455,6 +468,7 @@
     "successBody": "Your message has been sent successfully.",
     "errorTitle": "Error",
     "errorBody": "Something went wrong. Please try again.",
+    "emailPlaceholder": "you@example.com",
     "requiredField": "This field is required",
     "invalidEmail": "Please enter a valid email",
     "scheduleViewing": "Schedule a viewing",
@@ -463,6 +477,7 @@
     "date": "Date",
     "time": "Time",
     "notes": "Notes",
+    "notesPlaceholder": "Ask about payment plans, handover schedule, or unit selection...",
     "notesPlaceholder": "Anything the agent should know?",
     "requestViewing": "Request viewing",
     "viewingSuccess": "Your viewing request has been sent.",
@@ -492,6 +507,10 @@
     "scheduleViewingCta": "Schedule a viewing",
     "approveListing": "Approve listing",
     "rejectListing": "Reject listing"
+  },
+  "chat": {
+    "welcome": "Hello! I am your AI Real Estate Concierge for Oman. Ask me about properties, pricing, neighborhoods, or buying procedures across the Sultanate.",
+    "placeholder": "Ask about properties, prices, locations…"
   },
   "furnished": {
     "yes": "Furnished",
@@ -745,6 +764,37 @@
     "clearFilters": "Clear all filters",
     "properties": "Properties",
     "filters": "Filters"
+  },
+  "profile": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "preferredLanguage": "Preferred language",
+    "english": "English",
+    "arabic": "Arabic",
+    "verified": "✓ Verified",
+    "notVerified": "Not verified",
+    "resendVerification": "Resend verification",
+    "verificationEmailSent": "Verification email sent.",
+    "sending": "Sending…",
+    "propertyPreferences": "Property preferences",
+    "lookingTo": "Looking to",
+    "buy": "Buy",
+    "rent": "Rent",
+    "either": "Either",
+    "budgetMin": "Budget min ({currency})",
+    "budgetMax": "Budget max ({currency})",
+    "preferredLocations": "Preferred locations (comma separated)",
+    "preferredLocationsPlaceholder": "Muscat, Sohar",
+    "newPasswordOptional": "New password (optional)",
+    "leaveBlankPlaceholder": "Leave blank to keep current",
+    "saving": "Saving…",
+    "savingChanges": "Saving…",
+    "saveChanges": "Save changes",
+    "profileUpdated": "Profile updated.",
+    "couldNotUpdate": "Could not update profile.",
+    "couldNotResend": "Could not resend.",
+    "genericError": "Something went wrong."
   },
   "propertyType": {
     "apartment": "Apartment",

@@ -103,7 +103,7 @@ export default function RegisterPage() {
                   <input
                     name="name"
                     autoComplete="name"
-                    placeholder="Jane Doe"
+                    placeholder={t('namePlaceholder')}
                     value={values.name}
                     onChange={(e) => {
                       setValues((s) => ({ ...s, name: e.target.value }))
@@ -131,7 +131,7 @@ export default function RegisterPage() {
                     name="email"
                     type="email"
                     autoComplete="email"
-                    placeholder="you@example.com"
+                    placeholder={t('emailPlaceholder')}
                     value={values.email}
                     onChange={(e) => {
                       setValues((s) => ({ ...s, email: e.target.value }))
@@ -155,7 +155,7 @@ export default function RegisterPage() {
                     name="phone"
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+968 …"
+                    placeholder={t('phonePlaceholder')}
                     value={values.phone}
                     onChange={(e) => {
                       setValues((s) => ({ ...s, phone: e.target.value }))
@@ -176,7 +176,7 @@ export default function RegisterPage() {
                 <PasswordInput
                   name="password"
                   autoComplete="new-password"
-                  placeholder="8+ characters"
+                  placeholder={t('passwordRequirements')}
                   value={values.password}
                   onChange={(e) => {
                     setValues((s) => ({ ...s, password: e.target.value }))

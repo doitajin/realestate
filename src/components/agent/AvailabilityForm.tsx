@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FormGrid } from '@/components/FormGrid'
+import { useTranslations } from 'next-intl'
 
 const DAYS = [
   { value: 'sunday', label: 'Sunday' },
@@ -24,6 +25,8 @@ const BLOCK_REASONS = [
 
 export const AvailabilityForm = () => {
   const router = useRouter()
+  const t = useTranslations('agentLead')
+  const tCommon = useTranslations('common')
   const [kind, setKind] = useState('recurring')
   const [dayOfWeek, setDayOfWeek] = useState('monday')
   const [startTime, setStartTime] = useState('09:00')
@@ -138,10 +141,10 @@ export const AvailabilityForm = () => {
 
       <div className="flex gap-2">
         <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
-          {loading ? 'Saving…' : 'Save'}
+          {loading ? tCommon('loading') : tCommon('save')}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
-          Cancel
+          {tCommon('cancel')}
         </button>
       </div>
       {error && <p className="text-sm text-error">{error}</p>}

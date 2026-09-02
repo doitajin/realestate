@@ -3,9 +3,12 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FormGrid } from '@/components/FormGrid'
+import { useTranslations } from 'next-intl'
 
 export const FollowUpForm = () => {
   const router = useRouter()
+  const t = useTranslations('agentLead')
+  const tCommon = useTranslations('common')
   const [leadId, setLeadId] = useState('')
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState('normal')
@@ -56,7 +59,7 @@ export const FollowUpForm = () => {
   if (!open) {
     return (
       <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen(true)}>
-        + New follow-up
+        + {t('followUpTitle')}
       </button>
     )
   }
@@ -104,10 +107,10 @@ export const FollowUpForm = () => {
       </fieldset>
       <div className="flex gap-2">
         <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
-          {loading ? 'Saving…' : 'Save'}
+          {loading ? tCommon('loading') : tCommon('save')}
         </button>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(false)}>
-          Cancel
+          {tCommon('cancel')}
         </button>
       </div>
       {error && <p className="text-sm text-error">{error}</p>}

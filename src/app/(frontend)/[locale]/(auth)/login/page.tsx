@@ -90,7 +90,7 @@ export default function LoginPage() {
                 <input
                   name="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder={t('emailPlaceholder')}
                   autoComplete="email"
                   value={values.email}
                   onChange={(e) => {

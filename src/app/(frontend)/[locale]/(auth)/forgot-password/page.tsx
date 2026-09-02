@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
                       name="email"
                       type="email"
                       autoComplete="email"
-                      placeholder="you@example.com"
+                      placeholder={t('emailPlaceholder')}
                       aria-invalid={!!err('email')}
                       onBlur={() => {
                         touch('email')
