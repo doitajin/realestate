@@ -95,7 +95,8 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Match everything except Next internals + static files; the proxy itself
-  // short-circuits /admin, /api, /dashboard, /media as needed.
-  matcher: ['/((?!_next|_vercel|.*\\..*).*)'],
+  // Match everything except Next internals, static files, and API routes —
+  // APIs are not localized (Payload admin + REST clients hit /api/* directly
+  // and would otherwise be 302-redirected to /en/api/...).
+  matcher: ['/((?!_next|_vercel|api|media|.*\\..*).*)'],
 }
