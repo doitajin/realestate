@@ -8,6 +8,7 @@ import {
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
 import { collections as labels } from '@/i18n/payload/collection-labels'
+import { authMessages, tReplace } from '@/i18n/messages'
 
 const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
@@ -23,19 +24,23 @@ export const Users: CollectionConfig = {
     forgotPassword: {
       generateEmailHTML: ({ token, user }: any) => {
         const url = `${SERVER_URL}/reset-password?token=${token}`
-        const isAr = user?.preferredLanguage === 'ar'
-        return `<!doctype html><html><head><meta charset="utf-8"><title>${isAr ? 'إعادة تعيين كلمة المرور' : 'Reset your password'}</title></head>
+        const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
+        const m = authMessages[lang]
+        return `<!doctype html><html><head><meta charset="utf-8"><title>${m['auth.resetPasswordTitle']}</title></head>
 <body style="margin:0;background:#f3f4f6;font-family:system-ui,Arial,sans-serif;color:#111827;">
 <div style="max-width:520px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);">
 <div style="background:#0f766e;color:#fff;padding:18px 24px;font-size:18px;font-weight:700;">RealEstate Oman</div>
-<div style="padding:24px;"><h2 style="margin-top:0;">${isAr ? 'إعادة تعيين كلمة المرور' : 'Reset your password'}</h2>
-<p>${isAr ? `مرحباً${user?.name ? ` ${user.name}` : ''}، تلقينا طلباً لإعادة تعيين كلمة مرورك. تنتهي صلاحية هذا الرابط خلال ساعة واحدة.` : `Hi${user?.name ? ` ${user.name}` : ''}, we received a request to reset your password. This link expires in 1 hour.`}</p>
-<p><a href="${url}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">${isAr ? 'إعادة تعيين كلمة المرور' : 'Reset password'}</a></p>
-<p style="color:#6b7280;font-size:13px;">${isAr ? 'أو الصق هذا الرابط:' : 'Or paste this link:'} ${url}</p></div>
-<div style="padding:16px 24px;color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;">${isAr ? 'إذا لم تطلب هذا، يمكنك تجاهل هذا البريد بأمان.' : 'If you did not request this, you can safely ignore this email.'}</div>
+<div style="padding:24px;"><h2 style="margin-top:0;">${m['auth.resetPasswordTitle']}</h2>
+<p>${tReplace(m['auth.resetPasswordGreeting'], { name: user?.name ? ` ${user.name}` : '' })}</p>
+<p><a href="${url}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">${m['auth.resetPasswordButton']}</a></p>
+<p style="color:#6b7280;font-size:13px;">${m['auth.resetPasswordPaste']} ${url}</p></div>
+<div style="padding:16px 24px;color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;">${m['auth.resetPasswordIgnore']}</div>
 </div></body></html>`
       },
-      generateEmailSubject: () => 'Reset your password — RealEstate Oman',
+      generateEmailSubject: ({ user }: any) => {
+        const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
+        return authMessages[lang]['auth.resetPasswordSubject']
+      },
     },
   },
   admin: {
@@ -247,11 +252,9 @@ export const Users: CollectionConfig = {
             user.status === 'disabled' ||
             user.status === 'pending')
         ) {
-          throw new Error(
-            user.status === 'pending'
-              ? 'Your account is awaiting approval. You will be able to log in once it is approved.'
-              : 'Your account is not active. Please contact support.',
-          )
+          const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
+          const key = user.status === 'pending' ? 'auth.accountPending' : 'auth.accountInactive'
+          throw new Error(authMessages[lang][key])
         }
         return user
       },

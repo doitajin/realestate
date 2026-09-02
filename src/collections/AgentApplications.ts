@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permRead, permUpdate, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n/payload/collection-labels'
+import { notificationMessages, tReplace } from '@/i18n/messages'
 
 const randomPassword = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
@@ -48,6 +49,7 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
           name: doc.fullName,
           email: doc.email,
           password: randomPassword(),
+          preferredLanguage: doc.preferredLanguage || 'en',
           role: 'agent',
           status: 'active',
           phone: doc.phone || '',
@@ -55,6 +57,8 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
         overrideAccess: true,
       })
     }
+
+    const lang: 'en' | 'ar' = (userDoc as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
 
     if (isApproved) {
       await payload
@@ -76,22 +80,36 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
         collection: 'notifications',
         data: {
           user: userDoc.id,
-          title: { en: 'Your agent application was approved', ar: 'تمت الموافقة على طلب الوكالة' },
-          message: { en: 'Welcome to the agent network! You can now log in and manage listings.', ar: 'مرحباً بك في شبكة الوكلاء! يمكنك الآن تسجيل الدخول وإدارة القوائم.' },
+          title: {
+            en: notificationMessages.en['notification.agentApprovedTitle'],
+            ar: notificationMessages.ar['notification.agentApprovedTitle'],
+          },
+          message: {
+            en: notificationMessages.en['notification.agentApprovedBody'],
+            ar: notificationMessages.ar['notification.agentApprovedBody'],
+          },
           type: 'system',
           link: '/dashboard',
         },
         overrideAccess: true,
       })
     } else {
+      const bodyKey = doc.reviewNotes
+        ? 'notification.agentRejectedReason'
+        : 'notification.agentRejectedBody'
+      const bodyParams = doc.reviewNotes ? { reason: doc.reviewNotes } : {}
       await payload.create({
         collection: 'notifications',
         data: {
           user: userDoc.id,
-          title: { en: 'Your agent application was not approved', ar: 'لم يتم الموافقة على طلب الوكالة' },
-          message: doc.reviewNotes
-            ? { en: `Reason: ${doc.reviewNotes}`, ar: `السبب: ${doc.reviewNotes}` }
-            : { en: 'Unfortunately your application did not meet our current requirements.', ar: 'للأسف لم يستوفِ طلبك المتطلبات الحالية.' },
+          title: {
+            en: notificationMessages.en['notification.agentRejectedTitle'],
+            ar: notificationMessages.ar['notification.agentRejectedTitle'],
+          },
+          message: {
+            en: tReplace(notificationMessages.en[bodyKey], bodyParams as Record<string, string>),
+            ar: tReplace(notificationMessages.ar[bodyKey], bodyParams as Record<string, string>),
+          },
           type: 'system',
           link: '/dashboard',
         },
