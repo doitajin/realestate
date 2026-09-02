@@ -55,6 +55,52 @@ export const payloadI18n: Record<'en' | 'ar', Record<string, string>> = {
   ar: { ...arCollections, ...arMessages },
 }
 
+export function buildNestedCollections(
+  flat: Record<string, string>,
+): Record<string, any> {
+  const nested: Record<string, any> = {}
+
+  for (const key of Object.keys(flat)) {
+    const match = key.match(/^collections\.([^.]+)\.(.+)$/)
+    if (!match) continue
+
+    const [, slug, path] = match
+    if (!nested[slug]) {
+      nested[slug] = {}
+    }
+
+    setNestedValue(nested[slug], path, flat[key])
+  }
+
+  return nested
+}
+
+function setNestedValue(obj: Record<string, any>, path: string, value: string): void {
+  const parts = path.split('.')
+  let current = obj
+
+  for (let i = 0; i < parts.length - 1; i++) {
+    const part = parts[i]
+    if (!(part in current)) {
+      current[part] = {}
+    }
+    current = current[part]
+  }
+
+  current[parts[parts.length - 1]] = value
+}
+
+export const payloadAdminTranslations = {
+  en: {
+    ...buildNestedCollections(enCollections),
+    ...enMessages,
+  },
+  ar: {
+    ...buildNestedCollections(arCollections),
+    ...arMessages,
+  },
+}
+
 export function t(key: string, lang: 'en' | 'ar' = 'en'): string {
   return payloadI18n[lang][key] ?? key
 }
