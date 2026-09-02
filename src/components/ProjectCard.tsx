@@ -1,31 +1,31 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
+import { pickLocalized } from '@/i18n/localized'
+import { getLocalizedPath } from '@/i18n/path'
 
-function locText(value: unknown): string {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const en = (value as Record<string, unknown>).en
-    return typeof en === 'string' ? en : ''
-  }
-  return ''
-}
-
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Active Development',
-  completed: 'Completed',
-  planning: 'Planning Stage',
-  upcoming: 'Upcoming',
+const STATUS_KEYS: Record<string, string> = {
+  active: 'statusActive',
+  completed: 'statusCompleted',
+  planning: 'statusPlanning',
+  upcoming: 'statusUpcoming',
 }
 
 export const ProjectCard = ({ project }: { project: any }) => {
-  const name = locText(project.name)
-  const location = locText(project.location?.name)
-  const status = STATUS_LABELS[project.status] ?? project.status
+  const t = useTranslations('projects')
+  const tCommon = useTranslations('common')
+  const locale = useLocale()
+  const name = pickLocalized(project.name as any, locale)
+  const location = pickLocalized(project.location?.name as any, locale)
+  const statusKey = STATUS_KEYS[project.status] ?? 'statusPlanning'
+  const status = t(statusKey)
   const imageUrl = project.heroImage?.url
 
   return (
     <Link
-      href={`/projects/${project.slug}`}
+      href={getLocalizedPath(locale, `/projects/${project.slug}`)}
       className="card group relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/60 hover:shadow-md hover:ring-primary/40 transition-all duration-300 no-underline"
     >
       <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
@@ -51,7 +51,7 @@ export const ProjectCard = ({ project }: { project: any }) => {
             {status}
           </span>
           {project.featured && (
-            <span className="badge badge-warning badge-sm">Featured</span>
+            <span className="badge badge-warning badge-sm">{t('featured')}</span>
           )}
         </div>
       </figure>
@@ -73,14 +73,9 @@ export const ProjectCard = ({ project }: { project: any }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-base-200 text-xs text-base-content/70 font-medium">
-          {project.completionStatus ? (
-            <span className="badge badge-soft gap-1">
-              🏗️ {project.completionStatus.replace(/_/g, ' ')}
-            </span>
-          ) : null}
           {project.totalUnits ? (
             <span className="badge badge-soft gap-1">
-              🏢 {project.totalUnits} Units
+              🏢 {project.totalUnits} {t('units')}
             </span>
           ) : null}
         </div>

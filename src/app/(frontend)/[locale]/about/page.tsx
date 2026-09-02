@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { buildPageMetadata, getSiteSettings } from '@/lib/siteSettings'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
+import { getTranslations } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,49 +15,45 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const settings = await getSiteSettings()
+  const [settings, t, tNav] = await Promise.all([getSiteSettings(), getTranslations('about'), getTranslations('nav')])
   const company = settings?.companyName ?? 'Real Estate'
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
+      <Breadcrumbs items={[{ label: tNav('home'), href: '/' }, { label: tNav('about') }]} />
 
       <PageHeader
-        eyebrow="Our Story"
-        title={`About ${company}`}
-        description={`${company} is a single-company real estate listing portal helping buyers and renters discover verified properties across Oman.`}
+        eyebrow={t('pageTitle')}
+        title={t('introTitle')}
+        description={`${company} — ${t('introBody')}`}
       />
 
       <div className="flex max-w-3xl flex-col gap-8">
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-xl font-semibold text-base-content sm:text-2xl">
-            A team you can trust
+            {t('missionTitle')}
           </h2>
           <p className="text-base leading-relaxed text-base-content/80">
-            Our listings are managed by a team of qualified agents who know the local market. Every property
-            goes through a review process before it is published, so you can search with confidence.
+            {t('missionBody')}
           </p>
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="font-display text-xl font-semibold text-base-content sm:text-2xl">Made for every move</h2>
+          <h2 className="font-display text-xl font-semibold text-base-content sm:text-2xl">{t('valuesTitle')}</h2>
           <p className="text-base leading-relaxed text-base-content/80">
-            Whether you are looking for a new home, an investment, or a rental, our portal is built to make
-            property discovery simple.
+            {t('valuesTransparency')}, {t('valuesTrust')}, {t('valuesLocal')}, {t('valuesService')}.
           </p>
         </section>
 
         <div className="card rounded-2xl border border-base-200 bg-base-100 p-6 shadow-2xs sm:p-8">
           <p className="text-base leading-relaxed text-base-content/80">
-            Want to get in touch?{' '}
             <Link href="/contact" className="link link-primary font-medium">
-              Contact us
+              {tNav('contact')}
             </Link>{' '}
-            or browse our{' '}
+            /{' '}
             <Link href="/properties" className="link link-primary font-medium">
-              latest listings
+              {tNav('properties')}
             </Link>
-            .
           </p>
         </div>
       </div>

@@ -1,33 +1,31 @@
 import React from 'react'
 import { Reveal } from '@/components/Reveal'
 import { getSiteBrand } from '@/lib/siteSettings'
+import { getTranslations } from 'next-intl/server'
 
 const TESTIMONIALS = [
   {
-    quote:
-      '{brand} made purchasing our villa in Al Mouj a seamless experience. The listings are 100% genuine and the agent’s transparency was refreshing.',
+    quoteKey: 'testimonial1',
     author: 'Tariq Al-Said',
-    role: 'Private Investor',
+    roleKey: 'role1',
     location: 'Muscat',
   },
   {
-    quote:
-      'The only platform in Oman where we didn’t waste time on stale or duplicate listings. Every detail, from the size to the title deed, was completely verified.',
+    quoteKey: 'testimonial2',
     author: 'Sarah Harrison',
-    role: 'Expatriate Homeowner',
+    roleKey: 'role2',
     location: 'Jebel Sifah',
   },
   {
-    quote:
-      'As a property owner, listing with them was the best decision. Their focus on luxury standards and certified advisors attracted qualified buyers within weeks.',
+    quoteKey: 'testimonial3',
     author: 'Faisal Al-Balushi',
-    role: 'Developer',
+    roleKey: 'role3',
     location: 'Qurum',
   },
 ]
 
 export async function TestimonialsSection() {
-  const { companyName } = await getSiteBrand()
+  const [{ companyName }, t] = await Promise.all([getSiteBrand(), getTranslations('home')])
   const brand = companyName || 'RealEstate.om'
   return (
     <section className="bg-base-200/40 py-12 lg:py-16">
@@ -36,12 +34,11 @@ export async function TestimonialsSection() {
           <div className="mb-10 flex flex-col items-center text-center">
             <span className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
               <span className="h-px w-6 bg-primary/60" />
-              Trusted in the Sultanate
+              {t('testimonialsEyebrow')}
             </span>
-            <h2 className="font-display text-2xl font-semibold sm:text-3xl">What Our Clients Say</h2>
+            <h2 className="font-display text-2xl font-semibold sm:text-3xl">{t('testimonialsTitle')}</h2>
             <p className="mt-2 max-w-2xl text-sm text-base-content/70">
-              We guide families, investors, and expatriates to find their ideal residences across Muscat and
-              coastal Oman.
+              {t('testimonialsSubtitle')}
             </p>
           </div>
         </Reveal>
@@ -51,7 +48,7 @@ export async function TestimonialsSection() {
             <Reveal key={item.author} delay={item.author === 'Sarah Harrison' ? 100 : i * 50}>
               <div className="card h-full bg-base-100 shadow-sm ring-1 ring-base-300/60">
                 <div className="card-body flex flex-col justify-between gap-6">
-                  <p className="text-sm leading-relaxed text-base-content/80 italic">&ldquo;{item.quote.replace('{brand}', brand)}&rdquo;</p>
+                  <p className="text-sm leading-relaxed text-base-content/80 italic">&ldquo;{t(item.quoteKey, { brand })}&rdquo;</p>
                   <div className="flex items-center gap-3 border-t border-base-200/50 pt-4">
                     <div className="avatar placeholder">
                       <div className="flex h-9 w-9 items-center justify-center bg-primary text-sm font-bold text-primary-content">
@@ -61,7 +58,7 @@ export async function TestimonialsSection() {
                     <div>
                       <h4 className="text-sm font-bold leading-none text-base-content">{item.author}</h4>
                       <span className="mt-1 block text-xs text-base-content/60">
-                        {item.role} · {item.location}
+                        {t(item.roleKey)} · {item.location}
                       </span>
                     </div>
                   </div>
@@ -71,7 +68,6 @@ export async function TestimonialsSection() {
           ))}
         </div>
 
-        {/* Trust Badges Bar */}
         <Reveal delay={120}>
           <div className="flex flex-wrap items-center justify-center gap-8 border-t border-base-200 pt-8 md:gap-12">
             <div className="flex items-center gap-3">

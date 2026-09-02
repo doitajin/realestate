@@ -7,8 +7,11 @@ import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel'
 import { PasswordInput } from '@/components/auth/PasswordInput'
+import { useTranslations } from 'next-intl'
 
 export default function LoginPage() {
+  const t = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const router = useRouter()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -20,7 +23,7 @@ export default function LoginPage() {
     e.preventDefault()
     const parsed = validateAll()
     if (parsed.errors) {
-      setError('Please fix the highlighted fields.')
+      setError(tCommon('validation'))
       return
     }
     setLoading(true)
@@ -34,13 +37,13 @@ export default function LoginPage() {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data?.message || 'Invalid email or password.')
+        setError(data?.message || t('errorBody', { defaultValue: 'Invalid email or password' }))
         return
       }
       router.push('/dashboard')
       router.refresh()
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError(tCommon('tryAgain'))
     } finally {
       setLoading(false)
     }
@@ -50,13 +53,13 @@ export default function LoginPage() {
     <AuthShell
       brand={
         <AuthBrandPanel
-          eyebrow="Welcome back"
-          title="Find your place in Oman"
-          description="Verified homes, vetted agents, and neighbourhoods you can trust — all in one calm place."
+          eyebrow={t('loginTitle')}
+          title={t('loginSubtitle')}
+          description=""
           bullets={[
-            'Save searches and shortlist favourites',
-            'Message agents directly, no noise',
-            'Get alerted the moment a match appears',
+            t('save', { defaultValue: 'Save searches and shortlist favourites' }),
+            t('message', { defaultValue: 'Message agents directly, no noise' }),
+            t('viewAll', { defaultValue: 'Get alerted the moment a match appears' }),
           ]}
         />
       }
@@ -64,9 +67,9 @@ export default function LoginPage() {
       <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
         <div className="card-body gap-5">
           <div className="space-y-1">
-            <h1 className="font-display text-2xl font-semibold">Log in</h1>
+            <h1 className="font-display text-2xl font-semibold">{t('loginTitle')}</h1>
             <p className="text-base-content/70">
-              Welcome back. Access your saved searches and enquiries.
+              {t('loginSubtitle')}
             </p>
           </div>
 
@@ -78,7 +81,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Email</legend>
+              <legend className="fieldset-legend">{t('email')}</legend>
               <label className={`input w-full ${err('email') ? 'input-error' : ''}`}>
                 <svg className="opacity-60" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -106,7 +109,7 @@ export default function LoginPage() {
             </fieldset>
 
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Password</legend>
+              <legend className="fieldset-legend">{t('password')}</legend>
               <PasswordInput
                 name="password"
                 placeholder="••••••••"
@@ -129,22 +132,22 @@ export default function LoginPage() {
 
             <button type="submit" className="btn btn-primary w-full" disabled={loading}>
               {loading && <span className="loading loading-spinner loading-sm" />}
-              {loading ? 'Logging in…' : 'Log in'}
+              {loading ? tCommon('loading') : t('signInCta')}
             </button>
           </form>
 
-          <div className="divider">or</div>
+          <div className="divider">{t('orContinueWith', { defaultValue: 'or' })}</div>
 
           <div className="space-y-1 text-center text-sm">
             <p className="text-base-content/70">
-              No account?{' '}
+              {t('noAccount')}{' '}
               <Link href="/register" className="link link-primary font-medium">
-                Create one
+                {t('signUpCta')}
               </Link>
             </p>
             <p>
               <Link href="/forgot-password" className="link link-primary">
-                Forgot your password?
+                {t('forgot')}
               </Link>
             </p>
           </div>

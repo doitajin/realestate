@@ -9,7 +9,7 @@ import { PageHeader } from '@/components/primitives/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { loadCurrencyConfig } from '@/lib/format'
 import type { PublicPropertyDTO } from '@/services/property.types'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { pickLocalized } from '@/i18n/localized'
 
@@ -22,9 +22,10 @@ export default async function FavoritesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale] = await Promise.all([
+  const [payload, locale, t] = await Promise.all([
     getPayload({ config: await config }),
     getLocale(),
+    getTranslations('favorites'),
   ])
   await loadCurrencyConfig()
   const { user } = await authenticate(payload, await headers())
@@ -72,21 +73,21 @@ export default async function FavoritesPage({
 
   return (
     <div className="mx-auto my-12 max-w-6xl px-4 sm:py-16">
-      <PageHeader title="My Favorites" description="Properties you’ve saved for later." />
+      <PageHeader title={t('pageTitle')} description={t('pageSubtitle')} />
 
       <div className="mt-8">
         <PropertyGrid
           properties={properties}
           empty={
             <EmptyState
-              title="No saved properties yet"
-              description="Tap the heart on any listing to save it here for quick access later."
+              title={t('emptyTitle')}
+              description={t('emptyDesc')}
               icon={
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 12 5 5.5 5.5 0 0 0 2 8.5c0 2.29 1.51 4.04 3 5.5l7 7Z" />
                 </svg>
               }
-              action={{ href: '/properties', label: 'Browse properties' }}
+              action={{ href: '/properties', label: t('browseCta') }}
             />
           }
         />

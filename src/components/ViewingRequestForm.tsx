@@ -3,6 +3,7 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import { viewingSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
+import { useTranslations } from 'next-intl'
 
 export const ViewingRequestForm = ({
   propertyId,
@@ -11,6 +12,7 @@ export const ViewingRequestForm = ({
   propertyId: string
   authenticated: boolean
 }) => {
+  const t = useTranslations('forms')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [notes, setNotes] = useState('')
@@ -27,7 +29,8 @@ export const ViewingRequestForm = ({
     return (
       <div className="alert alert-info alert-soft">
         <span>
-          <Link href="/login" className="link font-semibold">Log in</Link> to schedule a viewing.
+          <Link href="/login" className="link font-semibold">{t('save', { defaultValue: 'Log in' })}</Link>
+          {' '}{t('scheduleViewing').toLowerCase()}
         </span>
       </div>
     )
@@ -55,19 +58,19 @@ export const ViewingRequestForm = ({
         setStatus('success')
       } else {
         setStatus('error')
-        if (data.field) setFieldError(data.field, data.error ?? 'Could not schedule viewing.')
-        else setServerError(data.error ?? 'Could not schedule viewing.')
+        if (data.field) setFieldError(data.field, data.error ?? t('errorBody'))
+        else setServerError(data.error ?? t('errorBody'))
       }
     } catch {
       setStatus('error')
-      setServerError('Could not schedule viewing.')
+      setServerError(t('errorBody'))
     }
   }
 
   if (status === 'success') {
     return (
       <div className="alert alert-success alert-soft">
-        <span>Viewing request submitted. We will confirm shortly.</span>
+        <span>{t('viewingSuccess')}</span>
       </div>
     )
   }
@@ -75,7 +78,7 @@ export const ViewingRequestForm = ({
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">Date</legend>
+        <legend className="fieldset-legend">{t('date')}</legend>
         <input
           type="date"
           value={date}
@@ -89,7 +92,7 @@ export const ViewingRequestForm = ({
       </fieldset>
 
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">Time</legend>
+        <legend className="fieldset-legend">{t('time')}</legend>
         <input
           type="time"
           value={time}
@@ -102,10 +105,10 @@ export const ViewingRequestForm = ({
       </fieldset>
 
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">Notes (optional)</legend>
+        <legend className="fieldset-legend">{t('notes')}</legend>
         <textarea
           value={notes}
-          placeholder="Anything we should know?"
+          placeholder={t('notesPlaceholder')}
           className={`textarea w-full ${err('customerNotes') ? 'textarea-error' : ''}`}
           aria-invalid={!!err('customerNotes')}
           onBlur={() => { touch('customerNotes'); revalidate('customerNotes') }}
@@ -123,10 +126,10 @@ export const ViewingRequestForm = ({
       <button type="submit" className="btn btn-primary w-full" disabled={status === 'submitting'}>
         {status === 'submitting' ? (
           <>
-            <span className="loading loading-spinner loading-sm" /> Requesting…
+            <span className="loading loading-spinner loading-sm" /> {t('submitting')}
           </>
         ) : (
-          'Request Viewing'
+          t('requestViewing')
         )}
       </button>
     </form>

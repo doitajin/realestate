@@ -4,7 +4,7 @@ import { ProjectGrid } from '@/components/primitives/ProjectGrid'
 import { EmptyState } from '@/components/EmptyState'
 import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { Metadata } from 'next'
 
@@ -24,9 +24,10 @@ export default async function ProjectsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale] = await Promise.all([
+  const [payload, locale, t] = await Promise.all([
     getPayload({ config: await config }),
     getLocale(),
+    getTranslations('projects'),
   ])
 
   const sp = await searchParams
@@ -50,13 +51,13 @@ export default async function ProjectsPage({
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <span className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             <span className="h-px w-6 bg-primary/60" />
-            Developments in Oman
+            {t('pageTitle')}
           </span>
           <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            Projects &amp; Master Communities
+            {t('pageTitle')}
           </h1>
           <p className="mt-3 max-w-2xl text-lg text-base-content/70">
-            Explore new developments and communities across Oman.
+            {t('pageSubtitle')}
           </p>
         </div>
       </section>
@@ -66,8 +67,8 @@ export default async function ProjectsPage({
           projects={result.docs}
           empty={
             <EmptyState
-              title="No projects published yet"
-              description="Check back soon for the latest developments across Oman."
+              title={t('noProjects')}
+              description={t('noProjectsDesc')}
             />
           }
         />

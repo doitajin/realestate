@@ -3,8 +3,9 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { pickLocalized } from '@/i18n/localized'
 import { SaveSearchForm } from '@/components/SaveSearchForm'
 import { SavedSearchDeleteButton } from '@/components/SavedSearchDeleteButton'
 
@@ -23,10 +24,13 @@ export default async function SavedSearchesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
   const locale = await getLocale()
+  const [payload, t] = await Promise.all([
+    getPayload({ config: await config }),
+    getTranslations({ locale, namespace: 'dashboard' }),
+  ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
+  const { user } = await authenticate(payload, await headers())
   await loadCurrencyConfig()
   if (!user || user.role !== 'customer') redirect(lpath('/login'))
 
@@ -42,6 +46,7 @@ export default async function SavedSearchesPage({
       page,
       depth: 0,
       user,
+      locale: locale as any,
     })
     .catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 0, page: 1 }))
 
@@ -52,13 +57,13 @@ export default async function SavedSearchesPage({
   return (
     <div className="space-y-8">
       <PageHeader
-        title="Saved Searches & Alerts"
-        description="Receive automatic notifications whenever new matching properties are listed"
+        title={t('customer.savedSearchesTitle')}
+        description={t('customer.savedSearchesSubtitle')}
       />
 
       <section>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Create New Alert</h2>
+          <h2 className="text-xl font-display font-semibold text-base-content">{t('customer.createAlert', { defaultValue: 'Create new alert' })}</h2>
         </div>
         <div className="card bg-base-100 shadow-sm">
           <div className="card-body">
@@ -69,29 +74,35 @@ export default async function SavedSearchesPage({
 
       <section>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Your Saved Searches ({searches.length})</h2>
+          <h2 className="text-xl font-display font-semibold text-base-content">
+            {t('customer.yourSavedSearches', { defaultValue: 'Your saved searches' })} ({searches.length})
+          </h2>
         </div>
         {searches.length === 0 ? (
           <EmptyState
-            title="No saved search alerts"
-            description="Save your preferred filters to get notified when new homes hit the market."
+            title={t('customer.noSavedSearches')}
+            description={t('customer.noSavedSearchesDesc')}
           />
         ) : (
           <div className="overflow-x-auto rounded-box border border-base-300">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Search Name</th>
-                  <th>Filter Criteria</th>
-                  <th>Alerts</th>
-                  <th className="text-right">Action</th>
+                  <th>{t('forms.searchName', { defaultValue: 'Search name' })}</th>
+                  <th>{t('forms.criteria', { defaultValue: 'Filter criteria' })}</th>
+                  <th>{t('forms.alerts', { defaultValue: 'Alerts' })}</th>
+                  <th className="text-right">{t('common.viewAll')}</th>
                 </tr>
               </thead>
               <tbody>
                 {searches.map((s: any) => {
-                  const criteria = [s.purpose, s.location, s.minPrice ? `Min ${currencyCode} ${s.minPrice}` : '', s.maxPrice ? `Max ${currencyCode} ${s.maxPrice}` : '']
+                  const purpose = s.purpose ? t(`purpose.${s.purpose}` as any, { defaultValue: s.purpose }) : ''
+                  const locName = s.location ? pickLocalized({ name: s.location }, locale) : ''
+                  const minPrice = s.minPrice ? `${t('common.min', { defaultValue: 'Min' })} ${currencyCode} ${s.minPrice}` : ''
+                  const maxPrice = s.maxPrice ? `${t('common.max', { defaultValue: 'Max' })} ${currencyCode} ${s.maxPrice}` : ''
+                  const criteria = [purpose, locName, minPrice, maxPrice]
                     .filter(Boolean)
-                    .join(' · ') || 'Any property'
+                    .join(' · ') || t('forms.anyProperty', { defaultValue: 'Any property' })
                   return (
                     <tr key={s.id} className="border-b border-base-300">
                       <td>
@@ -102,7 +113,9 @@ export default async function SavedSearchesPage({
                       </td>
                       <td>
                         <span className={`badge badge-sm ${s.alertsEnabled ? 'badge-success' : 'badge-ghost'}`}>
-                          {s.alertsEnabled ? '🔔 Instant Alerts' : '🔕 Inactive'}
+                          {s.alertsEnabled
+                            ? t('forms.alertsActive', { defaultValue: '🔔 Instant alerts' })
+                            : t('forms.alertsInactive', { defaultValue: '🔕 Inactive' })}
                         </span>
                       </td>
                       <td className="text-right">
@@ -121,7 +134,7 @@ export default async function SavedSearchesPage({
         <Pagination
           page={result.page ?? 1}
           totalPages={result.totalPages ?? 1}
-          basePath="/dashboard/customer/saved-searches"
+          basePath={lpath('/dashboard/customer/saved-searches')}
           params={sp as Record<string, string>}
         />
       </div>

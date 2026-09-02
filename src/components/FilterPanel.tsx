@@ -1,6 +1,9 @@
 'use client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { pickLocalized } from '@/i18n/localized'
+import { useLocale } from 'next-intl'
 
 export interface FilterPanelOption {
   value: string
@@ -10,24 +13,9 @@ export interface FilterPanelOption {
 export const FilterPanel = ({
   types,
   locations,
-  purposeOptions = [
-    { value: 'sale', label: 'For Sale' },
-    { value: 'rent', label: 'For Rent' },
-  ],
-  bedroomOptions = [
-    { value: '', label: 'Any' },
-    { value: '1', label: '1+' },
-    { value: '2', label: '2+' },
-    { value: '3', label: '3+' },
-    { value: '4', label: '4+' },
-    { value: '5', label: '5+' },
-  ],
-  furnishingOptions = [
-    { value: '', label: 'Any Furnishing' },
-    { value: 'unfurnished', label: 'Unfurnished' },
-    { value: 'semi_furnished', label: 'Semi Furnished' },
-    { value: 'fully_furnished', label: 'Fully Furnished' },
-  ],
+  purposeOptions,
+  bedroomOptions,
+  furnishingOptions,
   params,
 }: {
   types: any[]
@@ -37,9 +25,36 @@ export const FilterPanel = ({
   furnishingOptions?: FilterPanelOption[]
   params: Record<string, string>
 }) => {
+  const t = useTranslations('properties')
+  const tCommon = useTranslations('common')
+  const tFurn = useTranslations('furnished')
+  const locale = useLocale()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [open, setOpen] = useState(false)
+
+  const defaultPurposes: FilterPanelOption[] = [
+    { value: 'sale', label: t('forSale') },
+    { value: 'rent', label: t('forRent') },
+  ]
+  const defaultBedrooms: FilterPanelOption[] = [
+    { value: '', label: t('any') },
+    { value: '1', label: '1+' },
+    { value: '2', label: '2+' },
+    { value: '3', label: '3+' },
+    { value: '4', label: '4+' },
+    { value: '5', label: '5+' },
+  ]
+  const defaultFurnishing: FilterPanelOption[] = [
+    { value: '', label: tFurn('any') },
+    { value: 'unfurnished', label: tFurn('no') },
+    { value: 'semi_furnished', label: tFurn('partial') },
+    { value: 'fully_furnished', label: tFurn('yes') },
+  ]
+
+  const _purposes = purposeOptions ?? defaultPurposes
+  const _bedrooms = bedroomOptions ?? defaultBedrooms
+  const _furnishing = furnishingOptions ?? defaultFurnishing
 
   const apply = (updates: Record<string, string>) => {
     const sp = new URLSearchParams(searchParams.toString())
@@ -51,7 +66,7 @@ export const FilterPanel = ({
     router.push(`/properties/search?${sp.toString()}`)
   }
 
-  const nameOf = (n: any) => (typeof n === 'string' ? n : n?.en ?? '')
+  const nameOf = (n: any) => pickLocalized(n as any, locale)
   const areas = locations.filter((l) => l.type === 'area' || l.type === 'city' || l.type === 'neighborhood' || l.type === 'governorate')
   const activePurpose = params.purpose ?? 'sale'
 
@@ -65,9 +80,9 @@ export const FilterPanel = ({
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
             <line x1="4" y1="21" x2="4" y2="14" /><line x1="4" y1="10" x2="4" y2="3" /><line x1="12" y1="21" x2="12" y2="12" /><line x1="12" y1="8" x2="12" y2="3" /><line x1="20" y1="21" x2="20" y2="16" /><line x1="20" y1="12" x2="20" y2="3" /><line x1="1" y1="14" x2="7" y2="14" /><line x1="9" y1="8" x2="15" y2="8" /><line x1="17" y1="16" x2="23" y2="16" />
           </svg>
-          {open ? 'Hide Search Filters' : 'Show Search Filters'}
+          {open ? tCommon('viewLess') : tCommon('viewMore')}
         </span>
-        <span className="text-xs text-primary font-bold">Configure</span>
+        <span className="text-xs text-primary font-bold">{t('filters')}</span>
       </button>
 
       {open && (
@@ -90,7 +105,7 @@ export const FilterPanel = ({
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
             </svg>
-            Search
+            {t('filters')}
           </h3>
           <div className="flex items-center gap-3">
             {(params.propertyType || params.location || params.minPrice || params.maxPrice || params.bedrooms || params.furnished || params.purpose) && (
@@ -98,7 +113,7 @@ export const FilterPanel = ({
                 className="text-xs font-bold text-primary hover:underline"
                 onClick={() => router.push('/properties/search')}
               >
-                Reset all
+                {tCommon('reset')}
               </button>
             )}
             <button
@@ -112,11 +127,10 @@ export const FilterPanel = ({
         </div>
 
         <div className="flex flex-col gap-1">
-          {/* Purpose Tabs */}
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Listing Type</legend>
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('purpose')}</legend>
             <div className="join w-full bg-base-200 p-1 rounded-xl">
-              {purposeOptions.map((opt) => {
+              {_purposes.map((opt) => {
                 const isActive = activePurpose === opt.value
                 return (
                   <button
@@ -132,15 +146,14 @@ export const FilterPanel = ({
             </div>
           </fieldset>
 
-          {/* Location */}
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Location / Area</legend>
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('locationLabel')}</legend>
             <select
               defaultValue={params.location ?? ''}
               onChange={(e) => apply({ location: e.target.value })}
               className="select select-bordered w-full"
             >
-              <option value="">All Locations in Oman</option>
+              <option value="">{t('any')}</option>
               {areas.map((l) => (
                 <option key={l.id} value={l.id}>
                   {nameOf(l.name)}
@@ -149,49 +162,46 @@ export const FilterPanel = ({
             </select>
           </fieldset>
 
-          {/* Property Type */}
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Property Type</legend>
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('type')}</legend>
             <select
               defaultValue={params.propertyType ?? ''}
               onChange={(e) => apply({ propertyType: e.target.value })}
               className="select select-bordered w-full"
             >
-              <option value="">All Property Types</option>
-              {types.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {nameOf(t.name)}
+              <option value="">{t('any')}</option>
+              {types.map((tp) => (
+                <option key={tp.id} value={tp.id}>
+                  {nameOf(tp.name)}
                 </option>
               ))}
             </select>
           </fieldset>
 
-          {/* Price Range */}
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Price Range</legend>
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('priceRange')}</legend>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
                 defaultValue={params.minPrice ?? ''}
                 onBlur={(e) => apply({ minPrice: e.target.value })}
-                placeholder="Min Price"
+                placeholder={tCommon('min')}
                 className="input input-bordered w-full"
               />
               <input
                 type="number"
                 defaultValue={params.maxPrice ?? ''}
                 onBlur={(e) => apply({ maxPrice: e.target.value })}
-                placeholder="Max Price"
+                placeholder={tCommon('max')}
                 className="input input-bordered w-full"
               />
             </div>
           </fieldset>
 
-          {/* Bedrooms */}
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Bedrooms</legend>
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('bedrooms')}</legend>
             <div className="flex flex-wrap gap-1.5">
-              {bedroomOptions.map((opt) => {
+              {_bedrooms.map((opt) => {
                 const isSelected = (params.bedrooms ?? '') === opt.value
                 return (
                   <button
@@ -207,15 +217,14 @@ export const FilterPanel = ({
             </div>
           </fieldset>
 
-          {/* Furnishing */}
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">Furnishing</legend>
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('furnished')}</legend>
             <select
               defaultValue={params.furnished ?? ''}
               onChange={(e) => apply({ furnished: e.target.value })}
               className="select select-bordered w-full"
             >
-              {furnishingOptions.map((opt) => (
+              {_furnishing.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
@@ -231,7 +240,7 @@ export const FilterPanel = ({
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            Apply Filters
+            {t('applyFilters')}
           </button>
         </div>
       </aside>

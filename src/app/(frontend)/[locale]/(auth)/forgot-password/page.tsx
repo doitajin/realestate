@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { forgotPasswordSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
+import { useTranslations } from 'next-intl'
 
 const MailIcon = () => (
   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -13,6 +14,8 @@ const MailIcon = () => (
 )
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const formRef = useRef<HTMLFormElement>(null)
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -39,13 +42,13 @@ export default function ForgotPasswordPage() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setServerError(data.field, data.error ?? 'Could not send reset email.')
-        else setServerError('_', data?.message || 'Could not send reset email.')
+        if (data.field) setServerError(data.field, data.error ?? t('errorBody'))
+        else setServerError('_', data?.message || t('errorBody'))
         return
       }
       setDone(true)
     } catch {
-      setServerError('_', 'Something went wrong. Please try again.')
+      setServerError('_', tCommon('tryAgain'))
     } finally {
       setLoading(false)
     }
@@ -61,16 +64,16 @@ export default function ForgotPasswordPage() {
                 <MailIcon />
               </span>
               <div className="space-y-1">
-                <h1 className="font-display text-2xl font-semibold">Check your email</h1>
+                <h1 className="font-display text-2xl font-semibold">{t('verifyEmailTitle')}</h1>
                 <p className="text-base-content/70">
-                  If an account exists for that email address, a password reset link has been sent. Check your inbox (and spam folder).
+                  {t('verifyEmailBody')}
                 </p>
               </div>
               <div role="status" className="alert alert-success alert-soft">
-                <span>Reset link sent successfully. The link expires in 60 minutes.</span>
+                <span>{t('verifyEmailBody')}</span>
               </div>
               <Link href="/login" className="btn btn-primary w-full">
-                ← Back to log in
+                ← {t('signInCta')}
               </Link>
             </>
           ) : (
@@ -79,9 +82,9 @@ export default function ForgotPasswordPage() {
                 <MailIcon />
               </span>
               <div className="space-y-1">
-                <h1 className="font-display text-2xl font-semibold">Reset your password</h1>
+                <h1 className="font-display text-2xl font-semibold">{t('forgotTitle')}</h1>
                 <p className="text-base-content/70">
-                  Enter your account email and we&apos;ll send a secure reset link.
+                  {t('forgotSubtitle')}
                 </p>
               </div>
 
@@ -93,7 +96,7 @@ export default function ForgotPasswordPage() {
 
               <form ref={formRef} onSubmit={handleSubmit} noValidate>
                 <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Email address</legend>
+                  <legend className="fieldset-legend">{t('email')}</legend>
                   <label className={`input w-full ${err('email') ? 'input-error' : ''}`}>
                     <svg className="opacity-60" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -117,16 +120,16 @@ export default function ForgotPasswordPage() {
 
                 <button type="submit" className="btn btn-primary mt-5 w-full" disabled={loading}>
                   {loading && <span className="loading loading-spinner loading-sm" />}
-                  {loading ? 'Sending…' : 'Send reset link'}
+                  {loading ? tCommon('loading') : t('sendResetLink')}
                 </button>
               </form>
 
-              <div className="divider">or</div>
+              <div className="divider">{t('orContinueWith', { defaultValue: 'or' })}</div>
 
               <p className="text-center text-sm text-base-content/70">
-                Remember your password?{' '}
+                {t('hasAccount')}{' '}
                 <Link href="/login" className="link link-primary font-medium">
-                  Log in
+                  {t('signInCta')}
                 </Link>
               </p>
             </>

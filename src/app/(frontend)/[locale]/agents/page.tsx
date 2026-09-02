@@ -8,7 +8,7 @@ import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaUserTie, FaHandshake } from 'react-icons/fa6'
 import Link from 'next/link'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { Metadata } from 'next'
 
@@ -28,9 +28,11 @@ export default async function AgentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale] = await Promise.all([
+  const [payload, locale, t, tNav] = await Promise.all([
     getPayload({ config: await config }),
     getLocale(),
+    getTranslations('agents'),
+    getTranslations('nav'),
   ])
 
   const sp = await searchParams
@@ -50,17 +52,17 @@ export default async function AgentsPage({
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Agents' }]} />
+      <Breadcrumbs items={[{ label: tNav('home'), href: '/' }, { label: tNav('agents') }]} />
 
       <PageHeader
-        eyebrow="Verified Advisory Network"
-        title="Our Real Estate Advisors"
-        description="Connect directly with experienced, licensed property specialists dedicated to guiding you through acquisitions, rentals, and portfolio investments across Oman."
+        eyebrow={t('verifiedNetwork')}
+        title={t('pageTitle')}
+        description={t('pageSubtitle')}
         stats={
           <div className="stats rounded-2xl border border-base-200 bg-base-100 shadow-2xs">
             <div className="stat px-5 py-3">
               <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-                Active Advisors
+                {t('activeAdvisors')}
               </div>
               <div className="stat-value font-display text-2xl font-bold text-primary">{result.totalDocs}</div>
             </div>
@@ -72,15 +74,15 @@ export default async function AgentsPage({
             className="btn btn-outline h-14 rounded-2xl gap-2 border-base-300 px-5 text-xs font-semibold hover:border-primary sm:text-sm"
           >
             <FaHandshake className="text-primary text-base" />
-            <span>Become an Agent</span>
+            <span>{tNav('becomeAgent')}</span>
           </Link>
         }
       />
 
       {result.docs.length === 0 ? (
         <EmptyState
-          title="No active agents listed yet"
-          description="Please check back soon as our advisory team expands."
+          title={t('noAgents')}
+          description={t('noAgentsDesc')}
           icon={<FaUserTie className="text-4xl text-base-content/30" />}
         />
       ) : (

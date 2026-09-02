@@ -2,7 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { FollowUpItem } from '@/components/agent/FollowUpItem'
 import { FollowUpForm } from '@/components/agent/FollowUpForm'
@@ -17,8 +17,11 @@ function startOfToday() {
 
 export default async function AgentFollowUpsPage() {
   const locale = await getLocale()
+  const [payload, t] = await Promise.all([
+    getPayload({ config: await config }),
+    getTranslations({ locale, namespace: 'dashboard' }),
+  ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
-  const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
@@ -31,6 +34,7 @@ export default async function AgentFollowUpsPage() {
       limit: 200,
       depth: 1,
       user,
+      locale: locale as any,
     })
     .catch(() => ({ docs: [] as any[] }))
 
@@ -45,7 +49,7 @@ export default async function AgentFollowUpsPage() {
 
   const renderList = (items: any[]) =>
     items.length === 0 ? (
-      <p className="text-base-content/70">None.</p>
+      <p className="text-base-content/70">{t('common.none', { defaultValue: 'None.' })}</p>
     ) : (
       <ul className="bg-base-100 rounded-box shadow-sm divide-y divide-base-300">
         {items.map((f: any) => (
@@ -66,34 +70,34 @@ export default async function AgentFollowUpsPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-display font-bold text-base-content">Follow-ups & Tasks</h1>
+        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.followUpsTitle')}</h1>
         <FollowUpForm />
       </div>
 
       <section className="card bg-base-100 shadow-sm">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">Overdue ({overdue.length})</h2>
+          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.overdueTitle', { defaultValue: 'Overdue' })} ({overdue.length})</h2>
           {renderList(overdue)}
         </div>
       </section>
 
       <section className="card bg-base-100 shadow-sm">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">Today ({todayItems.length})</h2>
+          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.todaysFollowUps', { defaultValue: 'Today' })} ({todayItems.length})</h2>
           {renderList(todayItems)}
         </div>
       </section>
 
       <section className="card bg-base-100 shadow-sm">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">Upcoming ({upcoming.length})</h2>
+          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.upcomingFollowUps', { defaultValue: 'Upcoming' })} ({upcoming.length})</h2>
           {renderList(upcoming)}
         </div>
       </section>
 
       <section className="card bg-base-100 shadow-sm">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">Completed / Cancelled ({done.length})</h2>
+          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.completedCancelled', { defaultValue: 'Completed / Cancelled' })} ({done.length})</h2>
           {renderList(done)}
         </div>
       </section>

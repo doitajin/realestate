@@ -1,8 +1,10 @@
 'use client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 export const SortSelect = ({ basePath, className = '' }: { basePath: string; className?: string }) => {
+  const t = useTranslations('properties')
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -29,11 +31,11 @@ export const SortSelect = ({ basePath, className = '' }: { basePath: string; cla
         className={`select select-bordered select-sm rounded-xl pl-9 ${className}`.trim()}
         defaultValue={searchParams.get('sort') ?? 'newest'}
         onChange={handleChange}
-        aria-label="Sort properties"
+        aria-label={t('sortBy')}
       >
-        <option value="newest">Sort by: Newest</option>
-        <option value="price-asc">Price: Low to High</option>
-        <option value="price-desc">Price: High to Low</option>
+        <option value="newest">{t('sortBy')}: {t('sortNewest')}</option>
+        <option value="price-asc">{t('sortPriceLow')}</option>
+        <option value="price-desc">{t('sortPriceHigh')}</option>
         <option value="area-asc">Area: Small to Large</option>
         <option value="area-desc">Area: Large to Small</option>
       </select>

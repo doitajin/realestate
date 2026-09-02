@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 export type SearchBarLocation = {
   id: string
@@ -16,18 +17,8 @@ export const SearchBar = ({
   purpose = 'sale',
   initial,
   locations = [],
-  purposeOptions = [
-    { value: 'sale', label: 'Buy Properties' },
-    { value: 'rent', label: 'Rent Properties' },
-  ],
-  bedroomOptions = [
-    { value: '', label: 'Any Bedrooms' },
-    { value: '1', label: '1+ Bedroom' },
-    { value: '2', label: '2+ Bedrooms' },
-    { value: '3', label: '3+ Bedrooms' },
-    { value: '4', label: '4+ Bedrooms' },
-    { value: '5', label: '5+ Bedrooms' },
-  ],
+  purposeOptions,
+  bedroomOptions,
   currencyCode = 'OMR',
 }: {
   purpose?: string
@@ -38,6 +29,8 @@ export const SearchBar = ({
   /** Currency code from site settings (e.g. OMR, AED, USD). Defaults to OMR. */
   currencyCode?: string
 }) => {
+  const t = useTranslations('properties')
+  const tCommon = useTranslations('common')
   const router = useRouter()
   const [tab, setTab] = useState<string>(purpose)
 
@@ -57,21 +50,26 @@ export const SearchBar = ({
     router.push(`/properties/search?${params.toString()}`)
   }
 
-  const tabLabel = (opt: SearchBarOption) => {
-    if (opt.label.toLowerCase().includes('properties') || opt.label.toLowerCase().includes('for')) {
-      return opt.label
-    }
-    if (opt.value === 'sale') return 'Buy Properties'
-    if (opt.value === 'rent') return 'Rent Properties'
-    if (opt.value === 'lease') return 'Lease Properties'
-    return `${opt.label} Properties`
-  }
+  const defaultPurposes: SearchBarOption[] = [
+    { value: 'sale', label: t('forSale') },
+    { value: 'rent', label: t('forRent') },
+  ]
+  const defaultBedrooms: SearchBarOption[] = [
+    { value: '', label: t('anyBeds') },
+    { value: '1', label: '1+' },
+    { value: '2', label: '2+' },
+    { value: '3', label: '3+' },
+    { value: '4', label: '4+' },
+    { value: '5', label: '5+' },
+  ]
+  const _purposes = purposeOptions ?? defaultPurposes
+  const _bedrooms = bedroomOptions ?? defaultBedrooms
 
   return (
     <form onSubmit={handleSearch} className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
       <div className="card-body gap-3">
         <div className="tabs tabs-box bg-base-200/60 p-1 rounded-2xl w-fit">
-          {purposeOptions.map((opt) => (
+          {_purposes.map((opt) => (
             <button
               key={opt.value}
               type="button"
@@ -80,7 +78,7 @@ export const SearchBar = ({
               }`}
               onClick={() => setTab(opt.value)}
             >
-              {tabLabel(opt)}
+              {opt.label}
             </button>
           ))}
         </div>
@@ -91,7 +89,7 @@ export const SearchBar = ({
             defaultValue={initial?.location ?? ''}
             className="select select-bordered w-full sm:col-span-2 xl:col-span-1"
           >
-            <option value="">All Locations in Oman</option>
+            <option value="">{t('locationLabel')}</option>
             {locations.map((l) => (
               <option key={l.id} value={l.id}>
                 {l.name}
@@ -101,14 +99,14 @@ export const SearchBar = ({
           <input
             name="minPrice"
             type="number"
-            placeholder={`Min Price (${currencyCode})`}
+            placeholder={`${tCommon('min')} (${currencyCode})`}
             defaultValue={initial?.minPrice ?? ''}
             className="input input-bordered w-full xl:col-span-1"
           />
           <input
             name="maxPrice"
             type="number"
-            placeholder={`Max Price (${currencyCode})`}
+            placeholder={`${tCommon('max')} (${currencyCode})`}
             defaultValue={initial?.maxPrice ?? ''}
             className="input input-bordered w-full xl:col-span-1"
           />
@@ -117,11 +115,9 @@ export const SearchBar = ({
             defaultValue={initial?.bedrooms ?? ''}
             className="select select-bordered w-full sm:col-span-2 xl:col-span-1"
           >
-            {bedroomOptions.map((opt) => (
+            {_bedrooms.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.value === ''
-                  ? (opt.label.includes('Bed') ? opt.label : 'Any Bedrooms')
-                  : (opt.label.includes('Bed') ? opt.label : `${opt.label} ${Number(opt.value) === 1 ? 'Bedroom' : 'Bedrooms'}`)}
+                {opt.label}
               </option>
             ))}
           </select>
@@ -130,7 +126,7 @@ export const SearchBar = ({
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.3-4.3" />
             </svg>
-            Search
+            {tCommon('search')}
           </button>
         </div>
       </div>

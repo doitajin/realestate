@@ -1,30 +1,33 @@
 import React from 'react'
+import { getTranslations } from 'next-intl/server'
 import { SectionHeader } from '@/components/primitives/SectionHeader'
 import { Reveal } from '@/components/Reveal'
 import { PropertyCard } from '@/components/PropertyCard'
 import { EmptyState } from '@/components/EmptyState'
 import type { PublicPropertyDTO } from '@/services/property.types'
 
-export function LatestPropertiesSection({
+export async function LatestPropertiesSection({
   latest,
   brand,
 }: {
   latest: PublicPropertyDTO[]
   brand?: { companyName?: string; logoUrl?: string | null }
 }) {
+  const t = await getTranslations('home')
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <Reveal>
         <SectionHeader
-          title="Newly Listed"
-          eyebrow="Just Added"
-          link={{ href: '/properties', label: 'View all properties →' }}
+          title={t('latestTitle')}
+          eyebrow={t('latestEyebrow')}
+          description={t('latestSubtitle')}
+          link={{ href: '/properties', label: t('viewAll') }}
         />
       </Reveal>
       {latest.length === 0 ? (
         <EmptyState
-          title="No listings yet"
-          description="No listings added yet."
+          title={t('latestTitle')}
+          description={t('latestSubtitle')}
           icon={
             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" />

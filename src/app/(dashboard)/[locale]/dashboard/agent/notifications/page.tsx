@@ -2,7 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import Link from 'next/link'
 import { MarkAllReadButton } from '@/components/MarkAllReadButton'
@@ -18,8 +18,11 @@ export default async function AgentNotificationsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const locale = await getLocale()
+  const [payload, t] = await Promise.all([
+    getPayload({ config: await config }),
+    getTranslations({ locale, namespace: 'dashboard' }),
+  ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
-  const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
@@ -36,6 +39,7 @@ export default async function AgentNotificationsPage({
       page,
       depth: 0,
       user,
+      locale: locale as any,
     })
     .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1 }))
 
@@ -44,12 +48,12 @@ export default async function AgentNotificationsPage({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-display font-bold text-base-content">Notifications</h1>
+        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.notificationsTitle')}</h1>
         {notes.length > 0 && <MarkAllReadButton />}
       </div>
 
       {notes.length === 0 ? (
-        <p className="text-base-content/70">You have no notifications.</p>
+        <p className="text-base-content/70">{t('agent.noNotifications')}</p>
       ) : (
         <ul className="list bg-base-100 rounded-box shadow-sm">
           {notes.map((n: any) => {
@@ -65,7 +69,7 @@ export default async function AgentNotificationsPage({
                 </div>
                 {n.link ? (
                   <Link href={n.link} className="btn btn-ghost btn-sm">
-                    View
+                    {t('agent.notifications.view', { defaultValue: 'View' })}
                   </Link>
                 ) : null}
               </li>
@@ -78,7 +82,7 @@ export default async function AgentNotificationsPage({
         <Pagination
           page={result.page ?? 1}
           totalPages={result.totalPages ?? 1}
-          basePath="/dashboard/agent/notifications"
+          basePath={lpath('/dashboard/agent/notifications')}
           params={sp as Record<string, string>}
         />
       </div>

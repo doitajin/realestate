@@ -1,8 +1,14 @@
+'use client'
+
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
+import { pickLocalized } from '@/i18n/localized'
 
 export const AgentCard = ({ agent }: { agent: any }) => {
+  const t = useTranslations('agents')
+  const locale = useLocale()
   const name: string =
-    typeof agent.name === 'string' ? agent.name : String((agent.name as any)?.en ?? '')
+    typeof agent.name === 'string' ? agent.name : pickLocalized(agent.name as any, locale)
   const initials = name
     .split(' ')
     .map((w: string) => w[0])
@@ -34,32 +40,32 @@ export const AgentCard = ({ agent }: { agent: any }) => {
               )}
             </div>
           </div>
-          <span className="absolute -bottom-0 right-0 size-6 bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title="Online / Active">
+          <span className="absolute -bottom-0 right-0 size-6 bg-success border-2 border-base-100 flex items-center justify-center text-white text-[10px]" title={t('active')}>
             ✓
           </span>
         </div>
 
         <span className="badge badge-soft badge-success gap-1">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
-          Verified Specialist
+          {t('verifiedSpecialist')}
         </span>
 
         <div>
           <h3 className="card-title justify-center text-xl">{name}</h3>
           <p className="text-xs text-base-content/60 font-medium">
-            Oman Real Estate Advisory Partner
+            {t('omanPartner')}
           </p>
         </div>
 
         <div className="card-actions w-full flex-col mt-1">
           {phone && (
             <a
-              href={`https://api.whatsapp.com/send?phone=${phone.replace(/[^0-9]/g, '')}&text=Hi%20${encodeURIComponent(name)},%20I%20found%20your%20profile%20on%20RealEstate%20Portal.`}
+              href={`https://api.whatsapp.com/send?phone=${phone.replace(/[^0-9]/g, '')}&text=${encodeURIComponent(t('whatsappAdvisor'))}`}
               target="_blank"
               rel="noreferrer"
               className="btn btn-primary btn-sm w-full gap-1.5"
             >
-              <span>WhatsApp Advisor</span>
+              <span>{t('whatsappAdvisor')}</span>
             </a>
           )}
           {email && (
@@ -67,7 +73,7 @@ export const AgentCard = ({ agent }: { agent: any }) => {
               href={`mailto:${email}`}
               className="btn btn-outline btn-sm w-full"
             >
-              <span>Send Email</span>
+              <span>{t('sendEmail')}</span>
             </a>
           )}
         </div>

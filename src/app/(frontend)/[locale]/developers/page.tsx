@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaBuilding } from 'react-icons/fa6'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 
 import type { Metadata } from 'next'
 
@@ -27,9 +27,11 @@ export default async function DevelopersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale] = await Promise.all([
+  const [payload, locale, t, tNav] = await Promise.all([
     getPayload({ config: await config }),
     getLocale(),
+    getTranslations('developers'),
+    getTranslations('nav'),
   ])
 
   const sp = await searchParams
@@ -53,17 +55,17 @@ export default async function DevelopersPage({
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Developers' }]} />
+      <Breadcrumbs items={[{ label: tNav('home'), href: '/' }, { label: tNav('developers') }]} />
 
       <PageHeader
-        eyebrow="Verified Partners"
-        title="Developers"
-        description="Discover the visionary development houses shaping the future of architecture, master-planned communities, and luxury living across Oman."
+        eyebrow={t('pageTitle')}
+        title={tNav('developers')}
+        description={t('pageSubtitle')}
         stats={
           <div className="stats rounded-2xl border border-base-200 bg-base-100 shadow-2xs">
             <div className="stat px-5 py-3">
               <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-                Verified Partners
+                {t('pageTitle')}
               </div>
               <div className="stat-value font-display text-2xl font-bold text-primary">{result.totalDocs}</div>
             </div>
@@ -73,8 +75,8 @@ export default async function DevelopersPage({
 
       {result.docs.length === 0 ? (
         <EmptyState
-          title="No developers listed yet"
-          description="Please check back soon as we onboard new partners."
+          title={t('noDevelopers')}
+          description={t('noDevelopersDesc')}
           icon={<FaBuilding className="text-4xl text-base-content/30" />}
         />
       ) : (

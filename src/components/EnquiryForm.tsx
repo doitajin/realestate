@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { makeEnquirySchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { FaCheck, FaPaperPlane } from 'react-icons/fa6'
+import { useTranslations } from 'next-intl'
 
 export const EnquiryForm = ({
   propertyId,
@@ -11,6 +12,7 @@ export const EnquiryForm = ({
   propertyId: string
   authenticated?: boolean
 }) => {
+  const t = useTranslations('forms')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -59,12 +61,12 @@ export const EnquiryForm = ({
         setMessage('')
       } else {
         setStatus('error')
-        if (data.field) setFieldError(data.field, data.error ?? 'Error submitting enquiry.')
-        else setServerError(data.error ?? 'Error submitting enquiry.')
+        if (data.field) setFieldError(data.field, data.error ?? t('errorBody'))
+        else setServerError(data.error ?? t('errorBody'))
       }
     } catch {
       setStatus('error')
-      setServerError('Error submitting enquiry.')
+      setServerError(t('errorBody'))
     }
   }
 
@@ -74,9 +76,9 @@ export const EnquiryForm = ({
         <div className="flex size-12 items-center justify-center bg-success text-white text-xl shadow-sm">
           <FaCheck />
         </div>
-        <h3 className="font-display text-base font-bold text-base-content">Enquiry Sent Successfully</h3>
+        <h3 className="font-display text-base font-bold text-base-content">{t('successTitle')}</h3>
         <p className="text-xs leading-relaxed text-base-content/70">
-          Our verified advisory team has received your request and will contact you shortly.
+          {t('successBody')}
         </p>
       </div>
     )
@@ -95,10 +97,10 @@ export const EnquiryForm = ({
       {!authenticated && (
         <>
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Full Name <span className="text-error">*</span></legend>
+            <legend className="fieldset-legend">{t('name')} <span className="text-error">*</span></legend>
             <input
               type="text"
-              placeholder="e.g. Ahmed Al-Balushi"
+              placeholder="Ahmed Al-Balushi"
               value={name}
               className={`input w-full ${field('name') ? 'input-error' : ''}`}
               aria-invalid={!!field('name')}
@@ -110,7 +112,7 @@ export const EnquiryForm = ({
           </fieldset>
 
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Email Address <span className="text-error">*</span></legend>
+            <legend className="fieldset-legend">{t('email')} <span className="text-error">*</span></legend>
             <input
               type="email"
               placeholder="ahmed@example.com"
@@ -125,7 +127,7 @@ export const EnquiryForm = ({
           </fieldset>
 
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Phone Number</legend>
+            <legend className="fieldset-legend">{t('phone')}</legend>
             <input
               type="tel"
               placeholder="+968 9123 4567"
@@ -141,11 +143,11 @@ export const EnquiryForm = ({
       )}
 
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">Message <span className="text-error">*</span></legend>
+        <legend className="fieldset-legend">{t('message')} <span className="text-error">*</span></legend>
         <textarea
           rows={3}
           value={message}
-          placeholder="I am interested in this property and would like to arrange a viewing..."
+          placeholder={t('message')}
           className={`textarea w-full ${field('message') ? 'textarea-error' : ''}`}
           aria-invalid={!!field('message')}
           onBlur={() => { touch('message'); revalidate('message') }}
@@ -156,15 +158,15 @@ export const EnquiryForm = ({
       </fieldset>
 
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">Preferred Contact Method</legend>
+        <legend className="fieldset-legend">{t('subject', { defaultValue: 'Preferred Contact Method' })}</legend>
         <select
           value={contactMethod}
           className="select w-full"
           onChange={(e) => setContactMethod(e.target.value)}
         >
-          <option value="email">Email</option>
-          <option value="phone">Phone Call</option>
-          <option value="whatsapp">WhatsApp</option>
+          <option value="email">{t('email')}</option>
+          <option value="phone">{t('phone')}</option>
+          <option value="whatsapp">{t('whatsappCta')}</option>
         </select>
       </fieldset>
 
@@ -180,7 +182,7 @@ export const EnquiryForm = ({
         ) : (
           <>
             <FaPaperPlane className="text-xs" />
-            <span>Submit Direct Enquiry</span>
+            <span>{t('sendEnquiry')}</span>
           </>
         )}
       </button>

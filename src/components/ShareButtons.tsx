@@ -8,34 +8,34 @@ import {
   FaEnvelope,
   FaLink,
 } from 'react-icons/fa6'
-
-const SHARE_TEXT = 'Check out this property on RealEstate Oman'
+import { useTranslations } from 'next-intl'
 
 export const ShareButtons = ({ url, title }: { url: string; title: string }) => {
+  const t = useTranslations('forms')
   const [copied, setCopied] = useState(false)
 
   const encodedUrl = encodeURIComponent(url)
-  const encodedTitle = encodeURIComponent(title || SHARE_TEXT)
+  const encodedTitle = encodeURIComponent(title)
 
   const items = [
     {
       key: 'whatsapp',
-      label: 'Share on WhatsApp',
+      label: t('shareOn', { network: 'WhatsApp' }),
       href: `https://api.whatsapp.com/send?text=${encodedTitle}%20${encodedUrl}`,
     },
     {
       key: 'facebook',
-      label: 'Share on Facebook',
+      label: t('shareOn', { network: 'Facebook' }),
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
     },
     {
       key: 'x',
-      label: 'Share on X',
+      label: t('shareOn', { network: 'X' }),
       href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
     },
     {
       key: 'email',
-      label: 'Share by Email',
+      label: t('shareEmail'),
       href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
     },
   ]
@@ -51,7 +51,7 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2" aria-label="Share this property">
+    <div className="flex flex-wrap items-center gap-2" aria-label={t('shareTitle')}>
       {items.map((item) => {
         const Icon =
           item.key === 'whatsapp'
@@ -79,8 +79,8 @@ export const ShareButtons = ({ url, title }: { url: string; title: string }) => 
         type="button"
         className={`btn btn-ghost btn-circle btn-sm ${copied ? 'text-success' : ''}`}
         onClick={copy}
-        aria-label={copied ? 'Link copied' : 'Copy link'}
-        title={copied ? 'Link copied!' : 'Copy link'}
+        aria-label={copied ? t('shareCopied') : t('shareCopy')}
+        title={copied ? t('shareCopied') : t('shareCopy')}
       >
         <FaLink />
       </button>

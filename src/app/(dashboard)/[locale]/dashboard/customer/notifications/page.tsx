@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import Link from 'next/link'
 import { MarkAllReadButton } from '@/components/MarkAllReadButton'
@@ -18,10 +18,13 @@ export default async function NotificationsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
   const locale = await getLocale()
+  const [payload, t] = await Promise.all([
+    getPayload({ config: await config }),
+    getTranslations({ locale, namespace: 'dashboard' }),
+  ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
+  const { user } = await authenticate(payload, await headers())
   if (!user || user.role !== 'customer') redirect(lpath('/login'))
 
   const sp = await searchParams
@@ -36,6 +39,7 @@ export default async function NotificationsPage({
       page,
       depth: 0,
       user,
+      locale: locale as any,
     })
     .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1 }))
 
@@ -44,12 +48,12 @@ export default async function NotificationsPage({
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-display font-bold text-base-content">Notifications</h1>
+        <h1 className="text-2xl font-display font-bold text-base-content">{t('customer.notificationsTitle')}</h1>
         {notes.length > 0 && <MarkAllReadButton />}
       </div>
 
       {notes.length === 0 ? (
-        <p className="text-base-content/70">You have no notifications.</p>
+        <p className="text-base-content/70">{t('customer.noNotifications')}</p>
       ) : (
         <ul className="list bg-base-100 rounded-box shadow-sm">
           {notes.map((n: any) => {
@@ -65,7 +69,7 @@ export default async function NotificationsPage({
                 </div>
                 {n.link ? (
                   <Link href={n.link} className="btn btn-ghost btn-sm">
-                    View
+                    {t('forms.view', { defaultValue: 'View' })}
                   </Link>
                 ) : null}
               </li>
@@ -78,7 +82,7 @@ export default async function NotificationsPage({
         <Pagination
           page={result.page ?? 1}
           totalPages={result.totalPages ?? 1}
-          basePath="/dashboard/customer/notifications"
+          basePath={lpath('/dashboard/customer/notifications')}
           params={sp as Record<string, string>}
         />
       </div>

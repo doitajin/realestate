@@ -2,25 +2,21 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { pickLocalized } from '@/i18n/localized'
 
 export const dynamic = 'force-dynamic'
 
-const STATUS_LABELS: Record<string, string> = {
-  requested: 'Requested',
-  pending_confirmation: 'Pending Confirmation',
-  confirmed: 'Confirmed',
-  rescheduled: 'Rescheduled',
-  cancelled: 'Cancelled',
-  completed: 'Completed',
-  no_show: 'No Show',
-}
+const VIEWING_STATUSES = ['requested', 'pending_confirmation', 'confirmed', 'rescheduled', 'cancelled', 'completed', 'no_show'] as const
 
 export default async function AgentCalendarPage() {
   const locale = await getLocale()
+  const [payload, t] = await Promise.all([
+    getPayload({ config: await config }),
+    getTranslations({ locale, namespace: 'dashboard' }),
+  ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
-  const payload = await getPayload({ config: await config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
@@ -33,6 +29,7 @@ export default async function AgentCalendarPage() {
       limit: 200,
       depth: 1,
       user,
+      locale: locale as any,
     })
     .catch(() => ({ docs: [] as any[] }))
 
@@ -47,20 +44,20 @@ export default async function AgentCalendarPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-display font-bold text-base-content">Viewing Calendar</h1>
-        <p className="mt-1 text-sm text-base-content/70">Your upcoming and past viewings, grouped by date.</p>
+        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.calendarTitle')}</h1>
+        <p className="mt-1 text-sm text-base-content/70">{t('agent.calendarSubtitle')}</p>
       </div>
 
       {dates.length === 0 ? (
-        <p className="mt-4 text-base-content/70">No viewing requests assigned.</p>
+        <p className="mt-4 text-base-content/70">{t('agent.noCalendar')}</p>
       ) : (
         dates.map((date) => (
           <section key={date} className="card bg-base-100 shadow-sm">
             <div className="card-body gap-3">
               <h2 className="text-lg font-display font-semibold text-base-content">
                 {date === 'undated'
-                  ? 'Undated'
-                  : new Date(date).toLocaleDateString('en-GB', {
+                  ? t('forms.undated', { defaultValue: 'Undated' })
+                  : new Date(date).toLocaleDateString(locale, {
                       weekday: 'long',
                       day: 'numeric',
                       month: 'long',
@@ -72,13 +69,13 @@ export default async function AgentCalendarPage() {
                   <li key={v.id} className="list-row">
                     <div className="min-w-0">
                       <div className="font-semibold text-base-content">
-                        {v.property?.title?.en ?? v.property?.title ?? 'Property'} —{' '}
-                        <span className="badge badge-sm">{STATUS_LABELS[v.status] ?? v.status}</span>
+                        {pickLocalized(v.property?.title, locale) || t('agent.defaultProperty')} —{' '}
+                        <span className="badge badge-sm">{t(`status.${v.status}` as any) || v.status}</span>
                       </div>
                       <div className="text-sm text-base-content/70">
-                        {v.customer?.name ?? 'Customer'}
+                        {v.customer?.name ?? t('agent.defaultCustomer')}
                         {v.requestedDate
-                          ? ` · ${new Date(v.requestedDate).toLocaleTimeString('en-GB', {
+                          ? ` · ${new Date(v.requestedDate).toLocaleTimeString(locale, {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}`

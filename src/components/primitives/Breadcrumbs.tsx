@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 export type Crumb = { label: string; href?: string }
 
@@ -10,10 +13,11 @@ export function Breadcrumbs({
   items: Crumb[]
   className?: string
 }) {
+  const t = useTranslations('common')
   return (
     <nav
       className={`breadcrumbs text-xs text-base-content/70 ${className}`}
-      aria-label="Breadcrumb"
+      aria-label={t('ariaBreadcrumb')}
     >
       <ul>
         {items.map((item, i) => (

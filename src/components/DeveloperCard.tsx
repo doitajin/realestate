@@ -1,10 +1,17 @@
+'use client'
+
 import Link from 'next/link'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
+import { getLocalizedPath } from '@/i18n/path'
 
 export const DeveloperCard = ({ developer }: { developer: any }) => {
+  const t = useTranslations('projects')
+  const tDev = useTranslations('developers')
+  const locale = useLocale()
   const count = developer.projectCount ?? 0
   return (
-    <Link href={`/developers/${developer.slug}`} className="card developer-card" style={{ textDecoration: 'none' }}>
+    <Link href={getLocalizedPath(locale, `/developers/${developer.slug}`)} className="card developer-card" style={{ textDecoration: 'none' }}>
       <div className="card-body" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
         <div style={{ display: 'flex', width: '100%', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
           {developer.logo?.url ? (
@@ -17,11 +24,11 @@ export const DeveloperCard = ({ developer }: { developer: any }) => {
             </div>
           )}
           <span className="card-specs-pill" style={{ fontWeight: 600, color: 'var(--primary)' }}>
-            {count} {count === 1 ? 'Project' : 'Projects'}
+            {count} {t('project', { count })}
           </span>
         </div>
         <h3 className="card-title" style={{ fontSize: '1.2rem', margin: '0 0 0.25rem' }}>{developer.name}</h3>
-        <p style={{ color: 'var(--muted)', fontSize: '0.86rem', margin: 0 }}>Master Developer in Oman</p>
+        <p style={{ color: 'var(--muted)', fontSize: '0.86rem', margin: 0 }}>{tDev('pageSubtitle', { defaultValue: 'Master Developer in Oman' })}</p>
       </div>
     </Link>
   )

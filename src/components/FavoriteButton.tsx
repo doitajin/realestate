@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 let favoritesPromise: Promise<string[]> | null = null
 let favoritesCache: string[] = []
@@ -34,6 +35,7 @@ export const FavoriteButton = ({
   propertyId: string
   className?: string
 }) => {
+  const t = useTranslations('properties')
   const router = useRouter()
   const [active, setActive] = useState(false)
   const [ready, setReady] = useState(false)
@@ -90,9 +92,9 @@ export const FavoriteButton = ({
       className={`btn btn-circle btn-ghost btn-xs border border-base-200/60 bg-white/90 backdrop-blur-md shadow-md transition-all hover:bg-white hover:shadow-lg ${active ? 'text-rose-500' : 'text-slate-600'} ${className}`.trim()}
       onClick={toggle}
       aria-pressed={active}
-      aria-label={active ? 'Remove from favorites' : 'Add to favorites'}
+      aria-label={active ? t('removedFromFavorites') : t('savedToFavorites')}
       disabled={!ready || pending}
-      title={active ? 'Remove from favorites' : 'Save property'}
+      title={active ? t('removedFromFavorites') : t('saveSearch')}
     >
       <svg
         width="18"

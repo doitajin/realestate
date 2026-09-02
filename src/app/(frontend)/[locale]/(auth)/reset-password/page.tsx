@@ -6,6 +6,7 @@ import { resetPasswordSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
+import { useTranslations } from 'next-intl'
 
 const LockIcon = () => (
   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -15,6 +16,8 @@ const LockIcon = () => (
 )
 
 function ResetPasswordForm() {
+  const t = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const router = useRouter()
   const params = useSearchParams()
   const token = params.get('token') ?? ''
@@ -48,14 +51,14 @@ function ResetPasswordForm() {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setServerError(data.field, data.error ?? 'Could not reset password.')
-        else setServerError('_', data?.message || 'Could not reset password.')
+        if (data.field) setServerError(data.field, data.error ?? t('errorBody'))
+        else setServerError('_', data?.message || t('errorBody'))
         return
       }
       setDone(true)
       setTimeout(() => router.push('/login'), 2000)
     } catch {
-      setServerError('_', 'Something went wrong. Please try again.')
+      setServerError('_', tCommon('tryAgain'))
     } finally {
       setLoading(false)
     }
@@ -70,18 +73,18 @@ function ResetPasswordForm() {
               ⚠️
             </span>
             <div className="space-y-1">
-              <h1 className="font-display text-2xl font-semibold">Invalid reset link</h1>
+              <h1 className="font-display text-2xl font-semibold">{t('errorBody')}</h1>
               <p className="text-base-content/70">
-                This reset link is missing or has expired. Please request a new one.
+                {t('forgotSubtitle')}
               </p>
             </div>
             <Link href="/forgot-password" className="btn btn-primary w-full">
-              Request new reset link
+              {t('sendResetLink')}
             </Link>
             <p className="text-center text-sm text-base-content/70">
-              Remember your password?{' '}
+              {t('hasAccount')}{' '}
               <Link href="/login" className="link link-primary font-medium">
-                Log in
+                {t('signInCta')}
               </Link>
             </p>
           </div>
@@ -100,13 +103,13 @@ function ResetPasswordForm() {
                 ✓
               </span>
               <div className="space-y-1">
-                <h1 className="font-display text-2xl font-semibold">Password updated!</h1>
+                <h1 className="font-display text-2xl font-semibold">{t('resetCta')}</h1>
                 <p className="text-base-content/70">
-                  Your password has been updated successfully. Redirecting you to log in…
+                  {t('resetSubtitle')}
                 </p>
               </div>
               <div role="status" className="alert alert-success alert-soft">
-                <span>Password changed. Redirecting to login page…</span>
+                <span>{t('resetCta')}</span>
               </div>
             </>
           ) : (
@@ -115,9 +118,9 @@ function ResetPasswordForm() {
                 <LockIcon />
               </span>
               <div className="space-y-1">
-                <h1 className="font-display text-2xl font-semibold">Choose new password</h1>
+                <h1 className="font-display text-2xl font-semibold">{t('resetTitle')}</h1>
                 <p className="text-base-content/70">
-                  Enter a strong new password to secure your account.
+                  {t('resetSubtitle')}
                 </p>
               </div>
 
@@ -130,7 +133,7 @@ function ResetPasswordForm() {
               <form ref={formRef} onSubmit={handleSubmit} noValidate>
                 <div className="grid grid-cols-1 gap-4">
                   <fieldset className="fieldset">
-                    <legend className="fieldset-legend">New password</legend>
+                    <legend className="fieldset-legend">{t('newPassword')}</legend>
                     <PasswordInput
                       name="password"
                       placeholder="8+ characters"
@@ -149,10 +152,10 @@ function ResetPasswordForm() {
                   </fieldset>
 
                   <fieldset className="fieldset">
-                    <legend className="fieldset-legend">Confirm new password</legend>
+                    <legend className="fieldset-legend">{t('confirmPassword')}</legend>
                     <PasswordInput
                       name="confirm"
-                      placeholder="Repeat your new password"
+                      placeholder={t('newPassword')}
                       autoComplete="new-password"
                       required
                       minLength={8}
@@ -170,13 +173,13 @@ function ResetPasswordForm() {
 
                 <button type="submit" className="btn btn-primary mt-5 w-full" disabled={loading}>
                   {loading && <span className="loading loading-spinner loading-sm" />}
-                  {loading ? 'Updating…' : 'Update password'}
+                  {loading ? tCommon('loading') : t('resetCta')}
                 </button>
               </form>
 
               <p className="text-center text-sm text-base-content/70">
                 <Link href="/login" className="link link-primary font-medium">
-                  ← Back to log in
+                  ← {t('backToLogin')}
                 </Link>
               </p>
             </>

@@ -10,7 +10,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { getSiteBrand } from '@/lib/siteSettings'
 import type { PropertySearchParams } from '@/services/property.types'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { pickLocalized } from '@/i18n/localized'
 
 export const dynamic = 'force-dynamic'
@@ -46,10 +46,13 @@ export async function PropertySearchResults({
 }) {
   const sp = await searchParams
   const params = parseParams(sp)
-  const [payload, brand, locale] = await Promise.all([
+  const [payload, brand, locale, t, tProp, tFurn] = await Promise.all([
     getPayload({ config: await config }),
     getSiteBrand(),
     getLocale(),
+    getTranslations('properties'),
+    getTranslations('properties'),
+    getTranslations('furnished'),
   ])
   await loadCurrencyConfig()
 
@@ -74,25 +77,29 @@ export async function PropertySearchResults({
 
   const furnishName = (val?: string) => {
     if (!val) return undefined
-    const found = filterData.furnishingOptions.find((f) => f.value === val)
-    return found ? found.label : val
+    if (val === 'unfurnished') return tFurn('no')
+    if (val === 'semi_furnished') return tFurn('partial')
+    if (val === 'fully_furnished') return tFurn('yes')
+    return val
   }
 
   const purposeName = (val?: string) => {
     if (!val) return undefined
-    const found = filterData.purposeOptions.find((p) => p.value === val)
-    return found ? found.label : (val === 'rent' ? 'For Rent' : 'For Sale')
+    if (val === 'sale') return tProp('forSale')
+    if (val === 'rent') return tProp('forRent')
+    return val
   }
+
+  const headingPurpose = purposeName(params.purpose) ?? (activePurpose === 'sale' ? tProp('forSale') : tProp('forRent'))
 
   const activeFilters: { label: string; param: string }[] = []
   if (getRaw('purpose')) activeFilters.push({ label: purposeName(getRaw('purpose')) ?? activePurpose, param: 'purpose' })
-  if (getRaw('location')) activeFilters.push({ label: 'Area: ' + locName(getRaw('location')), param: 'location' })
-  if (getRaw('minPrice')) activeFilters.push({ label: 'Min ' + formatPrice(Number(getRaw('minPrice'))), param: 'minPrice' })
-  if (getRaw('maxPrice')) activeFilters.push({ label: 'Max ' + formatPrice(Number(getRaw('maxPrice'))), param: 'maxPrice' })
-  if (getRaw('bedrooms')) activeFilters.push({ label: getRaw('bedrooms') + '+ beds', param: 'bedrooms' })
-  if (getRaw('bathrooms')) activeFilters.push({ label: getRaw('bathrooms') + '+ baths', param: 'baths' })
-  if (getRaw('propertyType')) activeFilters.push({ label: 'Type set', param: 'propertyType' })
-  if (getRaw('furnished')) activeFilters.push({ label: 'Furnished: ' + (furnishName(getRaw('furnished')) ?? getRaw('furnished')), param: 'furnished' })
+  if (getRaw('location')) activeFilters.push({ label: `${tProp('locationLabel')}: ${locName(getRaw('location'))}`, param: 'location' })
+  if (getRaw('minPrice')) activeFilters.push({ label: `${tProp('minPrice', { defaultValue: 'Min price' })}: ${formatPrice(Number(getRaw('minPrice')))}`, param: 'minPrice' })
+  if (getRaw('maxPrice')) activeFilters.push({ label: `${tProp('maxPrice', { defaultValue: 'Max price' })}: ${formatPrice(Number(getRaw('maxPrice')))}`, param: 'maxPrice' })
+  if (getRaw('bedrooms')) activeFilters.push({ label: `${getRaw('bedrooms')}+ ${tProp('beds', { count: Number(getRaw('bedrooms') ?? 1) })}`, param: 'bedrooms' })
+  if (getRaw('propertyType')) activeFilters.push({ label: tProp('type'), param: 'propertyType' })
+  if (getRaw('furnished')) activeFilters.push({ label: `${tProp('furnished')}: ${furnishName(getRaw('furnished')) ?? getRaw('furnished')}`, param: 'furnished' })
 
   const removeParam = (key: string) => {
     const out = new URLSearchParams()
@@ -104,8 +111,6 @@ export async function PropertySearchResults({
     const s = out.toString()
     return `/properties/search${s ? '?' + s : ''}`
   }
-
-  const headingPurpose = purposeName(params.purpose) ?? (activePurpose === 'sale' ? 'For Sale' : 'For Rent')
 
   return (
     <div className="bg-base-100">
@@ -126,11 +131,9 @@ export async function PropertySearchResults({
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="font-display text-3xl font-semibold">
-                  {headingPurpose.startsWith('For ')
-                    ? `Properties ${headingPurpose}`
-                    : `Properties for ${headingPurpose}`}
+                  {`${t('properties')} — ${headingPurpose}`}
                 </h1>
-                <p className="mt-1 text-sm text-base-content/60">{result.totalDocs} properties found</p>
+                <p className="mt-1 text-sm text-base-content/60">{tProp('foundN', { count: result.totalDocs })}</p>
               </div>
               <SortSelect basePath="/properties/search" />
             </div>
@@ -153,16 +156,16 @@ export async function PropertySearchResults({
                   </span>
                 ))}
                 <Link href="/properties" className="link link-primary ml-1 text-sm">
-                  Clear all
+                  {t('clearFilters')}
                 </Link>
               </div>
             )}
 
             {result.docs.length === 0 ? (
               <EmptyState
-                title="No properties match your filters"
-                description="Try widening your search or removing a filter to see more homes."
-                action={{ href: '/properties', label: 'Clear all filters' }}
+                title={tProp('noResultsTitle')}
+                description={tProp('noResultsDescription')}
+                action={{ href: '/properties', label: t('clearFilters') }}
               />
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">

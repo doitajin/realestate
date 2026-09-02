@@ -6,8 +6,10 @@ import { saveSearchSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from './FormField'
+import { useTranslations } from 'next-intl'
 
 export const SaveSearchForm = () => {
+  const t = useTranslations('forms')
   const router = useRouter()
   const [name, setName] = useState('')
   const [serverError, setServerError] = useState('')
@@ -46,14 +48,14 @@ export const SaveSearchForm = () => {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setFieldError(data.field, data.error ?? 'Could not save search.')
-        else setServerError(data?.error || 'Could not save search.')
+        if (data.field) setFieldError(data.field, data.error ?? t('errorBody'))
+        else setServerError(data?.error || t('errorBody'))
         return
       }
       setName('')
       router.refresh()
     } catch {
-      setServerError('Something went wrong.')
+      setServerError(t('errorBody'))
     } finally {
       setLoading(false)
     }
@@ -61,11 +63,11 @@ export const SaveSearchForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 max-w-md" noValidate>
-      <FormField label="Search name" error={err('name')}>
+      <FormField label={t('searchName')} error={err('name')}>
         <input
           className="input input-bordered"
           value={name}
-          placeholder="e.g. 2BR villas in Al Mouj"
+          placeholder={t('searchNamePlaceholder')}
           maxLength={120}
           aria-invalid={!!err('name')}
           onBlur={() => { touch('name'); revalidate('name') }}
@@ -73,7 +75,7 @@ export const SaveSearchForm = () => {
         />
       </FormField>
       <button type="submit" className="btn btn-primary" disabled={loading}>
-        {loading ? 'Saving…' : 'Save this search'}
+        {loading ? t('submitting') : t('saveSearch')}
       </button>
       <InlineError message={err('_')} />
       {serverError && <p className="text-error text-sm">{serverError}</p>}

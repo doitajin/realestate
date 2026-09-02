@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { buildPageMetadata, getSiteSettings } from '@/lib/siteSettings'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { ContactInfo, type ContactDetail } from '@/components/ContactInfo'
+import { getTranslations } from 'next-intl/server'
 import ContactForm from './ContactForm'
 
 export const dynamic = 'force-dynamic'
@@ -15,17 +16,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const settings = (await getSiteSettings()) as any
-  const company = settings?.companyName ?? 'Real Estate'
-  const phone = settings?.phone
-  const whatsapp = settings?.whatsapp
-  const email = settings?.email
-  const address = settings?.address
-  const socialLinks = Array.isArray(settings?.socialLinks) ? settings.socialLinks : []
+  const [settings, t] = await Promise.all([getSiteSettings(), getTranslations('contact')])
+  const s: any = settings ?? {}
+  const company = s?.companyName ?? 'Real Estate'
+  const phone = s?.phone
+  const whatsapp = s?.whatsapp
+  const email = s?.email
+  const address = s?.address
+  const socialLinks = Array.isArray(s?.socialLinks) ? s.socialLinks : []
 
   const allDetails: ContactDetail[] = [
-    { icon: 'phone', title: 'Phone', value: phone, href: phone ? `tel:${phone.replace(/\s+/g, '')}` : undefined },
-    { icon: 'mail', title: 'Email', value: email, href: email ? `mailto:${email}` : undefined },
+    { icon: 'phone', title: t('phoneLabel'), value: phone, href: phone ? `tel:${phone.replace(/\s+/g, '')}` : undefined },
+    { icon: 'mail', title: t('emailLabel'), value: email, href: email ? `mailto:${email}` : undefined },
     {
       icon: 'whatsapp',
       title: 'WhatsApp',
@@ -33,16 +35,16 @@ export default async function ContactPage() {
       href: whatsapp ? `https://api.whatsapp.com/send?phone=${whatsapp.replace(/[^0-9]/g, '')}` : undefined,
       external: true,
     },
-    { icon: 'location', title: 'Office', value: address },
+    { icon: 'location', title: t('addressLabel'), value: address },
   ]
   const details = allDetails.filter((d) => d.value)
 
   return (
     <div className="mx-auto my-12 max-w-6xl px-4 sm:py-16">
       <PageHeader
-        eyebrow="Get in touch"
-        title={`Contact ${company}`}
-        description="Questions about a listing or need help with a viewing? Reach out — we usually reply within one business day."
+        eyebrow={t('pageTitle')}
+        title={t('headquarters')}
+        description={t('pageSubtitle')}
       />
 
       <div className="mt-10 grid gap-8 lg:grid-cols-5">
@@ -58,15 +60,9 @@ export default async function ContactPage() {
       <div className="divider my-10" />
 
       <p className="text-base-content/70">
-        Prefer to browse first?{' '}
         <Link href="/properties" className="link link-primary">
-          View properties
-        </Link>{' '}
-        or{' '}
-        <Link href="/agents" className="link link-primary">
-          meet our agents
+          {t('submit', { defaultValue: 'View properties' })}
         </Link>
-        .
       </p>
     </div>
   )

@@ -4,8 +4,11 @@ import React, { useState } from 'react'
 import { makeReviewSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
+import { useTranslations } from 'next-intl'
 
 export const ReviewProperty = ({ id }: { id: string }) => {
+  const t = useTranslations('forms')
+  const tCommon = useTranslations('common')
   const router = useRouter()
   const [reason, setReason] = useState('')
   const [showReject, setShowReject] = useState(false)
@@ -33,8 +36,8 @@ export const ReviewProperty = ({ id }: { id: string }) => {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setFieldError(data.field, data.error ?? 'Request failed.')
-        else setError(data.error ?? 'Request failed.')
+        if (data.field) setFieldError(data.field, data.error ?? t('errorBody'))
+        else setError(data.error ?? t('errorBody'))
         return
       }
       router.refresh()
@@ -48,20 +51,20 @@ export const ReviewProperty = ({ id }: { id: string }) => {
   return (
     <div className="flex flex-wrap gap-2">
       <button type="button" className="btn btn-primary btn-sm" onClick={() => run('approve')} disabled={busy}>
-        Approve
+        {t('approve')}
       </button>
       <button type="button" className="btn btn-primary btn-sm" onClick={() => run('publish')} disabled={busy}>
-        Publish
+        {t('approve')}
       </button>
       {!showReject ? (
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowReject(true)} disabled={busy}>
-          Reject
+          {t('reject')}
         </button>
       ) : (
         <div className="flex flex-col gap-2">
           <textarea
             value={reason}
-            placeholder="Rejection reason (required)"
+            placeholder={t('reasonForRejection')}
             className="textarea textarea-bordered"
             aria-invalid={!!err('reason')}
             onBlur={() => { touch('reason'); revalidate('reason') }}
@@ -69,7 +72,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
           />
           <InlineError message={err('reason')} />
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => run('reject')} disabled={busy}>
-            Confirm Reject
+            {t('confirm')} {t('reject')}
           </button>
           <button
             type="button"
@@ -80,7 +83,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
               setError('')
             }}
           >
-            Cancel
+            {tCommon('cancel')}
           </button>
         </div>
       )}

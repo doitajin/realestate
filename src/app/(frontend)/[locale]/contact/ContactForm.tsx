@@ -1,8 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslations } from 'next-intl'
 
 export default function ContactForm({ email }: { email?: string }) {
+  const t = useTranslations('contact')
+  const tCommon = useTranslations('common')
   const [sent, setSent] = useState(false)
   const [values, setValues] = useState({ name: '', email: '', phone: '', message: '' })
 
@@ -20,14 +23,13 @@ export default function ContactForm({ email }: { email?: string }) {
               <path d="m5 12 4 4 10-10" />
             </svg>
           </span>
-          <h3 className="card-title justify-center">Message sent</h3>
+          <h3 className="card-title justify-center">{t('successTitle')}</h3>
           <p className="text-base-content/70">
-            Thanks {values.name || 'there'} — we’ve received your message and will reply within one
-            business day.
+            {t('successBody')}
           </p>
           <div className="card-actions mt-2">
             <button type="button" className="btn btn-outline btn-sm" onClick={() => { setSent(false); setValues({ name: '', email: '', phone: '', message: '' }) }}>
-              Send another
+              {t('submit')}
             </button>
           </div>
         </div>
@@ -39,17 +41,16 @@ export default function ContactForm({ email }: { email?: string }) {
     <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
       <div className="card-body gap-4">
         <div className="space-y-1">
-          <h2 className="card-title text-xl">Send us a message</h2>
-          <p className="text-base-content/70">Tell us what you’re looking for and we’ll be in touch.</p>
+          <h2 className="card-title text-xl">{t('formTitle')}</h2>
+          <p className="text-base-content/70">{t('formSubtitle')}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Name</legend>
+            <legend className="fieldset-legend">{t('name')}</legend>
             <input
               className="input w-full"
               type="text"
-              placeholder="Your name"
               required
               value={values.name}
               onChange={(e) => setValues((s) => ({ ...s, name: e.target.value }))}
@@ -57,7 +58,7 @@ export default function ContactForm({ email }: { email?: string }) {
           </fieldset>
 
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Email</legend>
+            <legend className="fieldset-legend">{t('email')}</legend>
             <input
               className="input w-full"
               type="email"
@@ -70,7 +71,7 @@ export default function ContactForm({ email }: { email?: string }) {
         </div>
 
         <fieldset className="fieldset">
-          <legend className="fieldset-legend">Phone <span className="opacity-60">(optional)</span></legend>
+          <legend className="fieldset-legend">{t('phone')} <span className="opacity-60">({tCommon('optional')})</span></legend>
           <input
             className="input w-full"
             type="tel"
@@ -81,10 +82,9 @@ export default function ContactForm({ email }: { email?: string }) {
         </fieldset>
 
         <fieldset className="fieldset">
-          <legend className="fieldset-legend">Message</legend>
+          <legend className="fieldset-legend">{t('message')}</legend>
           <textarea
             className="textarea w-full"
-            placeholder="How can we help?"
             rows={4}
             required
             value={values.message}
@@ -94,11 +94,11 @@ export default function ContactForm({ email }: { email?: string }) {
 
         <div className="card-actions">
           <button type="submit" className="btn btn-primary">
-            Send message
+            {t('submit')}
           </button>
           {email && (
             <a href={`mailto:${email}`} className="btn btn-ghost">
-              Or email us
+              {t('email')}
             </a>
           )}
         </div>

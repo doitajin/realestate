@@ -8,8 +8,11 @@ import { AuthShell } from '@/components/auth/AuthShell'
 import { AuthBrandPanel } from '@/components/auth/AuthBrandPanel'
 import { PasswordInput } from '@/components/auth/PasswordInput'
 import { BRAND_NAME } from '@/lib/brand'
+import { useTranslations } from 'next-intl'
 
 export default function RegisterPage() {
+  const t = useTranslations('auth')
+  const tCommon = useTranslations('common')
   const router = useRouter()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -27,7 +30,7 @@ export default function RegisterPage() {
     e.preventDefault()
     const parsed = validateAll()
     if (parsed.errors) {
-      setError('Please fix the highlighted fields.')
+      setError(tCommon('validation'))
       return
     }
     setLoading(true)
@@ -40,7 +43,7 @@ export default function RegisterPage() {
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
-        setError(data?.message || 'Could not create account.')
+        setError(data?.message || t('errorBody'))
         return
       }
       const loginRes = await fetch('/api/users/login', {
@@ -56,7 +59,7 @@ export default function RegisterPage() {
         router.push('/login')
       }
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError(tCommon('tryAgain'))
     } finally {
       setLoading(false)
     }
@@ -66,13 +69,13 @@ export default function RegisterPage() {
     <AuthShell
       brand={
         <AuthBrandPanel
-          eyebrow="Get started"
-          title={`Join ${BRAND_NAME}`}
-          description="Create an account to shortlist homes, track enquiries, and move in with confidence."
+          eyebrow={t('signUpCta')}
+          title={`${t('signUpCta')} — ${BRAND_NAME}`}
+          description={t('registerSubtitle')}
           bullets={[
-            'Save searches and favourite listings',
-            'Enquire with vetted agents directly',
-            'Get alerts the moment a match appears',
+            tCommon('save'),
+            t('verifyEmailBody', { defaultValue: 'Enquire with vetted agents directly' }),
+            tCommon('viewAll'),
           ]}
         />
       }
@@ -80,9 +83,9 @@ export default function RegisterPage() {
       <div className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
         <div className="card-body gap-5">
           <div className="space-y-1">
-            <h1 className="font-display text-2xl font-semibold">Create account</h1>
+            <h1 className="font-display text-2xl font-semibold">{t('registerTitle')}</h1>
             <p className="text-base-content/70">
-              Join to save searches, shortlist properties, and enquire with agents.
+              {t('registerSubtitle')}
             </p>
           </div>
 
@@ -95,7 +98,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} noValidate>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <fieldset className="fieldset">
-                <legend className="fieldset-legend">Full name</legend>
+                <legend className="fieldset-legend">{t('name')}</legend>
                 <label className={`input w-full ${err('name') ? 'input-error' : ''}`}>
                   <input
                     name="name"
@@ -118,7 +121,7 @@ export default function RegisterPage() {
               </fieldset>
 
               <fieldset className="fieldset">
-                <legend className="fieldset-legend">Email</legend>
+                <legend className="fieldset-legend">{t('email')}</legend>
                 <label className={`input w-full ${err('email') ? 'input-error' : ''}`}>
                   <svg className="opacity-60" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -146,7 +149,7 @@ export default function RegisterPage() {
               </fieldset>
 
               <fieldset className="fieldset">
-                <legend className="fieldset-legend">Phone (optional)</legend>
+                <legend className="fieldset-legend">{t('phone')} ({tCommon('optional')})</legend>
                 <label className={`input w-full ${err('phone') ? 'input-error' : ''}`}>
                   <input
                     name="phone"
@@ -169,7 +172,7 @@ export default function RegisterPage() {
               </fieldset>
 
               <fieldset className="fieldset">
-                <legend className="fieldset-legend">Password</legend>
+                <legend className="fieldset-legend">{t('password')}</legend>
                 <PasswordInput
                   name="password"
                   autoComplete="new-password"
@@ -193,16 +196,16 @@ export default function RegisterPage() {
 
             <button type="submit" className="btn btn-primary mt-5 w-full" disabled={loading}>
               {loading && <span className="loading loading-spinner loading-sm" />}
-              {loading ? 'Creating account…' : 'Sign up'}
+              {loading ? tCommon('loading') : t('signUpCta')}
             </button>
           </form>
 
-          <div className="divider">or</div>
+          <div className="divider">{t('orContinueWith', { defaultValue: 'or' })}</div>
 
           <p className="text-center text-sm text-base-content/70">
-            Already have an account?{' '}
+            {t('hasAccount')}{' '}
             <Link href="/login" className="link link-primary font-medium">
-              Log in
+              {t('signInCta')}
             </Link>
           </p>
         </div>

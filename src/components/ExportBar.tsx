@@ -1,6 +1,7 @@
 'use client'
 
 import { downloadCSV, downloadPDF, type ExportColumn } from '@/lib/export'
+import { useTranslations } from 'next-intl'
 
 export function ExportBar({
   rows,
@@ -15,6 +16,7 @@ export function ExportBar({
   title?: string
   disabled?: boolean
 }) {
+  const t = useTranslations('export')
   const empty = !rows || rows.length === 0
   return (
     <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -23,18 +25,18 @@ export function ExportBar({
         className="btn btn-ghost btn-xs"
         disabled={empty || disabled}
         onClick={() => downloadCSV(filename, rows, columns)}
-        title={empty ? 'No data to export' : 'Download as CSV'}
+        title={empty ? t('noData', { defaultValue: 'No data to export' }) : t('csv')}
       >
-        ⬇ CSV
+        ⬇ {t('csv')}
       </button>
       <button
         type="button"
         className="btn btn-ghost btn-xs"
         disabled={empty || disabled}
         onClick={() => downloadPDF(filename, { title, rows, columns })}
-        title={empty ? 'No data to export' : 'Download as PDF (print)'}
+        title={empty ? t('noData', { defaultValue: 'No data to export' }) : t('pdf')}
       >
-        ⬇ PDF
+        ⬇ {t('pdf')}
       </button>
     </div>
   )

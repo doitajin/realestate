@@ -2,10 +2,12 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
 import { formatPriceFromContext } from '@/components/CurrencyProvider'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { mediaUrl } from '@/lib/mediaUrl'
 import type { PublicPropertyDTO } from '@/services/property.types'
+import { getLocalizedPath } from '@/i18n/path'
 
 export const PropertyCard = ({
   property,
@@ -14,12 +16,16 @@ export const PropertyCard = ({
   property: PublicPropertyDTO
   brand?: { companyName?: string; logoUrl?: string | null }
 }) => {
+  const t = useTranslations('properties')
+  const tCommon = useTranslations('common')
+  const locale = useLocale()
+
   const priceLabel =
     property.purpose === 'rent'
       ? `${formatPriceFromContext(property.price, property.currency)} / ${property.pricePeriod === 'monthly'
-        ? 'mo'
+        ? t('perMonth')
         : property.pricePeriod === 'yearly'
-          ? 'yr'
+          ? t('perYear')
           : property.pricePeriod ?? ''
       }`
       : formatPriceFromContext(property.price, property.currency)
@@ -29,7 +35,7 @@ export const PropertyCard = ({
   return (
     <article className="card group relative bg-base-100 shadow-sm ring-1 ring-base-300/60 transition-all duration-300 hover:shadow-md hover:ring-primary/40 overflow-hidden">
       <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
-        <Link href={`/properties/${property.slug}`} className="block relative h-full w-full">
+        <Link href={getLocalizedPath(locale, `/properties/${property.slug}`)} className="block relative h-full w-full">
           {src ? (
             <Image
               src={src}
@@ -61,10 +67,10 @@ export const PropertyCard = ({
 
         <div className="absolute top-3 left-3 flex gap-2 z-10">
           <span className={`badge ${property.purpose === 'sale' ? 'badge-primary badge-sm ' : 'badge-neutral badge-sm'}`}>
-            {property.purpose === 'sale' ? 'For Sale' : 'For Rent'}
+            {property.purpose === 'sale' ? t('forSale') : t('forRent')}
           </span>
           {property.featured && (
-            <span className="badge badge-warning badge-sm">Featured</span>
+            <span className="badge badge-warning badge-sm">{t('featured')}</span>
           )}
         </div>
 
@@ -83,7 +89,7 @@ export const PropertyCard = ({
             <span>{property.location?.name ?? 'Oman'}</span>
           </div>
           <h3 className="card-title text-lg">
-            <Link href={`/properties/${property.slug}`} className="no-underline hover:text-primary transition-colors">
+            <Link href={getLocalizedPath(locale, `/properties/${property.slug}`)} className="no-underline hover:text-primary transition-colors">
               {property.title}
             </Link>
           </h3>
@@ -97,19 +103,19 @@ export const PropertyCard = ({
           {property.bedrooms ? (
             <span className="badge badge-soft gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" /></svg>
-              {property.bedrooms} Beds
+              {t('beds', { count: property.bedrooms })}
             </span>
           ) : null}
           {property.bathrooms ? (
             <span className="badge badge-soft gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1C4.7 2.5 4 3.2 4 4v3h16V4c0-.8-.7-1.5-1.5-1.5a1.5 1.5 0 0 0-1 1L15 6M4 12v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M2 12h20" /></svg>
-              {property.bathrooms} Baths
+              {t('baths', { count: property.bathrooms })}
             </span>
           ) : null}
           {property.area ? (
             <span className="badge badge-soft gap-1">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-primary"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18" /></svg>
-              {property.area} m²
+              {property.area} {tCommon('m2', { defaultValue: 'm²' })}
             </span>
           ) : null}
         </div>

@@ -1,5 +1,8 @@
+'use client'
+
 import Link from 'next/link'
 import React from 'react'
+import { useTranslations } from 'next-intl'
 
 export const Pagination = ({
   page,
@@ -12,6 +15,7 @@ export const Pagination = ({
   basePath: string
   params: Record<string, string>
 }) => {
+  const t = useTranslations('common')
   if (totalPages <= 1) return null
 
   const build = (p: number) => {
@@ -21,18 +25,18 @@ export const Pagination = ({
   }
 
   return (
-    <div className="join" aria-label="Pagination">
+    <div className="join" aria-label={t('ariaPagination')}>
       {page > 1 && (
         <Link href={build(page - 1)} className="join-item btn btn-outline btn-sm">
-          « Prev
+          « {t('prev')}
         </Link>
       )}
       <button className="join-item btn btn-sm btn-disabled">
-        Page {page} of {totalPages}
+        {t('pageOf', { page, total: totalPages })}
       </button>
       {page < totalPages && (
         <Link href={build(page + 1)} className="join-item btn btn-outline btn-sm">
-          Next »
+          {t('next')} »
         </Link>
       )}
     </div>

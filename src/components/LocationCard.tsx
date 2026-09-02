@@ -1,23 +1,21 @@
-import Link from 'next/link'
+'use client'
 
-function locText(value: unknown): string {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const en = (value as Record<string, unknown>).en
-    return typeof en === 'string' ? en : ''
-  }
-  return ''
-}
+import Link from 'next/link'
+import { useLocale, useTranslations } from 'next-intl'
+import { pickLocalized } from '@/i18n/localized'
+import { getLocalizedPath } from '@/i18n/path'
 
 export const LocationCard = ({ location }: { location: any }) => {
-  const name = locText(location.name)
-  const desc = locText(location.description)
+  const t = useTranslations('locations')
+  const locale = useLocale()
+  const name = pickLocalized(location.name as any, locale)
+  const desc = pickLocalized(location.description as any, locale)
   const count = typeof location.propertyCount === 'number' ? location.propertyCount : 0
   const image = location.image?.url
 
   return (
     <Link
-      href={`/properties/search?location=${location.id}`}
+      href={getLocalizedPath(locale, `/properties/search?location=${location.id}`)}
       className="card group relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/60 hover:shadow-md hover:ring-primary/40 transition-all duration-300 no-underline"
     >
       {image ? (
@@ -35,7 +33,7 @@ export const LocationCard = ({ location }: { location: any }) => {
             </svg>
           </div>
           <span className="badge badge-soft badge-primary">
-            {count} {count === 1 ? 'Property' : 'Properties'}
+            {count} {t('properties')}
           </span>
         </div>
 
@@ -48,11 +46,11 @@ export const LocationCard = ({ location }: { location: any }) => {
           </p>
         ) : (
           <p className="text-sm text-base-content/60 leading-relaxed">
-            Explore verified villas, apartments, and developments in {name}.
+            {t('exploreProperties', { name })}
           </p>
         )}
         <div className="flex items-center gap-1 text-xs font-bold text-primary mt-3 group-hover:translate-x-1 transition-transform">
-          <span>Explore listings</span>
+          <span>{t('exploreListings')}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
