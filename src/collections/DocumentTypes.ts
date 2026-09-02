@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const DocumentTypes: CollectionConfig = {
   slug: 'document-types',
+  labels: labels['document-types'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Catalog & Taxonomies',
+    group: labels['document-types'].group,
   },
   access: {
     read: isPublic,
@@ -17,37 +19,38 @@ export const DocumentTypes: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' } },
-        { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' } },
+        { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' }, label: labels['document-types'].fields.name },
+        { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' }, label: labels['document-types'].fields.slug },
       ],
     },
-    { name: 'description', type: 'textarea', localized: true },
+    { name: 'description', type: 'textarea', localized: true, label: labels['document-types'].fields.description },
     {
       type: 'row',
       fields: [
         {
           name: 'accessLevel',
           type: 'select',
+          label: labels['document-types'].fields.accessLevel,
           options: [
-            { label: 'Public', value: 'public' },
-            { label: 'Customer', value: 'customer' },
-            { label: 'Agent', value: 'agent' },
-            { label: 'Manager', value: 'manager' },
-            { label: 'Admin', value: 'admin' },
-            { label: 'Super Admin', value: 'super_admin' },
+            { label: { en: 'Public', ar: 'عام' }, value: 'public' },
+            { label: { en: 'Customer', ar: 'عميل' }, value: 'customer' },
+            { label: { en: 'Agent', ar: 'وكيل' }, value: 'agent' },
+            { label: { en: 'Manager', ar: 'مدير' }, value: 'manager' },
+            { label: { en: 'Admin', ar: 'مدير النظام' }, value: 'admin' },
+            { label: { en: 'Super Admin', ar: 'مدير أعلى' }, value: 'super_admin' },
           ],
           defaultValue: 'admin',
           required: true,
           admin: { width: '50%' },
         },
-        { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { width: '50%' } },
+        { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { width: '50%' }, label: labels['document-types'].fields.sortOrder },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'required', type: 'checkbox', defaultValue: false, admin: { width: '50%' } },
-        { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { width: '50%' } },
+        { name: 'required', type: 'checkbox', defaultValue: false, admin: { width: '50%' }, label: labels['document-types'].fields.required },
+        { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { width: '50%' }, label: labels['document-types'].fields.isActive },
       ],
     },
   ],

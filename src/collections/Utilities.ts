@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Utilities: CollectionConfig = {
   slug: 'utilities',
+  labels: labels['utilities'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Catalog & Taxonomies',
+    group: labels['utilities'].group,
   },
   access: {
     read: isPublic,
@@ -19,17 +21,19 @@ export const Utilities: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true,
+      label: labels['utilities'].fields.name,
     },
     {
       name: 'slug',
       type: 'text',
       required: true,
       unique: true,
-      index: true,
+      label: labels['utilities'].fields.slug,
     },
     {
       name: 'icon',
       type: 'text',
+      label: labels['utilities'].fields.icon,
       admin: {
         components: {
           Field: '@/components/admin/IconPicker#IconPicker',
@@ -40,11 +44,13 @@ export const Utilities: CollectionConfig = {
       name: 'isActive',
       type: 'checkbox',
       defaultValue: true,
+      label: labels['utilities'].fields.isActive,
     },
     {
       name: 'sortOrder',
       type: 'number',
       defaultValue: 0,
+      label: labels['utilities'].fields.sortOrder,
     },
   ],
 }

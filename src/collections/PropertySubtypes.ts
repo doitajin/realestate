@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const PropertySubtypes: CollectionConfig = {
   slug: 'property-subtypes',
+  labels: labels['property-subtypes'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Catalog & Taxonomies',
+    group: labels['property-subtypes'].group,
   },
   access: {
     read: isPublic,
@@ -19,6 +21,7 @@ export const PropertySubtypes: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true,
+      label: labels['property-subtypes'].fields.name,
     },
     {
       name: 'slug',
@@ -26,6 +29,7 @@ export const PropertySubtypes: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      label: labels['property-subtypes'].fields.slug,
     },
     {
       name: 'parentType',
@@ -33,10 +37,12 @@ export const PropertySubtypes: CollectionConfig = {
       relationTo: 'property-types',
       required: true,
       index: true,
+      label: labels['property-subtypes'].fields.parentType,
     },
     {
       name: 'icon',
       type: 'text',
+      label: labels['property-subtypes'].fields.icon,
       admin: {
         components: {
           Field: '@/components/admin/IconPicker#IconPicker',
@@ -48,11 +54,13 @@ export const PropertySubtypes: CollectionConfig = {
       type: 'checkbox',
       defaultValue: true,
       index: true,
+      label: labels['property-subtypes'].fields.isActive,
     },
     {
       name: 'sortOrder',
       type: 'number',
       defaultValue: 0,
+      label: labels['property-subtypes'].fields.sortOrder,
     },
   ],
 }

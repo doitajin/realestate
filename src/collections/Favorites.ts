@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { ownWrite, isAuthenticated } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Favorites: CollectionConfig = {
   slug: 'favorites',
+  labels: labels['favorites'].labels,
   admin: {
     useAsTitle: 'id',
-    group: 'Customer Engagement',
+    group: labels['favorites'].group,
   },
   access: {
     read: ({ req: { user } }) => {
@@ -32,6 +34,7 @@ export const Favorites: CollectionConfig = {
       relationTo: 'users',
       required: true,
       admin: { readOnly: true },
+      label: labels['favorites'].fields.customer,
     },
     {
       name: 'property',
@@ -39,6 +42,7 @@ export const Favorites: CollectionConfig = {
       relationTo: 'properties',
       required: true,
       index: true,
+      label: labels['favorites'].fields.property,
     },
   ],
 }

@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permRead, permUpdate, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 const randomPassword = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$'
@@ -9,9 +10,6 @@ const randomPassword = () => {
 }
 
 const afterChange = async ({ doc, req, previousDoc }: any) => {
-  // Only act when an admin moves the application into a terminal state.
-  // Guard against re-processing using the PRE-update snapshot (previousDoc):
-  // once an application has been approved/rejected it should not re-trigger.
   const changedTo = doc.status !== previousDoc?.status
   if (!changedTo) return doc
   if (previousDoc?.processedAt) return doc
@@ -22,7 +20,6 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
   if (!isApproved && !isRejected) return doc
 
   try {
-    // Find or create the user account for this applicant.
     let userDoc: any = null
     const existing = await payload
       .find({
@@ -36,9 +33,6 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
 
     if (existing.docs.length > 0) {
       userDoc = existing.docs[0]
-      // Always ensure the approved applicant is an active agent. This covers both
-      // the self-registration flow (user already exists as role:agent, status:pending)
-      // and the legacy flow where an admin approves an email-only application.
       if (userDoc.role !== 'agent' || userDoc.status !== 'active') {
         userDoc = await payload.update({
           collection: 'users',
@@ -63,7 +57,6 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
     }
 
     if (isApproved) {
-      // Create the agents profile, linking to the user.
       await payload
         .create({
           collection: 'agents',
@@ -83,8 +76,8 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
         collection: 'notifications',
         data: {
           user: userDoc.id,
-          title: 'Your agent application was approved',
-          message: 'Welcome to the agent network! You can now log in and manage listings.',
+          title: { en: 'Your agent application was approved', ar: 'تمت الموافقة على طلب الوكالة' },
+          message: { en: 'Welcome to the agent network! You can now log in and manage listings.', ar: 'مرحباً بك في شبكة الوكلاء! يمكنك الآن تسجيل الدخول وإدارة القوائم.' },
           type: 'system',
           link: '/dashboard',
         },
@@ -95,10 +88,10 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
         collection: 'notifications',
         data: {
           user: userDoc.id,
-          title: 'Your agent application was not approved',
+          title: { en: 'Your agent application was not approved', ar: 'لم يتم الموافقة على طلب الوكالة' },
           message: doc.reviewNotes
-            ? `Reason: ${doc.reviewNotes}`
-            : 'Unfortunately your application did not meet our current requirements.',
+            ? { en: `Reason: ${doc.reviewNotes}`, ar: `السبب: ${doc.reviewNotes}` }
+            : { en: 'Unfortunately your application did not meet our current requirements.', ar: 'للأسف لم يستوفِ طلبك المتطلبات الحالية.' },
           type: 'system',
           link: '/dashboard',
         },
@@ -114,9 +107,10 @@ const afterChange = async ({ doc, req, previousDoc }: any) => {
 
 export const AgentApplications: CollectionConfig = {
   slug: 'agent-applications',
+  labels: labels['agent-applications'].labels,
   admin: {
     useAsTitle: 'fullName',
-    group: 'CRM & Leads',
+    group: labels['agent-applications'].group,
     defaultColumns: ['fullName', 'email', 'status', 'createdAt'],
   },
   access: {
@@ -133,58 +127,59 @@ export const AgentApplications: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Applicant',
+          label: { en: 'Applicant', ar: 'المتقدم' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'fullName', type: 'text', required: true, admin: { width: '50%' } },
-                { name: 'email', type: 'email', required: true, index: true, admin: { width: '50%' } },
+                { name: 'fullName', type: 'text', required: true, admin: { width: '50%' }, label: labels['agent-applications'].fields.fullName },
+                { name: 'email', type: 'email', required: true, index: true, admin: { width: '50%' }, label: labels['agent-applications'].fields.email },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', admin: { width: '50%' } },
-                { name: 'agency', type: 'text', label: 'Agency / brokerage', admin: { width: '50%' } },
+                { name: 'phone', type: 'text', admin: { width: '50%' }, label: labels['agent-applications'].fields.phone },
+                { name: 'agency', type: 'text', label: labels['agent-applications'].fields.agency, admin: { width: '50%' } },
               ],
             },
-            { name: 'photo', type: 'upload', relationTo: 'media', label: 'Profile photo' },
-            { name: 'location', type: 'text', label: 'Primary area of operation' },
+            { name: 'photo', type: 'upload', relationTo: 'media', label: labels['agent-applications'].fields.photo },
+            { name: 'location', type: 'text', label: labels['agent-applications'].fields.location },
           ],
         },
         {
-          label: 'Experience',
+          label: { en: 'Experience', ar: 'الخبرة' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'licenseNumber', type: 'text', label: 'Real estate license number', admin: { width: '50%' } },
-                { name: 'experienceYears', type: 'number', label: 'Years of experience', min: 0, admin: { width: '50%' } },
+                { name: 'licenseNumber', type: 'text', label: labels['agent-applications'].fields.licenseNumber, admin: { width: '50%' } },
+                { name: 'experienceYears', type: 'number', label: labels['agent-applications'].fields.experienceYears, min: 0, admin: { width: '50%' } },
               ],
             },
-            { name: 'bio', type: 'textarea', label: 'About you' },
+            { name: 'bio', type: 'textarea', label: labels['agent-applications'].fields.bio },
           ],
         },
         {
-          label: 'Review',
+          label: { en: 'Review', ar: 'المراجعة' },
           fields: [
             { name: 'status', type: 'select',
+              label: labels['agent-applications'].fields.status,
               options: [
-                { label: 'Pending', value: 'pending' },
-                { label: 'Approved', value: 'approved' },
-                { label: 'Rejected', value: 'rejected' },
+                { label: { en: 'Pending', ar: 'قيد الانتظار' }, value: 'pending' },
+                { label: { en: 'Approved', ar: 'موافق عليه' }, value: 'approved' },
+                { label: { en: 'Rejected', ar: 'مرفوض' }, value: 'rejected' },
               ],
               defaultValue: 'pending',
               required: true,
               index: true,
               access: { update: fieldAdminOnly } },
-            { name: 'reviewNotes', type: 'textarea', label: 'Review notes (internal)',
+            { name: 'reviewNotes', type: 'textarea', label: labels['agent-applications'].fields.reviewNotes,
               access: { update: fieldAdminOnly, read: fieldAdminOnly } },
             { name: 'agreeToTerms', type: 'checkbox', required: true,
-              label: 'I agree to the agent terms and code of conduct',
+              label: labels['agent-applications'].fields.agreeToTerms,
               access: { update: fieldAdminOnly } },
-            { name: 'submittedBy', type: 'relationship', relationTo: 'users', label: 'Submitted by' },
+            { name: 'submittedBy', type: 'relationship', relationTo: 'users', label: labels['agent-applications'].fields.submittedBy },
           ],
         },
       ],

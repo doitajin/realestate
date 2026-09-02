@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 const agentScopedRead = ({ req: { user } }: any) => {
   if (!user) return false
@@ -17,9 +18,10 @@ const agentScopedWrite = ({ req: { user } }: any) => {
 
 export const LeadActivities: CollectionConfig = {
   slug: 'lead-activities',
+  labels: labels['lead-activities'].labels,
   admin: {
     useAsTitle: 'summary',
-    group: 'CRM & Leads',
+    group: labels['lead-activities'].group,
     defaultColumns: ['lead', 'agent', 'type', 'createdAt'],
   },
   access: {
@@ -40,48 +42,50 @@ export const LeadActivities: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'lead', type: 'relationship', relationTo: 'enquiries', required: true, index: true, admin: { width: '50%' } },
-        { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' } },
+        { name: 'lead', type: 'relationship', relationTo: 'enquiries', required: true, index: true, admin: { width: '50%' }, label: labels['lead-activities'].fields.lead },
+        { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['lead-activities'].fields.agent },
       ],
     },
     {
       type: 'row',
       fields: [
         { name: 'type', type: 'select',
+          label: labels['lead-activities'].fields.type,
           options: [
-            { label: 'Call', value: 'call' },
-            { label: 'WhatsApp', value: 'whatsapp' },
-            { label: 'Email', value: 'email' },
-            { label: 'Meeting', value: 'meeting' },
-            { label: 'Note', value: 'note' },
-            { label: 'Viewing', value: 'viewing' },
-            { label: 'Follow-up', value: 'follow_up' },
-            { label: 'Status Change', value: 'status_change' },
+            { label: { en: 'Call', ar: 'مكالمة' }, value: 'call' },
+            { label: { en: 'WhatsApp', ar: 'واتساب' }, value: 'whatsapp' },
+            { label: { en: 'Email', ar: 'بريد إلكتروني' }, value: 'email' },
+            { label: { en: 'Meeting', ar: 'اجتماع' }, value: 'meeting' },
+            { label: { en: 'Note', ar: 'ملاحظة' }, value: 'note' },
+            { label: { en: 'Viewing', ar: 'معاينة' }, value: 'viewing' },
+            { label: { en: 'Follow-up', ar: 'متابعة' }, value: 'follow_up' },
+            { label: { en: 'Status Change', ar: 'تغيير الحالة' }, value: 'status_change' },
           ],
           defaultValue: 'note',
           required: true,
           index: true,
           admin: { width: '50%' } },
-        { name: 'summary', type: 'text', required: true, admin: { width: '50%' } },
+        { name: 'summary', type: 'text', required: true, admin: { width: '50%' }, label: labels['lead-activities'].fields.summary },
       ],
     },
-    { name: 'notes', type: 'textarea' },
+    { name: 'notes', type: 'textarea', label: labels['lead-activities'].fields.notes },
     {
       type: 'row',
       fields: [
         { name: 'outcome', type: 'select',
+          label: labels['lead-activities'].fields.outcome,
           options: [
-            { label: 'Answered', value: 'answered' },
-            { label: 'No Answer', value: 'no_answer' },
-            { label: 'Busy', value: 'busy' },
-            { label: 'Interested', value: 'interested' },
-            { label: 'Not Interested', value: 'not_interested' },
-            { label: 'Call Back', value: 'call_back' },
+            { label: { en: 'Answered', ar: 'تم الرد' }, value: 'answered' },
+            { label: { en: 'No Answer', ar: 'لا يوجد رد' }, value: 'no_answer' },
+            { label: { en: 'Busy', ar: 'مشغول' }, value: 'busy' },
+            { label: { en: 'Interested', ar: 'مهتم' }, value: 'interested' },
+            { label: { en: 'Not Interested', ar: 'غير مهتم' }, value: 'not_interested' },
+            { label: { en: 'Call Back', ar: 'إعادة الاتصال' }, value: 'call_back' },
           ],
           admin: { width: '50%' } },
-        { name: 'durationMinutes', type: 'number', min: 0, admin: { width: '50%' } },
+        { name: 'durationMinutes', type: 'number', min: 0, admin: { width: '50%' }, label: labels['lead-activities'].fields.durationMinutes },
       ],
     },
-    { name: 'nextAction', type: 'text' },
+    { name: 'nextAction', type: 'text', label: labels['lead-activities'].fields.nextAction },
   ],
 }

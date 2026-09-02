@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdminOrAgent, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 const agentScopedRead = ({ req: { user } }: any) => {
   if (!user) return false
@@ -10,9 +11,10 @@ const agentScopedRead = ({ req: { user } }: any) => {
 
 export const AgentAvailability: CollectionConfig = {
   slug: 'agent-availability',
+  labels: labels['agent-availability'].labels,
   admin: {
     useAsTitle: 'agent',
-    group: 'Agency Operations',
+    group: labels['agent-availability'].group,
     defaultColumns: ['agent', 'kind', 'dayOfWeek', 'startTime', 'enabled'],
   },
   access: {
@@ -34,71 +36,76 @@ export const AgentAvailability: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Schedule',
+          label: { en: 'Schedule', ar: 'الجدول' },
           fields: [
-            { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } } },
+            { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, label: labels['agent-availability'].fields.agent },
             {
               type: 'row',
               fields: [
                 { name: 'kind', type: 'select',
+                  label: labels['agent-availability'].fields.kind,
                   options: [
-                    { label: 'Recurring Hours', value: 'recurring' },
-                    { label: 'Blocked Time', value: 'blocked' },
+                    { label: { en: 'Recurring Hours', ar: 'ساعات متكررة' }, value: 'recurring' },
+                    { label: { en: 'Blocked Time', ar: 'وقت محظور' }, value: 'blocked' },
                   ],
                   defaultValue: 'recurring',
                   required: true,
                   index: true,
                   admin: { width: '50%' } },
-                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' } },
+                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' }, label: labels['agent-availability'].fields.timezone },
               ],
             },
-            { name: 'enabled', type: 'checkbox', defaultValue: true },
+            { name: 'enabled', type: 'checkbox', defaultValue: true, label: labels['agent-availability'].fields.enabled },
           ],
         },
         {
-          label: 'Recurring Hours',
+          label: { en: 'Recurring Hours', ar: 'ساعات متكررة' },
           admin: { condition: (data) => data?.kind === 'recurring' },
           fields: [
             { name: 'dayOfWeek', type: 'select',
+              label: labels['agent-availability'].fields.dayOfWeek,
               options: [
-                { label: 'Sunday', value: 'sunday' },
-                { label: 'Monday', value: 'monday' },
-                { label: 'Tuesday', value: 'tuesday' },
-                { label: 'Wednesday', value: 'wednesday' },
-                { label: 'Thursday', value: 'thursday' },
-                { label: 'Friday', value: 'friday' },
-                { label: 'Saturday', value: 'saturday' },
+                { label: { en: 'Sunday', ar: 'الأحد' }, value: 'sunday' },
+                { label: { en: 'Monday', ar: 'الإثنين' }, value: 'monday' },
+                { label: { en: 'Tuesday', ar: 'الثلاثاء' }, value: 'tuesday' },
+                { label: { en: 'Wednesday', ar: 'الأربعاء' }, value: 'wednesday' },
+                { label: { en: 'Thursday', ar: 'الخميس' }, value: 'thursday' },
+                { label: { en: 'Friday', ar: 'الجمعة' }, value: 'friday' },
+                { label: { en: 'Saturday', ar: 'السبت' }, value: 'saturday' },
               ],
               admin: { condition: (data) => data?.kind === 'recurring' } },
             {
               type: 'row',
               fields: [
                 { name: 'startTime', type: 'text',
-                  admin: { description: '24h time, e.g. 09:00', condition: (data) => data?.kind === 'recurring', width: '50%' } },
+                  label: labels['agent-availability'].fields.startTime,
+                  admin: { description: { en: '24h time, e.g. 09:00', ar: 'وقت بصيغة 24 ساعة، مثل: 09:00' }, condition: (data) => data?.kind === 'recurring', width: '50%' } },
                 { name: 'endTime', type: 'text',
-                  admin: { description: '24h time, e.g. 17:00', condition: (data) => data?.kind === 'recurring', width: '50%' } },
+                  label: labels['agent-availability'].fields.endTime,
+                  admin: { description: { en: '24h time, e.g. 17:00', ar: 'وقت بصيغة 24 ساعة، مثل: 17:00' }, condition: (data) => data?.kind === 'recurring', width: '50%' } },
               ],
             },
           ],
         },
         {
-          label: 'Blocked Time',
+          label: { en: 'Blocked Time', ar: 'وقت محظور' },
           admin: { condition: (data) => data?.kind === 'blocked' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'blockStart', type: 'date', admin: { condition: (data) => data?.kind === 'blocked', width: '50%' } },
-                { name: 'blockEnd', type: 'date', admin: { condition: (data) => data?.kind === 'blocked', width: '50%' } },
+                { name: 'blockStart', type: 'date', label: labels['agent-availability'].fields.blockStart, admin: { condition: (data) => data?.kind === 'blocked', width: '50%' } },
+                { name: 'blockEnd', type: 'date', label: labels['agent-availability'].fields.blockEnd, admin: { condition: (data) => data?.kind === 'blocked', width: '50%' } },
               ],
             },
             { name: 'blockReason', type: 'select',
+              label: labels['agent-availability'].fields.blockReason,
               options: [
-                { label: 'Leave', value: 'leave' },
-                { label: 'Meeting', value: 'meeting' },
-                { label: 'Personal', value: 'personal' },
-                { label: 'Training', value: 'training' },
-                { label: 'Other', value: 'other' },
+                { label: { en: 'Leave', ar: 'إجازة' }, value: 'leave' },
+                { label: { en: 'Meeting', ar: 'اجتماع' }, value: 'meeting' },
+                { label: { en: 'Personal', ar: 'شخصي' }, value: 'personal' },
+                { label: { en: 'Training', ar: 'تدريب' }, value: 'training' },
+                { label: { en: 'Other', ar: 'أخرى' }, value: 'other' },
               ],
               admin: { condition: (data) => data?.kind === 'blocked' } },
           ],

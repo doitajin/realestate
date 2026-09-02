@@ -1,19 +1,19 @@
 import type { CollectionConfig } from 'payload'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
-// Audit trail (spec §39–41, §93, §101). Immutable: only the system writes
-// via hooks (overrideAccess); super admins can read, nobody edits/deletes.
 export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
+  labels: labels['audit-logs'].labels,
   admin: {
     useAsTitle: 'action',
-    group: 'System & Settings',
+    group: labels['audit-logs'].group,
     defaultColumns: ['action', 'actor', 'resource', 'resourceId', 'createdAt'],
     listSearchableFields: ['action', 'resource', 'resourceId'],
   },
   access: {
     read: ({ req: { user } }) =>
       !!user && (user.role === 'super_admin' || user.role === 'admin'),
-    create: () => false, // written only by hooks with overrideAccess
+    create: () => false,
     update: () => false,
     delete: () => false,
   },
@@ -21,27 +21,28 @@ export const AuditLogs: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'actor', type: 'relationship', relationTo: 'users', index: true, admin: { width: '50%' } },
+        { name: 'actor', type: 'relationship', relationTo: 'users', index: true, admin: { width: '50%' }, label: labels['audit-logs'].fields.actor },
         { name: 'action', type: 'select',
           required: true,
           index: true,
+          label: labels['audit-logs'].fields.action,
           options: [
-            { label: 'User Created', value: 'user_created' },
-            { label: 'User Suspended', value: 'user_suspended' },
-            { label: 'User Reactivated', value: 'user_reactivated' },
-            { label: 'User Deleted', value: 'user_deleted' },
-            { label: 'Role Changed', value: 'role_changed' },
-            { label: 'Role Created', value: 'role_created' },
-            { label: 'Role Updated', value: 'role_updated' },
-            { label: 'Role Deleted', value: 'role_deleted' },
-            { label: 'Permission Changed', value: 'permission_changed' },
-            { label: 'Property Published', value: 'property_published' },
-            { label: 'Property Archived', value: 'property_archived' },
-            { label: 'Price Changed', value: 'price_changed' },
-            { label: 'Lead Assigned', value: 'lead_assigned' },
-            { label: 'Lead Status Changed', value: 'lead_status_changed' },
-            { label: 'Viewing Cancelled', value: 'viewing_cancelled' },
-            { label: 'Settings Changed', value: 'settings_changed' },
+            { label: { en: 'User Created', ar: 'تم إنشاء مستخدم' }, value: 'user_created' },
+            { label: { en: 'User Suspended', ar: 'تم تعليق مستخدم' }, value: 'user_suspended' },
+            { label: { en: 'User Reactivated', ar: 'تم إعادة تفعيل مستخدم' }, value: 'user_reactivated' },
+            { label: { en: 'User Deleted', ar: 'تم حذف مستخدم' }, value: 'user_deleted' },
+            { label: { en: 'Role Changed', ar: 'تم تغيير الدور' }, value: 'role_changed' },
+            { label: { en: 'Role Created', ar: 'تم إنشاء دور' }, value: 'role_created' },
+            { label: { en: 'Role Updated', ar: 'تم تحديث دور' }, value: 'role_updated' },
+            { label: { en: 'Role Deleted', ar: 'تم حذف دور' }, value: 'role_deleted' },
+            { label: { en: 'Permission Changed', ar: 'تم تغيير الصلاحية' }, value: 'permission_changed' },
+            { label: { en: 'Property Published', ar: 'تم نشر عقار' }, value: 'property_published' },
+            { label: { en: 'Property Archived', ar: 'تم أرشفة عقار' }, value: 'property_archived' },
+            { label: { en: 'Price Changed', ar: 'تم تغيير السعر' }, value: 'price_changed' },
+            { label: { en: 'Lead Assigned', ar: 'تم تعيين عميل محتمل' }, value: 'lead_assigned' },
+            { label: { en: 'Lead Status Changed', ar: 'تم تغيير حالة العميل المحتمل' }, value: 'lead_status_changed' },
+            { label: { en: 'Viewing Cancelled', ar: 'تم إلغاء معاينة' }, value: 'viewing_cancelled' },
+            { label: { en: 'Settings Changed', ar: 'تم تغيير الإعدادات' }, value: 'settings_changed' },
           ],
           admin: { width: '50%' } },
       ],
@@ -49,22 +50,22 @@ export const AuditLogs: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'resource', type: 'text', index: true, admin: { width: '50%' } },
-        { name: 'resourceId', type: 'text', index: true, admin: { width: '50%' } },
+        { name: 'resource', type: 'text', index: true, admin: { width: '50%' }, label: labels['audit-logs'].fields.resource },
+        { name: 'resourceId', type: 'text', index: true, admin: { width: '50%' }, label: labels['audit-logs'].fields.resourceId },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'oldValue', type: 'json', label: 'Old Value (redacted)', admin: { width: '50%' } },
-        { name: 'newValue', type: 'json', label: 'New Value (redacted)', admin: { width: '50%' } },
+        { name: 'oldValue', type: 'json', label: labels['audit-logs'].fields.oldValue, admin: { width: '50%' } },
+        { name: 'newValue', type: 'json', label: labels['audit-logs'].fields.newValue, admin: { width: '50%' } },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'ip', type: 'text', admin: { width: '50%' } },
-        { name: 'userAgent', type: 'text', admin: { width: '50%' } },
+        { name: 'ip', type: 'text', admin: { width: '50%' }, label: labels['audit-logs'].fields.ip },
+        { name: 'userAgent', type: 'text', admin: { width: '50%' }, label: labels['audit-logs'].fields.userAgent },
       ],
     },
   ],

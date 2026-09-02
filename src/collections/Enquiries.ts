@@ -5,19 +5,20 @@ import {
   fieldInternalOnly,
   fieldWriteAdminOrAgent,
 } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Enquiries: CollectionConfig = {
   slug: 'enquiries',
+  labels: labels['enquiries'].labels,
   admin: {
     useAsTitle: 'id',
-    group: 'CRM & Leads',
+    group: labels['enquiries'].group,
     defaultColumns: ['customer', 'property', 'status', 'assignedAgent', 'createdAt'],
   },
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false
       if (user.role === 'super_admin' || user.role === 'admin') return true
-      // Agents see only leads assigned to them (data isolation, spec §38).
       if (user.role === 'agent') {
         return {
           or: [
@@ -45,39 +46,31 @@ export const Enquiries: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Enquiry',
+          label: { en: 'Enquiry', ar: 'الاستفسار' },
           fields: [
             {
               type: 'collapsible',
-              label: 'Lead Source',
+              label: { en: 'Lead Source', ar: 'مصدر العميل المحتمل' },
               fields: [
                 {
                   type: 'row',
                   fields: [
-                    {
-                      name: 'guestName',
-                      type: 'text',
-                    },
-                    {
-                      name: 'guestEmail',
-                      type: 'email',
-                    },
+                    { name: 'guestName', type: 'text', label: labels['enquiries'].fields.guestName },
+                    { name: 'guestEmail', type: 'email', label: labels['enquiries'].fields.guestEmail },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    {
-                      name: 'guestPhone',
-                      type: 'text',
-                    },
+                    { name: 'guestPhone', type: 'text', label: labels['enquiries'].fields.guestPhone },
                     {
                       name: 'preferredContactMethod',
                       type: 'select',
+                      label: labels['enquiries'].fields.preferredContactMethod,
                       options: [
-                        { label: 'Email', value: 'email' },
-                        { label: 'Phone', value: 'phone' },
-                        { label: 'WhatsApp', value: 'whatsapp' },
+                        { label: { en: 'Email', ar: 'بريد إلكتروني' }, value: 'email' },
+                        { label: { en: 'Phone', ar: 'هاتف' }, value: 'phone' },
+                        { label: { en: 'WhatsApp', ar: 'واتساب' }, value: 'whatsapp' },
                       ],
                       defaultValue: 'email',
                     },
@@ -87,33 +80,19 @@ export const Enquiries: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: 'Property, Project & Message',
+              label: { en: 'Property, Project & Message', ar: 'العقار والمشروع والرسالة' },
               fields: [
                 {
                   type: 'row',
                   fields: [
-                    {
-                      name: 'property',
-                      type: 'relationship',
-                      relationTo: 'properties',
-                      index: true,
-                      admin: { width: '50%' },
+                    { name: 'property', type: 'relationship', relationTo: 'properties', index: true, admin: { width: '50%' }, label: labels['enquiries'].fields.property,
                       filterOptions: ({ req }) => {
                         const user = req.user
                         if (!user) return true
                         if (user.role === 'super_admin' || user.role === 'admin') return true
-                        return {
-                          assignedAgent: { equals: user.id }
-                        }
-                      }
-                    },
-                    {
-                      name: 'project',
-                      type: 'relationship',
-                      relationTo: 'projects',
-                      index: true,
-                      admin: { width: '50%' },
-                    },
+                        return { assignedAgent: { equals: user.id } }
+                      } },
+                    { name: 'project', type: 'relationship', relationTo: 'projects', index: true, admin: { width: '50%' }, label: labels['enquiries'].fields.project },
                   ],
                 },
                 {
@@ -122,11 +101,12 @@ export const Enquiries: CollectionConfig = {
                     {
                       name: 'enquiryType',
                       type: 'select',
+                      label: labels['enquiries'].fields.enquiryType,
                       options: [
-                        { label: 'General Inquiry', value: 'general' },
-                        { label: 'Brochure Download', value: 'brochure_download' },
-                        { label: 'Site Visit / Tour', value: 'site_visit' },
-                        { label: 'Investment Consultation', value: 'investment_consultation' },
+                        { label: { en: 'General Inquiry', ar: 'استفسار عام' }, value: 'general' },
+                        { label: { en: 'Brochure Download', ar: 'تحميل الكتيب' }, value: 'brochure_download' },
+                        { label: { en: 'Site Visit / Tour', ar: 'زيارة الموقع / جولة' }, value: 'site_visit' },
+                        { label: { en: 'Investment Consultation', ar: 'استشارة استثمارية' }, value: 'investment_consultation' },
                       ],
                       defaultValue: 'general',
                       admin: { width: '50%' },
@@ -134,58 +114,44 @@ export const Enquiries: CollectionConfig = {
                     {
                       name: 'unitInterest',
                       type: 'select',
+                      label: labels['enquiries'].fields.unitInterest,
                       options: [
-                        { label: 'Any / All Layouts', value: 'any' },
-                        { label: '1 Bedroom', value: '1bed' },
-                        { label: '2 Bedrooms', value: '2bed' },
-                        { label: '3+ Bedrooms / Penthouse', value: '3bed+' },
-                        { label: 'Villa / Townhouse', value: 'villa' },
-                        { label: 'Full Floor / Investor Package', value: 'investment' },
+                        { label: { en: 'Any / All Layouts', ar: 'أي / جميع التصاميم' }, value: 'any' },
+                        { label: { en: '1 Bedroom', ar: 'غرفة نوم واحدة' }, value: '1bed' },
+                        { label: { en: '2 Bedrooms', ar: 'غرفتا نوم' }, value: '2bed' },
+                        { label: { en: '3+ Bedrooms / Penthouse', ar: '3+ غرف نوم / بنتهاوس' }, value: '3bed+' },
+                        { label: { en: 'Villa / Townhouse', ar: 'فيلا / تاون هاوس' }, value: 'villa' },
+                        { label: { en: 'Full Floor / Investor Package', ar: 'طابق كامل / حزمة مستثمر' }, value: 'investment' },
                       ],
                       defaultValue: 'any',
                       admin: { width: '50%' },
                     },
                   ],
                 },
-                {
-                  name: 'message',
-                  type: 'textarea',
-                  required: true,
-                },
+                { name: 'message', type: 'textarea', required: true, label: labels['enquiries'].fields.message },
               ],
             },
           ],
         },
         {
-          label: 'Assignment & Status',
+          label: { en: 'Assignment & Status', ar: 'التعيين والحالة' },
           fields: [
             {
               type: 'collapsible',
-              label: 'Assignment',
+              label: { en: 'Assignment', ar: 'التعيين' },
               fields: [
                 {
                   type: 'row',
                   fields: [
-                    {
-                      name: 'customer',
-                      type: 'relationship',
-                      relationTo: 'users',
-                      admin: { readOnly: true },
-                    },
-                    {
-                      name: 'assignedAgent',
-                      type: 'relationship',
-                      relationTo: 'users',
-                      index: true,
-                      filterOptions: { role: { equals: 'agent' } },
-                    },
+                    { name: 'customer', type: 'relationship', relationTo: 'users', admin: { readOnly: true }, label: labels['enquiries'].fields.customer },
+                    { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, label: labels['enquiries'].fields.assignedAgent },
                   ],
                 },
               ],
             },
             {
               type: 'collapsible',
-              label: 'Status & Priority',
+              label: { en: 'Status & Priority', ar: 'الحالة والأولوية' },
               fields: [
                 {
                   type: 'row',
@@ -193,15 +159,16 @@ export const Enquiries: CollectionConfig = {
                     {
                       name: 'status',
                       type: 'select',
+                      label: labels['enquiries'].fields.status,
                       options: [
-                        { label: 'New', value: 'new' },
-                        { label: 'Contacted', value: 'contacted' },
-                        { label: 'Qualified', value: 'qualified' },
-                        { label: 'Viewing Requested', value: 'viewing_requested' },
-                        { label: 'Viewing Scheduled', value: 'viewing_scheduled' },
-                        { label: 'Negotiating', value: 'negotiating' },
-                        { label: 'Converted', value: 'converted' },
-                        { label: 'Lost', value: 'lost' },
+                        { label: { en: 'New', ar: 'جديد' }, value: 'new' },
+                        { label: { en: 'Contacted', ar: 'تم التواصل' }, value: 'contacted' },
+                        { label: { en: 'Qualified', ar: 'مؤهل' }, value: 'qualified' },
+                        { label: { en: 'Viewing Requested', ar: 'طلب معاينة' }, value: 'viewing_requested' },
+                        { label: { en: 'Viewing Scheduled', ar: 'تم جدولة المعاينة' }, value: 'viewing_scheduled' },
+                        { label: { en: 'Negotiating', ar: 'قيد التفاوض' }, value: 'negotiating' },
+                        { label: { en: 'Converted', ar: 'تم التحويل' }, value: 'converted' },
+                        { label: { en: 'Lost', ar: 'فائت' }, value: 'lost' },
                       ],
                       defaultValue: 'new',
                       required: true,
@@ -211,11 +178,12 @@ export const Enquiries: CollectionConfig = {
                     {
                       name: 'priority',
                       type: 'select',
+                      label: labels['enquiries'].fields.priority,
                       options: [
-                        { label: 'Low', value: 'low' },
-                        { label: 'Normal', value: 'normal' },
-                        { label: 'High', value: 'high' },
-                        { label: 'Urgent', value: 'urgent' },
+                        { label: { en: 'Low', ar: 'منخفضة' }, value: 'low' },
+                        { label: { en: 'Normal', ar: 'عادية' }, value: 'normal' },
+                        { label: { en: 'High', ar: 'عالية' }, value: 'high' },
+                        { label: { en: 'Urgent', ar: 'عاجلة' }, value: 'urgent' },
                       ],
                       defaultValue: 'normal',
                     },
@@ -226,24 +194,14 @@ export const Enquiries: CollectionConfig = {
           ],
         },
         {
-          label: 'Internal',
+          label: { en: 'Internal', ar: 'داخلي' },
           fields: [
             {
               type: 'collapsible',
-              label: 'System & Notes',
+              label: { en: 'System & Notes', ar: 'النظام والملاحظات' },
               fields: [
-                {
-                  name: 'reference',
-                  type: 'text',
-                  unique: true,
-                  admin: { readOnly: true },
-                  access: { update: fieldInternalOnly },
-                },
-                {
-                  name: 'internalNotes',
-                  type: 'textarea',
-                  access: { read: fieldInternalOnly, update: fieldInternalOnly },
-                },
+                { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['enquiries'].fields.reference },
+                { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, label: labels['enquiries'].fields.internalNotes },
               ],
             },
           ],

@@ -1,13 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isSuperAdmin, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
-// Feature flags (spec §61). Platform configuration: super-admin managed.
-// Read: admin + super_admin. Create/Update: super_admin only. Delete: super_admin only.
 export const FeatureFlags: CollectionConfig = {
   slug: 'feature-flags',
+  labels: labels['feature-flags'].labels,
   admin: {
     useAsTitle: 'key',
-    group: 'System & Settings',
+    group: labels['feature-flags'].group,
     defaultColumns: ['key', 'enabled', 'environment', 'updatedAt'],
   },
   access: {
@@ -24,28 +24,33 @@ export const FeatureFlags: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      label: labels['feature-flags'].fields.key,
     },
     {
       name: 'label',
       type: 'text',
+      label: labels['feature-flags'].fields.label,
     },
     {
       name: 'description',
       type: 'textarea',
+      label: labels['feature-flags'].fields.description,
     },
     {
       name: 'enabled',
       type: 'checkbox',
       defaultValue: false,
       index: true,
+      label: labels['feature-flags'].fields.enabled,
     },
     {
       name: 'environment',
       type: 'select',
+      label: labels['feature-flags'].fields.environment,
       options: [
-        { label: 'All', value: 'all' },
-        { label: 'Development', value: 'development' },
-        { label: 'Production', value: 'production' },
+        { label: { en: 'All', ar: 'الكل' }, value: 'all' },
+        { label: { en: 'Development', ar: 'التطوير' }, value: 'development' },
+        { label: { en: 'Production', ar: 'الإنتاج' }, value: 'production' },
       ],
       defaultValue: 'all',
     },
@@ -55,7 +60,7 @@ export const FeatureFlags: CollectionConfig = {
       min: 0,
       max: 100,
       defaultValue: 100,
-      label: 'Rollout %',
+      label: labels['feature-flags'].fields.rollout,
     },
   ],
 }

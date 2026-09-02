@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const PropertyTypes: CollectionConfig = {
   slug: 'property-types',
+  labels: labels['property-types'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Catalog & Taxonomies',
+    group: labels['property-types'].group,
   },
   access: {
     read: isPublic,
@@ -19,6 +21,7 @@ export const PropertyTypes: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true,
+      label: labels['property-types'].fields.name,
     },
     {
       name: 'slug',
@@ -26,19 +29,22 @@ export const PropertyTypes: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      label: labels['property-types'].fields.slug,
     },
     {
       name: 'category',
       type: 'select',
+      label: labels['property-types'].fields.category,
       options: [
-        { label: 'Residential', value: 'residential' },
-        { label: 'Commercial', value: 'commercial' },
-        { label: 'Land', value: 'land' },
+        { label: { en: 'Residential', ar: 'سكني' }, value: 'residential' },
+        { label: { en: 'Commercial', ar: 'تجاري' }, value: 'commercial' },
+        { label: { en: 'Land', ar: 'أرض' }, value: 'land' },
       ],
     },
     {
       name: 'icon',
       type: 'text',
+      label: labels['property-types'].fields.icon,
       admin: {
         components: {
           Field: '@/components/admin/IconPicker#IconPicker',
@@ -49,16 +55,19 @@ export const PropertyTypes: CollectionConfig = {
       name: 'description',
       type: 'textarea',
       localized: true,
+      label: labels['property-types'].fields.description,
     },
     {
       name: 'enabled',
       type: 'checkbox',
       defaultValue: true,
+      label: labels['property-types'].fields.enabled,
     },
     {
       name: 'sortOrder',
       type: 'number',
       defaultValue: 0,
+      label: labels['property-types'].fields.sortOrder,
     },
   ],
 }

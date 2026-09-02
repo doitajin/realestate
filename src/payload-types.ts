@@ -444,25 +444,28 @@ export interface PropertyCustomField {
    */
   key: string;
   description?: string | null;
-  fieldType:
-    | 'text'
-    | 'textarea'
-    | 'number'
-    | 'decimal'
-    | 'boolean'
-    | 'select'
-    | 'multi_select'
-    | 'radio'
-    | 'checkbox'
-    | 'date'
-    | 'datetime'
-    | 'time'
-    | 'url'
-    | 'email'
-    | 'phone'
-    | 'measurement'
-    | 'image'
-    | 'file';
+  fieldType?:
+    | (
+        | 'text'
+        | 'textarea'
+        | 'number'
+        | 'decimal'
+        | 'boolean'
+        | 'select'
+        | 'multi_select'
+        | 'radio'
+        | 'checkbox'
+        | 'date'
+        | 'datetime'
+        | 'time'
+        | 'url'
+        | 'email'
+        | 'phone'
+        | 'measurement'
+        | 'image'
+        | 'file'
+      )
+    | null;
   status: 'active' | 'inactive';
   required?: boolean | null;
   sortOrder?: number | null;

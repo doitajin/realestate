@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isAuthenticated, mediaRead, uploadedByWrite, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: labels['media'].labels,
   admin: {
     useAsTitle: 'alt',
-    group: 'Listings',
+    group: labels['media'].group,
   },
   upload: {
     staticDir: 'media',
@@ -37,26 +39,30 @@ export const Media: CollectionConfig = {
       name: 'uploadedBy',
       type: 'relationship',
       relationTo: 'users',
-      admin: { readOnly: true, description: 'User who uploaded this file.' },
+      admin: { readOnly: true, description: { en: 'User who uploaded this file.', ar: 'المستخدم الذي رفع هذا الملف.' } },
       index: true,
+      label: labels['media'].fields.uploadedBy,
     },
     {
       name: 'alt',
       type: 'text',
+      label: labels['media'].fields.alt,
     },
     {
       name: 'caption',
       type: 'text',
+      label: labels['media'].fields.caption,
     },
     {
       name: 'type',
       type: 'select',
+      label: labels['media'].fields.type,
       options: [
-        { label: 'Image', value: 'image' },
-        { label: 'Floor Plan', value: 'floor_plan' },
-        { label: 'Video', value: 'video' },
-        { label: 'Brochure', value: 'brochure' },
-        { label: 'Virtual Tour', value: 'virtual_tour' },
+        { label: { en: 'Image', ar: 'صورة' }, value: 'image' },
+        { label: { en: 'Floor Plan', ar: 'مخطط طابق' }, value: 'floor_plan' },
+        { label: { en: 'Video', ar: 'فيديو' }, value: 'video' },
+        { label: { en: 'Brochure', ar: 'كتيب' }, value: 'brochure' },
+        { label: { en: 'Virtual Tour', ar: 'جولة افتراضية' }, value: 'virtual_tour' },
       ],
       defaultValue: 'image',
     },

@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Agents: CollectionConfig = {
   slug: 'agents',
+  labels: labels['agents'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Agency Operations',
+    group: labels['agents'].group,
   },
   access: {
     read: isPublic,
@@ -30,24 +32,24 @@ export const Agents: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
-        { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true, admin: { width: '50%' } },
+        { name: 'name', type: 'text', required: true, admin: { width: '50%' }, label: labels['agents'].fields.name },
+        { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true, admin: { width: '50%' }, label: labels['agents'].fields.user },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'licenseNumber', type: 'text', admin: { width: '50%' } },
-        { name: 'phone', type: 'text', admin: { width: '50%' } },
+        { name: 'licenseNumber', type: 'text', admin: { width: '50%' }, label: labels['agents'].fields.licenseNumber },
+        { name: 'phone', type: 'text', admin: { width: '50%' }, label: labels['agents'].fields.phone },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'email', type: 'email', admin: { width: '50%' } },
-        { name: 'photo', type: 'upload', relationTo: 'media', admin: { width: '50%' } },
+        { name: 'email', type: 'email', admin: { width: '50%' }, label: labels['agents'].fields.email },
+        { name: 'photo', type: 'upload', relationTo: 'media', admin: { width: '50%' }, label: labels['agents'].fields.photo },
       ],
     },
-    { name: 'bio', type: 'textarea', localized: true },
+    { name: 'bio', type: 'textarea', localized: true, label: labels['agents'].fields.bio },
   ],
 }

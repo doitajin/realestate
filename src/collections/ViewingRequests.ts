@@ -5,19 +5,20 @@ import {
   deleteSuperAdminOnly,
   fieldInternalOnly,
 } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const ViewingRequests: CollectionConfig = {
   slug: 'viewing-requests',
+  labels: labels['viewing-requests'].labels,
   admin: {
     useAsTitle: 'id',
-    group: 'CRM & Leads',
+    group: labels['viewing-requests'].group,
     defaultColumns: ['customer', 'property', 'requestedDate', 'status', 'assignedAgent'],
   },
   access: {
     read: ({ req: { user } }) => {
       if (!user) return false
       if (user.role === 'super_admin' || user.role === 'admin') return true
-      // Agents see only viewings assigned to them (data isolation, spec §38).
       if (user.role === 'agent') {
         return {
           or: [
@@ -45,44 +46,37 @@ export const ViewingRequests: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Request',
+          label: { en: 'Request', ar: 'الطلب' },
           fields: [
-            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true } },
+            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true }, label: labels['viewing-requests'].fields.customer },
             {
               type: 'row',
               fields: [
-                {
-                  name: 'property',
-                  type: 'relationship',
-                  relationTo: 'properties',
-                  required: true,
-                  index: true,
-                  admin: { width: '50%' },
+                { name: 'property', type: 'relationship', relationTo: 'properties', required: true, index: true, admin: { width: '50%' }, label: labels['viewing-requests'].fields.property,
                   filterOptions: ({ req }) => {
                     const user = req.user
                     if (!user) return true
                     if (user.role === 'super_admin' || user.role === 'admin') return true
-                    return {
-                      assignedAgent: { equals: user.id }
-                    }
+                    return { assignedAgent: { equals: user.id } }
                   }
                 },
-                { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' } },
+                { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['viewing-requests'].fields.assignedAgent },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'requestedDate', type: 'date', required: true, index: true, admin: { width: '50%' } },
+                { name: 'requestedDate', type: 'date', required: true, index: true, admin: { width: '50%' }, label: labels['viewing-requests'].fields.requestedDate },
                 { name: 'status', type: 'select',
+                  label: labels['viewing-requests'].fields.status,
                   options: [
-                    { label: 'Requested', value: 'requested' },
-                    { label: 'Pending Confirmation', value: 'pending_confirmation' },
-                    { label: 'Confirmed', value: 'confirmed' },
-                    { label: 'Rescheduled', value: 'rescheduled' },
-                    { label: 'Cancelled', value: 'cancelled' },
-                    { label: 'Completed', value: 'completed' },
-                    { label: 'No Show', value: 'no_show' },
+                    { label: { en: 'Requested', ar: 'مطلوب' }, value: 'requested' },
+                    { label: { en: 'Pending Confirmation', ar: 'في انتظار التأكيد' }, value: 'pending_confirmation' },
+                    { label: { en: 'Confirmed', ar: 'مؤكّد' }, value: 'confirmed' },
+                    { label: { en: 'Rescheduled', ar: 'تم إعادة الجدولة' }, value: 'rescheduled' },
+                    { label: { en: 'Cancelled', ar: 'ملغى' }, value: 'cancelled' },
+                    { label: { en: 'Completed', ar: 'مكتمل' }, value: 'completed' },
+                    { label: { en: 'No Show', ar: 'لم يحضر' }, value: 'no_show' },
                   ],
                   defaultValue: 'requested',
                   required: true,
@@ -93,31 +87,32 @@ export const ViewingRequests: CollectionConfig = {
           ],
         },
         {
-          label: 'Customer',
+          label: { en: 'Customer', ar: 'العميل' },
           fields: [
-            { name: 'customerNotes', type: 'textarea' },
+            { name: 'customerNotes', type: 'textarea', label: labels['viewing-requests'].fields.customerNotes },
             {
               type: 'row',
               fields: [
                 { name: 'interestLevel', type: 'select',
+                  label: labels['viewing-requests'].fields.interestLevel,
                   options: [
-                    { label: 'Very Interested', value: 'very_interested' },
-                    { label: 'Interested', value: 'interested' },
-                    { label: 'Maybe', value: 'maybe' },
-                    { label: 'Not Interested', value: 'not_interested' },
+                    { label: { en: 'Very Interested', ar: 'مهتم جداً' }, value: 'very_interested' },
+                    { label: { en: 'Interested', ar: 'مهتم' }, value: 'interested' },
+                    { label: { en: 'Maybe', ar: 'ربما' }, value: 'maybe' },
+                    { label: { en: 'Not Interested', ar: 'غير مهتم' }, value: 'not_interested' },
                   ],
                   admin: { width: '50%' } },
-                { name: 'nextAction', type: 'text', admin: { width: '50%' } },
+                { name: 'nextAction', type: 'text', admin: { width: '50%' }, label: labels['viewing-requests'].fields.nextAction },
               ],
             },
           ],
         },
         {
-          label: 'Internal',
+          label: { en: 'Internal', ar: 'داخلي' },
           fields: [
-            { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly } },
-            { name: 'customerFeedback', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly } },
-            { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly } },
+            { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['viewing-requests'].fields.reference },
+            { name: 'customerFeedback', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, label: labels['viewing-requests'].fields.customerFeedback },
+            { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, label: labels['viewing-requests'].fields.internalNotes },
           ],
         },
       ],

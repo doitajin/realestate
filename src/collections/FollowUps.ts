@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 const agentScopedRead = ({ req: { user } }: any) => {
   if (!user) return false
@@ -17,9 +18,10 @@ const agentScopedWrite = ({ req: { user } }: any) => {
 
 export const FollowUps: CollectionConfig = {
   slug: 'follow-ups',
+  labels: labels['follow-ups'].labels,
   admin: {
     useAsTitle: 'title',
-    group: 'CRM & Leads',
+    group: labels['follow-ups'].group,
     defaultColumns: ['lead', 'agent', 'dueDate', 'status', 'priority'],
   },
   access: {
@@ -53,20 +55,21 @@ export const FollowUps: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'lead', type: 'relationship', relationTo: 'enquiries', index: true, admin: { width: '50%' } },
-        { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' } },
+        { name: 'lead', type: 'relationship', relationTo: 'enquiries', index: true, admin: { width: '50%' }, label: labels['follow-ups'].fields.lead },
+        { name: 'agent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['follow-ups'].fields.agent },
       ],
     },
     {
       type: 'row',
       fields: [
-        { name: 'title', type: 'text', required: true, admin: { width: '50%' } },
+        { name: 'title', type: 'text', required: true, admin: { width: '50%' }, label: labels['follow-ups'].fields.title },
         { name: 'priority', type: 'select',
+          label: labels['follow-ups'].fields.priority,
           options: [
-            { label: 'Low', value: 'low' },
-            { label: 'Normal', value: 'normal' },
-            { label: 'High', value: 'high' },
-            { label: 'Urgent', value: 'urgent' },
+            { label: { en: 'Low', ar: 'منخفضة' }, value: 'low' },
+            { label: { en: 'Normal', ar: 'عادية' }, value: 'normal' },
+            { label: { en: 'High', ar: 'عالية' }, value: 'high' },
+            { label: { en: 'Urgent', ar: 'عاجلة' }, value: 'urgent' },
           ],
           defaultValue: 'normal',
           admin: { width: '50%' } },
@@ -75,27 +78,28 @@ export const FollowUps: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'dueDate', type: 'date', required: true, index: true, admin: { width: '50%' } },
-        { name: 'dueTime', type: 'text', admin: { width: '50%' } },
+        { name: 'dueDate', type: 'date', required: true, index: true, admin: { width: '50%' }, label: labels['follow-ups'].fields.dueDate },
+        { name: 'dueTime', type: 'text', admin: { width: '50%' }, label: labels['follow-ups'].fields.dueTime },
       ],
     },
-    { name: 'notes', type: 'textarea' },
+    { name: 'notes', type: 'textarea', label: labels['follow-ups'].fields.notes },
     {
       type: 'row',
       fields: [
         { name: 'status', type: 'select',
+          label: labels['follow-ups'].fields.status,
           options: [
-            { label: 'Pending', value: 'pending' },
-            { label: 'In Progress', value: 'in_progress' },
-            { label: 'Completed', value: 'completed' },
-            { label: 'Cancelled', value: 'cancelled' },
-            { label: 'Overdue', value: 'overdue' },
+            { label: { en: 'Pending', ar: 'قيد الانتظار' }, value: 'pending' },
+            { label: { en: 'In Progress', ar: 'قيد التنفيذ' }, value: 'in_progress' },
+            { label: { en: 'Completed', ar: 'مكتمل' }, value: 'completed' },
+            { label: { en: 'Cancelled', ar: 'ملغى' }, value: 'cancelled' },
+            { label: { en: 'Overdue', ar: 'متأخر' }, value: 'overdue' },
           ],
           defaultValue: 'pending',
           required: true,
           index: true,
           admin: { width: '50%' } },
-        { name: 'completedAt', type: 'date', admin: { readOnly: true, width: '50%' } },
+        { name: 'completedAt', type: 'date', admin: { readOnly: true, width: '50%' }, label: labels['follow-ups'].fields.completedAt },
       ],
     },
   ],

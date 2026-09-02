@@ -26,9 +26,9 @@ const aiSecretRead: FieldAccess = ({ req: { user } }) => user?.role === 'super_a
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  label: 'Site Settings',
+  label: { en: 'Site Settings', ar: 'إعدادات الموقع' },
   admin: {
-    group: 'System & Settings',
+    group: { en: 'System & Settings', ar: 'النظام والإعدادات' },
   },
   access: {
     read: () => true,
@@ -104,72 +104,77 @@ export const SiteSettings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Brand & Contact',
+          label: { en: 'Brand & Contact', ar: 'العلامة التجارية والتواصل' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'companyName', type: 'text', defaultValue: 'Real Estate', required: true, admin: { width: '50%' } },
+                { name: 'companyName', type: 'text', defaultValue: 'Real Estate', required: true, admin: { width: '50%' }, label: { en: 'Company Name', ar: 'اسم الشركة' } },
                 { name: 'defaultLanguage', type: 'select',
                   options: [
-                    { label: 'English', value: 'en' },
-                    { label: 'Arabic', value: 'ar' },
+                    { label: { en: 'English', ar: 'إنجليزي' }, value: 'en' },
+                    { label: { en: 'Arabic', ar: 'عربي' }, value: 'ar' },
                   ],
                   defaultValue: 'en',
-                  admin: { width: '50%' } },
+                  admin: { width: '50%' },
+                  label: { en: 'Default Language', ar: 'اللغة الافتراضية' } },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'logo', type: 'upload', relationTo: 'media', admin: { width: '50%' } },
-                { name: 'favicon', type: 'upload', relationTo: 'media', admin: { width: '50%' } },
+                { name: 'logo', type: 'upload', relationTo: 'media', admin: { width: '50%' }, label: { en: 'Logo', ar: 'الشعار' } },
+                { name: 'favicon', type: 'upload', relationTo: 'media', admin: { width: '50%' }, label: { en: 'Favicon', ar: 'أيقونة الموقع' } },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', admin: { width: '50%' } },
-                { name: 'whatsapp', type: 'text', admin: { width: '50%' } },
+                { name: 'phone', type: 'text', admin: { width: '50%' }, label: { en: 'Phone', ar: 'الهاتف' } },
+                { name: 'whatsapp', type: 'text', admin: { width: '50%' }, label: { en: 'WhatsApp', ar: 'واتساب' } },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'email', type: 'email', admin: { width: '50%' } },
-                { name: 'address', type: 'text', admin: { width: '50%' } },
+                { name: 'email', type: 'email', admin: { width: '50%' }, label: { en: 'Email', ar: 'البريد الإلكتروني' } },
+                { name: 'address', type: 'text', admin: { width: '50%' }, label: { en: 'Address', ar: 'العنوان' } },
               ],
             },
             { name: 'socialLinks', type: 'array',
+              label: { en: 'Social Links', ar: 'روابط التواصل الاجتماعي' },
               fields: [
-                { name: 'platform', type: 'text' },
-                { name: 'url', type: 'text' },
+                { name: 'platform', type: 'text', label: { en: 'Platform', ar: 'المنصة' } },
+                { name: 'url', type: 'text', label: { en: 'URL', ar: 'الرابط' } },
               ] },
           ],
         },
         {
-          label: 'Maintenance',
+          label: { en: 'Maintenance', ar: 'الصيانة' },
           fields: [
-            { name: 'maintenanceMode', type: 'checkbox', defaultValue: false, label: 'Maintenance Mode',
+            { name: 'maintenanceMode', type: 'checkbox', defaultValue: false, label: { en: 'Maintenance Mode', ar: 'وضع الصيانة' },
               admin: {
-                description: 'When enabled, the public site shows a maintenance page and non-admin access is blocked.',
+                description: { en: 'When enabled, the public site shows a maintenance page and non-admin access is blocked.', ar: 'عند التفعيل، يعرض الموقع العام صفحة صيانة ويُحظر الوصول لغير المديرين.' },
               } },
             { name: 'maintenanceMessage', type: 'textarea',
+              label: { en: 'Maintenance Message', ar: 'رسالة الصيانة' },
               admin: {
                 condition: (data) => data?.maintenanceMode === true,
               } },
           ],
         },
         {
-          label: 'Map',
+          label: { en: 'Map', ar: 'الخريطة' },
           fields: [
             {
               name: 'maps',
               type: 'group',
-              label: 'Map Integration',
+              label: { en: 'Map Integration', ar: 'تكامل الخريطة' },
               admin: {
-                description:
-                  'Select the map engine used on the public site and the admin location picker defaults. OpenStreetMap works without any key; Google / MapLibre require their credentials.',
+                description: {
+                  en: 'Select the map engine used on the public site and the admin location picker defaults. OpenStreetMap works without any key; Google / MapLibre require their credentials.',
+                  ar: 'اختر محرك الخريطة المستخدم في الموقع العام وافتراضيات منتقي الموقع في لوحة الإدارة. يعمل OpenStreetMap بدون أي مفتاح؛ بينما تتطلب Google وMapLibre بيانات الاعتماد الخاصة بهما.',
+                },
               },
               fields: [
                 {
@@ -177,35 +182,35 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'osm',
                   required: true,
-                  label: 'Public Map Provider',
+                  label: { en: 'Public Map Provider', ar: 'مزود الخريطة العام' },
                   options: [
-                    { label: 'OpenStreetMap (Leaflet)', value: 'osm' },
-                    { label: 'Google Maps', value: 'google' },
-                    { label: 'MapLibre GL', value: 'maplibre' },
+                    { label: { en: 'OpenStreetMap (Leaflet)', ar: 'OpenStreetMap (Leaflet)' }, value: 'osm' },
+                    { label: { en: 'Google Maps', ar: 'خرائط Google' }, value: 'google' },
+                    { label: { en: 'MapLibre GL', ar: 'MapLibre GL' }, value: 'maplibre' },
                   ],
                 },
                 {
                   name: 'googleMapsApiKey',
                   type: 'text',
-                  label: 'Google Maps API Key',
+                  label: { en: 'Google Maps API Key', ar: 'مفتاح API لخرائط Google' },
                   admin: {
                     condition: (data: any) => data?.maps?.provider === 'google',
-                    description: 'Required for the Google Maps public provider.',
+                    description: { en: 'Required for the Google Maps public provider.', ar: 'مطلوب لمزود خرائط Google العام.' },
                   },
                 },
                 {
                   name: 'maplibreStyleUrl',
                   type: 'text',
-                  label: 'MapLibre Style URL',
+                  label: { en: 'MapLibre Style URL', ar: 'رابط نمط MapLibre' },
                   admin: {
                     condition: (data: any) => data?.maps?.provider === 'maplibre',
-                    description: 'A MapLibre style JSON URL (e.g. a free demo style). Falls back to OSM raster if empty.',
+                    description: { en: 'A MapLibre style JSON URL (e.g. a free demo style). Falls back to OSM raster if empty.', ar: 'رابط JSON لنمط MapLibre (مثل نمط تجريبي مجاني). يعود إلى OSM إذا كان فارغاً.' },
                   },
                 },
                 {
                   name: 'defaultCenterLat',
                   type: 'number',
-                  label: 'Default Center Latitude',
+                  label: { en: 'Default Center Latitude', ar: 'خط العرض المركزي الافتراضي' },
                   defaultValue: 23.588,
                   min: -90,
                   max: 90,
@@ -213,7 +218,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'defaultCenterLng',
                   type: 'number',
-                  label: 'Default Center Longitude',
+                  label: { en: 'Default Center Longitude', ar: 'خط الطول المركزي الافتراضي' },
                   defaultValue: 58.405,
                   min: -180,
                   max: 180,
@@ -221,7 +226,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'defaultZoom',
                   type: 'number',
-                  label: 'Default Zoom',
+                  label: { en: 'Default Zoom', ar: 'مستوى التكبير الافتراضي' },
                   defaultValue: 12,
                   min: 0,
                   max: 22,
@@ -231,63 +236,70 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: 'Currency',
+          label: { en: 'Currency', ar: 'العملة' },
           fields: [
             {
               name: 'currency',
               type: 'group',
-              label: 'Currency Settings',
+              label: { en: 'Currency Settings', ar: 'إعدادات العملة' },
               admin: {
-                description:
-                  'Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.',
+                description: {
+                  en: 'Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.',
+                  ar: 'عملة المنصة العامة. تُخزن أسعار العقارات كقيم رقمية وتُعرض باستخدام هذا الإعداد (المواصفة §17). يؤثر التغيير على جميع الأسعار المعروضة.',
+                },
               },
               fields: [
-                { name: 'defaultCurrencyCode', type: 'text', defaultValue: 'OMR', required: true },
-                { name: 'defaultCurrencyName', type: 'text', defaultValue: 'Omani Rial' },
-                { name: 'defaultCurrencySymbol', type: 'text', defaultValue: 'ر.ع.' },
+                { name: 'defaultCurrencyCode', type: 'text', defaultValue: 'OMR', required: true, label: { en: 'Currency Code', ar: 'رمز العملة' } },
+                { name: 'defaultCurrencyName', type: 'text', defaultValue: 'Omani Rial', label: { en: 'Currency Name', ar: 'اسم العملة' } },
+                { name: 'defaultCurrencySymbol', type: 'text', defaultValue: 'ر.ع.', label: { en: 'Currency Symbol', ar: 'رمز العملة' } },
                 {
                   name: 'currencyPosition',
                   type: 'select',
+                  label: { en: 'Currency Position', ar: 'موضع العملة' },
                   options: [
-                    { label: 'Before', value: 'before' },
-                    { label: 'After', value: 'after' },
+                    { label: { en: 'Before', ar: 'قبل' }, value: 'before' },
+                    { label: { en: 'After', ar: 'بعد' }, value: 'after' },
                   ],
                   defaultValue: 'before',
                 },
-                { name: 'currencyDecimalPlaces', type: 'number', defaultValue: 3, min: 0, max: 6 },
-                { name: 'currencyThousandSeparator', type: 'text', defaultValue: ',' },
-                { name: 'currencyDecimalSeparator', type: 'text', defaultValue: '.' },
+                { name: 'currencyDecimalPlaces', type: 'number', defaultValue: 3, min: 0, max: 6, label: { en: 'Decimal Places', ar: 'المنازل العشرية' } },
+                { name: 'currencyThousandSeparator', type: 'text', defaultValue: ',', label: { en: 'Thousand Separator', ar: 'فاصل الآلاف' } },
+                { name: 'currencyDecimalSeparator', type: 'text', defaultValue: '.', label: { en: 'Decimal Separator', ar: 'فاصل الكسور' } },
               ],
             },
           ],
         },
         {
-          label: 'Storage',
+          label: { en: 'Storage', ar: 'التخزين' },
           fields: [
             {
               name: 'storage',
               type: 'group',
-              label: 'Media Storage',
+              label: { en: 'Media Storage', ar: 'تخزين الوسائط' },
               admin: {
-                description:
-                  'Choose where uploaded media is stored. Leave the provider empty to keep using local disk (the default). When a provider is selected, media uploads go to that S3-compatible bucket.',
+                description: {
+                  en: 'Choose where uploaded media is stored. Leave the provider empty to keep using local disk (the default). When a provider is selected, media uploads go to that S3-compatible bucket.',
+                  ar: 'اختر أين يتم تخزين الوسائط المرفوعة. اترك المزود فارغاً للاستمرار في استخدام القرص المحلي (الافتراضي). عند اختيار مزود، تنتقل مرفقات الوسائط إلى حاوية S3 المتوافقة.',
+                },
               },
               fields: [
                 {
                   name: 'provider',
                   type: 'select',
                   defaultValue: '',
-                  label: 'Storage Provider',
+                  label: { en: 'Storage Provider', ar: 'مزود التخزين' },
                   options: STORAGE_PROVIDER_OPTIONS,
                   admin: {
-                    description:
-                      'Select an S3-compatible provider. "Local disk (default)" keeps media on the server as today.',
+                    description: {
+                      en: 'Select an S3-compatible provider. "Local disk (default)" keeps media on the server as today.',
+                      ar: 'اختر مزوداً متوافقاً مع S3. "القرص المحلي (افتراضي)" يحتفظ بالوسائط على الخادم كالمعتاد.',
+                    },
                   },
                 },
                 {
                   name: 'bucket',
                   type: 'text',
-                  label: 'Bucket Name',
+                  label: { en: 'Bucket Name', ar: 'اسم الحاوية' },
                   required: true,
                   admin: {
                     width: '50%',
@@ -297,7 +309,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'region',
                   type: 'text',
-                  label: 'Region',
+                  label: { en: 'Region', ar: 'المنطقة' },
                   defaultValue: 'us-east-1',
                   admin: {
                     width: '50%',
@@ -307,21 +319,23 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'endpoint',
                   type: 'text',
-                  label: 'Endpoint (optional)',
+                  label: { en: 'Endpoint (optional)', ar: 'نقطة النهاية (اختياري)' },
                   admin: {
                     width: '100%',
                     condition: (data: any) =>
                       ['minio', 'custom', 'cloudflare-r2', 'digitalocean', 'wasabi', 'backblaze-b2', 'linode'].includes(
                         data?.storage?.provider,
                       ),
-                    description:
-                      'Auto-derived from the provider + region when blank (e.g. https://<region>.digitaloceanspaces.com). Override for MinIO or a custom endpoint.',
+                    description: {
+                      en: 'Auto-derived from the provider + region when blank (e.g. https://<region>.digitaloceanspaces.com). Override for MinIO or a custom endpoint.',
+                      ar: 'يُشتق تلقائياً من المزود والمنطقة عند تركه فارغاً (مثل: https://<region>.digitaloceanspaces.com). تجاوزه لـ MinIO أو نقطة نهاية مخصصة.',
+                    },
                   },
                 },
                 {
                   name: 'accessKeyId',
                   type: 'text',
-                  label: 'Access Key ID',
+                  label: { en: 'Access Key ID', ar: 'معرف مفتاح الوصول' },
                   access: { read: storageSecretRead },
                   admin: {
                     width: '50%',
@@ -331,48 +345,52 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'secretAccessKey',
                   type: 'text',
-                  label: 'Secret Access Key',
+                  label: { en: 'Secret Access Key', ar: 'مفتاح الوصول السري' },
                   access: { read: storageSecretRead },
                   admin: {
                     width: '50%',
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: 'Stored in the database. Restricted to super_admin. Encrypt before production use.',
+                    description: { en: 'Stored in the database. Restricted to super_admin. Encrypt before production use.', ar: 'مخزن في قاعدة البيانات. مقيد بـ super_admin. شفّره قبل الاستخدام الإنتاجي.' },
                   },
                 },
                 {
                   name: 'forcePathStyle',
                   type: 'checkbox',
-                  label: 'Force Path-Style URLs',
+                  label: { en: 'Force Path-Style URLs', ar: 'فرض روابط بنمط المسار' },
                   defaultValue: true,
                   admin: {
                     condition: (data: any) => !!data?.storage?.provider,
-                    description:
-                      'Required for most S3-compatible providers (R2, DO, Wasabi, etc). Leave on except for AWS S3.',
+                    description: {
+                      en: 'Required for most S3-compatible providers (R2, DO, Wasabi, etc). Leave on except for AWS S3.',
+                      ar: 'مطلوب لمعظم مزودي S3 المتوافقين (R2، DO، Wasabi، إلخ). اتركه مفعّلاً باستثناء AWS S3.',
+                    },
                   },
                 },
                 {
                   name: 'publicBaseUrl',
                   type: 'text',
-                  label: 'Public Base URL (optional)',
+                  label: { en: 'Public Base URL (optional)', ar: 'الرابط الأساسي العام (اختياري)' },
                   admin: {
                     width: '100%',
                     condition: (data: any) => !!data?.storage?.provider,
-                    description:
-                      'Optional CDN/CNAME in front of the bucket. Used to build public file URLs. Leave blank to use the endpoint.',
+                    description: {
+                      en: 'Optional CDN/CNAME in front of the bucket. Used to build public file URLs. Leave blank to use the endpoint.',
+                      ar: 'CDN/CNAME اختياري أمام الحاوية. يُستخدم لبناء روابط الملفات العامة. اتركه فارغاً لاستخدام نقطة النهاية.',
+                    },
                   },
                 },
                 {
                   name: 'acl',
                   type: 'select',
-                  label: 'Access Control',
+                  label: { en: 'Access Control', ar: 'التحكم في الوصول' },
                   defaultValue: 'public-read',
                   options: [
-                    { label: 'Public read', value: 'public-read' },
-                    { label: 'Private (signed URLs)', value: 'private' },
+                    { label: { en: 'Public read', ar: 'قراءة عامة' }, value: 'public-read' },
+                    { label: { en: 'Private (signed URLs)', ar: 'خاص (روابط موقّعة)' }, value: 'private' },
                   ],
                   admin: {
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: 'Private files are served via short-lived signed URLs.',
+                    description: { en: 'Private files are served via short-lived signed URLs.', ar: 'تخدم الملفات الخاصة عبر روابط موقّعة قصيرة الأجل.' },
                   },
                 },
               ],
@@ -380,87 +398,89 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: 'Theme',
+          label: { en: 'Theme', ar: 'السمة' },
           fields: [
             {
               name: 'theme',
               type: 'group',
-              label: 'Frontend Theme',
+              label: { en: 'Frontend Theme', ar: 'سمة الواجهة الأمامية' },
               admin: {
-                description:
-                  'All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.',
+                description: {
+                  en: 'All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.',
+                  ar: 'جميع ألوان وأنصاف أقطار وخطوط الموقع العام تُدار من هنا. التغييرات تُطبق بدون نشر كود. تُفرض قواعد العلامة التجارية (لون أخضر مكتوم واحد، بدون AI-purple، أنصاف أقطار 8/12/16 بكسل) عند الحفظ.',
+                },
               },
               fields: [
                 {
                   type: 'row',
                   fields: [
-                    { name: 'primary', type: 'text', defaultValue: '#146356', required: true, label: 'Brand color (main)', admin: { width: '50%', description: 'The main color used for buttons, links and key highlights across the site.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'primaryDark', type: 'text', defaultValue: '#0f4d42', label: 'Brand color (darker — hover & pressed)', admin: { width: '50%', description: 'A darker shade of the brand color, used when buttons are hovered or pressed.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primary', type: 'text', defaultValue: '#146356', required: true, label: { en: 'Brand color (main)', ar: 'لون العلامة (الرئيسي)' }, admin: { width: '50%', description: { en: 'The main color used for buttons, links and key highlights across the site.', ar: 'اللون الرئيسي المستخدم للأزرار والروابط والإبرازات الرئيسية في الموقع.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryDark', type: 'text', defaultValue: '#0f4d42', label: { en: 'Brand color (darker — hover & pressed)', ar: 'لون العلامة (داكن — تمرير وضغط)' }, admin: { width: '50%', description: { en: 'A darker shade of the brand color, used when buttons are hovered or pressed.', ar: 'درجة أغمق من لون العلامة، تُستخدم عند تمرير أو ضغط الأزرار.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'primaryLight', type: 'text', defaultValue: '#1f8473', label: 'Brand color (lighter — focus ring)', admin: { width: '50%', description: 'A lighter shade of the brand color, used for input focus outlines.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'primaryContent', type: 'text', defaultValue: '#ffffff', label: 'Text color on brand buttons', admin: { width: '50%', description: 'The color of text and icons placed on top of the brand color.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryLight', type: 'text', defaultValue: '#1f8473', label: { en: 'Brand color (lighter — focus ring)', ar: 'لون العلامة (فاتح — حلقة التركيز)' }, admin: { width: '50%', description: { en: 'A lighter shade of the brand color, used for input focus outlines.', ar: 'درجة أفتح من لون العلامة، تُستخدم لحدود التركيز على المدخلات.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'primaryContent', type: 'text', defaultValue: '#ffffff', label: { en: 'Text color on brand buttons', ar: 'لون النص على أزرار العلامة' }, admin: { width: '50%', description: { en: 'The color of text and icons placed on top of the brand color.', ar: 'لون النص والأيقونات الموضوعة فوق لون العلامة.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'base100', type: 'text', defaultValue: '#ffffff', label: 'Page background', admin: { width: '50%', description: 'The main background color of the site (e.g. white).', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: 'Card & panel background', admin: { width: '50%', description: 'A slightly tinted background used for cards, panels and soft sections.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base100', type: 'text', defaultValue: '#ffffff', label: { en: 'Page background', ar: 'خلفية الصفحة' }, admin: { width: '50%', description: { en: 'The main background color of the site (e.g. white).', ar: 'لون الخلفية الرئيسي للموقع (مثل: أبيض).' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base200', type: 'text', defaultValue: '#f5f7f7', label: { en: 'Card & panel background', ar: 'خلفية البطاقات والألواح' }, admin: { width: '50%', description: { en: 'A slightly tinted background used for cards, panels and soft sections.', ar: 'خلفية مائلة قليلاً تُستخدم للبطاقات والألواح والأقسام الناعمة.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: 'Borders & dividers', admin: { width: '50%', description: 'The color of lines, borders and dividers between elements.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: 'Body text color', admin: { width: '50%', description: 'The default color of reading text on the page.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'base300', type: 'text', defaultValue: '#e7ecec', label: { en: 'Borders & dividers', ar: 'الحدود والفواصل' }, admin: { width: '50%', description: { en: 'The color of lines, borders and dividers between elements.', ar: 'لون الخطوط والحدود والفواصل بين العناصر.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'baseContent', type: 'text', defaultValue: '#1b2227', label: { en: 'Body text color', ar: 'لون نص المحتوى' }, admin: { width: '50%', description: { en: 'The default color of reading text on the page.', ar: 'اللون الافتراضي لنص القراءة في الصفحة.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'success', type: 'text', defaultValue: '#12815a', label: 'Success messages', admin: { width: '50%', description: 'Color for confirmation and success notices (e.g. "Saved").', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'warning', type: 'text', defaultValue: '#b45309', label: 'Warning messages', admin: { width: '50%', description: 'Color for caution and warning notices.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'success', type: 'text', defaultValue: '#12815a', label: { en: 'Success messages', ar: 'رسائل النجاح' }, admin: { width: '50%', description: { en: 'Color for confirmation and success notices (e.g. "Saved").', ar: 'لون رسائل التأكيد والنجاح (مثل: "تم الحفظ").' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'warning', type: 'text', defaultValue: '#b45309', label: { en: 'Warning messages', ar: 'رسائل التحذير' }, admin: { width: '50%', description: { en: 'Color for caution and warning notices.', ar: 'لون رسائل التنبيه والتحذير.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'error', type: 'text', defaultValue: '#b42318', label: 'Error messages', admin: { width: '50%', description: 'Color for errors and invalid input.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
-                    { name: 'info', type: 'text', defaultValue: '#1f6feb', label: 'Info messages', admin: { width: '50%', description: 'Color for neutral information and links.', components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'error', type: 'text', defaultValue: '#b42318', label: { en: 'Error messages', ar: 'رسائل الخطأ' }, admin: { width: '50%', description: { en: 'Color for errors and invalid input.', ar: 'لون الأخطاء والمدخلات غير الصالحة.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
+                    { name: 'info', type: 'text', defaultValue: '#1f6feb', label: { en: 'Info messages', ar: 'رسائل المعلومات' }, admin: { width: '50%', description: { en: 'Color for neutral information and links.', ar: 'لون المعلومات المحايدة والروابط.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'radiusField', type: 'text', defaultValue: '0.5rem', label: 'Corner roundness — inputs & buttons', admin: { width: '50%', description: 'How rounded small elements (buttons, fields) are. 0.5rem ≈ 8px.' } },
-                    { name: 'radiusCard', type: 'text', defaultValue: '0.75rem', label: 'Corner roundness — cards & panels', admin: { width: '50%', description: 'How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.' } },
+                    { name: 'radiusField', type: 'text', defaultValue: '0.5rem', label: { en: 'Corner roundness — inputs & buttons', ar: 'استدارة الزوايا — المدخلات والأزرار' }, admin: { width: '50%', description: { en: 'How rounded small elements (buttons, fields) are. 0.5rem ≈ 8px.', ar: 'مدى استدارة العناصر الصغيرة (الأزرار، الحقول). 0.5rem ≈ 8 بكسل.' } } },
+                    { name: 'radiusCard', type: 'text', defaultValue: '0.75rem', label: { en: 'Corner roundness — cards & panels', ar: 'استدارة الزوايا — البطاقات والألواح' }, admin: { width: '50%', description: { en: 'How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.', ar: 'مدى استدارة العناصر الأكبر (البطاقات، الصور). 0.75rem ≈ 12 بكسل.' } } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'radiusSelector', type: 'text', defaultValue: '0.5rem', label: 'Corner roundness — selectors', admin: { width: '33%' } },
-                    { name: 'sizeSelector', type: 'text', defaultValue: '0.45rem', label: 'Size — selectors', admin: { width: '33%' } },
-                    { name: 'sizeField', type: 'text', defaultValue: '0.45rem', label: 'Size — fields', admin: { width: '33%' } },
+                    { name: 'radiusSelector', type: 'text', defaultValue: '0.5rem', label: { en: 'Corner roundness — selectors', ar: 'استدارة الزوايا — المحددات' }, admin: { width: '33%' } },
+                    { name: 'sizeSelector', type: 'text', defaultValue: '0.45rem', label: { en: 'Size — selectors', ar: 'الحجم — المحددات' }, admin: { width: '33%' } },
+                    { name: 'sizeField', type: 'text', defaultValue: '0.45rem', label: { en: 'Size — fields', ar: 'الحجم — الحقول' }, admin: { width: '33%' } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'borderWidth', type: 'text', defaultValue: '1px', label: 'Border width', admin: { width: '33%' } },
-                    { name: 'depth', type: 'select', defaultValue: '1', label: 'Depth (shadow intensity)', options: [{label: 'None', value: '0'}, {label: 'Standard', value: '1'}], admin: { width: '33%' } },
-                    { name: 'noise', type: 'select', defaultValue: '0', label: 'Noise (grain intensity)', options: [{label: 'None', value: '0'}, {label: 'Subtle', value: '1'}], admin: { width: '33%' } },
+                    { name: 'borderWidth', type: 'text', defaultValue: '1px', label: { en: 'Border width', ar: 'عرض الحد' }, admin: { width: '33%' } },
+                    { name: 'depth', type: 'select', defaultValue: '1', label: { en: 'Depth (shadow intensity)', ar: 'العمق (كثافة الظل)' }, options: [{ label: { en: 'None', ar: 'بدون' }, value: '0' }, { label: { en: 'Standard', ar: 'قياسي' }, value: '1' }], admin: { width: '33%' } },
+                    { name: 'noise', type: 'select', defaultValue: '0', label: { en: 'Noise (grain intensity)', ar: 'التشويش (كثافة الحبيبات)' }, options: [{ label: { en: 'None', ar: 'بدون' }, value: '0' }, { label: { en: 'Subtle', ar: 'خفيف' }, value: '1' }], admin: { width: '33%' } },
                   ],
                 },
                 {
                   type: 'row',
                   fields: [
-                    { name: 'fontDisplay', type: 'text', defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif", label: 'Headings font', admin: { width: '50%', description: 'Font used for page titles and headings.' } },
-                    { name: 'fontBody', type: 'text', defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif", label: 'Body text font', admin: { width: '50%', description: 'Font used for paragraphs and general text.' } },
+                    { name: 'fontDisplay', type: 'text', defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif", label: { en: 'Headings font', ar: 'خط العناوين' }, admin: { width: '50%', description: { en: 'Font used for page titles and headings.', ar: 'الخط المستخدم لعناوين الصفحات والعناوين الرئيسية.' } } },
+                    { name: 'fontBody', type: 'text', defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif", label: { en: 'Body text font', ar: 'خط النص الأساسي' }, admin: { width: '50%', description: { en: 'Font used for paragraphs and general text.', ar: 'الخط المستخدم للفقرات والنص العام.' } } },
                   ],
                 },
               ],
@@ -468,15 +488,17 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: 'AI',
+          label: { en: 'AI', ar: 'الذكاء الاصطناعي' },
           fields: [
             {
               type: 'group',
               name: 'ai',
-              label: 'Central AI Configuration',
+              label: { en: 'Central AI Configuration', ar: 'إعداد الذكاء الاصطناعي المركزي' },
               admin: {
-                description:
-                  'One provider + model powers EVERY AI feature on the portal (property content generation, translation, the listing assistant, and the customer chatbot). There are no per-page model settings. Provider and model are selected here only; if no API key is stored, the AI_API_KEY from the .env file is used as backup.',
+                description: {
+                  en: 'One provider + model powers EVERY AI feature on the portal (property content generation, translation, the listing assistant, and the customer chatbot). There are no per-page model settings. Provider and model are selected here only; if no API key is stored, the AI_API_KEY from the .env file is used as backup.',
+                  ar: 'مزود ونموذج واحد يدعمان كل ميزات الذكاء الاصطناعي في البوابة (توليد محتوى العقارات، الترجمة، مساعد القوائم، وروبوت الدردشة للعملاء). لا توجد إعدادات نموذج لكل صفحة. يُختار المزود والنموذج هنا فقط؛ إذا لم يُخزن مفتاح API، يُستخدم AI_API_KEY من ملف .env كنسخة احتياطية.',
+                },
                 components: {
                   afterInput: [{ path: '@/components/admin/AIStatusPanel#default' }],
                 },
@@ -486,7 +508,7 @@ export const SiteSettings: GlobalConfig = {
                   name: 'enabled',
                   type: 'checkbox',
                   defaultValue: true,
-                  label: 'AI Enabled',
+                  label: { en: 'AI Enabled', ar: 'الذكاء الاصطناعي مفعّل' },
                   access: { read: aiSecretRead, update: aiConfigWrite },
                 },
                 {
@@ -494,28 +516,28 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'google',
                   required: true,
-                  label: 'AI Provider',
+                  label: { en: 'AI Provider', ar: 'مزود الذكاء الاصطناعي' },
                   options: [
-                    { label: 'Google (Gemini)', value: 'google' },
-                    { label: 'OpenAI', value: 'openai' },
-                    { label: 'Anthropic (Claude)', value: 'anthropic' },
-                    { label: 'Mistral', value: 'mistral' },
-                    { label: 'OpenRouter', value: 'openrouter' },
+                    { label: { en: 'Google (Gemini)', ar: 'Google (Gemini)' }, value: 'google' },
+                    { label: { en: 'OpenAI', ar: 'OpenAI' }, value: 'openai' },
+                    { label: { en: 'Anthropic (Claude)', ar: 'Anthropic (Claude)' }, value: 'anthropic' },
+                    { label: { en: 'Mistral', ar: 'Mistral' }, value: 'mistral' },
+                    { label: { en: 'OpenRouter', ar: 'OpenRouter' }, value: 'openrouter' },
                   ],
                   admin: {
-                    description: 'Which AI service powers all AI features (content generation, translation, assistant, chatbot).',
+                    description: { en: 'Which AI service powers all AI features (content generation, translation, assistant, chatbot).', ar: 'أي خدمة ذكاء اصطناعي تدعم كل ميزات الذكاء الاصطناعي (توليد المحتوى، الترجمة، المساعد، روبوت الدردشة).' },
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
                 },
                 {
                   name: 'model',
                   type: 'select',
-                  label: 'AI Model',
+                  label: { en: 'AI Model', ar: 'نموذج الذكاء الاصطناعي' },
                   required: false,
                   // Full per-provider catalog; filterOptions narrows it to the
                   // selected provider so the dropdown only shows valid models.
                   options: [
-                    { label: '(automatic free default)', value: '' },
+                    { label: { en: '(automatic free default)', ar: '(افتراضي مجاني تلقائي)' }, value: '' },
                     ...Object.entries(getAllModelsCatalog()).flatMap(([provider, models]) =>
                       models.map((m) => ({
                         label: `${m.label}${m.free ? ' · free' : ''}`,
@@ -526,11 +548,11 @@ export const SiteSettings: GlobalConfig = {
                   filterOptions: ({ siblingData, data }) => {
                     const provider = ((siblingData as any)?.provider || (siblingData as any)?.ai?.provider || (data as any)?.ai?.provider) as AIProvider | undefined
                     if (!provider) {
-                      return [{ label: '(automatic free default)', value: '' }]
+                      return [{ label: { en: '(automatic free default)', ar: '(افتراضي مجاني تلقائي)' }, value: '' }]
                     }
                     const merged = getMergedModelsForProvider(provider)
                     return [
-                      { label: '(automatic free default)', value: '' },
+                      { label: { en: '(automatic free default)', ar: '(افتراضي مجاني تلقائي)' }, value: '' },
                       ...merged.map((m) => ({
                         label: `${m.label}${m.free ? ' · free' : ''}`,
                         value: m.value,
@@ -544,8 +566,10 @@ export const SiteSettings: GlobalConfig = {
                   },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
-                    description:
-                      'Select a multimodal model or leave as "(automatic free default)" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.',
+                    description: {
+                      en: 'Select a multimodal model or leave as "(automatic free default)" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.',
+                      ar: 'اختر نموذجاً متعدد الوسائط أو اتركه كـ "(افتراضي مجاني تلقائي)" لاستخدام النموذج الافتراضي للمزود. يمكن إضافة نماذج مخصصة في src/config/ai-models.json أو جلبها عبر /api/ai/models?refresh=true.',
+                    },
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
@@ -553,7 +577,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'aiApiKey',
                   type: 'text',
-                  label: 'Provider API Key',
+                  label: { en: 'Provider API Key', ar: 'مفتاح API للمزود' },
                   required: false,
                   access: { read: aiSecretRead, update: aiConfigWrite },
                   admin: {
@@ -561,8 +585,10 @@ export const SiteSettings: GlobalConfig = {
                     components: {
                       Field: { path: '@/components/admin/AISecretField#default' },
                     },
-                    description:
-                      'The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.',
+                    description: {
+                      en: 'The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.',
+                      ar: 'مفتاح API السري للمزود أعلاه. مخزن مشفراً في حالة السكون. إذا تُرك فارغاً، يُستخدم مفتاح ملف .env (AI_API_KEY أو <PROVIDER>_API_KEY) كنسخة احتياطية. لا يُعرض أبداً للمتصفح أو الوكلاء أو واجهات API العامة.',
+                    },
                   },
                 },
               ],

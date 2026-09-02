@@ -1,0 +1,467 @@
+{
+  "property-types": {
+    "labels": {
+      "singular": "نوع العقار",
+      "plural": "أنواع العقارات"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "category": "الفئة",
+      "icon": "الأيقونة",
+      "description": "الوصف",
+      "enabled": "مفعّل",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "property-subtypes": {
+    "labels": {
+      "singular": "نوع فرعي للعقار",
+      "plural": "الأنواع الفرعية للعقارات"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "parentType": "النوع الأب",
+      "icon": "الأيقونة",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "amenities": {
+    "labels": {
+      "singular": "مرفق",
+      "plural": "المرافق"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "category": "الفئة",
+      "icon": "الأيقونة",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "amenity-categories": {
+    "labels": {
+      "singular": "فئة مرفق",
+      "plural": "فئات المرافق"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "description": "الوصف",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "features": {
+    "labels": {
+      "singular": "ميزة",
+      "plural": "المزايا"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "category": "الفئة",
+      "icon": "الأيقونة",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "feature-categories": {
+    "labels": {
+      "singular": "فئة ميزة",
+      "plural": "فئات المزايا"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "description": "الوصف",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "utilities": {
+    "labels": {
+      "singular": "خدمة",
+      "plural": "الخدمات"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "icon": "الأيقونة",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض"
+    }
+  },
+  "document-types": {
+    "labels": {
+      "singular": "نوع وثيقة",
+      "plural": "أنواع الوثائق"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "description": "الوصف",
+      "accessLevel": "مستوى الوصول",
+      "sortOrder": "ترتيب العرض",
+      "required": "مطلوب",
+      "isActive": "نشط"
+    }
+  },
+  "property-custom-fields": {
+    "labels": {
+      "singular": "حقل مخصص",
+      "plural": "الحقول المخصصة"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "key": "المفتاح",
+      "description": "الوصف",
+      "fieldType": "نوع الحقل",
+      "status": "الحالة",
+      "required": "مطلوب",
+      "sortOrder": "ترتيب العرض",
+      "defaultValue": "القيمة الافتراضية",
+      "placeholder": "نص توضيحي",
+      "helpText": "نص المساعدة",
+      "unit": "الوحدة",
+      "visibility": "الرؤية"
+    }
+  },
+  "locations": {
+    "labels": {
+      "singular": "موقع",
+      "plural": "المواقع"
+    },
+    "group": "الكتالوج والتصنيفات",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "type": "النوع",
+      "parent": "الموقع الأب",
+      "code": "الرمز",
+      "latitude": "خط العرض",
+      "longitude": "خط الطول",
+      "isActive": "نشط",
+      "sortOrder": "ترتيب العرض",
+      "description": "الوصف",
+      "image": "الصورة"
+    }
+  },
+  "media": {
+    "labels": {
+      "singular": "وسائط",
+      "plural": "الوسائط"
+    },
+    "group": "القوائم",
+    "fields": {
+      "uploadedBy": "تم الرفع بواسطة",
+      "alt": "النص البديل",
+      "caption": "الوصف",
+      "type": "النوع"
+    }
+  },
+  "properties": {
+    "labels": {
+      "singular": "عقار",
+      "plural": "العقارات"
+    },
+    "group": "القوائم",
+    "fields": {}
+  },
+  "projects": {
+    "labels": {
+      "singular": "مشروع",
+      "plural": "المشاريع"
+    },
+    "group": "القوائم",
+    "fields": {}
+  },
+  "developers": {
+    "labels": {
+      "singular": "مطوّر",
+      "plural": "المطوّرون"
+    },
+    "group": "القوائم",
+    "fields": {
+      "name": "الاسم",
+      "slug": "الرابط",
+      "assignedAgent": "الوكيل المعيّن",
+      "website": "الموقع الإلكتروني",
+      "logo": "الشعار",
+      "description": "الوصف"
+    }
+  },
+  "agents": {
+    "labels": {
+      "singular": "وكيل",
+      "plural": "الوكلاء"
+    },
+    "group": "عمليات الوكالة",
+    "fields": {
+      "name": "الاسم",
+      "user": "المستخدم",
+      "licenseNumber": "رقم الترخيص",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "photo": "الصورة",
+      "bio": "النبذة"
+    }
+  },
+  "enquiries": {
+    "labels": {
+      "singular": "استفسار",
+      "plural": "الاستفسارات"
+    },
+    "group": "إدارة العلاقات والعملاء المحتملين",
+    "fields": {
+      "guestName": "الاسم",
+      "guestEmail": "البريد الإلكتروني",
+      "guestPhone": "الهاتف",
+      "preferredContactMethod": "طريقة التواصل المفضلة",
+      "property": "العقار",
+      "project": "المشروع",
+      "enquiryType": "نوع الاستفسار",
+      "unitInterest": "الاهتمام بالوحدة",
+      "message": "الرسالة",
+      "customer": "العميل",
+      "assignedAgent": "الوكيل المعيّن",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "reference": "المرجع",
+      "internalNotes": "ملاحظات داخلية"
+    }
+  },
+  "viewing-requests": {
+    "labels": {
+      "singular": "طلب معاينة",
+      "plural": "طلبات المعاينة"
+    },
+    "group": "إدارة العلاقات والعملاء المحتملين",
+    "fields": {
+      "customer": "العميل",
+      "property": "العقار",
+      "assignedAgent": "الوكيل المعيّن",
+      "requestedDate": "التاريخ المطلوب",
+      "status": "الحالة",
+      "customerNotes": "ملاحظات العميل",
+      "interestLevel": "مستوى الاهتمام",
+      "nextAction": "الإجراء التالي",
+      "reference": "المرجع",
+      "customerFeedback": "تعليقات العميل",
+      "internalNotes": "ملاحظات داخلية"
+    }
+  },
+  "favorites": {
+    "labels": {
+      "singular": "مفضلة",
+      "plural": "المفضلة"
+    },
+    "group": "تفاعل العملاء",
+    "fields": {
+      "customer": "العميل",
+      "property": "العقار"
+    }
+  },
+  "saved-searches": {
+    "labels": {
+      "singular": "بحث محفوظ",
+      "plural": "عمليات البحث المحفوظة"
+    },
+    "group": "تفاعل العملاء",
+    "fields": {
+      "customer": "العميل",
+      "name": "الاسم",
+      "purpose": "الغرض",
+      "propertyType": "نوع العقار",
+      "location": "الموقع",
+      "minPrice": "الحد الأدنى للسعر",
+      "maxPrice": "الحد الأقصى للسعر",
+      "bedrooms": "غرف النوم",
+      "bathrooms": "الحمامات",
+      "minArea": "الحد الأدنى للمساحة",
+      "furnishing": "التأثيث",
+      "alertsEnabled": "التنبيهات مفعّلة"
+    }
+  },
+  "notifications": {
+    "labels": {
+      "singular": "إشعار",
+      "plural": "الإشعارات"
+    },
+    "group": "تفاعل العملاء",
+    "fields": {
+      "user": "المستخدم",
+      "title": "العنوان",
+      "message": "الرسالة",
+      "type": "النوع",
+      "link": "الرابط",
+      "readAt": "وقت القراءة"
+    }
+  },
+  "notification-templates": {
+    "labels": {
+      "singular": "قالب إشعار",
+      "plural": "قوالب الإشعارات"
+    },
+    "group": "تفاعل العملاء",
+    "fields": {
+      "key": "مفتاح القالب",
+      "name": "اسم العرض",
+      "category": "الفئة",
+      "channel": "قناة الإرسال",
+      "enabled": "مفعّل",
+      "subject": "موضوع البريد",
+      "body": "محتوى الرسالة",
+      "variables": "المتغيرات المتاحة",
+      "token": "المتغير (بدون أقواس)",
+      "description": "الوصف",
+      "sampleData": "بيانات العينة (للمعاينة)"
+    }
+  },
+  "users": {
+    "labels": {
+      "singular": "مستخدم",
+      "plural": "المستخدمون"
+    },
+    "group": "النظام والإعدادات",
+    "fields": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "preferredLanguage": "اللغة المفضلة",
+      "avatar": "الصورة الرمزية",
+      "role": "الدور الرئيسي",
+      "status": "الحالة",
+      "dataScope": "نطاق البيانات",
+      "buyRentPreference": "أبحث عن",
+      "timezone": "المنطقة الزمنية",
+      "budgetMin": "الميزانية (الحد الأدنى)",
+      "budgetMax": "الميزانية (الحد الأقصى)",
+      "preferredLocations": "المواقع المفضلة",
+      "mfaEnabled": "المصادقة الثنائية مفعّلة",
+      "mfaSecret": "سر MFA (TOTP)",
+      "emailVerified": "البريد الإلكتروني موكّد",
+      "lastLoginAt": "آخر تسجيل دخول"
+    }
+  },
+  "audit-logs": {
+    "labels": {
+      "singular": "سجل تدقيق",
+      "plural": "سجلات التدقيق"
+    },
+    "group": "النظام والإعدادات",
+    "fields": {
+      "actor": "المنفذ",
+      "action": "الإجراء",
+      "resource": "المورد",
+      "resourceId": "معرف المورد",
+      "oldValue": "القيمة القديمة (محررة)",
+      "newValue": "القيمة الجديدة (محررة)",
+      "ip": "عنوان IP",
+      "userAgent": "وكيل المستخدم"
+    }
+  },
+  "feature-flags": {
+    "labels": {
+      "singular": "علم ميزة",
+      "plural": "أعلام الميزات"
+    },
+    "group": "النظام والإعدادات",
+    "fields": {
+      "key": "المفتاح",
+      "label": "التسمية",
+      "description": "الوصف",
+      "enabled": "مفعّل",
+      "environment": "البيئة",
+      "rollout": "نسبة الإطلاق"
+    }
+  },
+  "lead-activities": {
+    "labels": {
+      "singular": "نشاط عميل محتمل",
+      "plural": "أنشطة العملاء المحتملين"
+    },
+    "group": "إدارة العلاقات والعملاء المحتملين",
+    "fields": {
+      "lead": "العميل المحتمل",
+      "agent": "الوكيل",
+      "type": "النوع",
+      "summary": "الملخص",
+      "notes": "الملاحظات",
+      "outcome": "النتيجة",
+      "durationMinutes": "المدة (دقائق)",
+      "nextAction": "الإجراء التالي"
+    }
+  },
+  "follow-ups": {
+    "labels": {
+      "singular": "متابعة",
+      "plural": "المتابعات"
+    },
+    "group": "إدارة العلاقات والعملاء المحتملين",
+    "fields": {
+      "lead": "العميل المحتمل",
+      "agent": "الوكيل",
+      "title": "العنوان",
+      "priority": "الأولوية",
+      "dueDate": "تاريخ الاستحقاق",
+      "dueTime": "وقت الاستحقاق",
+      "status": "الحالة",
+      "notes": "الملاحظات",
+      "completedAt": "تم الإكمال في"
+    }
+  },
+  "agent-applications": {
+    "labels": {
+      "singular": "طلب وكيل",
+      "plural": "طلبات الوكلاء"
+    },
+    "group": "إدارة العلاقات والعملاء المحتملين",
+    "fields": {
+      "fullName": "الاسم الكامل",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "agency": "الوكالة / السمسرة",
+      "photo": "صورة الملف الشخصي",
+      "location": "منطقة العمل الرئيسية",
+      "licenseNumber": "رقم ترخيص العقارات",
+      "experienceYears": "سنوات الخبرة",
+      "bio": "نبذة عنك",
+      "status": "الحالة",
+      "reviewNotes": "ملاحظات المراجعة (داخلية)",
+      "agreeToTerms": "أوافق على شروط الوكلاء ومدونة السلوك",
+      "submittedBy": "مقدّم من"
+    }
+  },
+  "agent-availability": {
+    "labels": {
+      "singular": "توفّر الوكيل",
+      "plural": "توفّر الوكلاء"
+    },
+    "group": "عمليات الوكالة",
+    "fields": {
+      "agent": "الوكيل",
+      "kind": "النوع",
+      "timezone": "المنطقة الزمنية",
+      "enabled": "مفعّل",
+      "dayOfWeek": "يوم الأسبوع",
+      "startTime": "وقت البدء",
+      "endTime": "وقت الانتهاء",
+      "blockStart": "البداية",
+      "blockEnd": "النهاية",
+      "blockReason": "السبب"
+    }
+  }
+}

@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Locations: CollectionConfig = {
   slug: 'locations',
+  labels: labels['locations'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Catalog & Taxonomies',
+    group: labels['locations'].group,
   },
   access: {
     read: isPublic,
@@ -18,55 +20,56 @@ export const Locations: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Details',
+          label: { en: 'Details', ar: 'التفاصيل' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' } },
-                { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' } },
+                { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' }, label: labels['locations'].fields.name },
+                { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' }, label: labels['locations'].fields.slug },
               ],
             },
             {
               type: 'row',
               fields: [
                 { name: 'type', type: 'select',
+                  label: labels['locations'].fields.type,
                   options: [
-                    { label: 'Governorate', value: 'governorate' },
-                    { label: 'Wilayat', value: 'wilayat' },
-                    { label: 'City', value: 'city' },
-                    { label: 'Area', value: 'area' },
-                    { label: 'Neighborhood', value: 'neighborhood' },
-                    { label: 'Landmark', value: 'landmark' },
+                    { label: { en: 'Governorate', ar: 'محافظة' }, value: 'governorate' },
+                    { label: { en: 'Wilayat', ar: 'ولاية' }, value: 'wilayat' },
+                    { label: { en: 'City', ar: 'مدينة' }, value: 'city' },
+                    { label: { en: 'Area', ar: 'منطقة' }, value: 'area' },
+                    { label: { en: 'Neighborhood', ar: 'حي' }, value: 'neighborhood' },
+                    { label: { en: 'Landmark', ar: 'معلم' }, value: 'landmark' },
                   ],
                   required: true,
                   index: true,
                   admin: { width: '50%' } },
-                { name: 'parent', type: 'relationship', relationTo: 'locations', index: true, admin: { width: '50%' } },
+                { name: 'parent', type: 'relationship', relationTo: 'locations', index: true, admin: { width: '50%' }, label: labels['locations'].fields.parent },
               ],
             },
-            { name: 'code', type: 'text' },
+            { name: 'code', type: 'text', label: labels['locations'].fields.code },
           ],
         },
         {
-          label: 'Geo & Display',
+          label: { en: 'Geo & Display', ar: 'الجغرافيا والعرض' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'latitude', type: 'number', admin: { width: '50%' } },
-                { name: 'longitude', type: 'number', admin: { width: '50%' } },
+                { name: 'latitude', type: 'number', admin: { width: '50%' }, label: labels['locations'].fields.latitude },
+                { name: 'longitude', type: 'number', admin: { width: '50%' }, label: labels['locations'].fields.longitude },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { width: '50%' } },
-                { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { width: '50%' } },
+                { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { width: '50%' }, label: labels['locations'].fields.isActive },
+                { name: 'sortOrder', type: 'number', defaultValue: 0, admin: { width: '50%' }, label: labels['locations'].fields.sortOrder },
               ],
             },
-            { name: 'description', type: 'textarea', localized: true },
-            { name: 'image', type: 'upload', relationTo: 'media' },
+            { name: 'description', type: 'textarea', localized: true, label: labels['locations'].fields.description },
+            { name: 'image', type: 'upload', relationTo: 'media', label: labels['locations'].fields.image },
           ],
         },
       ],

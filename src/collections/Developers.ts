@@ -5,12 +5,14 @@ import {
   isAdminOrAgent,
   deleteSuperAdminOnly,
 } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
+  labels: labels['developers'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Listings',
+    group: labels['developers'].group,
   },
   access: {
     read: agentOwnedRead('assignedAgent'),
@@ -35,12 +37,14 @@ export const Developers: CollectionConfig = {
           type: 'text',
           required: true,
           admin: { width: '50%' },
+          label: labels['developers'].fields.name,
         },
         {
           name: 'slug',
           type: 'text',
           unique: true,
           admin: { width: '50%' },
+          label: labels['developers'].fields.slug,
         },
       ],
     },
@@ -48,11 +52,11 @@ export const Developers: CollectionConfig = {
       name: 'assignedAgent',
       type: 'relationship',
       relationTo: 'users',
-      label: 'Assigned Agent',
+      label: labels['developers'].fields.assignedAgent,
       index: true,
       filterOptions: { role: { equals: 'agent' } },
       admin: {
-        description: 'Agent who manages this developer record. Agents see and edit only developers assigned to them.',
+        description: { en: 'Agent who manages this developer record. Agents see and edit only developers assigned to them.', ar: 'الوكيل الذي يدير سجل المطوّر هذا. يرى الوكلاء ويحررون فقط المطوّرين المسندة إليهم.' },
       },
     },
     {
@@ -62,12 +66,14 @@ export const Developers: CollectionConfig = {
           name: 'website',
           type: 'text',
           admin: { width: '50%' },
+          label: labels['developers'].fields.website,
         },
         {
           name: 'logo',
           type: 'upload',
           relationTo: 'media',
           admin: { width: '50%' },
+          label: labels['developers'].fields.logo,
         },
       ],
     },
@@ -75,6 +81,7 @@ export const Developers: CollectionConfig = {
       name: 'description',
       type: 'textarea',
       localized: true,
+      label: labels['developers'].fields.description,
     },
   ],
 }

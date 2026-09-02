@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 const ownOrAdmin = ({ req: { user } }: any) => {
   if (!user) return false
@@ -8,9 +9,10 @@ const ownOrAdmin = ({ req: { user } }: any) => {
 
 export const SavedSearches: CollectionConfig = {
   slug: 'saved-searches',
+  labels: labels['saved-searches'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Customer Engagement',
+    group: labels['saved-searches'].group,
     defaultColumns: ['name', 'location', 'purpose', 'maxPrice', 'alertsEnabled'],
   },
   access: {
@@ -33,17 +35,18 @@ export const SavedSearches: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Search',
+          label: { en: 'Search', ar: 'البحث' },
           fields: [
-            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true }, index: true },
+            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true }, index: true, label: labels['saved-searches'].fields.customer },
             {
               type: 'row',
               fields: [
-                { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
+                { name: 'name', type: 'text', required: true, admin: { width: '50%' }, label: labels['saved-searches'].fields.name },
                 { name: 'purpose', type: 'select',
+                  label: labels['saved-searches'].fields.purpose,
                   options: [
-                    { label: 'Sale', value: 'sale' },
-                    { label: 'Rent', value: 'rent' },
+                    { label: { en: 'Sale', ar: 'بيع' }, value: 'sale' },
+                    { label: { en: 'Rent', ar: 'إيجار' }, value: 'rent' },
                   ],
                   admin: { width: '50%' } },
               ],
@@ -51,38 +54,39 @@ export const SavedSearches: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'propertyType', type: 'text', admin: { width: '50%' } },
-                { name: 'location', type: 'text', admin: { width: '50%' } },
+                { name: 'propertyType', type: 'text', admin: { width: '50%' }, label: labels['saved-searches'].fields.propertyType },
+                { name: 'location', type: 'text', admin: { width: '50%' }, label: labels['saved-searches'].fields.location },
               ],
             },
           ],
         },
         {
-          label: 'Criteria',
+          label: { en: 'Criteria', ar: 'المعايير' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'minPrice', type: 'number', min: 0, admin: { width: '50%' } },
-                { name: 'maxPrice', type: 'number', min: 0, admin: { width: '50%' } },
+                { name: 'minPrice', type: 'number', min: 0, admin: { width: '50%' }, label: labels['saved-searches'].fields.minPrice },
+                { name: 'maxPrice', type: 'number', min: 0, admin: { width: '50%' }, label: labels['saved-searches'].fields.maxPrice },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'bedrooms', type: 'number', min: 0, admin: { width: '50%' } },
-                { name: 'bathrooms', type: 'number', min: 0, admin: { width: '50%' } },
+                { name: 'bedrooms', type: 'number', min: 0, admin: { width: '50%' }, label: labels['saved-searches'].fields.bedrooms },
+                { name: 'bathrooms', type: 'number', min: 0, admin: { width: '50%' }, label: labels['saved-searches'].fields.bathrooms },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'minArea', type: 'number', min: 0, admin: { width: '50%' } },
+                { name: 'minArea', type: 'number', min: 0, admin: { width: '50%' }, label: labels['saved-searches'].fields.minArea },
                 { name: 'furnishing', type: 'select',
+                  label: labels['saved-searches'].fields.furnishing,
                   options: [
-                    { label: 'Unfurnished', value: 'unfurnished' },
-                    { label: 'Semi Furnished', value: 'semi_furnished' },
-                    { label: 'Fully Furnished', value: 'fully_furnished' },
+                    { label: { en: 'Unfurnished', ar: 'غير مفروش' }, value: 'unfurnished' },
+                    { label: { en: 'Semi Furnished', ar: 'مفروش جزئياً' }, value: 'semi_furnished' },
+                    { label: { en: 'Fully Furnished', ar: 'مفروش بالكامل' }, value: 'fully_furnished' },
                   ],
                   admin: { width: '50%' } },
               ],
@@ -90,9 +94,9 @@ export const SavedSearches: CollectionConfig = {
           ],
         },
         {
-          label: 'Alerts',
+          label: { en: 'Alerts', ar: 'التنبيهات' },
           fields: [
-            { name: 'alertsEnabled', type: 'checkbox', defaultValue: false },
+            { name: 'alertsEnabled', type: 'checkbox', defaultValue: false, label: labels['saved-searches'].fields.alertsEnabled },
           ],
         },
       ],

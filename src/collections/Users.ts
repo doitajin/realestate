@@ -7,11 +7,13 @@ import {
   canAssignRole,
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
 const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: labels['users'].labels,
   auth: {
     tokenExpiration: 60 * 60 * 24 * 7, // 7 days
     cookies: {
@@ -21,15 +23,16 @@ export const Users: CollectionConfig = {
     forgotPassword: {
       generateEmailHTML: ({ token, user }: any) => {
         const url = `${SERVER_URL}/reset-password?token=${token}`
-        return `<!doctype html><html><head><meta charset="utf-8"><title>Reset your password</title></head>
+        const isAr = user?.preferredLanguage === 'ar'
+        return `<!doctype html><html><head><meta charset="utf-8"><title>${isAr ? 'إعادة تعيين كلمة المرور' : 'Reset your password'}</title></head>
 <body style="margin:0;background:#f3f4f6;font-family:system-ui,Arial,sans-serif;color:#111827;">
 <div style="max-width:520px;margin:24px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);">
 <div style="background:#0f766e;color:#fff;padding:18px 24px;font-size:18px;font-weight:700;">RealEstate Oman</div>
-<div style="padding:24px;"><h2 style="margin-top:0;">Reset your password</h2>
-<p>Hi${user?.name ? ` ${user.name}` : ''}, we received a request to reset your password. This link expires in 1 hour.</p>
-<p><a href="${url}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">Reset password</a></p>
-<p style="color:#6b7280;font-size:13px;">Or paste this link: ${url}</p></div>
-<div style="padding:16px 24px;color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;">If you did not request this, you can safely ignore this email.</div>
+<div style="padding:24px;"><h2 style="margin-top:0;">${isAr ? 'إعادة تعيين كلمة المرور' : 'Reset your password'}</h2>
+<p>${isAr ? `مرحباً${user?.name ? ` ${user.name}` : ''}، تلقينا طلباً لإعادة تعيين كلمة مرورك. تنتهي صلاحية هذا الرابط خلال ساعة واحدة.` : `Hi${user?.name ? ` ${user.name}` : ''}, we received a request to reset your password. This link expires in 1 hour.`}</p>
+<p><a href="${url}" style="display:inline-block;background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;">${isAr ? 'إعادة تعيين كلمة المرور' : 'Reset password'}</a></p>
+<p style="color:#6b7280;font-size:13px;">${isAr ? 'أو الصق هذا الرابط:' : 'Or paste this link:'} ${url}</p></div>
+<div style="padding:16px 24px;color:#6b7280;font-size:12px;border-top:1px solid #e5e7eb;">${isAr ? 'إذا لم تطلب هذا، يمكنك تجاهل هذا البريد بأمان.' : 'If you did not request this, you can safely ignore this email.'}</div>
 </div></body></html>`
       },
       generateEmailSubject: () => 'Reset your password — RealEstate Oman',
@@ -37,7 +40,7 @@ export const Users: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'name',
-    group: 'System & Settings',
+    group: labels['users'].group,
   },
   access: {
     admin: ({ req: { user } }) =>
@@ -72,38 +75,38 @@ export const Users: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Profile',
+          label: { en: 'Profile', ar: 'الملف الشخصي' },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'name', type: 'text', required: true, admin: { width: '50%' } },
-                { name: 'email', type: 'email', required: true, admin: { width: '50%' } },
+                { name: 'name', type: 'text', required: true, admin: { width: '50%' }, label: labels['users'].fields.name },
+                { name: 'email', type: 'email', required: true, admin: { width: '50%' }, label: labels['users'].fields.email },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', admin: { width: '50%' } },
+                { name: 'phone', type: 'text', admin: { width: '50%' }, label: labels['users'].fields.phone },
                 {
                   name: 'preferredLanguage',
                   type: 'select',
                   options: [
-                    { label: 'English', value: 'en' },
-                    { label: 'Arabic', value: 'ar' },
+                    { label: { en: 'English', ar: 'إنجليزي' }, value: 'en' },
+                    { label: { en: 'Arabic', ar: 'عربي' }, value: 'ar' },
                   ],
                   defaultValue: 'en',
                   admin: { width: '50%' },
+                  label: labels['users'].fields.preferredLanguage,
                 },
               ],
             },
-            { name: 'avatar', type: 'upload', relationTo: 'media' },
+            { name: 'avatar', type: 'upload', relationTo: 'media', label: labels['users'].fields.avatar },
           ],
         },
         {
-          label: 'Role & Status',
-          description:
-            'The Super Admin flag, "Roles" (permission groups), and Manager above are RBAC controls managed by the Roles & Permissions system and are hidden from this form. "Primary role" below is this user’s platform role — it drives login access, the admin dashboard, and what they can see across the portal.',
+          label: { en: 'Role & Status', ar: 'الدور والحالة' },
+          description: { en: 'The Super Admin flag, "Roles" (permission groups), and Manager above are RBAC controls managed by the Roles & Permissions system and are hidden from this form. "Primary role" below is this user\'s platform role — it drives login access, the admin dashboard, and what they can see across the portal.', ar: 'علامة السوبر أدمن، "الأدوار" (مجموعات الصلاحيات)، والمدير أعلاه هي عناصر تحكم RBAC يديرها نظام الأدوار والصلاحيات وتُخفي من هذا النموذج. "الدور الرئيسي" أدناه هو دور المستخدم في المنصة — يحدد الوصول للوحة التحكم وما يمكنهم رؤيته عبر البوابة.' },
           fields: [
             {
               type: 'row',
@@ -111,28 +114,29 @@ export const Users: CollectionConfig = {
                 {
                   name: 'role',
                   type: 'select',
-                  label: 'Primary role',
+                  label: labels['users'].fields.role,
                   options: [
-                    { label: 'Super Admin', value: 'super_admin' },
-                    { label: 'Admin', value: 'admin' },
-                    { label: 'Agent', value: 'agent' },
-                    { label: 'Customer', value: 'customer' },
+                    { label: { en: 'Super Admin', ar: 'مدير أعلى' }, value: 'super_admin' },
+                    { label: { en: 'Admin', ar: 'مدير النظام' }, value: 'admin' },
+                    { label: { en: 'Agent', ar: 'وكيل' }, value: 'agent' },
+                    { label: { en: 'Customer', ar: 'عميل' }, value: 'customer' },
                   ],
                   defaultValue: 'customer',
                   required: true,
                   index: true,
                   saveToJWT: true,
                   access: { create: canAssignRole, update: canAssignRole },
-                  admin: { width: '50%', description: 'Platform role used for access control and the dashboard. Distinct from the "Roles" (permission groups) field above.' },
+                  admin: { width: '50%', description: { en: 'Platform role used for access control and the dashboard. Distinct from the "Roles" (permission groups) field above.', ar: 'دور المنصة المستخدم للتحكم في الوصول ولوحة التحكم. يختلف عن حقل "الأدوار" (مجموعات الصلاحيات) أعلاه.' } },
                 },
                 {
                   name: 'status',
                   type: 'select',
+                  label: labels['users'].fields.status,
                   options: [
-                    { label: 'Pending', value: 'pending' },
-                    { label: 'Active', value: 'active' },
-                    { label: 'Suspended', value: 'suspended' },
-                    { label: 'Disabled', value: 'disabled' },
+                    { label: { en: 'Pending', ar: 'قيد الانتظار' }, value: 'pending' },
+                    { label: { en: 'Active', ar: 'نشط' }, value: 'active' },
+                    { label: { en: 'Suspended', ar: 'معلّق' }, value: 'suspended' },
+                    { label: { en: 'Disabled', ar: 'معطّل' }, value: 'disabled' },
                   ],
                   defaultValue: 'active',
                   required: true,
@@ -145,10 +149,10 @@ export const Users: CollectionConfig = {
             {
               name: 'dataScope',
               type: 'select',
-              label: 'Data scope',
+              label: labels['users'].fields.dataScope,
               options: [
-                { label: 'All assigned data', value: 'all' },
-                { label: 'Assigned only', value: 'assigned_only' },
+                { label: { en: 'All assigned data', ar: 'جميع البيانات المسندة' }, value: 'all' },
+                { label: { en: 'Assigned only', ar: 'المسندة فقط' }, value: 'assigned_only' },
               ],
               defaultValue: 'all',
               admin: {
@@ -161,7 +165,7 @@ export const Users: CollectionConfig = {
           ],
         },
         {
-          label: 'Preferences',
+          label: { en: 'Preferences', ar: 'التفضيلات' },
           fields: [
             {
               type: 'row',
@@ -169,50 +173,50 @@ export const Users: CollectionConfig = {
                 {
                   name: 'buyRentPreference',
                   type: 'select',
-                  label: 'Looking to',
+                  label: labels['users'].fields.buyRentPreference,
                   options: [
-                    { label: 'Buy', value: 'buy' },
-                    { label: 'Rent', value: 'rent' },
-                    { label: 'Either', value: 'either' },
+                    { label: { en: 'Buy', ar: 'شراء' }, value: 'buy' },
+                    { label: { en: 'Rent', ar: 'إيجار' }, value: 'rent' },
+                    { label: { en: 'Either', ar: 'أي منهما' }, value: 'either' },
                   ],
                   defaultValue: 'buy',
                   admin: { width: '50%' },
                 },
-                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' } },
+                { name: 'timezone', type: 'text', defaultValue: 'Asia/Muscat', admin: { width: '50%' }, label: labels['users'].fields.timezone },
               ],
             },
             {
               type: 'row',
               fields: [
-                { name: 'budgetMin', type: 'number', label: 'Budget (min)', min: 0, admin: { width: '50%' } },
-                { name: 'budgetMax', type: 'number', label: 'Budget (max)', min: 0, admin: { width: '50%' } },
+                { name: 'budgetMin', type: 'number', label: labels['users'].fields.budgetMin, min: 0, admin: { width: '50%' } },
+                { name: 'budgetMax', type: 'number', label: labels['users'].fields.budgetMax, min: 0, admin: { width: '50%' } },
               ],
             },
-            { name: 'preferredLocations', type: 'text', label: 'Preferred locations', hasMany: true },
+            { name: 'preferredLocations', type: 'text', label: labels['users'].fields.preferredLocations, hasMany: true },
           ],
         },
         {
-          label: 'Internal / MFA',
+          label: { en: 'Internal / MFA', ar: 'داخلي / المصادقة الثنائية' },
           fields: [
             {
               type: 'collapsible',
-              label: 'MFA',
+              label: { en: 'MFA', ar: 'المصادقة الثنائية' },
               admin: { initCollapsed: true },
               fields: [
                 {
                   name: 'mfaEnabled',
                   type: 'checkbox',
                   defaultValue: false,
-                  label: 'MFA Enabled',
+                  label: labels['users'].fields.mfaEnabled,
                   admin: { condition: (data) => data?.role === 'admin' || data?.role === 'super_admin' },
                 },
                 {
                   name: 'mfaSecret',
                   type: 'text',
-                  label: 'MFA Secret (TOTP)',
+                  label: labels['users'].fields.mfaSecret,
                   admin: {
                     condition: (data) => data?.role === 'admin' || data?.role === 'super_admin',
-                    description: 'Base32 TOTP secret. Keep confidential.',
+                    description: { en: 'Base32 TOTP secret. Keep confidential.', ar: 'سر Base32 TOTP. حافظ على سريته.' },
                   },
                   access: { read: fieldAdminOnly, update: fieldAdminOnly },
                 },
@@ -220,13 +224,13 @@ export const Users: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: 'Verification & audit',
+              label: { en: 'Verification & audit', ar: 'التحقق والتدقيق' },
               admin: { initCollapsed: true },
               fields: [
-                { name: 'emailVerified', type: 'checkbox', defaultValue: false, label: 'Email verified', admin: { readOnly: true } },
+                { name: 'emailVerified', type: 'checkbox', defaultValue: false, label: labels['users'].fields.emailVerified, admin: { readOnly: true } },
                 { name: 'emailVerificationToken', type: 'text', admin: { readOnly: true, hidden: true }, access: { read: fieldAdminOnly, update: fieldAdminOnly } },
                 { name: 'emailVerificationExpires', type: 'date', admin: { readOnly: true, hidden: true }, access: { read: fieldAdminOnly, update: fieldAdminOnly } },
-                { name: 'lastLoginAt', type: 'date', admin: { readOnly: true }, access: { update: fieldAdminOnly } },
+                { name: 'lastLoginAt', type: 'date', admin: { readOnly: true }, access: { update: fieldAdminOnly }, label: labels['users'].fields.lastLoginAt },
               ],
             },
           ],

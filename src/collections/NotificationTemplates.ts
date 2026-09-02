@@ -1,15 +1,13 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isSuperAdmin, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n/payload/collection-labels'
 
-// Notification Templates (doc §3 "Notification Templates Editor").
-// Admin-managed, automated notification templates (email / in-app) with
-// {{variable}} tokens. Read: admin + super_admin. Create/Update: super_admin.
-// Delete: super_admin only. Role-gated (not plugin-seeded) like FeatureFlags.
 export const NotificationTemplates: CollectionConfig = {
   slug: 'notification-templates',
+  labels: labels['notification-templates'].labels,
   admin: {
     useAsTitle: 'name',
-    group: 'Customer Engagement',
+    group: labels['notification-templates'].group,
     defaultColumns: ['key', 'channel', 'category', 'enabled', 'updatedAt'],
   },
   access: {
@@ -26,84 +24,86 @@ export const NotificationTemplates: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      label: 'Template Key',
-      admin: { description: 'Stable machine key used by the system to resolve this template (e.g. enquiry_received).' },
+      label: labels['notification-templates'].fields.key,
+      admin: { description: { en: 'Stable machine key used by the system to resolve this template (e.g. enquiry_received).', ar: 'مفتاح آلي ثابت يستخدمه النظام لاستدعاء هذا القالب (مثال: enquiry_received).' } },
     },
     {
       name: 'name',
       type: 'text',
       required: true,
-      label: 'Display Name',
+      label: labels['notification-templates'].fields.name,
     },
     {
       name: 'category',
       type: 'select',
+      label: labels['notification-templates'].fields.category,
       options: [
-        { label: 'Enquiry', value: 'enquiry' },
-        { label: 'Viewing', value: 'viewing' },
-        { label: 'Property', value: 'property' },
-        { label: 'Lead', value: 'lead' },
-        { label: 'Account', value: 'account' },
-        { label: 'System', value: 'system' },
+        { label: { en: 'Enquiry', ar: 'استفسار' }, value: 'enquiry' },
+        { label: { en: 'Viewing', ar: 'معاينة' }, value: 'viewing' },
+        { label: { en: 'Property', ar: 'عقار' }, value: 'property' },
+        { label: { en: 'Lead', ar: 'عميل محتمل' }, value: 'lead' },
+        { label: { en: 'Account', ar: 'حساب' }, value: 'account' },
+        { label: { en: 'System', ar: 'نظام' }, value: 'system' },
       ],
       defaultValue: 'system',
     },
     {
       name: 'channel',
       type: 'select',
+      label: labels['notification-templates'].fields.channel,
       options: [
-        { label: 'In-app only', value: 'in_app' },
-        { label: 'Email only', value: 'email' },
-        { label: 'Email + In-app', value: 'both' },
+        { label: { en: 'In-app only', ar: 'داخل التطبيق فقط' }, value: 'in_app' },
+        { label: { en: 'Email only', ar: 'البريد الإلكتروني فقط' }, value: 'email' },
+        { label: { en: 'Email + In-app', ar: 'البريد الإلكتروني وداخل التطبيق' }, value: 'both' },
       ],
       defaultValue: 'both',
-      label: 'Delivery Channel',
     },
     {
       name: 'enabled',
       type: 'checkbox',
       defaultValue: true,
       index: true,
+      label: labels['notification-templates'].fields.enabled,
     },
     {
       name: 'subject',
       type: 'text',
-      label: 'Email Subject',
-      admin: { description: 'Supports {{variable}} tokens, e.g. "New enquiry from {{customerName}}".' },
+      label: labels['notification-templates'].fields.subject,
+      admin: { description: { en: 'Supports {{variable}} tokens, e.g. "New enquiry from {{customerName}}".', ar: 'يدعم متغيرات {{variable}}، مثل: "استفسار جديد من {{customerName}}".' } },
     },
     {
       name: 'body',
       type: 'textarea',
       required: true,
-      label: 'Message Body',
-      admin: { description: 'Template body. Use {{variable}} tokens (see Variables list).' },
+      label: labels['notification-templates'].fields.body,
+      admin: { description: { en: 'Template body. Use {{variable}} tokens (see Variables list).', ar: 'محتوى القالب. استخدم متغيرات {{variable}} (انظر قائمة المتغيرات).' } },
     },
     {
       name: 'variables',
       type: 'array',
-      label: 'Available Variables',
-      admin: { description: 'Document the {{tokens}} this template supports. Shown as a reference when editing/previewing.' },
+      label: labels['notification-templates'].fields.variables,
+      admin: { description: { en: 'Document the {{tokens}} this template supports. Shown as a reference when editing/previewing.', ar: 'وثّق المتغيرات {{tokens}} التي يدعمها هذا القالب. تظهر كمرجع عند التحرير/المعاينة.' } },
       fields: [
         {
           name: 'token',
           type: 'text',
           required: true,
-          label: 'Token (without braces)',
+          label: labels['notification-templates'].fields.token,
           admin: { placeholder: 'customerName' },
         },
         {
           name: 'description',
           type: 'text',
-          label: 'Description',
+          label: labels['notification-templates'].fields.description,
         },
       ],
     },
     {
       name: 'sampleData',
       type: 'json',
-      label: 'Sample Data (for preview)',
+      label: labels['notification-templates'].fields.sampleData,
       admin: {
-        description: 'JSON object of sample values used to preview token substitution, e.g. {"customerName":"Ajin","propertyTitle":"Marina Heights"}.',
+        description: { en: 'JSON object of sample values used to preview token substitution, e.g. {"customerName":"Ajin","propertyTitle":"Marina Heights"}.', ar: 'كائن JSON بقيم عينة لمعاينة استبدال المتغيرات، مثل: {"customerName":"Ajin","propertyTitle":"Marina Heights"}.' },
       },
     },
   ],
