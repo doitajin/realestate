@@ -12,6 +12,7 @@ import { useTranslations } from 'next-intl'
 export default function LoginPage() {
   const t = useTranslations('auth')
   const tCommon = useTranslations('common')
+  const tErrors = useTranslations('errors')
   const router = useRouter()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -23,7 +24,7 @@ export default function LoginPage() {
     e.preventDefault()
     const parsed = validateAll()
     if (parsed.errors) {
-      setError(tCommon('validation'))
+      setError(tErrors('validation'))
       return
     }
     setLoading(true)
