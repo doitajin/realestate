@@ -1,6 +1,5 @@
 @import './styles.css';
 
-/* Self-hosted fonts (offline-safe, no Inter) */
 @import '@fontsource/google-sans/400.css';
 @import '@fontsource/google-sans/500.css';
 @import '@fontsource/google-sans/600.css';
@@ -134,8 +133,9 @@
 }
 
 /* Dark theme — activated by data-theme="dark" on <html> (toggle / system pref).
-   Scoped to :root[data-theme='dark'] (specificity 0,2,0) so it overrides the
-   runtime backend-theme <style> (which targets bare :root) when dark is active. */
+   Scoped to :root[data-theme='dark'], which only matches when the attribute is
+   present — so it always wins over the runtime backend-theme <style> (which
+   targets html:root:not([data-theme])) when dark is active. */
 :root[data-theme='dark'] {
   --color-base-100: #0e1416;
   --color-base-200: #162023;

@@ -1744,7 +1744,7 @@ export interface PluginAiInstruction {
    */
   'field-type'?: ('text' | 'textarea' | 'upload' | 'richText') | null;
   'relation-to'?: string | null;
-  'model-id'?: 'central' | null;
+  'model-id'?: ('central' | 'GEMINI-text' | 'GEMINI-object' | 'imagen') | null;
   /**
    * Please reload your collection after applying the changes
    */
@@ -1764,6 +1764,50 @@ export interface PluginAiInstruction {
     | null;
   system?: string | null;
   layout?: string | null;
+  'GEMINI-text-settings'?: {
+    model?:
+      | (
+          | 'gemini-3-pro-preview'
+          | 'gemini-2.5-pro'
+          | 'gemini-2.5-flash'
+          | 'gemini-2.5-flash-lite'
+          | 'gemini-2.0-flash'
+          | 'gemini-2.0-flash-lite'
+          | 'gemini-flash-latest'
+        )
+      | null;
+    maxTokens?: number | null;
+    temperature?: number | null;
+    extractAttachments?: boolean | null;
+  };
+  'GEMINI-object-settings'?: {
+    model?:
+      | (
+          | 'gemini-3-pro-preview'
+          | 'gemini-2.5-pro'
+          | 'gemini-2.5-flash'
+          | 'gemini-2.5-flash-lite'
+          | 'gemini-2.0-flash'
+          | 'gemini-2.0-flash-lite'
+          | 'gemini-flash-latest'
+        )
+      | null;
+    maxTokens?: number | null;
+    temperature?: number | null;
+    extractAttachments?: boolean | null;
+  };
+  'imagen-settings'?: {
+    model?:
+      | (
+          | 'imagen-4.0-fast-generate-001'
+          | 'imagen-4.0-generate-001'
+          | 'imagen-4.0-ultra-generate-001'
+          | 'imagen-3.0-generate-002'
+        )
+      | null;
+    aspectRatio?: ('1:1' | '3:4' | '4:3' | '9:16' | '16:9') | null;
+    outputMimeType?: ('image/png' | 'image/jpeg') | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2786,6 +2830,29 @@ export interface PluginAiInstructionsSelect<T extends boolean = true> {
       };
   system?: T;
   layout?: T;
+  'GEMINI-text-settings'?:
+    | T
+    | {
+        model?: T;
+        maxTokens?: T;
+        temperature?: T;
+        extractAttachments?: T;
+      };
+  'GEMINI-object-settings'?:
+    | T
+    | {
+        model?: T;
+        maxTokens?: T;
+        temperature?: T;
+        extractAttachments?: T;
+      };
+  'imagen-settings'?:
+    | T
+    | {
+        model?: T;
+        aspectRatio?: T;
+        outputMimeType?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2923,7 +2990,7 @@ export interface SiteSetting {
     acl?: ('public-read' | 'private') | null;
   };
   /**
-   * All public-site colors, radii, and fonts are driven from here. Changes apply without a code deploy. Brand rules (single muted green accent, no AI-purple, 8/12/16px radii) are enforced on save.
+   * All public-site colors and fonts are driven from here. Changes apply without a code deploy. Brand rules (muted green accent, no AI-purple) are enforced on save.
    */
   theme: {
     /**
@@ -2975,13 +3042,75 @@ export interface SiteSetting {
      */
     info?: string | null;
     /**
+     * Secondary accents (badges, highlights). Empty = follows the lighter brand color.
+     */
+    secondary?: string | null;
+    /**
+     * Text and icons placed on top of the secondary color.
+     */
+    secondaryContent?: string | null;
+    /**
+     * Accent highlights. Empty = follows the main brand color.
+     */
+    accent?: string | null;
+    /**
+     * Text and icons placed on top of the accent color.
+     */
+    accentContent?: string | null;
+    /**
+     * Neutral surfaces (footers, dark sections).
+     */
+    neutral?: string | null;
+    /**
+     * Text and icons placed on top of the neutral color.
+     */
+    neutralContent?: string | null;
+    successContent?: string | null;
+    warningContent?: string | null;
+    errorContent?: string | null;
+    infoContent?: string | null;
+    darkPrimary?: string | null;
+    darkPrimaryContent?: string | null;
+    darkSecondary?: string | null;
+    darkSecondaryContent?: string | null;
+    darkAccent?: string | null;
+    darkAccentContent?: string | null;
+    darkNeutral?: string | null;
+    darkNeutralContent?: string | null;
+    darkBase100?: string | null;
+    darkBase200?: string | null;
+    darkBase300?: string | null;
+    darkBaseContent?: string | null;
+    darkSuccess?: string | null;
+    darkSuccessContent?: string | null;
+    darkWarning?: string | null;
+    darkWarningContent?: string | null;
+    darkError?: string | null;
+    darkErrorContent?: string | null;
+    darkInfo?: string | null;
+    darkInfoContent?: string | null;
+    /**
      * Font used for page titles and headings.
      */
-    fontDisplay?: string | null;
+    fontDisplay?:
+      | (
+          | "'Google Sans', ui-sans-serif, system-ui, sans-serif"
+          | "'Noto Sans', ui-sans-serif, system-ui, sans-serif"
+          | 'ui-sans-serif, system-ui, -apple-system, sans-serif'
+          | "Georgia, 'Times New Roman', serif"
+        )
+      | null;
     /**
      * Font used for paragraphs and general text.
      */
-    fontBody?: string | null;
+    fontBody?:
+      | (
+          | "'Noto Sans', ui-sans-serif, system-ui, sans-serif"
+          | "'Google Sans', ui-sans-serif, system-ui, sans-serif"
+          | 'ui-sans-serif, system-ui, -apple-system, sans-serif'
+          | "Georgia, 'Times New Roman', serif"
+        )
+      | null;
   };
   /**
    * One provider + model powers EVERY AI feature on the portal (property content generation, translation, the listing assistant, and the customer chatbot). There are no per-page model settings. Provider and model are selected here only; if no API key is stored, the AI_API_KEY from the .env file is used as backup.
@@ -3113,6 +3242,36 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         warning?: T;
         error?: T;
         info?: T;
+        secondary?: T;
+        secondaryContent?: T;
+        accent?: T;
+        accentContent?: T;
+        neutral?: T;
+        neutralContent?: T;
+        successContent?: T;
+        warningContent?: T;
+        errorContent?: T;
+        infoContent?: T;
+        darkPrimary?: T;
+        darkPrimaryContent?: T;
+        darkSecondary?: T;
+        darkSecondaryContent?: T;
+        darkAccent?: T;
+        darkAccentContent?: T;
+        darkNeutral?: T;
+        darkNeutralContent?: T;
+        darkBase100?: T;
+        darkBase200?: T;
+        darkBase300?: T;
+        darkBaseContent?: T;
+        darkSuccess?: T;
+        darkSuccessContent?: T;
+        darkWarning?: T;
+        darkWarningContent?: T;
+        darkError?: T;
+        darkErrorContent?: T;
+        darkInfo?: T;
+        darkInfoContent?: T;
         fontDisplay?: T;
         fontBody?: T;
       };

@@ -18,17 +18,54 @@ export const DEFAULT_THEME = {
   primaryDark: '#0f4d42',
   primaryLight: '#1f8473',
   primaryContent: '#ffffff',
+  secondary: '#1f8473',
+  secondaryContent: '#ffffff',
+  accent: '#146356',
+  accentContent: '#ffffff',
+  neutral: '#1b2127',
+  neutralContent: '#ffffff',
   base100: '#ffffff',
   base200: '#f5f7f7',
   base300: '#e7ecec',
   baseContent: '#1b2227',
   success: '#12815a',
+  successContent: '#ffffff',
   warning: '#b45309',
+  warningContent: '#ffffff',
   error: '#b42318',
+  errorContent: '#ffffff',
   info: '#1f6feb',
+  infoContent: '#ffffff',
 
   fontDisplay: "'Google Sans', ui-sans-serif, system-ui, sans-serif",
   fontBody: "'Noto Sans', ui-sans-serif, system-ui, sans-serif",
+} as const
+
+/**
+ * Static dark-theme defaults (mirror the `:root[data-theme='dark']` block in
+ * globals.css). Used when the operator leaves a `dark*` CMS field empty.
+ */
+export const DARK_THEME_DEFAULTS = {
+  darkBase100: '#0e1416',
+  darkBase200: '#162023',
+  darkBase300: '#1d282c',
+  darkBaseContent: '#e2e8f0',
+  darkPrimary: '#19b3a6',
+  darkPrimaryContent: '#05201d',
+  darkSecondary: '#1f8473',
+  darkSecondaryContent: '#eafffb',
+  darkAccent: '#19b3a6',
+  darkAccentContent: '#05201d',
+  darkNeutral: '#1b2127',
+  darkNeutralContent: '#e2e8f0',
+  darkSuccess: '#2fae7e',
+  darkSuccessContent: '#04140d',
+  darkWarning: '#f59e0b',
+  darkWarningContent: '#1a1205',
+  darkError: '#f0533f',
+  darkErrorContent: '#1a0603',
+  darkInfo: '#4f9bff',
+  darkInfoContent: '#031020',
 } as const
 
 export type ThemeValues = Partial<Record<keyof typeof DEFAULT_THEME, string>>
@@ -80,17 +117,18 @@ export function validateThemeField(name: string, value: unknown): string | null 
     name === 'primary' ||
     name === 'primaryDark' ||
     name === 'primaryLight' ||
-    name === 'primaryContent'
+    name === 'primaryContent' ||
+    name === 'darkPrimary'
   ) {
     const { h, s } = hexToHsl(value)
     if (s > 80)
-      return `${name} is too saturated (max 80%). Pick a more muted green.`
+      return `${name} is too saturated (${s}% > 80% max). Pick a more muted tone — lower the saturation in the color picker.`
     if (
-      (name === 'primary' || name === 'primaryDark' || name === 'primaryLight') &&
+      (name === 'primary' || name === 'primaryDark' || name === 'primaryLight' || name === 'darkPrimary') &&
       h >= 270 &&
       h <= 290
     )
-      return `${name} is in the AI-purple band and not allowed.`
+      return `${name} sits in the AI-purple band (hue ${h}°). Brand accents must stay outside 270°–290° — shift the hue toward green/teal.`
   }
   return null
 }

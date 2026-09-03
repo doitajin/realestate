@@ -2,7 +2,7 @@
  * Shared reader + serializer for site-settings (payload global).
  *
  * Used by both the (frontend) and (dashboard) root layouts to read the
- * backend-driven theme and turn it into a `:root { … }` CSS-variable block
+ * backend-driven theme and turn it into a CSS-variable block
  * that overrides the static daisyUI tokens in globals.css at runtime.
  *
  * This is the ONLY place that maps `theme.*` fields → CSS custom properties,
@@ -12,7 +12,7 @@ import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { Metadata } from 'next'
-import { DEFAULT_THEME, type ThemeValues } from '@/lib/themeValidation'
+import { DEFAULT_THEME, DARK_THEME_DEFAULTS, type ThemeValues } from '@/lib/themeValidation'
 
 export type SiteSettingsTheme = ThemeValues
 
@@ -74,6 +74,12 @@ export const getSiteBrand = cache(async (): Promise<SiteBrand> => {
  * Build a `:root { --color-*: … }` string from a theme object.
  * Missing values fall back to DEFAULT_THEME (so the static CSS is the backup).
  * Font families are escaped for safe embedding in a <style> tag.
+ *
+ * Selector notes: emitted as `html:root:not([data-theme])` (specificity 0,2,1)
+ * so the CMS theme beats the static light defaults in globals.css, which use
+ * `:root:not([data-theme])` (0,2,0), regardless of stylesheet order. The dark
+ * block uses `html:root[data-theme='dark']` (0,2,1) so CMS dark colors beat the
+ * static `:root[data-theme='dark']` block (0,2,0) when dark is active.
  */
 export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   // Only accept non-empty strings from the DB. Site Settings stores theme keys
@@ -87,22 +93,35 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
     }
   }
   const t = { ...DEFAULT_THEME, ...stored }
+  // accent/secondary stay coupled to the primary family unless explicitly set.
+  const accent = stored.accent || t.primary
+  const accentContent = stored.accentContent || t.primaryContent
+  const secondary = stored.secondary || t.primaryLight
+  const secondaryContent = stored.secondaryContent || t.primaryContent
+  // Dark block: operator dark* values, static dark defaults as backup.
+  const d = { ...DARK_THEME_DEFAULTS, ...stored }
   const esc = (v: string) => String(v).replace(/</g, '\\3c ').replace(/>/g, '\\3e ')
-  return `:root {
+  return `html:root:not([data-theme]) {
   --color-primary: ${t.primary};
   --color-primary-content: ${t.primaryContent};
-  --color-secondary: ${t.primaryLight};
-  --color-secondary-content: ${t.primaryContent};
-  --color-accent: ${t.primary};
-  --color-accent-content: ${t.primaryContent};
+  --color-secondary: ${secondary};
+  --color-secondary-content: ${secondaryContent};
+  --color-accent: ${accent};
+  --color-accent-content: ${accentContent};
+  --color-neutral: ${t.neutral};
+  --color-neutral-content: ${t.neutralContent};
   --color-base-100: ${t.base100};
   --color-base-200: ${t.base200};
   --color-base-300: ${t.base300};
   --color-base-content: ${t.baseContent};
   --color-success: ${t.success};
+  --color-success-content: ${t.successContent};
   --color-warning: ${t.warning};
+  --color-warning-content: ${t.warningContent};
   --color-error: ${t.error};
+  --color-error-content: ${t.errorContent};
   --color-info: ${t.info};
+  --color-info-content: ${t.infoContent};
 
   --font-display: ${esc(t.fontDisplay)};
   --font-body: ${esc(t.fontBody)};
@@ -116,6 +135,28 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   --surface-2: ${t.base200};
   --text: ${t.baseContent};
   --border-color: ${t.base300};
+}
+html:root[data-theme='dark'] {
+  --color-primary: ${d.darkPrimary};
+  --color-primary-content: ${d.darkPrimaryContent};
+  --color-secondary: ${d.darkSecondary};
+  --color-secondary-content: ${d.darkSecondaryContent};
+  --color-accent: ${d.darkAccent};
+  --color-accent-content: ${d.darkAccentContent};
+  --color-neutral: ${d.darkNeutral};
+  --color-neutral-content: ${d.darkNeutralContent};
+  --color-base-100: ${d.darkBase100};
+  --color-base-200: ${d.darkBase200};
+  --color-base-300: ${d.darkBase300};
+  --color-base-content: ${d.darkBaseContent};
+  --color-success: ${d.darkSuccess};
+  --color-success-content: ${d.darkSuccessContent};
+  --color-warning: ${d.darkWarning};
+  --color-warning-content: ${d.darkWarningContent};
+  --color-error: ${d.darkError};
+  --color-error-content: ${d.darkErrorContent};
+  --color-info: ${d.darkInfo};
+  --color-info-content: ${d.darkInfoContent};
 }`
 }
 
