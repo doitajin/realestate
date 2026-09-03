@@ -64,7 +64,7 @@ Enabled when any provider key is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GO
 - **Image generation** on upload fields (output saved to `media`).
 - The per-field model picker is disabled via `access.settings` — generation follows the **central Site Settings → AI model** (injected via `generationModels` in `src/lib/ai/pluginModel.ts`, resolved live per request, no restart needed), which also drives our own features below. The central model defaults to the free/low-cost catalog defaults (`gemini-2.5-flash`, `gpt-4.1-mini`, `claude-haiku-4-5`, …) when unset.
 
-A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/(frontend)/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages.
+A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages.
 
 > Note: `/api/ai/assistant` is currently unauthenticated. Add a rate-limit or auth gate before public production exposure.
 
