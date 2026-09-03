@@ -610,7 +610,6 @@
     "time": "Time",
     "notes": "Notes",
     "notesPlaceholder": "Ask about payment plans, handover schedule, or unit selection...",
-    "notesPlaceholder": "Anything the agent should know?",
     "requestViewing": "Request viewing",
     "viewingSuccess": "Your viewing request has been sent.",
     "reasonForRejection": "Reason for rejection",

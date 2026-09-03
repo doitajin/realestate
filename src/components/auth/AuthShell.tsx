@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import React from 'react'
 
 export function AuthShell({
@@ -29,12 +28,7 @@ export function AuthShell({
   return (
     <div className="flex min-h-screen items-center justify-center p-6 sm:p-10">
       <div className="w-full max-w-md">
-        <Link
-          href="/"
-          className="mb-6 inline-flex items-center gap-0.5 font-display text-xl font-semibold tracking-tight"
-        >
-          RealEstate<span className="text-primary opacity-70">.om</span>
-        </Link>
+
         {children}
       </div>
     </div>
