@@ -36,11 +36,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const base = await buildPageMetadata()
+  const brand = await getSiteBrand().catch(() => null)
+  const appleIcon = brand?.pwaIcon?.url ? '/api/pwa-icon?size=180' : '/apple-touch-icon.png'
   return {
     ...base,
     appleWebApp: { capable: true, statusBarStyle: 'default' },
     icons: {
-      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+      apple: [{ url: appleIcon, sizes: '180x180', type: 'image/png' }],
     },
   }
 }

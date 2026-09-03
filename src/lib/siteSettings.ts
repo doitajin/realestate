@@ -30,6 +30,7 @@ export interface SiteBrand {
   companyName: string
   logoUrl: string | null
   faviconUrl: string | null
+  pwaIcon: { url: string; width?: number | null; height?: number | null } | null
 }
 
 function mediaUrlFrom(m: any): string | null {
@@ -50,13 +51,22 @@ export const getSiteBrand = cache(async (): Promise<SiteBrand> => {
       .findGlobal({ slug: 'site-settings', depth: 1 })
       .catch(() => null)) as any
     const mediaUrl = (m: any) => (m && typeof m === 'object' && m.url ? m.url : null)
+    const pwa = settings?.pwaIcon
     return {
       companyName: settings?.companyName ?? 'Real Estate',
       logoUrl: mediaUrlFrom(settings?.logo),
       faviconUrl: mediaUrl(settings?.favicon),
+      pwaIcon:
+        pwa && typeof pwa === 'object' && pwa.url
+          ? {
+              url: pwa.url as string,
+              width: typeof pwa.width === 'number' ? pwa.width : null,
+              height: typeof pwa.height === 'number' ? pwa.height : null,
+            }
+          : null,
     }
   } catch {
-    return { companyName: 'Real Estate', logoUrl: null, faviconUrl: null }
+    return { companyName: 'Real Estate', logoUrl: null, faviconUrl: null, pwaIcon: null }
   }
 })
 

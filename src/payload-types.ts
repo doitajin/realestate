@@ -2839,6 +2839,10 @@ export interface SiteSetting {
   defaultLanguage?: ('en' | 'ar') | null;
   logo?: (number | null) | Media;
   favicon?: (number | null) | Media;
+  /**
+   * Logo used as the installable app icon — automatically resized to 192/512px squares (never cropped). Falls back to the built-in icon when empty.
+   */
+  pwaIcon?: (number | null) | Media;
   phone?: string | null;
   whatsapp?: string | null;
   email?: string | null;
@@ -3060,6 +3064,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   defaultLanguage?: T;
   logo?: T;
   favicon?: T;
+  pwaIcon?: T;
   phone?: T;
   whatsapp?: T;
   email?: T;

@@ -130,6 +130,12 @@ export const SiteSettings: GlobalConfig = {
             {
               type: 'row',
               fields: [
+                { name: 'pwaIcon', type: 'upload', relationTo: 'media', admin: { width: '50%', description: { en: 'Logo used as the installable app icon — automatically resized to 192/512px squares (never cropped). Falls back to the built-in icon when empty.', ar: 'الشعار المستخدم كأيقونة التطبيق — يُعاد تحجيمه تلقائيًا إلى مربعات 192/512 بكسل (دون قص). تُستخدم الأيقونة الافتراضية عند الترك فارغًا.' } }, label: { en: 'PWA Install Icon', ar: 'أيقونة التثبيت (PWA)' } },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
                 { name: 'phone', type: 'text', admin: { width: '50%' }, label: { en: 'Phone', ar: 'الهاتف' } },
                 { name: 'whatsapp', type: 'text', admin: { width: '50%' }, label: { en: 'WhatsApp', ar: 'واتساب' } },
               ],
