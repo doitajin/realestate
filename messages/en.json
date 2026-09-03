@@ -949,6 +949,12 @@
     "buyLong": "Buy a property",
     "rentLong": "Rent a property"
   },
+  "pwa": {
+    "title": "Install our app",
+    "body": "Add it to your home screen for quick access to verified Oman listings.",
+    "install": "Install",
+    "dismiss": "Not now"
+  },
   "share": {
     "shareTitle": "Share",
     "copy": "Copy link",

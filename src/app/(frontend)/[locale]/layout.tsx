@@ -14,6 +14,8 @@ import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
 import { ThemeInitRunner } from '@/components/ThemeInitRunner'
+import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
+import { PWAInstallBanner } from '@/components/pwa/PWAInstallBanner'
 import { GlobalChatWidget } from '@/components/chat/GlobalChatWidget'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server'
@@ -33,7 +35,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata()
+  const base = await buildPageMetadata()
+  return {
+    ...base,
+    appleWebApp: { capable: true, statusBarStyle: 'default' },
+    icons: {
+      apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+  }
 }
 
 // themeColor is driven by the backend theme (fallback pine/emerald).
@@ -86,7 +95,9 @@ export default async function LocaleLayout({ children, params }: Props) {
           Skip to content
         </a>
         <ThemeInitRunner />
+        <ServiceWorkerRegister />
         <NextIntlClientProvider locale={appLocale} messages={messages}>
+          <PWAInstallBanner />
           <ExtensionHydrationFix />
           <MaintenanceGate>
             <CurrencyProvider value={currency}>
