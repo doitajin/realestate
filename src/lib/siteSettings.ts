@@ -79,7 +79,7 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   // Only accept non-empty strings from the DB. Site Settings stores theme keys
   // the editor never touched as NULL, and a plain `{...DEFAULT_THEME, ...theme}`
   // spread lets those NULLs overwrite the defaults — emitting invalid
-  // declarations like `--radius-selector: null;` which the browser then drops.
+  // declarations like `--color-primary: null;` which the browser then drops.
   const stored: Record<string, string> = {}
   for (const [key, value] of Object.entries(theme ?? {})) {
     if (typeof value === 'string' && value.trim() !== '') {
@@ -103,9 +103,7 @@ export function themeToCssVars(theme: ThemeValues | null | undefined): string {
   --color-warning: ${t.warning};
   --color-error: ${t.error};
   --color-info: ${t.info};
-  --radius-field: ${t.radiusField};
-  --radius-box: ${t.radiusCard};
-  --radius-selector: ${t.radiusSelector};
+
   --font-display: ${esc(t.fontDisplay)};
   --font-body: ${esc(t.fontBody)};
   --font-sans: ${esc(t.fontBody)};

@@ -2975,20 +2975,6 @@ export interface SiteSetting {
      */
     info?: string | null;
     /**
-     * How rounded small elements (buttons, fields) are. 0.5rem ≈ 8px.
-     */
-    radiusField?: string | null;
-    /**
-     * How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.
-     */
-    radiusCard?: string | null;
-    radiusSelector?: string | null;
-    sizeSelector?: string | null;
-    sizeField?: string | null;
-    borderWidth?: string | null;
-    depth?: ('0' | '1') | null;
-    noise?: ('0' | '1') | null;
-    /**
      * Font used for page titles and headings.
      */
     fontDisplay?: string | null;
@@ -3127,14 +3113,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         warning?: T;
         error?: T;
         info?: T;
-        radiusField?: T;
-        radiusCard?: T;
-        radiusSelector?: T;
-        sizeSelector?: T;
-        sizeField?: T;
-        borderWidth?: T;
-        depth?: T;
-        noise?: T;
         fontDisplay?: T;
         fontBody?: T;
       };

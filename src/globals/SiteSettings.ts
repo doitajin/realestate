@@ -459,29 +459,7 @@ export const SiteSettings: GlobalConfig = {
                     { name: 'info', type: 'text', defaultValue: '#1f6feb', label: { en: 'Info messages', ar: 'رسائل المعلومات' }, admin: { width: '50%', description: { en: 'Color for neutral information and links.', ar: 'لون المعلومات المحايدة والروابط.' }, components: { Field: { path: '@/components/admin/ColorPicker#default' } } } },
                   ],
                 },
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'radiusField', type: 'text', defaultValue: '0.5rem', label: { en: 'Corner roundness — inputs & buttons', ar: 'استدارة الزوايا — المدخلات والأزرار' }, admin: { width: '50%', description: { en: 'How rounded small elements (buttons, fields) are. 0.5rem ≈ 8px.', ar: 'مدى استدارة العناصر الصغيرة (الأزرار، الحقول). 0.5rem ≈ 8 بكسل.' } } },
-                    { name: 'radiusCard', type: 'text', defaultValue: '0.75rem', label: { en: 'Corner roundness — cards & panels', ar: 'استدارة الزوايا — البطاقات والألواح' }, admin: { width: '50%', description: { en: 'How rounded larger elements (cards, images) are. 0.75rem ≈ 12px.', ar: 'مدى استدارة العناصر الأكبر (البطاقات، الصور). 0.75rem ≈ 12 بكسل.' } } },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'radiusSelector', type: 'text', defaultValue: '0.5rem', label: { en: 'Corner roundness — selectors', ar: 'استدارة الزوايا — المحددات' }, admin: { width: '33%' } },
-                    { name: 'sizeSelector', type: 'text', defaultValue: '0.45rem', label: { en: 'Size — selectors', ar: 'الحجم — المحددات' }, admin: { width: '33%' } },
-                    { name: 'sizeField', type: 'text', defaultValue: '0.45rem', label: { en: 'Size — fields', ar: 'الحجم — الحقول' }, admin: { width: '33%' } },
-                  ],
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    { name: 'borderWidth', type: 'text', defaultValue: '1px', label: { en: 'Border width', ar: 'عرض الحد' }, admin: { width: '33%' } },
-                    { name: 'depth', type: 'select', defaultValue: '1', label: { en: 'Depth (shadow intensity)', ar: 'العمق (كثافة الظل)' }, options: [{ label: { en: 'None', ar: 'بدون' }, value: '0' }, { label: { en: 'Standard', ar: 'قياسي' }, value: '1' }], admin: { width: '33%' } },
-                    { name: 'noise', type: 'select', defaultValue: '0', label: { en: 'Noise (grain intensity)', ar: 'التشويش (كثافة الحبيبات)' }, options: [{ label: { en: 'None', ar: 'بدون' }, value: '0' }, { label: { en: 'Subtle', ar: 'خفيف' }, value: '1' }], admin: { width: '33%' } },
-                  ],
-                },
+
                 {
                   type: 'row',
                   fields: [
