@@ -49,6 +49,10 @@ export default async function EnquiryDetail({
       id: Number(id),
       depth: 2,
       user,
+      // `message`, `guestName` and `guestPhone` are localized. Without an
+      // explicit locale Payload falls back to 'en', so Arabic viewers would see
+      // English content for those fields.
+      locale: locale as any,
     })
     .catch(() => null)) as any
 

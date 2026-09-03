@@ -494,6 +494,7 @@
     "aiThinking": "Thinking…",
     "aiWelcome": "Hi! I can help with details about this property.",
     "shareTitle": "Share this property",
+    "shareOn": "Share on {network}",
     "shareCopy": "Copy link",
     "shareCopied": "Link copied",
     "shareEmail": "Email",

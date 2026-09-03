@@ -494,6 +494,7 @@
     "aiThinking": "يفكّر…",
     "aiWelcome": "مرحبًا! يمكنني مساعدتك في تفاصيل هذا العقار.",
     "shareTitle": "شارك هذا العقار",
+    "shareOn": "مشاركة عبر {network}",
     "shareCopy": "نسخ الرابط",
     "shareCopied": "تم نسخ الرابط",
     "shareEmail": "البريد الإلكتروني",

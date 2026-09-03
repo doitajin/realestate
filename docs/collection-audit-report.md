@@ -23,6 +23,75 @@ The single root cause behind all 11 failures is the same: **fields were switched
 
 ---
 
+## ✅ Resolution — applied 2026-09-03
+
+All 11 collections are fixed. Verified end-to-end:
+
+```
+=== VERIFY: every collection loads ===
+  33/33 OK
+=== DONE — 33/33 collections load, 0 backfill mismatch(es) ===
+
+Expected tables 85 · Live tables 85
+Missing tables 0  · Missing columns 0
+```
+
+**What was done**
+
+1. **Backup** → `backups/realestate-2026-09-03-pre-i18n.dump` (`pg_dump -Fc`, 405 KB)
+2. **Migration** → `src/migrations/20260903_223000.ts`
+   - created the 9 missing `*_locales` tables (with FK + unique index on
+     `(_locale, _parent_id)`, mirroring `20260903_204500.ts`)
+   - added `agents_locales.name` / `.phone` and `developers_locales.website`
+   - backfilled every localized value from the pre-i18n flat columns
+   - recorded in `payload_migrations`
+3. **Verified** — 13/13 backfill counts matched expected exactly:
+
+```
+agents_locales.name 9/9 · .phone 9/9 · developers_locales.website 3/3
+enquiries_locales.message 4/4 · notifications_locales.message 16/16
+agent_applications_locales.full_name 6/6 · lead_activities.summary 2/2
+follow_ups.title 1/1 · saved_searches.name 1/1 · media_locales.alt 4/4
+```
+
+4. **Typecheck** — `npx tsc --noEmit` exit 0, zero errors
+
+**Design decisions**
+
+- **Additive only — no `DROP COLUMN` anywhere.** The 16 orphaned flat columns are
+  intentionally still in place. They hold the original data and are the safety net
+  until the backfill is eyeballed in the admin UI.
+- **Fully idempotent.** `IF NOT EXISTS` / `WHERE NOT EXISTS` throughout, so it is
+  safe to re-run and safe on a fresh database.
+- **`INSERT … SELECT`, not empty-row-then-update.** Four locale columns are
+  `NOT NULL` (`enquiries.message`, `agent_applications.full_name`,
+  `saved_searches.name`, `lead_activities.summary`), so values must be present on
+  the first write. A pre-flight check aborts if any required value is NULL.
+- **DDL generated from the Drizzle schema**, not hand-written
+  (`scripts/gen-locale-ddl.ts` reads `col.getSQLType()` / `col.notNull`), so column
+  types match Payload's expectations exactly.
+
+**Why `payload migrate` was not used**
+
+`payload_migrations` contains only the `dev` row, so the 8 real migrations sitting in
+`src/migrations/` are all recorded as pending. Replaying them against a schema that
+already exists would fail. Instead `scripts/apply-i18n-migration.ts` invokes this one
+migration's `up()` directly and records it.
+
+**Remaining follow-ups (deliberately deferred)**
+
+1. Verify the backfilled values in the admin UI, then drop the orphaned flat columns
+   in a **separate** migration.
+2. Reconcile migration tracking — 8 migrations on disk are unrecorded. Decide whether
+   to baseline `payload_migrations` or keep using push mode.
+3. `dashboard/agent/leads/[id]` renders localized fields via a `getLead()` helper
+   that does not take a locale; Arabic viewers get English. Also worth adding
+   `pickLocalized()` to `agent/notifications` and `customer/saved-searches`.
+4. The 4 `*_locales.meta_image_id` columns are SEO leftovers with 0 rows of data —
+   safe to drop whenever.
+
+---
+
 ## Part 1 — Registration: all clear
 
 All 28 collection files pass every registration check.

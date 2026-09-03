@@ -1,0 +1,142 @@
+db adapter keys: beginTransaction, commitTransaction, createMigration, migrate, migrateDown, migrateFresh, migrateRefresh, migrateReset, migrateStatus, rollbackTransaction, updateJobs, name, afterSchemaInit, allowIDOnCreate, beforeSchemaInit, blocksAsJSON, createDatabase, createExtensions, defaultDrizzleSnapshot, disableCreateDatabase, drizzle, enums, extensions, features, fieldConstraints, findDistinct, generateSchema, idType, initializing, localesSuffix, logger, operators, pg, pgSchema, pool, poolOptions, prodMigrations, push, readReplicaOptions, readReplicasAfterWriteInterval, relations, relationshipsSuffix, schema, schemaName, sessions, tableNameMap, tables, tablesFilter, transactionOptions, versionsSuffix, connect, count, countDistinct, countGlobalVersions, countVersions, create, createGlobal, createGlobalVersion, createJSONQuery, createVersion, defaultIDType, deleteMany, deleteOne, deleteVersions, deleteWhere, destroy, dropDatabase, execute, find, findGlobal, findGlobalVersions, findOne, findVersions, foreignKeys, indexes, init, insert, migrationDir, packageName, payload, queryDrafts, rawRelations, rawTables, rejectInitializing, requireDrizzleKit, resolveInitializing, updateGlobal, updateGlobalVersion, updateMany, updateOne, updateVersion, upsert, bulkOperationsSingleTransaction, blocksToJsonMigrator
+drizzle tables: 85
+
+==========================================================
+ PAYLOAD CONFIG  vs  LIVE POSTGRES SCHEMA
+==========================================================
+Expected tables (from config): 85
+Live tables (public schema)  : 85
+In sync                      : 69
+Missing tables               : 0
+Tables with MISSING columns  : 0
+Tables with EXTRA columns    : 16
+Orphan tables (DB only)      : 0
+
+--- EXTRA COLUMNS IN DB (in DB, not in Payload config) ---
+  agent_applications:
+      + agency
+      + bio
+      + full_name
+      + location
+      + phone
+      + review_notes
+  agent_availability:
+      + end_time
+      + start_time
+      + timezone
+  agents:
+      + name
+      + phone
+  developers:
+      + website
+  developers_locales:
+      + meta_image_id
+  enquiries:
+      + guest_name
+      + guest_phone
+      + internal_notes
+      + message
+  feature_flags:
+      + description
+      + label
+  follow_ups:
+      + due_time
+      + notes
+      + title
+  lead_activities:
+      + next_action
+      + notes
+      + summary
+  locations_locales:
+      + meta_image_id
+  media:
+      + alt
+      + caption
+  notifications:
+      + message
+  projects_locales:
+      + meta_image_id
+  properties_locales:
+      + meta_image_id
+  saved_searches:
+      + location
+      + name
+      + property_type
+  viewing_requests:
+      + customer_feedback
+      + customer_notes
+      + internal_notes
+      + next_action
+
+✅ Every field/column defined in Payload exists in the database.
+
+--- IN SYNC ---
+  ✓ agent_applications_locales (9 cols)
+  ✓ agent_availability_locales (6 cols)
+  ✓ agents_locales (6 cols)
+  ✓ amenities (8 cols)
+  ✓ amenities_locales (4 cols)
+  ✓ amenity_categories (6 cols)
+  ✓ amenity_categories_locales (5 cols)
+  ✓ audit_logs (11 cols)
+  ✓ document_types (8 cols)
+  ✓ document_types_locales (5 cols)
+  ✓ enquiries_locales (7 cols)
+  ✓ favorites (5 cols)
+  ✓ feature_categories (6 cols)
+  ✓ feature_categories_locales (5 cols)
+  ✓ feature_flags_locales (5 cols)
+  ✓ features (8 cols)
+  ✓ features_locales (4 cols)
+  ✓ follow_ups_locales (6 cols)
+  ✓ lead_activities_locales (6 cols)
+  ✓ locations (12 cols)
+  ✓ media_locales (5 cols)
+  ✓ notification_templates (11 cols)
+  ✓ notification_templates_variables (5 cols)
+  ✓ notifications_locales (4 cols)
+  ✓ payload_kv (3 cols)
+  ✓ payload_locked_documents (4 cols)
+  ✓ payload_locked_documents_rels (33 cols)
+  ✓ payload_migrations (5 cols)
+  ✓ payload_preferences (5 cols)
+  ✓ payload_preferences_rels (5 cols)
+  ✓ plugin_ai_instructions (8 cols)
+  ✓ plugin_ai_instructions_images (4 cols)
+  ✓ plugin_ai_instructions_locales (6 cols)
+  ✓ projects (27 cols)
+  ✓ projects_custom_highlights (6 cols)
+  ✓ projects_floor_plans (9 cols)
+  ✓ projects_milestones (8 cols)
+  ✓ projects_rels (7 cols)
+  ✓ properties (126 cols)
+  ✓ properties_agent_assignments (8 cols)
+  ✓ properties_floor_plans (10 cols)
+  ✓ properties_property_documents (7 cols)
+  ✓ properties_property_media (7 cols)
+  ✓ properties_property_media_locales (4 cols)
+  ✓ properties_rels (6 cols)
+  ✓ properties_status_history (8 cols)
+  ✓ properties_utilities (6 cols)
+  ✓ properties_videos (8 cols)
+  ✓ properties_view_type (4 cols)
+  ✓ properties_virtual_tours (6 cols)
+  ✓ property_custom_fields (13 cols)
+  ✓ property_custom_fields_locales (6 cols)
+  ✓ property_custom_fields_options (5 cols)
+  ✓ property_custom_fields_rels (5 cols)
+  ✓ property_subtypes (8 cols)
+  ✓ property_subtypes_locales (4 cols)
+  ✓ property_types (8 cols)
+  ✓ property_types_locales (5 cols)
+  ✓ saved_searches_locales (6 cols)
+  ✓ seo_settings (7 cols)
+  ✓ site_settings (61 cols)
+  ✓ site_settings_social_links (5 cols)
+  ✓ users (24 cols)
+  ✓ users_locales (6 cols)
+  ✓ users_sessions (5 cols)
+  ✓ users_texts (6 cols)
+  ✓ utilities (7 cols)
+  ✓ utilities_locales (4 cols)
+  ✓ viewing_requests_locales (7 cols)
