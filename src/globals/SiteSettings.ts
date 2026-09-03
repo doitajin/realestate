@@ -14,6 +14,7 @@ import {
   getAllModelsCatalog,
 } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
+import { collections as labels } from '@/i18n'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
 const storageSecretRead: FieldAccess = ({ req: { user } }) =>
@@ -26,9 +27,9 @@ const aiSecretRead: FieldAccess = ({ req: { user } }) => user?.role === 'super_a
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
-  label: { en: 'Site Settings', ar: 'إعدادات الموقع' },
+  label: labels['site-settings'].labels.singular,
   admin: {
-    group: { en: 'System & Settings', ar: 'النظام والإعدادات' },
+    group: labels['site-settings'].group,
   },
   access: {
     read: () => true,
@@ -116,7 +117,7 @@ export const SiteSettings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Brand & Contact', ar: 'العلامة التجارية والتواصل' },
+          label: labels['site-settings'].tabs['brand-contact'],
           fields: [
             {
               type: 'row',
@@ -127,18 +128,18 @@ export const SiteSettings: GlobalConfig = {
                   defaultValue: 'Real Estate',
                   required: true,
                   admin: { width: '50%' },
-                  label: { en: 'Company Name', ar: 'اسم الشركة' },
+                  label: labels['site-settings'].fields['companyName'],
                 },
                 {
                   name: 'defaultLanguage',
                   type: 'select',
                   options: [
-                    { label: { en: 'English', ar: 'إنجليزي' }, value: 'en' },
-                    { label: { en: 'Arabic', ar: 'عربي' }, value: 'ar' },
+                    { label: labels['site-settings'].options['defaultLanguage']['0'], value: 'en' },
+                    { label: labels['site-settings'].options['defaultLanguage']['1'], value: 'ar' },
                   ],
                   defaultValue: 'en',
                   admin: { width: '50%' },
-                  label: { en: 'Default Language', ar: 'اللغة الافتراضية' },
+                  label: labels['site-settings'].fields['defaultLanguage'],
                 },
               ],
             },
@@ -150,14 +151,14 @@ export const SiteSettings: GlobalConfig = {
                   type: 'upload',
                   relationTo: 'media',
                   admin: { width: '50%' },
-                  label: { en: 'Logo', ar: 'الشعار' },
+                  label: labels['site-settings'].fields['logo'],
                 },
                 {
                   name: 'favicon',
                   type: 'upload',
                   relationTo: 'media',
                   admin: { width: '50%' },
-                  label: { en: 'Favicon', ar: 'أيقونة الموقع' },
+                  label: labels['site-settings'].fields['favicon'],
                 },
               ],
             },
@@ -170,12 +171,9 @@ export const SiteSettings: GlobalConfig = {
                   relationTo: 'media',
                   admin: {
                     width: '50%',
-                    description: {
-                      en: 'Logo shown in light mode. Empty = falls back to Logo.',
-                      ar: 'الشعار المعروض في الوضع الفاتح. فارغ = يستخدم الشعار الافتراضي.',
-                    },
+                    description: labels['site-settings'].descriptions['logoLight.logo-shown-in-light-mode-empty-falls-bac'],
                   },
-                  label: { en: 'Logo (light mode)', ar: 'الشعار (الوضع الفاتح)' },
+                  label: labels['site-settings'].fields['logoLight'],
                 },
                 {
                   name: 'logoDark',
@@ -183,12 +181,9 @@ export const SiteSettings: GlobalConfig = {
                   relationTo: 'media',
                   admin: {
                     width: '50%',
-                    description: {
-                      en: 'Logo shown in dark mode. Empty = falls back to Logo.',
-                      ar: 'الشعار المعروض في الوضع الداكن. فارغ = يستخدم الشعار الافتراضي.',
-                    },
+                    description: labels['site-settings'].descriptions['logoDark.logo-shown-in-dark-mode-empty-falls-back'],
                   },
-                  label: { en: 'Logo (dark mode)', ar: 'الشعار (الوضع الداكن)' },
+                  label: labels['site-settings'].fields['logoDark'],
                 },
               ],
             },
@@ -201,12 +196,9 @@ export const SiteSettings: GlobalConfig = {
                   relationTo: 'media',
                   admin: {
                     width: '50%',
-                    description: {
-                      en: 'Logo used as the installable app icon — automatically resized to 192/512px squares (never cropped). Falls back to the built-in icon when empty.',
-                      ar: 'الشعار المستخدم كأيقونة التطبيق — يُعاد تحجيمه تلقائيًا إلى مربعات 192/512 بكسل (دون قص). تُستخدم الأيقونة الافتراضية عند الترك فارغًا.',
-                    },
+                    description: labels['site-settings'].descriptions['pwaIcon.logo-used-as-the-installable-app-icon-au'],
                   },
-                  label: { en: 'PWA Install Icon', ar: 'أيقونة التثبيت (PWA)' },
+                  label: labels['site-settings'].fields['pwaIcon'],
                 },
               ],
             },
@@ -217,13 +209,13 @@ export const SiteSettings: GlobalConfig = {
                   name: 'phone',
                   type: 'text',
                   admin: { width: '50%' },
-                  label: { en: 'Phone', ar: 'الهاتف' },
+                  label: labels['site-settings'].fields['phone'],
                 },
                 {
                   name: 'whatsapp',
                   type: 'text',
                   admin: { width: '50%' },
-                  label: { en: 'WhatsApp', ar: 'واتساب' },
+                  label: labels['site-settings'].fields['whatsapp'],
                 },
               ],
             },
@@ -234,46 +226,43 @@ export const SiteSettings: GlobalConfig = {
                   name: 'email',
                   type: 'email',
                   admin: { width: '50%' },
-                  label: { en: 'Email', ar: 'البريد الإلكتروني' },
+                  label: labels['site-settings'].fields['email'],
                 },
                 {
                   name: 'address',
                   type: 'text',
                   admin: { width: '50%' },
-                  label: { en: 'Address', ar: 'العنوان' },
+                  label: labels['site-settings'].fields['address'],
                 },
               ],
             },
             {
               name: 'socialLinks',
               type: 'array',
-              label: { en: 'Social Links', ar: 'روابط التواصل الاجتماعي' },
+              label: labels['site-settings'].fields['socialLinks'],
               fields: [
-                { name: 'platform', type: 'text', label: { en: 'Platform', ar: 'المنصة' } },
-                { name: 'url', type: 'text', label: { en: 'URL', ar: 'الرابط' } },
+                { name: 'platform', type: 'text', label: labels['site-settings'].fields['socialLinks.platform'] },
+                { name: 'url', type: 'text', label: labels['site-settings'].fields['socialLinks.url'] },
               ],
             },
           ],
         },
         {
-          label: { en: 'Maintenance', ar: 'الصيانة' },
+          label: labels['site-settings'].tabs['maintenance'],
           fields: [
             {
               name: 'maintenanceMode',
               type: 'checkbox',
               defaultValue: false,
-              label: { en: 'Maintenance Mode', ar: 'وضع الصيانة' },
+              label: labels['site-settings'].fields['maintenanceMode'],
               admin: {
-                description: {
-                  en: 'When enabled, the public site shows a maintenance page and non-admin access is blocked.',
-                  ar: 'عند التفعيل، يعرض الموقع العام صفحة صيانة ويُحظر الوصول لغير المديرين.',
-                },
+                description: labels['site-settings'].descriptions['maintenanceMode.when-enabled-the-public-site-shows-a-mai'],
               },
             },
             {
               name: 'maintenanceMessage',
               type: 'textarea',
-              label: { en: 'Maintenance Message', ar: 'رسالة الصيانة' },
+              label: labels['site-settings'].fields['maintenanceMessage'],
               admin: {
                 condition: (data) => data?.maintenanceMode === true,
               },
@@ -281,17 +270,14 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: { en: 'Map', ar: 'الخريطة' },
+          label: labels['site-settings'].tabs['map'],
           fields: [
             {
               name: 'maps',
               type: 'group',
-              label: { en: 'Map Integration', ar: 'تكامل الخريطة' },
+              label: labels['site-settings'].fields['maps'],
               admin: {
-                description: {
-                  en: 'Select the map engine used on the public site and the admin location picker defaults. OpenStreetMap works without any key; Google / MapLibre require their credentials.',
-                  ar: 'اختر محرك الخريطة المستخدم في الموقع العام وافتراضيات منتقي الموقع في لوحة الإدارة. يعمل OpenStreetMap بدون أي مفتاح؛ بينما تتطلب Google وMapLibre بيانات الاعتماد الخاصة بهما.',
-                },
+                description: labels['site-settings'].descriptions['maps.select-the-map-engine-used-on-the-public'],
               },
               fields: [
                 {
@@ -299,44 +285,38 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'osm',
                   required: true,
-                  label: { en: 'Public Map Provider', ar: 'مزود الخريطة العام' },
+                  label: labels['site-settings'].fields['maps.provider'],
                   options: [
                     {
-                      label: { en: 'OpenStreetMap (Leaflet)', ar: 'OpenStreetMap (Leaflet)' },
+                      label: labels['site-settings'].options['maps.provider']['0'],
                       value: 'osm',
                     },
-                    { label: { en: 'Google Maps', ar: 'خرائط Google' }, value: 'google' },
-                    { label: { en: 'MapLibre GL', ar: 'MapLibre GL' }, value: 'maplibre' },
+                    { label: labels['site-settings'].options['maps.provider']['1'], value: 'google' },
+                    { label: labels['site-settings'].options['maps.provider']['2'], value: 'maplibre' },
                   ],
                 },
                 {
                   name: 'googleMapsApiKey',
                   type: 'text',
-                  label: { en: 'Google Maps API Key', ar: 'مفتاح API لخرائط Google' },
+                  label: labels['site-settings'].fields['maps.googleMapsApiKey'],
                   admin: {
                     condition: (data: any) => data?.maps?.provider === 'google',
-                    description: {
-                      en: 'Required for the Google Maps public provider.',
-                      ar: 'مطلوب لمزود خرائط Google العام.',
-                    },
+                    description: labels['site-settings'].descriptions['maps.googleMapsApiKey.required-for-the-google-maps-public-prov'],
                   },
                 },
                 {
                   name: 'maplibreStyleUrl',
                   type: 'text',
-                  label: { en: 'MapLibre Style URL', ar: 'رابط نمط MapLibre' },
+                  label: labels['site-settings'].fields['maps.maplibreStyleUrl'],
                   admin: {
                     condition: (data: any) => data?.maps?.provider === 'maplibre',
-                    description: {
-                      en: 'A MapLibre style JSON URL (e.g. a free demo style). Falls back to OSM raster if empty.',
-                      ar: 'رابط JSON لنمط MapLibre (مثل نمط تجريبي مجاني). يعود إلى OSM إذا كان فارغاً.',
-                    },
+                    description: labels['site-settings'].descriptions['maps.maplibreStyleUrl.a-maplibre-style-json-url-e-g-a-free-dem'],
                   },
                 },
                 {
                   name: 'defaultCenterLat',
                   type: 'number',
-                  label: { en: 'Default Center Latitude', ar: 'خط العرض المركزي الافتراضي' },
+                  label: labels['site-settings'].fields['maps.defaultCenterLat'],
                   defaultValue: 23.588,
                   min: -90,
                   max: 90,
@@ -344,7 +324,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'defaultCenterLng',
                   type: 'number',
-                  label: { en: 'Default Center Longitude', ar: 'خط الطول المركزي الافتراضي' },
+                  label: labels['site-settings'].fields['maps.defaultCenterLng'],
                   defaultValue: 58.405,
                   min: -180,
                   max: 180,
@@ -352,7 +332,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'defaultZoom',
                   type: 'number',
-                  label: { en: 'Default Zoom', ar: 'مستوى التكبير الافتراضي' },
+                  label: labels['site-settings'].fields['maps.defaultZoom'],
                   defaultValue: 12,
                   min: 0,
                   max: 22,
@@ -362,17 +342,14 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: { en: 'Currency', ar: 'العملة' },
+          label: labels['site-settings'].tabs['currency'],
           fields: [
             {
               name: 'currency',
               type: 'group',
-              label: { en: 'Currency Settings', ar: 'إعدادات العملة' },
+              label: labels['site-settings'].fields['currency'],
               admin: {
-                description: {
-                  en: 'Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.',
-                  ar: 'عملة المنصة العامة. تُخزن أسعار العقارات كقيم رقمية وتُعرض باستخدام هذا الإعداد (المواصفة §17). يؤثر التغيير على جميع الأسعار المعروضة.',
-                },
+                description: labels['site-settings'].descriptions['currency.global-platform-currency-property-prices'],
               },
               fields: [
                 {
@@ -380,27 +357,27 @@ export const SiteSettings: GlobalConfig = {
                   type: 'text',
                   defaultValue: 'OMR',
                   required: true,
-                  label: { en: 'Currency Code', ar: 'رمز العملة' },
+                  label: labels['site-settings'].fields['currency.defaultCurrencyCode'],
                 },
                 {
                   name: 'defaultCurrencyName',
                   type: 'text',
                   defaultValue: 'Omani Rial',
-                  label: { en: 'Currency Name', ar: 'اسم العملة' },
+                  label: labels['site-settings'].fields['currency.defaultCurrencyName'],
                 },
                 {
                   name: 'defaultCurrencySymbol',
                   type: 'text',
                   defaultValue: 'ر.ع.',
-                  label: { en: 'Currency Symbol', ar: 'رمز العملة' },
+                  label: labels['site-settings'].fields['currency.defaultCurrencySymbol'],
                 },
                 {
                   name: 'currencyPosition',
                   type: 'select',
-                  label: { en: 'Currency Position', ar: 'موضع العملة' },
+                  label: labels['site-settings'].fields['currency.currencyPosition'],
                   options: [
-                    { label: { en: 'Before', ar: 'قبل' }, value: 'before' },
-                    { label: { en: 'After', ar: 'بعد' }, value: 'after' },
+                    { label: labels['site-settings'].options['currency.currencyPosition']['0'], value: 'before' },
+                    { label: labels['site-settings'].options['currency.currencyPosition']['1'], value: 'after' },
                   ],
                   defaultValue: 'before',
                 },
@@ -410,55 +387,49 @@ export const SiteSettings: GlobalConfig = {
                   defaultValue: 3,
                   min: 0,
                   max: 6,
-                  label: { en: 'Decimal Places', ar: 'المنازل العشرية' },
+                  label: labels['site-settings'].fields['currency.currencyDecimalPlaces'],
                 },
                 {
                   name: 'currencyThousandSeparator',
                   type: 'text',
                   defaultValue: ',',
-                  label: { en: 'Thousand Separator', ar: 'فاصل الآلاف' },
+                  label: labels['site-settings'].fields['currency.currencyThousandSeparator'],
                 },
                 {
                   name: 'currencyDecimalSeparator',
                   type: 'text',
                   defaultValue: '.',
-                  label: { en: 'Decimal Separator', ar: 'فاصل الكسور' },
+                  label: labels['site-settings'].fields['currency.currencyDecimalSeparator'],
                 },
               ],
             },
           ],
         },
         {
-          label: { en: 'Storage', ar: 'التخزين' },
+          label: labels['site-settings'].tabs['storage'],
           fields: [
             {
               name: 'storage',
               type: 'group',
-              label: { en: 'Media Storage', ar: 'تخزين الوسائط' },
+              label: labels['site-settings'].fields['storage'],
               admin: {
-                description: {
-                  en: 'Choose where uploaded media is stored. Leave the provider empty to keep using local disk (the default). When a provider is selected, media uploads go to that S3-compatible bucket.',
-                  ar: 'اختر أين يتم تخزين الوسائط المرفوعة. اترك المزود فارغاً للاستمرار في استخدام القرص المحلي (الافتراضي). عند اختيار مزود، تنتقل مرفقات الوسائط إلى حاوية S3 المتوافقة.',
-                },
+                description: labels['site-settings'].descriptions['storage.choose-where-uploaded-media-is-stored-le'],
               },
               fields: [
                 {
                   name: 'provider',
                   type: 'select',
                   defaultValue: '',
-                  label: { en: 'Storage Provider', ar: 'مزود التخزين' },
+                  label: labels['site-settings'].fields['storage.provider'],
                   options: STORAGE_PROVIDER_OPTIONS,
                   admin: {
-                    description: {
-                      en: 'Select an S3-compatible provider. "Local disk (default)" keeps media on the server as today.',
-                      ar: 'اختر مزوداً متوافقاً مع S3. "القرص المحلي (افتراضي)" يحتفظ بالوسائط على الخادم كالمعتاد.',
-                    },
+                    description: labels['site-settings'].descriptions['storage.provider.select-an-s3-compatible-provider-local-d'],
                   },
                 },
                 {
                   name: 'bucket',
                   type: 'text',
-                  label: { en: 'Bucket Name', ar: 'اسم الحاوية' },
+                  label: labels['site-settings'].fields['storage.bucket'],
                   required: true,
                   admin: {
                     width: '50%',
@@ -468,7 +439,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'region',
                   type: 'text',
-                  label: { en: 'Region', ar: 'المنطقة' },
+                  label: labels['site-settings'].fields['storage.region'],
                   defaultValue: 'us-east-1',
                   admin: {
                     width: '50%',
@@ -478,7 +449,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'endpoint',
                   type: 'text',
-                  label: { en: 'Endpoint (optional)', ar: 'نقطة النهاية (اختياري)' },
+                  label: labels['site-settings'].fields['storage.endpoint'],
                   admin: {
                     width: '100%',
                     condition: (data: any) =>
@@ -491,16 +462,13 @@ export const SiteSettings: GlobalConfig = {
                         'backblaze-b2',
                         'linode',
                       ].includes(data?.storage?.provider),
-                    description: {
-                      en: 'Auto-derived from the provider + region when blank (e.g. https://<region>.digitaloceanspaces.com). Override for MinIO or a custom endpoint.',
-                      ar: 'يُشتق تلقائياً من المزود والمنطقة عند تركه فارغاً (مثل: https://<region>.digitaloceanspaces.com). تجاوزه لـ MinIO أو نقطة نهاية مخصصة.',
-                    },
+                    description: labels['site-settings'].descriptions['storage.endpoint.auto-derived-from-the-provider-region-wh'],
                   },
                 },
                 {
                   name: 'accessKeyId',
                   type: 'text',
-                  label: { en: 'Access Key ID', ar: 'معرف مفتاح الوصول' },
+                  label: labels['site-settings'].fields['storage.accessKeyId'],
                   access: { read: storageSecretRead },
                   admin: {
                     width: '50%',
@@ -510,61 +478,49 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'secretAccessKey',
                   type: 'text',
-                  label: { en: 'Secret Access Key', ar: 'مفتاح الوصول السري' },
+                  label: labels['site-settings'].fields['storage.secretAccessKey'],
                   access: { read: storageSecretRead },
                   admin: {
                     width: '50%',
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: {
-                      en: 'Stored in the database. Restricted to super_admin. Encrypt before production use.',
-                      ar: 'مخزن في قاعدة البيانات. مقيد بـ super_admin. شفّره قبل الاستخدام الإنتاجي.',
-                    },
+                    description: labels['site-settings'].descriptions['storage.secretAccessKey.stored-in-the-database-restricted-to-sup'],
                   },
                 },
                 {
                   name: 'forcePathStyle',
                   type: 'checkbox',
-                  label: { en: 'Force Path-Style URLs', ar: 'فرض روابط بنمط المسار' },
+                  label: labels['site-settings'].fields['storage.forcePathStyle'],
                   defaultValue: true,
                   admin: {
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: {
-                      en: 'Required for most S3-compatible providers (R2, DO, Wasabi, etc). Leave on except for AWS S3.',
-                      ar: 'مطلوب لمعظم مزودي S3 المتوافقين (R2، DO، Wasabi، إلخ). اتركه مفعّلاً باستثناء AWS S3.',
-                    },
+                    description: labels['site-settings'].descriptions['storage.forcePathStyle.required-for-most-s3-compatible-provider'],
                   },
                 },
                 {
                   name: 'publicBaseUrl',
                   type: 'text',
-                  label: { en: 'Public Base URL (optional)', ar: 'الرابط الأساسي العام (اختياري)' },
+                  label: labels['site-settings'].fields['storage.publicBaseUrl'],
                   admin: {
                     width: '100%',
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: {
-                      en: 'Optional CDN/CNAME in front of the bucket. Used to build public file URLs. Leave blank to use the endpoint.',
-                      ar: 'CDN/CNAME اختياري أمام الحاوية. يُستخدم لبناء روابط الملفات العامة. اتركه فارغاً لاستخدام نقطة النهاية.',
-                    },
+                    description: labels['site-settings'].descriptions['storage.publicBaseUrl.optional-cdn-cname-in-front-of-the-bucke'],
                   },
                 },
                 {
                   name: 'acl',
                   type: 'select',
-                  label: { en: 'Access Control', ar: 'التحكم في الوصول' },
+                  label: labels['site-settings'].fields['storage.acl'],
                   defaultValue: 'public-read',
                   options: [
-                    { label: { en: 'Public read', ar: 'قراءة عامة' }, value: 'public-read' },
+                    { label: labels['site-settings'].options['storage.acl']['0'], value: 'public-read' },
                     {
-                      label: { en: 'Private (signed URLs)', ar: 'خاص (روابط موقّعة)' },
+                      label: labels['site-settings'].options['storage.acl']['1'],
                       value: 'private',
                     },
                   ],
                   admin: {
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: {
-                      en: 'Private files are served via short-lived signed URLs.',
-                      ar: 'تخدم الملفات الخاصة عبر روابط موقّعة قصيرة الأجل.',
-                    },
+                    description: labels['site-settings'].descriptions['storage.acl.private-files-are-served-via-short-lived'],
                   },
                 },
               ],
@@ -572,17 +528,14 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: { en: 'Theme', ar: 'السمة' },
+          label: labels['site-settings'].tabs['theme'],
           fields: [
             {
               name: 'theme',
               type: 'group',
-              label: { en: 'Frontend Theme', ar: 'سمة الواجهة الأمامية' },
+              label: labels['site-settings'].fields['theme'],
               admin: {
-                description: {
-                  en: 'All public-site colors and fonts are driven from here. Changes apply without a code deploy. Brand rules (muted green accent, no AI-purple) are enforced on save.',
-                  ar: 'جميع ألوان وخطوط الموقع العام تُدار من هنا. التغييرات تُطبق بدون نشر كود. تُفرض قواعد العلامة التجارية (لون أخضر مكتوم، بدون AI-purple) عند الحفظ.',
-                },
+                description: labels['site-settings'].descriptions['theme.all-public-site-colors-and-fonts-are-dri'],
               },
               fields: [
                 {
@@ -593,13 +546,10 @@ export const SiteSettings: GlobalConfig = {
                       type: 'text',
                       defaultValue: '#146356',
                       required: true,
-                      label: { en: 'Brand color (main)', ar: 'لون العلامة (الرئيسي)' },
+                      label: labels['site-settings'].fields['theme.primary'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'The main color used for buttons, links and key highlights across the site.',
-                          ar: 'اللون الرئيسي المستخدم للأزرار والروابط والإبرازات الرئيسية في الموقع.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.primary.the-main-color-used-for-buttons-links-an'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -607,16 +557,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'primaryDark',
                       type: 'text',
                       defaultValue: '#0f4d42',
-                      label: {
-                        en: 'Brand color (darker — hover & pressed)',
-                        ar: 'لون العلامة (داكن — تمرير وضغط)',
-                      },
+                      label: labels['site-settings'].fields['theme.primaryDark'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'A darker shade of the brand color, used when buttons are hovered or pressed.',
-                          ar: 'درجة أغمق من لون العلامة، تُستخدم عند تمرير أو ضغط الأزرار.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.primaryDark.a-darker-shade-of-the-brand-color-used-w'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -629,16 +573,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'primaryLight',
                       type: 'text',
                       defaultValue: '#1f8473',
-                      label: {
-                        en: 'Brand color (lighter — focus ring)',
-                        ar: 'لون العلامة (فاتح — حلقة التركيز)',
-                      },
+                      label: labels['site-settings'].fields['theme.primaryLight'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'A lighter shade of the brand color, used for input focus outlines.',
-                          ar: 'درجة أفتح من لون العلامة، تُستخدم لحدود التركيز على المدخلات.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.primaryLight.a-lighter-shade-of-the-brand-color-used-'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -646,16 +584,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'primaryContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: {
-                        en: 'Text color on brand buttons',
-                        ar: 'لون النص على أزرار العلامة',
-                      },
+                      label: labels['site-settings'].fields['theme.primaryContent'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'The color of text and icons placed on top of the brand color.',
-                          ar: 'لون النص والأيقونات الموضوعة فوق لون العلامة.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.primaryContent.the-color-of-text-and-icons-placed-on-to'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -668,13 +600,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'base100',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Page background', ar: 'خلفية الصفحة' },
+                      label: labels['site-settings'].fields['theme.base100'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'The main background color of the site (e.g. white).',
-                          ar: 'لون الخلفية الرئيسي للموقع (مثل: أبيض).',
-                        },
+                        description: labels['site-settings'].descriptions['theme.base100.the-main-background-color-of-the-site-e-'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -682,13 +611,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'base200',
                       type: 'text',
                       defaultValue: '#f5f7f7',
-                      label: { en: 'Card & panel background', ar: 'خلفية البطاقات والألواح' },
+                      label: labels['site-settings'].fields['theme.base200'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'A slightly tinted background used for cards, panels and soft sections.',
-                          ar: 'خلفية مائلة قليلاً تُستخدم للبطاقات والألواح والأقسام الناعمة.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.base200.a-slightly-tinted-background-used-for-ca'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -701,13 +627,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'base300',
                       type: 'text',
                       defaultValue: '#e7ecec',
-                      label: { en: 'Borders & dividers', ar: 'الحدود والفواصل' },
+                      label: labels['site-settings'].fields['theme.base300'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'The color of lines, borders and dividers between elements.',
-                          ar: 'لون الخطوط والحدود والفواصل بين العناصر.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.base300.the-color-of-lines-borders-and-dividers-'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -715,13 +638,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'baseContent',
                       type: 'text',
                       defaultValue: '#1b2227',
-                      label: { en: 'Body text color', ar: 'لون نص المحتوى' },
+                      label: labels['site-settings'].fields['theme.baseContent'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'The default color of reading text on the page.',
-                          ar: 'اللون الافتراضي لنص القراءة في الصفحة.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.baseContent.the-default-color-of-reading-text-on-the'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -734,13 +654,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'success',
                       type: 'text',
                       defaultValue: '#12815a',
-                      label: { en: 'Success messages', ar: 'رسائل النجاح' },
+                      label: labels['site-settings'].fields['theme.success'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Color for confirmation and success notices (e.g. "Saved").',
-                          ar: 'لون رسائل التأكيد والنجاح (مثل: "تم الحفظ").',
-                        },
+                        description: labels['site-settings'].descriptions['theme.success.color-for-confirmation-and-success-notic'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -748,13 +665,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'warning',
                       type: 'text',
                       defaultValue: '#b45309',
-                      label: { en: 'Warning messages', ar: 'رسائل التحذير' },
+                      label: labels['site-settings'].fields['theme.warning'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Color for caution and warning notices.',
-                          ar: 'لون رسائل التنبيه والتحذير.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.warning.color-for-caution-and-warning-notices'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -767,13 +681,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'error',
                       type: 'text',
                       defaultValue: '#b42318',
-                      label: { en: 'Error messages', ar: 'رسائل الخطأ' },
+                      label: labels['site-settings'].fields['theme.error'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Color for errors and invalid input.',
-                          ar: 'لون الأخطاء والمدخلات غير الصالحة.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.error.color-for-errors-and-invalid-input'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -781,13 +692,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'info',
                       type: 'text',
                       defaultValue: '#1f6feb',
-                      label: { en: 'Info messages', ar: 'رسائل المعلومات' },
+                      label: labels['site-settings'].fields['theme.info'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Color for neutral information and links.',
-                          ar: 'لون المعلومات المحايدة والروابط.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.info.color-for-neutral-information-and-links'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -800,13 +708,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'secondary',
                       type: 'text',
                       defaultValue: '#1f8473',
-                      label: { en: 'Secondary color', ar: 'اللون الثانوي' },
+                      label: labels['site-settings'].fields['theme.secondary'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Secondary accents (badges, highlights). Empty = follows the lighter brand color.',
-                          ar: 'تمييزات ثانوية (شارات، إبرازات). فارغ = يتبع لون العلامة الفاتح.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.secondary.secondary-accents-badges-highlights-empt'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -814,13 +719,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'secondaryContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on secondary color', ar: 'النص على اللون الثانوي' },
+                      label: labels['site-settings'].fields['theme.secondaryContent'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Text and icons placed on top of the secondary color.',
-                          ar: 'النص والأيقونات الموضوعة فوق اللون الثانوي.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.secondaryContent.text-and-icons-placed-on-top-of-the-seco'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -833,13 +735,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'accent',
                       type: 'text',
                       defaultValue: '#146356',
-                      label: { en: 'Accent color', ar: 'لون التمييز' },
+                      label: labels['site-settings'].fields['theme.accent'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Accent highlights. Empty = follows the main brand color.',
-                          ar: 'إبرازات التمييز. فارغ = يتبع لون العلامة الرئيسي.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.accent.accent-highlights-empty-follows-the-main'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -847,13 +746,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'accentContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on accent color', ar: 'النص على لون التمييز' },
+                      label: labels['site-settings'].fields['theme.accentContent'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Text and icons placed on top of the accent color.',
-                          ar: 'النص والأيقونات الموضوعة فوق لون التمييز.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.accentContent.text-and-icons-placed-on-top-of-the-acce'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -866,13 +762,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'neutral',
                       type: 'text',
                       defaultValue: '#1b2127',
-                      label: { en: 'Neutral color', ar: 'اللون المحايد' },
+                      label: labels['site-settings'].fields['theme.neutral'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Neutral surfaces (footers, dark sections).',
-                          ar: 'أسطح محايدة (تذييلات، أقسام داكنة).',
-                        },
+                        description: labels['site-settings'].descriptions['theme.neutral.neutral-surfaces-footers-dark-sections'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -880,13 +773,10 @@ export const SiteSettings: GlobalConfig = {
                       name: 'neutralContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on neutral color', ar: 'النص على اللون المحايد' },
+                      label: labels['site-settings'].fields['theme.neutralContent'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Text and icons placed on top of the neutral color.',
-                          ar: 'النص والأيقونات الموضوعة فوق اللون المحايد.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.neutralContent.text-and-icons-placed-on-top-of-the-neut'],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -899,7 +789,7 @@ export const SiteSettings: GlobalConfig = {
                       name: 'successContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on success color', ar: 'النص على لون النجاح' },
+                      label: labels['site-settings'].fields['theme.successContent'],
                       admin: {
                         width: '50%',
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
@@ -909,7 +799,7 @@ export const SiteSettings: GlobalConfig = {
                       name: 'warningContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on warning color', ar: 'النص على لون التحذير' },
+                      label: labels['site-settings'].fields['theme.warningContent'],
                       admin: {
                         width: '50%',
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
@@ -924,7 +814,7 @@ export const SiteSettings: GlobalConfig = {
                       name: 'errorContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on error color', ar: 'النص على لون الخطأ' },
+                      label: labels['site-settings'].fields['theme.errorContent'],
                       admin: {
                         width: '50%',
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
@@ -934,7 +824,7 @@ export const SiteSettings: GlobalConfig = {
                       name: 'infoContent',
                       type: 'text',
                       defaultValue: '#ffffff',
-                      label: { en: 'Text on info color', ar: 'النص على لون المعلومات' },
+                      label: labels['site-settings'].fields['theme.infoContent'],
                       admin: {
                         width: '50%',
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
@@ -944,12 +834,9 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   type: 'collapsible',
-                  label: { en: 'Dark mode colors', ar: 'ألوان الوضع الداكن' },
+                  label: labels['site-settings'].fields['theme.dark-mode-colors'],
                   admin: {
-                    description: {
-                      en: 'Applied when dark mode is active (data-theme="dark"). Empty = static dark defaults.',
-                      ar: 'تُطبق عند تفعيل الوضع الداكن. فارغ = القيم الداكنة الافتراضية.',
-                    },
+                    description: labels['site-settings'].descriptions['theme.applied-when-dark-mode-is-active-data-th'],
                   },
                   fields: [
                     {
@@ -959,7 +846,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkPrimary',
                           type: 'text',
                           defaultValue: '#19b3a6',
-                          label: { en: 'Brand color — dark', ar: 'لون العلامة — داكن' },
+                          label: labels['site-settings'].fields['theme.darkPrimary'],
                           admin: {
                             width: '50%',
                             components: {
@@ -971,7 +858,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkPrimaryContent',
                           type: 'text',
                           defaultValue: '#05201d',
-                          label: { en: 'Text on brand — dark', ar: 'النص على العلامة — داكن' },
+                          label: labels['site-settings'].fields['theme.darkPrimaryContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -988,7 +875,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkSecondary',
                           type: 'text',
                           defaultValue: '#1f8473',
-                          label: { en: 'Secondary — dark', ar: 'الثانوي — داكن' },
+                          label: labels['site-settings'].fields['theme.darkSecondary'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1000,7 +887,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkSecondaryContent',
                           type: 'text',
                           defaultValue: '#eafffb',
-                          label: { en: 'Text on secondary — dark', ar: 'النص على الثانوي — داكن' },
+                          label: labels['site-settings'].fields['theme.darkSecondaryContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1017,7 +904,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkAccent',
                           type: 'text',
                           defaultValue: '#19b3a6',
-                          label: { en: 'Accent — dark', ar: 'التمييز — داكن' },
+                          label: labels['site-settings'].fields['theme.darkAccent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1029,7 +916,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkAccentContent',
                           type: 'text',
                           defaultValue: '#05201d',
-                          label: { en: 'Text on accent — dark', ar: 'النص على التمييز — داكن' },
+                          label: labels['site-settings'].fields['theme.darkAccentContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1046,7 +933,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkNeutral',
                           type: 'text',
                           defaultValue: '#1b2127',
-                          label: { en: 'Neutral — dark', ar: 'المحايد — داكن' },
+                          label: labels['site-settings'].fields['theme.darkNeutral'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1058,7 +945,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkNeutralContent',
                           type: 'text',
                           defaultValue: '#e2e8f0',
-                          label: { en: 'Text on neutral — dark', ar: 'النص على المحايد — داكن' },
+                          label: labels['site-settings'].fields['theme.darkNeutralContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1075,7 +962,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkBase100',
                           type: 'text',
                           defaultValue: '#0e1416',
-                          label: { en: 'Page background — dark', ar: 'خلفية الصفحة — داكن' },
+                          label: labels['site-settings'].fields['theme.darkBase100'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1087,7 +974,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkBase200',
                           type: 'text',
                           defaultValue: '#162023',
-                          label: { en: 'Cards — dark', ar: 'البطاقات — داكن' },
+                          label: labels['site-settings'].fields['theme.darkBase200'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1104,7 +991,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkBase300',
                           type: 'text',
                           defaultValue: '#1d282c',
-                          label: { en: 'Borders — dark', ar: 'الحدود — داكن' },
+                          label: labels['site-settings'].fields['theme.darkBase300'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1116,7 +1003,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkBaseContent',
                           type: 'text',
                           defaultValue: '#e2e8f0',
-                          label: { en: 'Body text — dark', ar: 'نص المحتوى — داكن' },
+                          label: labels['site-settings'].fields['theme.darkBaseContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1133,7 +1020,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkSuccess',
                           type: 'text',
                           defaultValue: '#2fae7e',
-                          label: { en: 'Success — dark', ar: 'النجاح — داكن' },
+                          label: labels['site-settings'].fields['theme.darkSuccess'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1145,7 +1032,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkSuccessContent',
                           type: 'text',
                           defaultValue: '#04140d',
-                          label: { en: 'Text on success — dark', ar: 'النص على النجاح — داكن' },
+                          label: labels['site-settings'].fields['theme.darkSuccessContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1162,7 +1049,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkWarning',
                           type: 'text',
                           defaultValue: '#f59e0b',
-                          label: { en: 'Warning — dark', ar: 'التحذير — داكن' },
+                          label: labels['site-settings'].fields['theme.darkWarning'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1174,7 +1061,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkWarningContent',
                           type: 'text',
                           defaultValue: '#1a1205',
-                          label: { en: 'Text on warning — dark', ar: 'النص على التحذير — داكن' },
+                          label: labels['site-settings'].fields['theme.darkWarningContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1191,7 +1078,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkError',
                           type: 'text',
                           defaultValue: '#f0533f',
-                          label: { en: 'Error — dark', ar: 'الخطأ — داكن' },
+                          label: labels['site-settings'].fields['theme.darkError'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1203,7 +1090,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkErrorContent',
                           type: 'text',
                           defaultValue: '#1a0603',
-                          label: { en: 'Text on error — dark', ar: 'النص على الخطأ — داكن' },
+                          label: labels['site-settings'].fields['theme.darkErrorContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1220,7 +1107,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkInfo',
                           type: 'text',
                           defaultValue: '#4f9bff',
-                          label: { en: 'Info — dark', ar: 'المعلومات — داكن' },
+                          label: labels['site-settings'].fields['theme.darkInfo'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1232,7 +1119,7 @@ export const SiteSettings: GlobalConfig = {
                           name: 'darkInfoContent',
                           type: 'text',
                           defaultValue: '#031020',
-                          label: { en: 'Text on info — dark', ar: 'النص على المعلومات — داكن' },
+                          label: labels['site-settings'].fields['theme.darkInfoContent'],
                           admin: {
                             width: '50%',
                             components: {
@@ -1254,29 +1141,26 @@ export const SiteSettings: GlobalConfig = {
                       defaultValue: "'Google Sans', ui-sans-serif, system-ui, sans-serif",
                       options: [
                         {
-                          label: { en: 'Google Sans', ar: 'Google Sans' },
+                          label: labels['site-settings'].options['theme.fontDisplay']['0'],
                           value: "'Google Sans', ui-sans-serif, system-ui, sans-serif",
                         },
                         {
-                          label: { en: 'Noto Sans', ar: 'Noto Sans' },
+                          label: labels['site-settings'].options['theme.fontDisplay']['1'],
                           value: "'Noto Sans', ui-sans-serif, system-ui, sans-serif",
                         },
                         {
-                          label: { en: 'System UI', ar: 'خط النظام' },
+                          label: labels['site-settings'].options['theme.fontDisplay']['2'],
                           value: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
                         },
                         {
-                          label: { en: 'Georgia (serif)', ar: 'Georgia (سيريف)' },
+                          label: labels['site-settings'].options['theme.fontDisplay']['3'],
                           value: "Georgia, 'Times New Roman', serif",
                         },
                       ],
-                      label: { en: 'Headings font', ar: 'خط العناوين' },
+                      label: labels['site-settings'].fields['theme.fontDisplay'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Font used for page titles and headings.',
-                          ar: 'الخط المستخدم لعناوين الصفحات والعناوين الرئيسية.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.fontDisplay.font-used-for-page-titles-and-headings'],
                       },
                     },
                     {
@@ -1285,29 +1169,26 @@ export const SiteSettings: GlobalConfig = {
                       defaultValue: "'Noto Sans', ui-sans-serif, system-ui, sans-serif",
                       options: [
                         {
-                          label: { en: 'Noto Sans', ar: 'Noto Sans' },
+                          label: labels['site-settings'].options['theme.fontBody']['0'],
                           value: "'Noto Sans', ui-sans-serif, system-ui, sans-serif",
                         },
                         {
-                          label: { en: 'Google Sans', ar: 'Google Sans' },
+                          label: labels['site-settings'].options['theme.fontBody']['1'],
                           value: "'Google Sans', ui-sans-serif, system-ui, sans-serif",
                         },
                         {
-                          label: { en: 'System UI', ar: 'خط النظام' },
+                          label: labels['site-settings'].options['theme.fontBody']['2'],
                           value: 'ui-sans-serif, system-ui, -apple-system, sans-serif',
                         },
                         {
-                          label: { en: 'Georgia (serif)', ar: 'Georgia (سيريف)' },
+                          label: labels['site-settings'].options['theme.fontBody']['3'],
                           value: "Georgia, 'Times New Roman', serif",
                         },
                       ],
-                      label: { en: 'Body text font', ar: 'خط النص الأساسي' },
+                      label: labels['site-settings'].fields['theme.fontBody'],
                       admin: {
                         width: '50%',
-                        description: {
-                          en: 'Font used for paragraphs and general text.',
-                          ar: 'الخط المستخدم للفقرات والنص العام.',
-                        },
+                        description: labels['site-settings'].descriptions['theme.fontBody.font-used-for-paragraphs-and-general-tex'],
                       },
                     },
                   ],
@@ -1317,17 +1198,14 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: { en: 'AI', ar: 'الذكاء الاصطناعي' },
+          label: labels['site-settings'].tabs['ai'],
           fields: [
             {
               type: 'group',
               name: 'ai',
-              label: { en: 'Central AI Configuration', ar: 'إعداد الذكاء الاصطناعي المركزي' },
+              label: labels['site-settings'].fields['ai'],
               admin: {
-                description: {
-                  en: 'One provider + model powers EVERY AI feature on the portal (property content generation, translation, the listing assistant, and the customer chatbot). There are no per-page model settings. Provider and model are selected here only; if no API key is stored, the AI_API_KEY from the .env file is used as backup.',
-                  ar: 'مزود ونموذج واحد يدعمان كل ميزات الذكاء الاصطناعي في البوابة (توليد محتوى العقارات، الترجمة، مساعد القوائم، وروبوت الدردشة للعملاء). لا توجد إعدادات نموذج لكل صفحة. يُختار المزود والنموذج هنا فقط؛ إذا لم يُخزن مفتاح API، يُستخدم AI_API_KEY من ملف .env كنسخة احتياطية.',
-                },
+                description: labels['site-settings'].descriptions['ai.one-provider-model-powers-every-ai-featu'],
                 components: {
                   afterInput: [{ path: '@/components/admin/AIStatusPanel#default' }],
                 },
@@ -1337,7 +1215,7 @@ export const SiteSettings: GlobalConfig = {
                   name: 'enabled',
                   type: 'checkbox',
                   defaultValue: true,
-                  label: { en: 'AI Enabled', ar: 'الذكاء الاصطناعي مفعّل' },
+                  label: labels['site-settings'].fields['ai.enabled'],
                   access: { read: aiSecretRead, update: aiConfigWrite },
                 },
                 {
@@ -1345,35 +1223,32 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'google',
                   required: true,
-                  label: { en: 'AI Provider', ar: 'مزود الذكاء الاصطناعي' },
+                  label: labels['site-settings'].fields['ai.provider'],
                   options: [
-                    { label: { en: 'Google (Gemini)', ar: 'Google (Gemini)' }, value: 'google' },
-                    { label: { en: 'OpenAI', ar: 'OpenAI' }, value: 'openai' },
+                    { label: labels['site-settings'].options['ai.provider']['0'], value: 'google' },
+                    { label: labels['site-settings'].options['ai.provider']['1'], value: 'openai' },
                     {
-                      label: { en: 'Anthropic (Claude)', ar: 'Anthropic (Claude)' },
+                      label: labels['site-settings'].options['ai.provider']['2'],
                       value: 'anthropic',
                     },
-                    { label: { en: 'Mistral', ar: 'Mistral' }, value: 'mistral' },
-                    { label: { en: 'OpenRouter', ar: 'OpenRouter' }, value: 'openrouter' },
+                    { label: labels['site-settings'].options['ai.provider']['3'], value: 'mistral' },
+                    { label: labels['site-settings'].options['ai.provider']['4'], value: 'openrouter' },
                   ],
                   admin: {
-                    description: {
-                      en: 'Which AI service powers all AI features (content generation, translation, assistant, chatbot).',
-                      ar: 'أي خدمة ذكاء اصطناعي تدعم كل ميزات الذكاء الاصطناعي (توليد المحتوى، الترجمة، المساعد، روبوت الدردشة).',
-                    },
+                    description: labels['site-settings'].descriptions['ai.provider.which-ai-service-powers-all-ai-features-'],
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
                 },
                 {
                   name: 'model',
                   type: 'select',
-                  label: { en: 'AI Model', ar: 'نموذج الذكاء الاصطناعي' },
+                  label: labels['site-settings'].fields['ai.model'],
                   required: false,
                   // Full per-provider catalog; filterOptions narrows it to the
                   // selected provider so the dropdown only shows valid models.
                   options: [
                     {
-                      label: { en: '(automatic free default)', ar: '(افتراضي مجاني تلقائي)' },
+                      label: labels['site-settings'].options['ai.model']['0'],
                       value: '',
                     },
                     ...Object.entries(getAllModelsCatalog()).flatMap(([provider, models]) =>
@@ -1390,7 +1265,7 @@ export const SiteSettings: GlobalConfig = {
                     if (!provider) {
                       return [
                         {
-                          label: { en: '(automatic free default)', ar: '(افتراضي مجاني تلقائي)' },
+                          label: labels['site-settings'].options['ai.model']['1'],
                           value: '',
                         },
                       ]
@@ -1398,7 +1273,7 @@ export const SiteSettings: GlobalConfig = {
                     const merged = getMergedModelsForProvider(provider)
                     return [
                       {
-                        label: { en: '(automatic free default)', ar: '(افتراضي مجاني تلقائي)' },
+                        label: labels['site-settings'].options['ai.model']['2'],
                         value: '',
                       },
                       ...merged.map((m) => ({
@@ -1414,10 +1289,7 @@ export const SiteSettings: GlobalConfig = {
                   },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
-                    description: {
-                      en: 'Select a multimodal model or leave as "(automatic free default)" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.',
-                      ar: 'اختر نموذجاً متعدد الوسائط أو اتركه كـ "(افتراضي مجاني تلقائي)" لاستخدام النموذج الافتراضي للمزود. يمكن إضافة نماذج مخصصة في src/config/ai-models.json أو جلبها عبر /api/ai/models?refresh=true.',
-                    },
+                    description: labels['site-settings'].descriptions['ai.model.select-a-multimodal-model-or-leave-as-au'],
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
@@ -1425,7 +1297,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'aiApiKey',
                   type: 'text',
-                  label: { en: 'Provider API Key', ar: 'مفتاح API للمزود' },
+                  label: labels['site-settings'].fields['ai.aiApiKey'],
                   required: false,
                   access: { read: aiSecretRead, update: aiConfigWrite },
                   admin: {
@@ -1433,10 +1305,7 @@ export const SiteSettings: GlobalConfig = {
                     components: {
                       Field: { path: '@/components/admin/AISecretField#default' },
                     },
-                    description: {
-                      en: 'The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.',
-                      ar: 'مفتاح API السري للمزود أعلاه. مخزن مشفراً في حالة السكون. إذا تُرك فارغاً، يُستخدم مفتاح ملف .env (AI_API_KEY أو <PROVIDER>_API_KEY) كنسخة احتياطية. لا يُعرض أبداً للمتصفح أو الوكلاء أو واجهات API العامة.',
-                    },
+                    description: labels['site-settings'].descriptions['ai.aiApiKey.the-secret-api-key-for-the-provider-abov'],
                   },
                 },
               ],

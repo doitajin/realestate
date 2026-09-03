@@ -9,6 +9,9 @@ type CollectionLabels = {
   labels: { singular: { en: string; ar: string }; plural: { en: string; ar: string } }
   group: { en: string; ar: string }
   fields: Record<string, { en: string; ar: string }>
+  descriptions: Record<string, { en: string; ar: string }>
+  options: Record<string, Record<string, { en: string; ar: string }>>
+  tabs: Record<string, { en: string; ar: string }>
 }
 
 function unflattenCollections(
@@ -27,6 +30,9 @@ function unflattenCollections(
         labels: { singular: { en: '', ar: '' }, plural: { en: '', ar: '' } },
         group: { en: '', ar: '' },
         fields: {},
+        descriptions: {},
+        options: {},
+        tabs: {},
       }
     }
 
@@ -39,9 +45,19 @@ function unflattenCollections(
       result[slug].labels.plural = { en: enVal, ar: arVal }
     } else if (path === 'group') {
       result[slug].group = { en: enVal, ar: arVal }
+    } else if (path.startsWith('descriptions.')) {
+      result[slug].descriptions[path.slice(13)] = { en: enVal, ar: arVal }
+    } else if (path.startsWith('tabs.')) {
+      result[slug].tabs[path.slice(5)] = { en: enVal, ar: arVal }
     } else if (path.startsWith('fields.')) {
-      const fieldKey = path.slice(7)
-      result[slug].fields[fieldKey] = { en: enVal, ar: arVal }
+      const sub = path.slice(7)
+      const opt = sub.match(/^(.*)\.options\.(.*)$/)
+      if (opt) {
+        if (!result[slug].options[opt[1]]) result[slug].options[opt[1]] = {}
+        result[slug].options[opt[1]][opt[2]] = { en: enVal, ar: arVal }
+      } else {
+        result[slug].fields[sub] = { en: enVal, ar: arVal }
+      }
     }
   }
 
@@ -86,11 +102,19 @@ function setNestedValue(obj: Record<string, any>, path: string, value: string): 
     const part = parts[i]
     if (!(part in current)) {
       current[part] = {}
+    } else if (typeof current[part] !== 'object' || current[part] === null) {
+      // Leaf/group label already occupies this path (e.g. fields.theme alongside
+      // fields.theme.primary): children win so deep lookups keep working.
+      current[part] = {}
     }
     current = current[part]
   }
 
-  current[parts[parts.length - 1]] = value
+  const leaf = parts[parts.length - 1]
+  // Never overwrite an existing subtree with a leaf (e.g. group label arriving
+  // after its fields).
+  if (typeof current[leaf] === 'object' && current[leaf] !== null) return
+  current[leaf] = value
 }
 
 export const payloadAdminTranslations = {
