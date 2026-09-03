@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 import type { FieldClientComponent } from 'payload'
+import { useLocale } from '@payloadcms/ui'
+import { toLabelString } from '@/lib/adminLabel'
 
 /**
  * Masked API-key field for the central AI configuration (docs §5 / rule #7).
@@ -17,9 +19,13 @@ import type { FieldClientComponent } from 'payload'
  */
 const AISecretField: FieldClientComponent = ({ field, path }) => {
   const fieldPath = (path || (field as any)?.name || 'aiApiKey') as string
-  const label = ((field as any)?.label as string) || 'API Key'
+  // label/description arrive as StaticLabel (string OR { en, ar }) — resolve
+  // via toLabelString; rendering the object directly crashes React.
+  const locale = useLocale()
+  const localeCode = (locale as { code?: string } | undefined)?.code
+  const label = toLabelString((field as any)?.label, localeCode) || 'API Key'
   const description =
-    ((field as any)?.admin?.description as string) ||
+    toLabelString((field as any)?.admin?.description, localeCode) ||
     'Central AI provider API key. Stored encrypted. Never exposed to the browser or clients.'
 
   const [mode, setMode] = useState<'keep' | 'replace' | 'clear'>('keep')
