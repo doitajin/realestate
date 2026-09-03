@@ -1,12 +1,12 @@
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { getSiteBrand, getSiteSettings } from '@/lib/siteSettings'
+import { BrandLogo } from '@/components/BrandLogo'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 
 export const Footer = async () => {
-  const [{ companyName, logoUrl }, settings, locale, tFooter, tNav] = await Promise.all([
+  const [{ companyName, logoUrl, logoLightUrl, logoDarkUrl }, settings, locale, tFooter, tNav] = await Promise.all([
     getSiteBrand(),
     getSiteSettings(),
     getLocale(),
@@ -27,9 +27,11 @@ export const Footer = async () => {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2 flex flex-col gap-4">
             <div className="font-display text-xl font-bold tracking-tight">
-              {logoUrl ? (
-                <Image
-                  src={logoUrl}
+              {logoUrl || logoLightUrl || logoDarkUrl ? (
+                <BrandLogo
+                  light={logoLightUrl}
+                  dark={logoDarkUrl}
+                  fallback={logoUrl}
                   alt={company}
                   width={144}
                   height={36}

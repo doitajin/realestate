@@ -280,6 +280,20 @@
 
 @layer components {
 
+  /* Brand logo light/dark variants (see BrandLogo): dark hidden by default,
+     swapped when the explicit dark theme is active. */
+  .brand-logo-dark {
+    display: none;
+  }
+
+  :root[data-theme='dark'] .brand-logo-light {
+    display: none;
+  }
+
+  :root[data-theme='dark'] .brand-logo-dark {
+    display: inline;
+  }
+
   /* Skip link for keyboard users */
   .skip-link {
     position: absolute;

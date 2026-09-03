@@ -64,7 +64,7 @@ export default async function DashboardLayout({ children, params }: Props) {
         <NextIntlClientProvider locale={appLocale} messages={messages}>
           <ExtensionHydrationFix />
           <CurrencyProvider value={currency}>
-            <Header user={user} logoUrl={brand.logoUrl} companyName={brand.companyName} />
+            <Header user={user} logoUrl={brand.logoUrl} logoLightUrl={brand.logoLightUrl} logoDarkUrl={brand.logoDarkUrl} companyName={brand.companyName} />
             <main className="container mx-auto max-w-7xl px-4 py-6 lg:py-8">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
                 <div className="w-full lg:w-64 lg:flex-none">

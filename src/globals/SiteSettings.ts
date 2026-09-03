@@ -165,6 +165,37 @@ export const SiteSettings: GlobalConfig = {
               type: 'row',
               fields: [
                 {
+                  name: 'logoLight',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: {
+                    width: '50%',
+                    description: {
+                      en: 'Logo shown in light mode. Empty = falls back to Logo.',
+                      ar: 'الشعار المعروض في الوضع الفاتح. فارغ = يستخدم الشعار الافتراضي.',
+                    },
+                  },
+                  label: { en: 'Logo (light mode)', ar: 'الشعار (الوضع الفاتح)' },
+                },
+                {
+                  name: 'logoDark',
+                  type: 'upload',
+                  relationTo: 'media',
+                  admin: {
+                    width: '50%',
+                    description: {
+                      en: 'Logo shown in dark mode. Empty = falls back to Logo.',
+                      ar: 'الشعار المعروض في الوضع الداكن. فارغ = يستخدم الشعار الافتراضي.',
+                    },
+                  },
+                  label: { en: 'Logo (dark mode)', ar: 'الشعار (الوضع الداكن)' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
                   name: 'pwaIcon',
                   type: 'upload',
                   relationTo: 'media',

@@ -107,6 +107,8 @@ export default async function LocaleLayout({ children, params }: Props) {
                 <Header
                   user={user ?? null}
                   logoUrl={brand.logoUrl}
+                  logoLightUrl={brand.logoLightUrl}
+                  logoDarkUrl={brand.logoDarkUrl}
                   companyName={brand.companyName}
                 />
                 <main id="main">{children}</main>

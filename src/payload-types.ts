@@ -1744,7 +1744,7 @@ export interface PluginAiInstruction {
    */
   'field-type'?: ('text' | 'textarea' | 'upload' | 'richText') | null;
   'relation-to'?: string | null;
-  'model-id'?: ('central' | 'GEMINI-text' | 'GEMINI-object' | 'imagen') | null;
+  'model-id'?: 'central' | null;
   /**
    * Please reload your collection after applying the changes
    */
@@ -1764,50 +1764,6 @@ export interface PluginAiInstruction {
     | null;
   system?: string | null;
   layout?: string | null;
-  'GEMINI-text-settings'?: {
-    model?:
-      | (
-          | 'gemini-3-pro-preview'
-          | 'gemini-2.5-pro'
-          | 'gemini-2.5-flash'
-          | 'gemini-2.5-flash-lite'
-          | 'gemini-2.0-flash'
-          | 'gemini-2.0-flash-lite'
-          | 'gemini-flash-latest'
-        )
-      | null;
-    maxTokens?: number | null;
-    temperature?: number | null;
-    extractAttachments?: boolean | null;
-  };
-  'GEMINI-object-settings'?: {
-    model?:
-      | (
-          | 'gemini-3-pro-preview'
-          | 'gemini-2.5-pro'
-          | 'gemini-2.5-flash'
-          | 'gemini-2.5-flash-lite'
-          | 'gemini-2.0-flash'
-          | 'gemini-2.0-flash-lite'
-          | 'gemini-flash-latest'
-        )
-      | null;
-    maxTokens?: number | null;
-    temperature?: number | null;
-    extractAttachments?: boolean | null;
-  };
-  'imagen-settings'?: {
-    model?:
-      | (
-          | 'imagen-4.0-fast-generate-001'
-          | 'imagen-4.0-generate-001'
-          | 'imagen-4.0-ultra-generate-001'
-          | 'imagen-3.0-generate-002'
-        )
-      | null;
-    aspectRatio?: ('1:1' | '3:4' | '4:3' | '9:16' | '16:9') | null;
-    outputMimeType?: ('image/png' | 'image/jpeg') | null;
-  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2830,29 +2786,6 @@ export interface PluginAiInstructionsSelect<T extends boolean = true> {
       };
   system?: T;
   layout?: T;
-  'GEMINI-text-settings'?:
-    | T
-    | {
-        model?: T;
-        maxTokens?: T;
-        temperature?: T;
-        extractAttachments?: T;
-      };
-  'GEMINI-object-settings'?:
-    | T
-    | {
-        model?: T;
-        maxTokens?: T;
-        temperature?: T;
-        extractAttachments?: T;
-      };
-  'imagen-settings'?:
-    | T
-    | {
-        model?: T;
-        aspectRatio?: T;
-        outputMimeType?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2906,6 +2839,14 @@ export interface SiteSetting {
   defaultLanguage?: ('en' | 'ar') | null;
   logo?: (number | null) | Media;
   favicon?: (number | null) | Media;
+  /**
+   * Logo shown in light mode. Empty = falls back to Logo.
+   */
+  logoLight?: (number | null) | Media;
+  /**
+   * Logo shown in dark mode. Empty = falls back to Logo.
+   */
+  logoDark?: (number | null) | Media;
   /**
    * Logo used as the installable app icon — automatically resized to 192/512px squares (never cropped). Falls back to the built-in icon when empty.
    */
@@ -3179,6 +3120,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   defaultLanguage?: T;
   logo?: T;
   favicon?: T;
+  logoLight?: T;
+  logoDark?: T;
   pwaIcon?: T;
   phone?: T;
   whatsapp?: T;

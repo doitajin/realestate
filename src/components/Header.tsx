@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import React, { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { LogoutButton } from '@/components/LogoutButton'
+import { BrandLogo } from '@/components/BrandLogo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { getLocalizedPath } from '@/i18n/path'
@@ -45,10 +45,14 @@ const isActive = (pathname: string, href: string) => {
 export const Header = ({
   user,
   logoUrl,
+  logoLightUrl,
+  logoDarkUrl,
   companyName,
 }: {
   user: HeaderUser
   logoUrl?: string | null
+  logoLightUrl?: string | null
+  logoDarkUrl?: string | null
   companyName?: string | null
 }) => {
   const pathname = usePathname()
@@ -88,14 +92,22 @@ export const Header = ({
           className="btn btn-sm text-xl gap-2 normal-case px-2 hover:bg-transparent"
           onClick={() => setOpen(false)}
         >
-          {logoUrl ? (
-            <Image src={logoUrl} alt="Logo" width={128} height={32} className="h-8 w-auto object-contain" />
+          {logoUrl || logoLightUrl || logoDarkUrl ? (
+            <BrandLogo
+              light={logoLightUrl}
+              dark={logoDarkUrl}
+              fallback={logoUrl}
+              alt="Logo"
+              width={128}
+              height={32}
+              className="h-8 w-auto object-contain"
+            />
           ) : (
             <div className="w-8 h-8 rounded-lg bg-primary text-primary-content flex items-center justify-center font-bold shadow-sm">
               {companyInitial}
             </div>
           )}
-          {!logoUrl ? (
+          {!logoUrl && !logoLightUrl && !logoDarkUrl ? (
             <span className="font-extrabold tracking-tighter text-base-content text-lg">
               {companyName || 'Real Estate'}
             </span>

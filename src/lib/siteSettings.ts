@@ -29,6 +29,8 @@ export const getSiteSettings = cache(async (): Promise<any | null> => {
 export interface SiteBrand {
   companyName: string
   logoUrl: string | null
+  logoLightUrl: string | null
+  logoDarkUrl: string | null
   faviconUrl: string | null
   pwaIcon: { url: string; width?: number | null; height?: number | null } | null
 }
@@ -52,9 +54,12 @@ export const getSiteBrand = cache(async (): Promise<SiteBrand> => {
       .catch(() => null)) as any
     const mediaUrl = (m: any) => (m && typeof m === 'object' && m.url ? m.url : null)
     const pwa = settings?.pwaIcon
+    const logo = mediaUrlFrom(settings?.logo)
     return {
       companyName: settings?.companyName ?? 'Real Estate',
-      logoUrl: mediaUrlFrom(settings?.logo),
+      logoUrl: logo,
+      logoLightUrl: mediaUrlFrom(settings?.logoLight) ?? logo,
+      logoDarkUrl: mediaUrlFrom(settings?.logoDark) ?? logo,
       faviconUrl: mediaUrl(settings?.favicon),
       pwaIcon:
         pwa && typeof pwa === 'object' && pwa.url
@@ -66,7 +71,7 @@ export const getSiteBrand = cache(async (): Promise<SiteBrand> => {
           : null,
     }
   } catch {
-    return { companyName: 'Real Estate', logoUrl: null, faviconUrl: null, pwaIcon: null }
+    return { companyName: 'Real Estate', logoUrl: null, logoLightUrl: null, logoDarkUrl: null, faviconUrl: null, pwaIcon: null }
   }
 })
 
