@@ -1,0 +1,209 @@
+==============================================================================
+ PAYLOAD COLLECTION AUDIT
+==============================================================================
+Collection files on disk : 28
+Collections registered   : 33
+Drizzle tables expected  : 85
+Live tables in DB        : 76
+
+------------------------------------------------------------------------------
+ 1. REGISTRATION (file → import → slug → runtime)
+------------------------------------------------------------------------------
+  ✓ AgentApplications          import:ok  array:ok  slug:agent-applications  runtime:ok
+  ✓ AgentAvailability          import:ok  array:ok  slug:agent-availability  runtime:ok
+  ✓ Agents                     import:ok  array:ok  slug:agents  runtime:ok
+  ✓ Amenities                  import:ok  array:ok  slug:amenities  runtime:ok
+  ✓ AmenityCategories          import:ok  array:ok  slug:amenity-categories  runtime:ok
+  ✓ AuditLogs                  import:ok  array:ok  slug:audit-logs  runtime:ok
+  ✓ Developers                 import:ok  array:ok  slug:developers  runtime:ok
+  ✓ DocumentTypes              import:ok  array:ok  slug:document-types  runtime:ok
+  ✓ Enquiries                  import:ok  array:ok  slug:enquiries  runtime:ok
+  ✓ Favorites                  import:ok  array:ok  slug:favorites  runtime:ok
+  ✓ FeatureCategories          import:ok  array:ok  slug:feature-categories  runtime:ok
+  ✓ FeatureFlags               import:ok  array:ok  slug:feature-flags  runtime:ok
+  ✓ Features                   import:ok  array:ok  slug:features  runtime:ok
+  ✓ FollowUps                  import:ok  array:ok  slug:follow-ups  runtime:ok
+  ✓ LeadActivities             import:ok  array:ok  slug:lead-activities  runtime:ok
+  ✓ Locations                  import:ok  array:ok  slug:locations  runtime:ok
+  ✓ Media                      import:ok  array:ok  slug:media  runtime:ok
+  ✓ NotificationTemplates      import:ok  array:ok  slug:notification-templates  runtime:ok
+  ✓ Notifications              import:ok  array:ok  slug:notifications  runtime:ok
+  ✓ Projects                   import:ok  array:ok  slug:projects  runtime:ok
+  ✓ Properties                 import:ok  array:ok  slug:properties  runtime:ok
+  ✓ PropertyCustomFields       import:ok  array:ok  slug:property-custom-fields  runtime:ok
+  ✓ PropertySubtypes           import:ok  array:ok  slug:property-subtypes  runtime:ok
+  ✓ PropertyTypes              import:ok  array:ok  slug:property-types  runtime:ok
+  ✓ SavedSearches              import:ok  array:ok  slug:saved-searches  runtime:ok
+  ✓ Users                      import:ok  array:ok  slug:users  runtime:ok
+  ✓ Utilities                  import:ok  array:ok  slug:utilities  runtime:ok
+  ✓ ViewingRequests            import:ok  array:ok  slug:viewing-requests  runtime:ok
+
+  Registration issues: none
+
+  Registered with no matching file: plugin-ai-instructions
+
+------------------------------------------------------------------------------
+ 2. LOADING + FIELD/DB PARITY (per collection)
+------------------------------------------------------------------------------
+
+  ── agent-applications  (agent_applications) ─────────────────────────────
+     load: ✗ Failed query: select "agent_applications"."id", "agent_applications"."email", "agent_applications"."
+     MISSING TABLES (1):
+        ✗ agent_applications_locales
+     ORPHANED COLUMNS in DB (6):
+        + agent_applications.agency
+        + agent_applications.bio
+        + agent_applications.full_name
+        + agent_applications.location
+        + agent_applications.phone
+        + agent_applications.review_notes
+
+  ── agent-availability  (agent_availability) ─────────────────────────────
+     load: ✗ Failed query: select "agent_availability"."id", "agent_availability"."agent_id", "agent_availability
+     MISSING TABLES (1):
+        ✗ agent_availability_locales
+     ORPHANED COLUMNS in DB (3):
+        + agent_availability.end_time
+        + agent_availability.start_time
+        + agent_availability.timezone
+
+  ── agents  (agents) ─────────────────────────────
+     load: ✗ Failed query: select "agents"."id", "agents"."user_id", "agents"."license_number", "agents"."email",
+     MISSING COLUMNS (2):
+        ✗ agents_locales.name   ← field: name [localized]
+        ✗ agents_locales.phone   ← field: phone [localized]
+     ORPHANED COLUMNS in DB (2):
+        + agents.name
+        + agents.phone
+
+  ── developers  (developers) ─────────────────────────────
+     load: ✗ Failed query: select "developers"."id", "developers"."name", "developers"."slug", "developers"."assi
+     MISSING COLUMNS (1):
+        ✗ developers_locales.website   ← field: website [localized]
+     ORPHANED COLUMNS in DB (2):
+        + developers.website
+        + developers_locales.meta_image_id
+
+  ── enquiries  (enquiries) ─────────────────────────────
+     load: ✗ Failed query: select "enquiries"."id", "enquiries"."guest_email", "enquiries"."preferred_contact_met
+     MISSING TABLES (1):
+        ✗ enquiries_locales
+     ORPHANED COLUMNS in DB (4):
+        + enquiries.guest_name
+        + enquiries.guest_phone
+        + enquiries.internal_notes
+        + enquiries.message
+
+  ── feature-flags  (feature_flags) ─────────────────────────────
+     load: ✗ Failed query: select "feature_flags"."id", "feature_flags"."key", "feature_flags"."enabled", "featur
+     MISSING TABLES (1):
+        ✗ feature_flags_locales
+     ORPHANED COLUMNS in DB (2):
+        + feature_flags.description
+        + feature_flags.label
+
+  ── follow-ups  (follow_ups) ─────────────────────────────
+     load: ✗ Failed query: select "follow_ups"."id", "follow_ups"."lead_id", "follow_ups"."agent_id", "follow_ups
+     MISSING TABLES (1):
+        ✗ follow_ups_locales
+     ORPHANED COLUMNS in DB (3):
+        + follow_ups.due_time
+        + follow_ups.notes
+        + follow_ups.title
+
+  ── lead-activities  (lead_activities) ─────────────────────────────
+     load: ✗ Failed query: select "lead_activities"."id", "lead_activities"."lead_id", "lead_activities"."agent_i
+     MISSING TABLES (1):
+        ✗ lead_activities_locales
+     ORPHANED COLUMNS in DB (3):
+        + lead_activities.next_action
+        + lead_activities.notes
+        + lead_activities.summary
+
+  ── locations  (locations) ─────────────────────────────
+     load: ✓ OK
+     ORPHANED COLUMNS in DB (1):
+        + locations_locales.meta_image_id
+
+  ── media  (media) ─────────────────────────────
+     load: ✓ OK
+     ORPHANED COLUMNS in DB (2):
+        + media.alt
+        + media.caption
+
+  ── notifications  (notifications) ─────────────────────────────
+     load: ✗ Failed query: select "notifications"."id", "notifications"."user_id", "notifications"."title", "noti
+     MISSING TABLES (1):
+        ✗ notifications_locales
+     ORPHANED COLUMNS in DB (1):
+        + notifications.message
+
+  ── projects  (projects) ─────────────────────────────
+     load: ✓ OK
+     ORPHANED COLUMNS in DB (1):
+        + projects_locales.meta_image_id
+
+  ── properties  (properties) ─────────────────────────────
+     load: ✓ OK
+     ORPHANED COLUMNS in DB (1):
+        + properties_locales.meta_image_id
+
+  ── saved-searches  (saved_searches) ─────────────────────────────
+     load: ✗ Failed query: select "saved_searches"."id", "saved_searches"."customer_id", "saved_searches"."purpos
+     MISSING TABLES (1):
+        ✗ saved_searches_locales
+     ORPHANED COLUMNS in DB (3):
+        + saved_searches.location
+        + saved_searches.name
+        + saved_searches.property_type
+
+  ── viewing-requests  (viewing_requests) ─────────────────────────────
+     load: ✗ Failed query: select "viewing_requests"."id", "viewing_requests"."customer_id", "viewing_requests"."
+     MISSING TABLES (1):
+        ✗ viewing_requests_locales
+     ORPHANED COLUMNS in DB (4):
+        + viewing_requests.customer_feedback
+        + viewing_requests.customer_notes
+        + viewing_requests.internal_notes
+        + viewing_requests.next_action
+
+------------------------------------------------------------------------------
+ 3. SUMMARY
+------------------------------------------------------------------------------
+  collection               load   missing  orphan  locale
+  agent-applications       FAIL   1        6       1
+  agent-availability       FAIL   1        3       1
+  agents                   FAIL   2        2       2
+  amenities                ok     0        0       0
+  amenity-categories       ok     0        0       0
+  audit-logs               ok     0        0       0
+  developers               FAIL   1        2       1
+  document-types           ok     0        0       0
+  enquiries                FAIL   1        4       1
+  favorites                ok     0        0       0
+  feature-categories       ok     0        0       0
+  feature-flags            FAIL   1        2       1
+  features                 ok     0        0       0
+  follow-ups               FAIL   1        3       1
+  lead-activities          FAIL   1        3       1
+  locations                ok     0        1       0
+  media                    ok     0        2       0
+  notification-templates   ok     0        0       0
+  notifications            FAIL   1        1       1
+  payload-kv               ok     0        0       0
+  payload-locked-documents ok     0        0       0
+  payload-migrations       ok     0        0       0
+  payload-preferences      ok     0        0       0
+  plugin-ai-instructions   ok     0        0       0
+  projects                 ok     0        1       0
+  properties               ok     0        1       0
+  property-custom-fields   ok     0        0       0
+  property-subtypes        ok     0        0       0
+  property-types           ok     0        0       0
+  saved-searches           FAIL   1        3       1
+  users                    ok     0        0       0
+  utilities                ok     0        0       0
+  viewing-requests         FAIL   1        4       1
+
+  Collections failing to load: 11/33
+    → agent-applications, agent-availability, agents, developers, enquiries, feature-flags, follow-ups, lead-activities, notifications, saved-searches, viewing-requests
