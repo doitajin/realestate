@@ -28,6 +28,7 @@ export function slugify(input: string): string {
  */
 export interface ResolvedCurrency {
   code: string
+  country: string
   symbol: string
   position: 'before' | 'after'
   decimals: number
@@ -46,6 +47,7 @@ export function invalidateCurrencyConfig(): void {
 
 const FALLBACK: ResolvedCurrency = {
   code: 'OMR',
+  country: '',
   symbol: '',
   position: 'before',
   decimals: 0,
@@ -77,6 +79,7 @@ export async function loadCurrencyConfig(siteSettings?: any): Promise<ResolvedCu
         if (c) {
           const resolved: ResolvedCurrency = {
             code: c.defaultCurrencyCode || 'OMR',
+            country: c.defaultCountry || '',
             symbol: c.defaultCurrencySymbol || '',
             position: c.currencyPosition === 'after' ? 'after' : 'before',
             decimals: typeof c.currencyDecimalPlaces === 'number' ? c.currencyDecimalPlaces : 0,

@@ -10,6 +10,7 @@ import React from 'react'
 
 export interface ResolvedCurrency {
   code: string
+  country: string
   symbol: string
   position: 'before' | 'after'
   decimals: number
@@ -19,6 +20,7 @@ export interface ResolvedCurrency {
 
 const FALLBACK: ResolvedCurrency = {
   code: 'OMR',
+  country: '',
   symbol: '',
   position: 'before',
   decimals: 0,

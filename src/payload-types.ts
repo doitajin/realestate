@@ -2893,6 +2893,10 @@ export interface SiteSetting {
    */
   currency: {
     defaultCurrencyCode: string;
+    /**
+     * The default country associated with the platform currency.
+     */
+    defaultCountry?: string | null;
     defaultCurrencyName?: string | null;
     defaultCurrencySymbol?: string | null;
     currencyPosition?: ('before' | 'after') | null;
@@ -3155,6 +3159,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         defaultCurrencyCode?: T;
+        defaultCountry?: T;
         defaultCurrencyName?: T;
         defaultCurrencySymbol?: T;
         currencyPosition?: T;

@@ -414,6 +414,18 @@ export const SiteSettings: GlobalConfig = {
                   label: labels['site-settings'].fields['currency.defaultCurrencyCode'],
                 },
                 {
+                  name: 'defaultCountry',
+                  type: 'text',
+                  defaultValue: 'Oman',
+                  label: labels['site-settings'].fields['currency.defaultCountry'],
+                  admin: {
+                    description:
+                      labels['site-settings'].descriptions[
+                        'currency.defaultCountry.the-default-country-for-the-platform-currency'
+                      ] ?? '',
+                  },
+                },
+                {
                   name: 'defaultCurrencyName',
                   type: 'text',
                   defaultValue: 'Omani Rial',

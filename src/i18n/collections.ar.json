@@ -378,6 +378,8 @@
   "collections.site-settings.fields.currency": "إعدادات العملة",
   "collections.site-settings.descriptions.currency.global-platform-currency-property-prices": "عملة المنصة العامة. تُخزن أسعار العقارات كقيم رقمية وتُعرض باستخدام هذا الإعداد (المواصفة §17). يؤثر التغيير على جميع الأسعار المعروضة.",
   "collections.site-settings.fields.currency.defaultCurrencyCode": "رمز العملة",
+  "collections.site-settings.fields.currency.defaultCountry": "الدولة الافتراضية",
+  "collections.site-settings.descriptions.currency.defaultCountry.the-default-country-for-the-platform-currency": "الدولة الافتراضية المرتبطة بعملة المنصة.",
   "collections.site-settings.fields.currency.defaultCurrencyName": "اسم العملة",
   "collections.site-settings.fields.currency.defaultCurrencySymbol": "رمز العملة",
   "collections.site-settings.fields.currency.currencyPosition": "موضع العملة",

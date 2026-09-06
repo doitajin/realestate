@@ -378,6 +378,8 @@
   "collections.site-settings.fields.currency": "Currency Settings",
   "collections.site-settings.descriptions.currency.global-platform-currency-property-prices": "Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.",
   "collections.site-settings.fields.currency.defaultCurrencyCode": "Currency Code",
+  "collections.site-settings.fields.currency.defaultCountry": "Default Country",
+  "collections.site-settings.descriptions.currency.defaultCountry.the-default-country-for-the-platform-currency": "The default country associated with the platform currency.",
   "collections.site-settings.fields.currency.defaultCurrencyName": "Currency Name",
   "collections.site-settings.fields.currency.defaultCurrencySymbol": "Currency Symbol",
   "collections.site-settings.fields.currency.currencyPosition": "Currency Position",
