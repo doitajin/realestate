@@ -926,7 +926,9 @@
     "profileUpdated": "Profile updated.",
     "couldNotUpdate": "Could not update profile.",
     "couldNotResend": "Could not resend.",
-    "genericError": "Something went wrong."
+    "genericError": "Something went wrong.",
+    "changeAvatar": "Change photo",
+    "uploading": "Uploading..."
   },
   "propertyType": {
     "apartment": "Apartment",

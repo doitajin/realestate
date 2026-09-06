@@ -8,9 +8,8 @@ import Image from 'next/image'
  * render and CSS (`globals.css` .brand-logo-light/dark) toggles visibility
  * off `html[data-theme]` — no JS, correct on first paint.
  *
- * IMPORTANT: To preserve aspect ratio, only ONE of width/height should be
- * treated as the "master" dimension. The other dimension is left to auto.
- * The className should include `width: auto` or `height: auto` accordingly.
+ * IMPORTANT: Next.js `Image` requires both width and height for aspect ratio.
+ * The actual rendered size is controlled by `className` (e.g. `h-8 w-auto`).
  */
 export function BrandLogo({
   light,
@@ -25,37 +24,23 @@ export function BrandLogo({
   dark?: string | null
   fallback?: string | null
   alt: string
-  width?: number
-  height?: number
+  width: number
+  height: number
   className?: string
 }) {
   const l = light ?? fallback ?? null
   const d = dark ?? fallback ?? null
   if (!l && !d) return null
-
-  const imageProps = {
-    src: (l ?? d) as string,
-    alt,
-    className,
-    priority: true,
-  } as const
-
-  if (typeof height === 'number') {
-    ;(imageProps as any).height = height
-  } else if (typeof width === 'number') {
-    ;(imageProps as any).width = width
-  }
-
   if (!l || !d || l === d) {
-    return <Image {...(imageProps as any)} />
+    return <Image src={(l ?? d) as string} alt={alt} width={width} height={height} className={className} priority />
   }
   return (
     <>
       <span className="brand-logo-light">
-        <Image {...(imageProps as any)} />
+        <Image src={l} alt={alt} width={width} height={height} className={className} priority />
       </span>
       <span className="brand-logo-dark">
-        <Image {...(imageProps as any)} />
+        <Image src={d} alt={alt} width={width} height={height} className={className} priority />
       </span>
     </>
   )

@@ -108,6 +108,7 @@ export const Header = ({
               dark={logoDarkUrl}
               fallback={logoUrl}
               alt="Logo"
+              width={128}
               height={32}
               className="h-8 w-auto object-contain"
             />

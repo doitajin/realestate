@@ -932,7 +932,9 @@
     "profileUpdated": "تم تحديث الملف الشخصي.",
     "couldNotUpdate": "تعذر تحديث الملف الشخصي.",
     "couldNotResend": "تعذر إعادة الإرسال.",
-    "genericError": "حدث خطأ ما."
+    "genericError": "حدث خطأ ما.",
+    "changeAvatar": "تغيير الصورة",
+    "uploading": "جارٍ الرفع..."
   },
   "propertyType": {
     "apartment": "شقة",
