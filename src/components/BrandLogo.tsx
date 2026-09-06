@@ -36,10 +36,10 @@ export function BrandLogo({
   }
   return (
     <>
-      <span className="brand-logo-light">
+      <span className="brand-logo-light" suppressHydrationWarning>
         <Image src={l} alt={alt} width={width} height={height} className={className} priority />
       </span>
-      <span className="brand-logo-dark">
+      <span className="brand-logo-dark" suppressHydrationWarning>
         <Image src={d} alt={alt} width={width} height={height} className={className} priority />
       </span>
     </>
