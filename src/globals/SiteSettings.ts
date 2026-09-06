@@ -16,6 +16,7 @@ import {
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 import { collections as labels } from '@/i18n'
 import { SOCIAL_ICON_KEYS } from '@/lib/icons/registry'
+import { currencies } from '@/data/currencies'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
 const storageSecretRead: FieldAccess = ({ req: { user } }) =>
@@ -408,14 +409,18 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 {
                   name: 'defaultCurrencyCode',
-                  type: 'text',
+                  type: 'select',
                   defaultValue: 'OMR',
                   required: true,
                   label: labels['site-settings'].fields['currency.defaultCurrencyCode'],
+                  options: currencies.map((c) => ({
+                    label: `${c.code} — ${c.name}`,
+                    value: c.code,
+                  })),
                 },
                 {
                   name: 'defaultCountry',
-                  type: 'text',
+                  type: 'select',
                   defaultValue: 'Oman',
                   label: labels['site-settings'].fields['currency.defaultCountry'],
                   admin: {
@@ -423,19 +428,34 @@ export const SiteSettings: GlobalConfig = {
                       labels['site-settings'].descriptions[
                         'currency.defaultCountry.the-default-country-for-the-platform-currency'
                       ] ?? '',
+                    components: {
+                      Field: '@/components/admin/CurrencyCountrySelect#default',
+                    },
                   },
+                  options: currencies.map((c) => ({
+                    label: c.country,
+                    value: c.country,
+                  })),
                 },
                 {
                   name: 'defaultCurrencyName',
-                  type: 'text',
+                  type: 'select',
                   defaultValue: 'Omani Rial',
                   label: labels['site-settings'].fields['currency.defaultCurrencyName'],
+                  options: currencies.map((c) => ({
+                    label: c.name,
+                    value: c.name,
+                  })),
                 },
                 {
                   name: 'defaultCurrencySymbol',
-                  type: 'text',
+                  type: 'select',
                   defaultValue: 'ر.ع.',
                   label: labels['site-settings'].fields['currency.defaultCurrencySymbol'],
+                  options: currencies.map((c) => ({
+                    label: `${c.symbol} — ${c.code}`,
+                    value: c.symbol,
+                  })),
                 },
                 {
                   name: 'currencyPosition',

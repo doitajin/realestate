@@ -32,6 +32,7 @@ import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93
 import { PropertyLocationPicker as PropertyLocationPicker_fe2077827b991dc147088b70acf764fd } from '@/components/admin/PropertyLocationPicker'
 import { SelectField as SelectField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { PromptEditorField as PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
+import { default as default_4793d42c9490b6c6f269c065d0447def } from '@/components/admin/CurrencyCountrySelect'
 import { default as default_818c03bd2d1805855e4e5373b5a37a82 } from '@/components/admin/ColorPicker'
 import { default as default_5106e47ff5783b87fdc590d9b1665665 } from '@/components/admin/AIStatusPanel'
 import { LocaleLanguageSynchronizer as LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30 } from '@/components/payload/LocaleLanguageSynchronizer'
@@ -74,6 +75,7 @@ export const importMap = {
   "@/components/admin/PropertyLocationPicker#PropertyLocationPicker": PropertyLocationPicker_fe2077827b991dc147088b70acf764fd,
   "@ai-stack/payloadcms/client#SelectField": SelectField_4490b89d4413c1ffaecdacfe72efaf73,
   "@ai-stack/payloadcms/client#PromptEditorField": PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73,
+  "@/components/admin/CurrencyCountrySelect#default": default_4793d42c9490b6c6f269c065d0447def,
   "@/components/admin/ColorPicker#default": default_818c03bd2d1805855e4e5373b5a37a82,
   "@/components/admin/AIStatusPanel#default": default_5106e47ff5783b87fdc590d9b1665665,
   "@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer": LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30,
