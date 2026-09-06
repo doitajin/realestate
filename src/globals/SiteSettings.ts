@@ -26,6 +26,11 @@ const aiConfigWrite: FieldAccess = ({ req: { user } }) => user?.role === 'super_
 // The API key field is readable only by super_admin (never exposed to agents/clients).
 const aiSecretRead: FieldAccess = ({ req: { user } }) => user?.role === 'super_admin'
 
+// Placeholder rendered in the admin instead of the stored AES-256-GCM
+// ciphertext. Authenticated (browser) reads get the mask; server-side reads
+// made through the Local API have no user and still receive the real value.
+const AI_KEY_MASK = '••••••••••••••••'
+
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: labels['site-settings'].labels.singular,
@@ -72,20 +77,19 @@ export const SiteSettings: GlobalConfig = {
               if (!valid) ai.model = DEFAULT_MODELS[provider]
             }
           }
-          // aiApiKey arrives from the masked field as:
-          //  - '' (keep existing)  -> restore the previously stored value
-          //  - '__CLEAR__'         -> remove the key
-          //  - a plaintext string  -> encrypt and store
+          // The field is a plain Payload text input, so aiApiKey arrives as:
+          //  - the mask / the unchanged stored value -> keep what is stored
+          //  - '' (cleared)                          -> remove the key
+          //  - a plaintext string                    -> encrypt and store
           if (typeof ai.aiApiKey === 'string') {
-            if (ai.aiApiKey === '__CLEAR__') {
-              ai.aiApiKey = ''
+            if (ai.aiApiKey === '__CLEAR__') ai.aiApiKey = ''
+            const prev = (originalDoc as any)?.ai?.aiApiKey
+            if (ai.aiApiKey === AI_KEY_MASK || ai.aiApiKey === prev) {
+              // Unchanged: copy the stored (encrypted) value back so it is
+              // never re-encrypted (double encryption) nor wiped.
+              ai.aiApiKey = typeof prev === 'string' ? prev : ''
             } else if (ai.aiApiKey.length > 0) {
               ai.aiApiKey = encryptSecret(ai.aiApiKey)
-            } else {
-              // Keep existing: copy the stored (encrypted) value back so it is
-              // not overwritten with an empty string.
-              const prev = (originalDoc as any)?.ai?.aiApiKey
-              if (typeof prev === 'string') ai.aiApiKey = prev
             }
           }
         }
@@ -547,7 +551,7 @@ export const SiteSettings: GlobalConfig = {
                   access: { read: storageSecretRead },
                   admin: {
                     width: '50%',
-                    condition: (data: never) => !!data?.storage?.provider,
+                    condition: (data: any) => !!data?.storage?.provider,
                     description:
                       labels['site-settings'].descriptions[
                         'storage.secretAccessKey.stored-in-the-database-restricted-to-sup'
@@ -1461,11 +1465,20 @@ export const SiteSettings: GlobalConfig = {
                   label: labels['site-settings'].fields['ai.aiApiKey'],
                   required: false,
                   access: { read: aiSecretRead, update: aiConfigWrite },
+                  hooks: {
+                    // Default Payload text input: the stored ciphertext must
+                    // never reach the browser, so authenticated reads return a
+                    // mask. Local API reads (no user) — used by the server-side
+                    // AI resolver — still get the real value.
+                    afterRead: [
+                      ({ value, req }) =>
+                        req?.user && typeof value === 'string' && value.length > 0
+                          ? AI_KEY_MASK
+                          : value,
+                    ],
+                  },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
-                    components: {
-                      Field: { path: '@/components/admin/AISecretField#default' },
-                    },
                     description:
                       labels['site-settings'].descriptions[
                         'ai.aiApiKey.the-secret-api-key-for-the-provider-abov'

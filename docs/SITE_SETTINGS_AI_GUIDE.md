@@ -80,7 +80,9 @@ async function analyzePropertyImage(imageUrl: string) {
 
 - **Role Requirement**: Editing `ai.*` fields requires `super_admin` role (`aiConfigWrite` / `aiSecretRead`).
 - **Encryption**: Secret API keys are encrypted at rest with **AES-256-GCM** ([`src/lib/ai/crypto.ts`](file:///d:/gazelle/Demos/applications/realestate/src/lib/ai/crypto.ts)).
-- **Key Masking (`AISecretField`)**:
-  - `""` = Preserve existing encrypted key in DB.
-  - `"__CLEAR__"` = Remove key.
+- **Key Masking (default Payload text field + `afterRead` hook)**:
+  - The admin renders Payload's standard text input, prefilled with `••••••••••••••••` when a key is stored — the ciphertext never reaches the browser.
+  - `••••••••••••••••` (unchanged) = Preserve existing encrypted key in DB.
+  - `""` (cleared) = Remove key; the `.env` key becomes the backup.
   - Plaintext string = Encrypt & store.
+  - Server-side resolution uses the Local API (no `req.user`), so it still reads the real ciphertext.
