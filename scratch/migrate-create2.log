@@ -1,0 +1,7 @@
+[18:24:51] [32mINFO[39m: [36mStarting migration: generating UP statements...[39m
+[?25l
+Is enum_users_data_scope enum created or renamed from another enum?
+❯ + enum_users_data_scope                                     create enum
+  ~ enum_properties_currency › enum_users_data_scope          rename enum
+  ~ enum_properties_condition › enum_users_data_scope         rename enum
+  ~ enum_properties_completion_status › enum_users_data_scope rename enum

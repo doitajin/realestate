@@ -1,0 +1,71 @@
+[18:07:16] [32mINFO[39m: [36mReading migration files from D:\gazelle\Demos\applications\realestate\src\migrations[39m
+[18:07:17] [32mINFO[39m: [36mMigrating: 20260816_215946[39m
+[18:07:17] [32mINFO[39m: [36mMigrated:  20260816_215946 (441ms)[39m
+[18:07:17] [32mINFO[39m: [36mMigrating: 20260824_232000[39m
+[18:07:17] [32mINFO[39m: [36mMigrated:  20260824_232000 (25ms)[39m
+[18:07:17] [32mINFO[39m: [36mMigrating: 20260826_120000[39m
+[18:07:17] [32mINFO[39m: [36mMigrated:  20260826_120000 (4ms)[39m
+[18:07:17] [32mINFO[39m: [36mMigrating: 20260826_130000[39m
+[18:07:17] [32mINFO[39m: [36mMigrated:  20260826_130000 (5ms)[39m
+[18:07:17] [32mINFO[39m: [36mMigrating: 20260901_140000[39m
+[18:07:17] [31mERROR[39m: [36mError running migration 20260901_140000 Failed query: DO $$
+       BEGIN
+         IF NOT EXISTS (
+           SELECT 1 FROM pg_constraint c
+           JOIN pg_class t ON t.oid = c.conrelid
+           WHERE c.conname = $1
+             AND t.relname = $2
+         ) THEN
+           ALTER TABLE "public".properties_locales
+             ADD CONSTRAINT properties_locales_meta_image_id_fk
+             FOREIGN KEY ("meta_image_id") REFERENCES "public"."media"("id")
+             ON DELETE set null ON UPDATE no action;
+         END IF;
+       END $$;
+params: properties_locales_meta_image_id_fk,properties_locales.[39m
+    err: {
+      "type": "DrizzleQueryError",
+      "message": "Failed query: DO $$\n       BEGIN\n         IF NOT EXISTS (\n           SELECT 1 FROM pg_constraint c\n           JOIN pg_class t ON t.oid = c.conrelid\n           WHERE c.conname = $1\n             AND t.relname = $2\n         ) THEN\n           ALTER TABLE \"public\".properties_locales\n             ADD CONSTRAINT properties_locales_meta_image_id_fk\n             FOREIGN KEY (\"meta_image_id\") REFERENCES \"public\".\"media\"(\"id\")\n             ON DELETE set null ON UPDATE no action;\n         END IF;\n       END $$;\nparams: properties_locales_meta_image_id_fk,properties_locales: bind message supplies 2 parameters, but prepared statement \"\" requires 0",
+      "stack":
+          Error: Failed query: DO $$
+                 BEGIN
+                   IF NOT EXISTS (
+                     SELECT 1 FROM pg_constraint c
+                     JOIN pg_class t ON t.oid = c.conrelid
+                     WHERE c.conname = $1
+                       AND t.relname = $2
+                   ) THEN
+                     ALTER TABLE "public".properties_locales
+                       ADD CONSTRAINT properties_locales_meta_image_id_fk
+                       FOREIGN KEY ("meta_image_id") REFERENCES "public"."media"("id")
+                       ON DELETE set null ON UPDATE no action;
+                   END IF;
+                 END $$;
+          params: properties_locales_meta_image_id_fk,properties_locales
+              at NodePgPreparedQuery.queryWithCache (D:\gazelle\Demos\applications\realestate\node_modules\src\pg-core\session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async Object.up (D:\gazelle\Demos\applications\realestate\src\migrations\20260901_140000.ts:39:5)
+              at async runMigrationFile (D:\gazelle\Demos\applications\realestate\node_modules\@payloadcms\drizzle\src\migrate.ts:99:5)
+              at async Object.migrate (D:\gazelle\Demos\applications\realestate\node_modules\@payloadcms\drizzle\src\migrate.ts:86:5)
+              at async migrate (D:\gazelle\Demos\applications\realestate\node_modules\payload\src\bin\migrate.ts:97:7)
+              at async runBinScript (D:\gazelle\Demos\applications\realestate\node_modules\payload\dist\bin\index.js:112:9)
+              at async bin (D:\gazelle\Demos\applications\realestate\node_modules\payload\dist\bin\index.js:46:29)
+              at async start (file:///D:/gazelle/Demos/applications/realestate/node_modules/payload/bin.js:41:7)
+          caused by: error: bind message supplies 2 parameters, but prepared statement "" requires 0
+              at D:\gazelle\Demos\applications\realestate\node_modules\pg\lib\client.js:631:17
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (D:\gazelle\Demos\applications\realestate\node_modules\src\node-postgres\session.ts:149:14)
+              at async NodePgPreparedQuery.queryWithCache (D:\gazelle\Demos\applications\realestate\node_modules\src\pg-core\session.ts:71:12)
+              at async Object.up (D:\gazelle\Demos\applications\realestate\src\migrations\20260901_140000.ts:39:5)
+              at async runMigrationFile (D:\gazelle\Demos\applications\realestate\node_modules\@payloadcms\drizzle\src\migrate.ts:99:5)
+              at async Object.migrate (D:\gazelle\Demos\applications\realestate\node_modules\@payloadcms\drizzle\src\migrate.ts:86:5)
+              at async migrate (D:\gazelle\Demos\applications\realestate\node_modules\payload\src\bin\migrate.ts:97:7)
+              at async runBinScript (D:\gazelle\Demos\applications\realestate\node_modules\payload\dist\bin\index.js:112:9)
+              at async bin (D:\gazelle\Demos\applications\realestate\node_modules\payload\dist\bin\index.js:46:29)
+      "query": "DO $$\n       BEGIN\n         IF NOT EXISTS (\n           SELECT 1 FROM pg_constraint c\n           JOIN pg_class t ON t.oid = c.conrelid\n           WHERE c.conname = $1\n             AND t.relname = $2\n         ) THEN\n           ALTER TABLE \"public\".properties_locales\n             ADD CONSTRAINT properties_locales_meta_image_id_fk\n             FOREIGN KEY (\"meta_image_id\") REFERENCES \"public\".\"media\"(\"id\")\n             ON DELETE set null ON UPDATE no action;\n         END IF;\n       END $$;",
+      "params": [
+        "properties_locales_meta_image_id_fk",
+        "properties_locales"
+      ]
+    }
+EXIT=1

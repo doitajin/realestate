@@ -23,6 +23,12 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
  * enabled for a subset of these collections (e.g. the dev DB where
  * `properties` / `projects` / `developers` already had `meta` in the plugin
  * config but the columns were never migrated).
+ *
+ * ⚠️ The constraint check must be emitted with `sql.raw` and inlined literals.
+ * Postgres cannot bind parameters (`$1`) inside a `DO $$ ... $$` block — doing
+ * so fails with `bind message supplies 2 parameters, but prepared statement ""
+ * requires 0`, which aborts `payload migrate` on a fresh database. `TABLES` is
+ * a hardcoded constant, so inlining is safe here.
  */
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   const tables = ['properties_locales', 'projects_locales', 'developers_locales', 'locations_locales']
@@ -37,20 +43,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
       sql`ALTER TABLE "public".${sql.raw(table)} ADD COLUMN IF NOT EXISTS "meta_image_id" integer;`,
     )
     await db.execute(
-      sql`DO $$
+      sql.raw(`DO $$
        BEGIN
          IF NOT EXISTS (
            SELECT 1 FROM pg_constraint c
            JOIN pg_class t ON t.oid = c.conrelid
-           WHERE c.conname = ${table + '_meta_image_id_fk'}
-             AND t.relname = ${table}
+           WHERE c.conname = '${table}_meta_image_id_fk'
+             AND t.relname = '${table}'
          ) THEN
-           ALTER TABLE "public".${sql.raw(table)}
-             ADD CONSTRAINT ${sql.raw(table + '_meta_image_id_fk')}
+           ALTER TABLE "public"."${table}"
+             ADD CONSTRAINT "${table}_meta_image_id_fk"
              FOREIGN KEY ("meta_image_id") REFERENCES "public"."media"("id")
              ON DELETE set null ON UPDATE no action;
          END IF;
-       END $$;`,
+       END $$;`),
     )
   }
 }

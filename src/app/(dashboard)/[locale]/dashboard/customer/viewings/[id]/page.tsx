@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { redirect, notFound } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { ViewingActions } from '@/components/ViewingActions'
 
@@ -48,6 +49,10 @@ export default async function ViewingDetail({
       id: Number(id),
       depth: 2,
       user,
+      // `customerNotes` / `customerFeedback` / `internalNotes` / `nextAction`
+      // are localized, and the joined property's title + location name are too.
+      // Without an explicit locale Payload falls back to 'en'.
+      locale: locale as any,
     })
     .catch(() => null)) as any
 
@@ -56,8 +61,7 @@ export default async function ViewingDetail({
   }
 
   const prop = viewing.property
-  const title =
-    typeof prop?.title === 'string' ? prop.title : (prop?.title as any)?.en ?? 'Property'
+  const title = pickLocalized(prop?.title, locale) || 'Property'
   const date = new Date(viewing.requestedDate)
 
   return (
@@ -87,7 +91,8 @@ export default async function ViewingDetail({
             </div>
           )}
           <div>
-            <span className="text-base-content/70">Location:</span> {prop?.location?.name?.en ?? prop?.location?.name ?? '—'}
+            <span className="text-base-content/70">Location:</span>{' '}
+            {pickLocalized(prop?.location?.name, locale) || '—'}
           </div>
         </div>
       </div>

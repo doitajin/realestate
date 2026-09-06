@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
 import { AddActivityForm } from '@/components/agent/AddActivityForm'
@@ -22,9 +23,7 @@ const ACTIVITY_LABELS: Record<string, string> = {
   status_change: 'Status Change',
 }
 
-async function getLead(payload: any, user: any, id: number) {
-  const locale = await getLocale()
-  const lpath = (p: string) => getLocalizedPath(locale, p)
+async function getLead(payload: any, user: any, id: number, locale: string) {
   const isAdmin = user.role === 'admin' || user.role === 'super_admin'
   const where: any = isAdmin
     ? { id: { equals: id } }
@@ -36,6 +35,11 @@ async function getLead(payload: any, user: any, id: number) {
       depth: 2,
       limit: 1,
       user,
+      // `message`, `guestName`, `guestPhone` and `internalNotes` are localized.
+      // Without an explicit locale Payload falls back to 'en', so an Arabic
+      // agent would see English content for those fields. `fallbackLocale: 'en'`
+      // is configured, so a missing 'ar' row still degrades to English.
+      locale: locale as any,
     })
     .then((r: any) => r.docs[0] ?? null)
     .catch(() => null)
@@ -54,7 +58,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const leadId = Number(id)
   if (!leadId) redirect(lpath('/dashboard/agent/leads'))
 
-  const lead = await getLead(payload, user, leadId)
+  const lead = await getLead(payload, user, leadId, locale)
   if (!lead) {
     return (
       <div className="space-y-6">
@@ -78,6 +82,8 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         limit: 50,
         depth: 0,
         user,
+        // summary / notes / nextAction are localized
+        locale: locale as any,
       })
       .catch(() => ({ docs: [] as any[] })),
     payload
@@ -88,6 +94,8 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         limit: 50,
         depth: 0,
         user,
+        // title / notes / dueTime are localized
+        locale: locale as any,
       })
       .catch(() => ({ docs: [] as any[] })),
     payload
@@ -98,6 +106,8 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         limit: 50,
         depth: 1,
         user,
+        // customerNotes / customerFeedback / internalNotes / nextAction are localized
+        locale: locale as any,
       })
       .catch(() => ({ docs: [] as any[] })),
   ])
@@ -138,7 +148,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
           <h2 className="text-lg font-display font-semibold text-base-content">Interested property</h2>
           <p className="text-base-content">
-            {lead.property?.title?.en ?? lead.property?.title ?? '—'}{' '}
+            {pickLocalized(lead.property?.title, locale) || '—'}{' '}
             {lead.property?.price ? `· ${formatPrice(lead.property.price, lead.property.currency)}` : ''}
           </p>
 

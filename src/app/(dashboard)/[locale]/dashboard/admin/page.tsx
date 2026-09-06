@@ -100,6 +100,9 @@ export default async function SuperAdminDashboard({
     sort: '-createdAt',
     depth: 0,
     overrideAccess: true,
+    // users.name / phone are localized — without an explicit locale Payload
+    // falls back to 'en', so Arabic admins would see English names.
+    locale: locale as any,
   })
   const userList = userRes.docs
   const totalUsers = userRes.totalDocs
@@ -112,6 +115,9 @@ export default async function SuperAdminDashboard({
       sort: '-createdAt',
       depth: 1,
       overrideAccess: true,
+      // `audit-logs` is not localized, but the joined `actor` is a user and
+      // users.name is localized.
+      locale: locale as any,
     })
     .then((r) => r.docs)
     .catch(() => [] as any[])
