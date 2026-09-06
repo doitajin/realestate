@@ -15,6 +15,7 @@ import {
 } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 import { collections as labels } from '@/i18n'
+import { SOCIAL_ICON_KEYS } from '@/lib/icons/registry'
 
 // Field-level: only super_admin (and admin) may read the storage credentials.
 const storageSecretRead: FieldAccess = ({ req: { user } }) =>
@@ -171,7 +172,10 @@ export const SiteSettings: GlobalConfig = {
                   relationTo: 'media',
                   admin: {
                     width: '50%',
-                    description: labels['site-settings'].descriptions['logoLight.logo-shown-in-light-mode-empty-falls-bac'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'logoLight.logo-shown-in-light-mode-empty-falls-bac'
+                      ],
                   },
                   label: labels['site-settings'].fields['logoLight'],
                 },
@@ -181,7 +185,10 @@ export const SiteSettings: GlobalConfig = {
                   relationTo: 'media',
                   admin: {
                     width: '50%',
-                    description: labels['site-settings'].descriptions['logoDark.logo-shown-in-dark-mode-empty-falls-back'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'logoDark.logo-shown-in-dark-mode-empty-falls-back'
+                      ],
                   },
                   label: labels['site-settings'].fields['logoDark'],
                 },
@@ -196,7 +203,10 @@ export const SiteSettings: GlobalConfig = {
                   relationTo: 'media',
                   admin: {
                     width: '50%',
-                    description: labels['site-settings'].descriptions['pwaIcon.logo-used-as-the-installable-app-icon-au'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'pwaIcon.logo-used-as-the-installable-app-icon-au'
+                      ],
                   },
                   label: labels['site-settings'].fields['pwaIcon'],
                 },
@@ -241,8 +251,27 @@ export const SiteSettings: GlobalConfig = {
               type: 'array',
               label: labels['site-settings'].fields['socialLinks'],
               fields: [
-                { name: 'platform', type: 'text', label: labels['site-settings'].fields['socialLinks.platform'] },
-                { name: 'url', type: 'text', label: labels['site-settings'].fields['socialLinks.url'] },
+                {
+                  name: 'platform',
+                  type: 'text',
+                  label: labels['site-settings'].fields['socialLinks.platform'],
+                },
+                {
+                  name: 'url',
+                  type: 'text',
+                  label: labels['site-settings'].fields['socialLinks.url'],
+                },
+                {
+                  name: 'icon',
+                  type: 'text',
+                  label: labels['site-settings'].fields['socialLinks.icon'],
+                  admin: {
+                    description: labels['site-settings'].descriptions['socialLinks.icon'],
+                    components: {
+                      Field: '@/components/admin/IconPicker#IconPicker',
+                    },
+                  },
+                },
               ],
             },
           ],
@@ -256,7 +285,10 @@ export const SiteSettings: GlobalConfig = {
               defaultValue: false,
               label: labels['site-settings'].fields['maintenanceMode'],
               admin: {
-                description: labels['site-settings'].descriptions['maintenanceMode.when-enabled-the-public-site-shows-a-mai'],
+                description:
+                  labels['site-settings'].descriptions[
+                    'maintenanceMode.when-enabled-the-public-site-shows-a-mai'
+                  ],
               },
             },
             {
@@ -277,7 +309,10 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: labels['site-settings'].fields['maps'],
               admin: {
-                description: labels['site-settings'].descriptions['maps.select-the-map-engine-used-on-the-public'],
+                description:
+                  labels['site-settings'].descriptions[
+                    'maps.select-the-map-engine-used-on-the-public'
+                  ],
               },
               fields: [
                 {
@@ -291,8 +326,14 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].options['maps.provider']['0'],
                       value: 'osm',
                     },
-                    { label: labels['site-settings'].options['maps.provider']['1'], value: 'google' },
-                    { label: labels['site-settings'].options['maps.provider']['2'], value: 'maplibre' },
+                    {
+                      label: labels['site-settings'].options['maps.provider']['1'],
+                      value: 'google',
+                    },
+                    {
+                      label: labels['site-settings'].options['maps.provider']['2'],
+                      value: 'maplibre',
+                    },
                   ],
                 },
                 {
@@ -301,7 +342,10 @@ export const SiteSettings: GlobalConfig = {
                   label: labels['site-settings'].fields['maps.googleMapsApiKey'],
                   admin: {
                     condition: (data: any) => data?.maps?.provider === 'google',
-                    description: labels['site-settings'].descriptions['maps.googleMapsApiKey.required-for-the-google-maps-public-prov'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'maps.googleMapsApiKey.required-for-the-google-maps-public-prov'
+                      ],
                   },
                 },
                 {
@@ -310,7 +354,10 @@ export const SiteSettings: GlobalConfig = {
                   label: labels['site-settings'].fields['maps.maplibreStyleUrl'],
                   admin: {
                     condition: (data: any) => data?.maps?.provider === 'maplibre',
-                    description: labels['site-settings'].descriptions['maps.maplibreStyleUrl.a-maplibre-style-json-url-e-g-a-free-dem'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'maps.maplibreStyleUrl.a-maplibre-style-json-url-e-g-a-free-dem'
+                      ],
                   },
                 },
                 {
@@ -349,7 +396,10 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: labels['site-settings'].fields['currency'],
               admin: {
-                description: labels['site-settings'].descriptions['currency.global-platform-currency-property-prices'],
+                description:
+                  labels['site-settings'].descriptions[
+                    'currency.global-platform-currency-property-prices'
+                  ],
               },
               fields: [
                 {
@@ -376,8 +426,14 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   label: labels['site-settings'].fields['currency.currencyPosition'],
                   options: [
-                    { label: labels['site-settings'].options['currency.currencyPosition']['0'], value: 'before' },
-                    { label: labels['site-settings'].options['currency.currencyPosition']['1'], value: 'after' },
+                    {
+                      label: labels['site-settings'].options['currency.currencyPosition']['0'],
+                      value: 'before',
+                    },
+                    {
+                      label: labels['site-settings'].options['currency.currencyPosition']['1'],
+                      value: 'after',
+                    },
                   ],
                   defaultValue: 'before',
                 },
@@ -413,7 +469,10 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: labels['site-settings'].fields['storage'],
               admin: {
-                description: labels['site-settings'].descriptions['storage.choose-where-uploaded-media-is-stored-le'],
+                description:
+                  labels['site-settings'].descriptions[
+                    'storage.choose-where-uploaded-media-is-stored-le'
+                  ],
               },
               fields: [
                 {
@@ -423,7 +482,10 @@ export const SiteSettings: GlobalConfig = {
                   label: labels['site-settings'].fields['storage.provider'],
                   options: STORAGE_PROVIDER_OPTIONS,
                   admin: {
-                    description: labels['site-settings'].descriptions['storage.provider.select-an-s3-compatible-provider-local-d'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'storage.provider.select-an-s3-compatible-provider-local-d'
+                      ],
                   },
                 },
                 {
@@ -462,7 +524,10 @@ export const SiteSettings: GlobalConfig = {
                         'backblaze-b2',
                         'linode',
                       ].includes(data?.storage?.provider),
-                    description: labels['site-settings'].descriptions['storage.endpoint.auto-derived-from-the-provider-region-wh'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'storage.endpoint.auto-derived-from-the-provider-region-wh'
+                      ],
                   },
                 },
                 {
@@ -482,8 +547,11 @@ export const SiteSettings: GlobalConfig = {
                   access: { read: storageSecretRead },
                   admin: {
                     width: '50%',
-                    condition: (data: any) => !!data?.storage?.provider,
-                    description: labels['site-settings'].descriptions['storage.secretAccessKey.stored-in-the-database-restricted-to-sup'],
+                    condition: (data: never) => !!data?.storage?.provider,
+                    description:
+                      labels['site-settings'].descriptions[
+                        'storage.secretAccessKey.stored-in-the-database-restricted-to-sup'
+                      ],
                   },
                 },
                 {
@@ -493,7 +561,10 @@ export const SiteSettings: GlobalConfig = {
                   defaultValue: true,
                   admin: {
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: labels['site-settings'].descriptions['storage.forcePathStyle.required-for-most-s3-compatible-provider'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'storage.forcePathStyle.required-for-most-s3-compatible-provider'
+                      ],
                   },
                 },
                 {
@@ -503,7 +574,10 @@ export const SiteSettings: GlobalConfig = {
                   admin: {
                     width: '100%',
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: labels['site-settings'].descriptions['storage.publicBaseUrl.optional-cdn-cname-in-front-of-the-bucke'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'storage.publicBaseUrl.optional-cdn-cname-in-front-of-the-bucke'
+                      ],
                   },
                 },
                 {
@@ -512,7 +586,10 @@ export const SiteSettings: GlobalConfig = {
                   label: labels['site-settings'].fields['storage.acl'],
                   defaultValue: 'public-read',
                   options: [
-                    { label: labels['site-settings'].options['storage.acl']['0'], value: 'public-read' },
+                    {
+                      label: labels['site-settings'].options['storage.acl']['0'],
+                      value: 'public-read',
+                    },
                     {
                       label: labels['site-settings'].options['storage.acl']['1'],
                       value: 'private',
@@ -520,7 +597,10 @@ export const SiteSettings: GlobalConfig = {
                   ],
                   admin: {
                     condition: (data: any) => !!data?.storage?.provider,
-                    description: labels['site-settings'].descriptions['storage.acl.private-files-are-served-via-short-lived'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'storage.acl.private-files-are-served-via-short-lived'
+                      ],
                   },
                 },
               ],
@@ -535,7 +615,10 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: labels['site-settings'].fields['theme'],
               admin: {
-                description: labels['site-settings'].descriptions['theme.all-public-site-colors-and-fonts-are-dri'],
+                description:
+                  labels['site-settings'].descriptions[
+                    'theme.all-public-site-colors-and-fonts-are-dri'
+                  ],
               },
               fields: [
                 {
@@ -549,7 +632,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.primary'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.primary.the-main-color-used-for-buttons-links-an'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.primary.the-main-color-used-for-buttons-links-an'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -560,7 +646,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.primaryDark'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.primaryDark.a-darker-shade-of-the-brand-color-used-w'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.primaryDark.a-darker-shade-of-the-brand-color-used-w'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -576,7 +665,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.primaryLight'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.primaryLight.a-lighter-shade-of-the-brand-color-used-'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.primaryLight.a-lighter-shade-of-the-brand-color-used-'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -587,7 +679,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.primaryContent'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.primaryContent.the-color-of-text-and-icons-placed-on-to'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.primaryContent.the-color-of-text-and-icons-placed-on-to'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -603,7 +698,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.base100'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.base100.the-main-background-color-of-the-site-e-'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.base100.the-main-background-color-of-the-site-e-'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -614,7 +712,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.base200'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.base200.a-slightly-tinted-background-used-for-ca'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.base200.a-slightly-tinted-background-used-for-ca'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -630,7 +731,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.base300'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.base300.the-color-of-lines-borders-and-dividers-'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.base300.the-color-of-lines-borders-and-dividers-'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -641,7 +745,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.baseContent'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.baseContent.the-default-color-of-reading-text-on-the'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.baseContent.the-default-color-of-reading-text-on-the'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -657,7 +764,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.success'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.success.color-for-confirmation-and-success-notic'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.success.color-for-confirmation-and-success-notic'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -668,7 +778,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.warning'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.warning.color-for-caution-and-warning-notices'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.warning.color-for-caution-and-warning-notices'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -684,7 +797,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.error'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.error.color-for-errors-and-invalid-input'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.error.color-for-errors-and-invalid-input'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -695,7 +811,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.info'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.info.color-for-neutral-information-and-links'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.info.color-for-neutral-information-and-links'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -711,7 +830,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.secondary'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.secondary.secondary-accents-badges-highlights-empt'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.secondary.secondary-accents-badges-highlights-empt'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -722,7 +844,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.secondaryContent'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.secondaryContent.text-and-icons-placed-on-top-of-the-seco'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.secondaryContent.text-and-icons-placed-on-top-of-the-seco'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -738,7 +863,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.accent'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.accent.accent-highlights-empty-follows-the-main'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.accent.accent-highlights-empty-follows-the-main'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -749,7 +877,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.accentContent'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.accentContent.text-and-icons-placed-on-top-of-the-acce'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.accentContent.text-and-icons-placed-on-top-of-the-acce'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -765,7 +896,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.neutral'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.neutral.neutral-surfaces-footers-dark-sections'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.neutral.neutral-surfaces-footers-dark-sections'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -776,7 +910,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.neutralContent'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.neutralContent.text-and-icons-placed-on-top-of-the-neut'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.neutralContent.text-and-icons-placed-on-top-of-the-neut'
+                          ],
                         components: { Field: { path: '@/components/admin/ColorPicker#default' } },
                       },
                     },
@@ -836,7 +973,10 @@ export const SiteSettings: GlobalConfig = {
                   type: 'collapsible',
                   label: labels['site-settings'].fields['theme.dark-mode-colors'],
                   admin: {
-                    description: labels['site-settings'].descriptions['theme.applied-when-dark-mode-is-active-data-th'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'theme.applied-when-dark-mode-is-active-data-th'
+                      ],
                   },
                   fields: [
                     {
@@ -1160,7 +1300,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.fontDisplay'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.fontDisplay.font-used-for-page-titles-and-headings'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.fontDisplay.font-used-for-page-titles-and-headings'
+                          ],
                       },
                     },
                     {
@@ -1188,7 +1331,10 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].fields['theme.fontBody'],
                       admin: {
                         width: '50%',
-                        description: labels['site-settings'].descriptions['theme.fontBody.font-used-for-paragraphs-and-general-tex'],
+                        description:
+                          labels['site-settings'].descriptions[
+                            'theme.fontBody.font-used-for-paragraphs-and-general-tex'
+                          ],
                       },
                     },
                   ],
@@ -1205,7 +1351,10 @@ export const SiteSettings: GlobalConfig = {
               name: 'ai',
               label: labels['site-settings'].fields['ai'],
               admin: {
-                description: labels['site-settings'].descriptions['ai.one-provider-model-powers-every-ai-featu'],
+                description:
+                  labels['site-settings'].descriptions[
+                    'ai.one-provider-model-powers-every-ai-featu'
+                  ],
                 components: {
                   afterInput: [{ path: '@/components/admin/AIStatusPanel#default' }],
                 },
@@ -1231,11 +1380,20 @@ export const SiteSettings: GlobalConfig = {
                       label: labels['site-settings'].options['ai.provider']['2'],
                       value: 'anthropic',
                     },
-                    { label: labels['site-settings'].options['ai.provider']['3'], value: 'mistral' },
-                    { label: labels['site-settings'].options['ai.provider']['4'], value: 'openrouter' },
+                    {
+                      label: labels['site-settings'].options['ai.provider']['3'],
+                      value: 'mistral',
+                    },
+                    {
+                      label: labels['site-settings'].options['ai.provider']['4'],
+                      value: 'openrouter',
+                    },
                   ],
                   admin: {
-                    description: labels['site-settings'].descriptions['ai.provider.which-ai-service-powers-all-ai-features-'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'ai.provider.which-ai-service-powers-all-ai-features-'
+                      ],
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
                 },
@@ -1289,7 +1447,10 @@ export const SiteSettings: GlobalConfig = {
                   },
                   admin: {
                     condition: (data: any) => !!data?.ai?.provider,
-                    description: labels['site-settings'].descriptions['ai.model.select-a-multimodal-model-or-leave-as-au'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'ai.model.select-a-multimodal-model-or-leave-as-au'
+                      ],
                     width: '50%',
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
@@ -1305,7 +1466,10 @@ export const SiteSettings: GlobalConfig = {
                     components: {
                       Field: { path: '@/components/admin/AISecretField#default' },
                     },
-                    description: labels['site-settings'].descriptions['ai.aiApiKey.the-secret-api-key-for-the-provider-abov'],
+                    description:
+                      labels['site-settings'].descriptions[
+                        'ai.aiApiKey.the-secret-api-key-for-the-provider-abov'
+                      ],
                   },
                 },
               ],

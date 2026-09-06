@@ -500,5 +500,7 @@
   "collections.site-settings.fields.ai.model.options.2": "(automatic free default)",
   "collections.site-settings.descriptions.ai.model.select-a-multimodal-model-or-leave-as-au": "Select a multimodal model or leave as \"(automatic free default)\" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.",
   "collections.site-settings.fields.ai.aiApiKey": "Provider API Key",
+  "collections.site-settings.fields.socialLinks.icon": "Icon",
+  "collections.site-settings.descriptions.socialLinks.icon": "Icon shown next to this link. Pick from the icon library.",
   "collections.site-settings.descriptions.ai.aiApiKey.the-secret-api-key-for-the-provider-abov": "The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs."
 }

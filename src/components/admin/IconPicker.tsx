@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { useField, useLocale } from '@payloadcms/ui'
+import { Button, FieldDescription, FieldLabel, useField, useLocale } from '@payloadcms/ui'
 import type { FieldClientComponent } from 'payload'
 import type { IconType } from 'react-icons'
 import { iconRegistry, getIconEntry } from '@/lib/icons/registry'
@@ -12,6 +12,13 @@ import { toLabelString } from '@/lib/adminLabel'
  * Searchable Font Awesome 6 icon picker for the Payload admin. Stores the
  * registry key (e.g. "swimming-pool") in the underlying text field so it can be
  * rendered anywhere via the shared <Icon> component.
+ *
+ * Rendered with Payload's native field chrome (FieldLabel / FieldDescription /
+ * Button) and theme tokens so it matches the default CMS look. The icon grid
+ * uses a small scoped stylesheet below (Payload has no icon-grid primitive).
+ *
+ * Restrict to a subset via `admin.iconAllowlist` (array of registry keys),
+ * e.g. `SOCIAL_ICON_KEYS` for social-brand-only pickers.
  */
 export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
   const fieldState = useField({ path: (path ?? '') as string }) as unknown as {
@@ -22,69 +29,95 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
   const setValue = fieldState.setValue
   const [query, setQuery] = useState('')
 
-  // `label` / `admin.description` are StaticLabels: a string OR a localized
-  // { en, ar } object. Rendering the object directly throws a React child error.
   const locale = useLocale()
   const localeCode = (locale as { code?: string } | undefined)?.code
-  const label = toLabelString((field as { label?: unknown })?.label, localeCode) || 'Icon'
-  const description = toLabelString(
-    (field as { admin?: { description?: unknown } })?.admin?.description,
-    localeCode,
-  )
+  const labelText = toLabelString((field as { label?: unknown })?.label, localeCode) || 'Icon'
 
   const current = getIconEntry(currentValue)
   const q = query.trim().toLowerCase()
 
+  // Optional subset restriction from field config (admin.iconAllowlist).
+  const allowlist = (field as { admin?: { iconAllowlist?: unknown } })?.admin?.iconAllowlist
+  const pool = useMemo(() => {
+    if (!Array.isArray(allowlist) || allowlist.length === 0) return iconRegistry
+    const allowed = new Set(allowlist.filter((k): k is string => typeof k === 'string'))
+    const subset = iconRegistry.filter((e) => allowed.has(e.key))
+    return subset.length > 0 ? subset : iconRegistry
+  }, [field])
+
   const filtered = useMemo(() => {
-    if (!q) return iconRegistry
-    return iconRegistry.filter(
+    if (!q) return pool
+    return pool.filter(
       (e) =>
         e.key.includes(q) ||
         e.label.toLowerCase().includes(q) ||
         e.keywords.some((k) => k.includes(q)),
     )
-  }, [q])
+  }, [q, pool])
 
   const select = (key: string) => setValue(key)
 
   return (
-    <div className="flex flex-col gap-2">
-      <label className="text-sm font-semibold text-base-content">{label}</label>
+    <div className="field-type icon-picker">
+      <style>{`
+        .icon-picker__preview{display:flex;align-items:center;gap:var(--base,12px);padding:10px 12px;border:1px solid var(--theme-elevation-150,#e5e5e5);border-radius:6px;background:var(--theme-elevation-50,#fafafa)}
+        .icon-picker__swatch{display:flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:8px;background:var(--theme-elevation-100,#f0f0f0);font-size:24px;color:var(--theme-text,#111)}
+        .icon-picker__meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+        .icon-picker__name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .icon-picker__key{font-family:var(--font-mono,monospace);font-size:11px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .icon-picker__search{display:flex;align-items:center;gap:8px;margin-top:10px}
+        .icon-picker__search input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid var(--theme-elevation-150,#e5e5e5);border-radius:6px;background:var(--theme-elevation-0,#fff);color:var(--theme-text,#111);font-size:13px;outline:none}
+        .icon-picker__search input:focus{border-color:var(--theme-primary,#0069ff)}
+        .icon-picker__count{flex:none;font-size:11px;font-variant-numeric:tabular-nums;opacity:.55;white-space:nowrap}
+        .icon-picker__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;max-height:300px;overflow-y:auto;margin-top:10px;padding:8px;border:1px solid var(--theme-elevation-150,#e5e5e5);border-radius:6px;background:var(--theme-elevation-0,#fff)}
+        .icon-picker__cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--theme-text,#111);font-size:10px;line-height:1.2;cursor:pointer;transition:background .12s,border-color .12s}
+        .icon-picker__cell:hover:not(:disabled){background:var(--theme-elevation-50,#fafafa);border-color:var(--theme-elevation-150,#e5e5e5)}
+        .icon-picker__cell:focus-visible{outline:2px solid var(--theme-primary,#0069ff);outline-offset:1px}
+        .icon-picker__cell--selected{background:var(--theme-elevation-100,#f0f0f0);border-color:var(--theme-text,#111);font-weight:600}
+        .icon-picker__cell:disabled{cursor:default;opacity:.75}
+        .icon-picker__glyph{font-size:20px;line-height:1}
+        .icon-picker__cell--selected .icon-picker__glyph{font-size:22px}
+        .icon-picker__tag{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+        .icon-picker__check{position:absolute;top:3px;right:3px;display:flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--theme-success,#4caf50);color:#fff;font-size:9px;line-height:1}
+        .icon-picker__empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 12px;text-align:center;font-size:13px;opacity:.75}
+      `}</style>
+
+      <FieldLabel label={(field as { label?: any })?.label} path={path as string} />
 
       {/* Current selection */}
-      <div className="flex items-center justify-between gap-3 rounded-box border border-base-300 bg-base-200 px-3 py-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="inline-flex text-2xl text-base-content">
-            <Icon name={currentValue} fallback="circle-check" />
-          </span>
-          <span className="overflow-hidden text-ellipsis whitespace-nowrap font-mono text-sm text-base-content">
-            {current ? current.key : currentValue || '—'}
-          </span>
-        </div>
+      <div className="icon-picker__preview">
+        <span className="icon-picker__swatch">
+          <Icon name={currentValue} fallback="circle-check" />
+        </span>
+        <span className="icon-picker__meta">
+          <span className="icon-picker__name">{current ? current.label : (currentValue || 'No icon selected')}</span>
+          <span className="icon-picker__key">{current ? current.key : '—'}</span>
+        </span>
         {!readOnly && currentValue ? (
-          <button
-            type="button"
-            onClick={() => setValue('')}
-            className="btn btn-outline btn-sm"
-          >
+          <Button buttonStyle="subtle" size="small" onClick={() => setValue('')}>
             Clear
-          </button>
+          </Button>
         ) : null}
       </div>
 
       {/* Search */}
       {!readOnly && (
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search icons (e.g. pool, wifi, security)…"
-          className="input input-bordered w-full"
-        />
+        <div className="icon-picker__search">
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search icons (e.g. pool, wifi, security)…"
+            aria-label="Search icons"
+          />
+          <span className="icon-picker__count">
+            {filtered.length} / {pool.length}
+          </span>
+        </div>
       )}
 
       {/* Grid */}
-      <div className="grid max-h-[280px] grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-1.5 overflow-y-auto p-0.5">
+      <div className="icon-picker__grid" role="listbox" aria-label={labelText}>
         {filtered.map((entry) => {
           const isSelected = entry.key === (current?.key ?? currentValue)
           const Cmp: IconType = entry.component
@@ -92,35 +125,32 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
             <button
               key={entry.key}
               type="button"
-              title={entry.label}
+              role="option"
+              aria-selected={isSelected}
+              title={`${entry.label} (${entry.key})`}
               disabled={readOnly}
               onClick={() => select(entry.key)}
-              className={
-                'flex flex-col items-center justify-center gap-0.5 rounded-box border p-1.5 text-[10px] leading-tight transition-colors ' +
-                (isSelected
-                  ? 'border-primary bg-primary/10 text-base-content outline outline-2 outline-primary -outline-offset-2'
-                  : 'border-base-300 bg-base-100 text-base-content hover:bg-base-200')
-              }
+              className={'icon-picker__cell' + (isSelected ? ' icon-picker__cell--selected' : '')}
             >
-              <span className="inline-flex text-lg">
+              {isSelected ? <span className="icon-picker__check">✓</span> : null}
+              <span className="icon-picker__glyph">
                 <Cmp />
               </span>
-              <span className="w-full overflow-hidden text-ellipsis whitespace-nowrap">
-                {entry.label}
-              </span>
+              <span className="icon-picker__tag">{entry.label}</span>
             </button>
           )
         })}
         {filtered.length === 0 && (
-          <div className="col-span-full p-3 text-sm text-base-content/60">
-            No icons match “{query}”.
+          <div className="icon-picker__empty">
+            <span>No icons match “{query}”.</span>
+            <Button buttonStyle="subtle" size="small" onClick={() => setQuery('')}>
+              Clear search
+            </Button>
           </div>
         )}
       </div>
 
-      {description && (
-        <p className="text-xs text-base-content/60">{description}</p>
-      )}
+      <FieldDescription description={(field as { admin?: { description?: any } })?.admin?.description} path={path as string} />
     </div>
   )
 }

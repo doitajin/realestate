@@ -1,4 +1,5 @@
 import React from 'react'
+import { Icon } from '@/components/Icon'
 
 function PhoneIcon() {
   return (
@@ -55,7 +56,7 @@ export function ContactInfo({
   socialLinks,
 }: {
   details: ContactDetail[]
-  socialLinks: { platform: string; url: string }[]
+  socialLinks: { platform: string; url: string; icon?: string | null }[]
 }) {
   return (
     <>
@@ -94,8 +95,10 @@ export function ContactInfo({
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm gap-1.5"
+                aria-label={s.platform}
               >
+                {s.icon ? <Icon name={s.icon} /> : null}
                 {s.platform}
               </a>
             ))}

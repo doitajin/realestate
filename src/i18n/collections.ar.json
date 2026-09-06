@@ -500,5 +500,7 @@
   "collections.site-settings.fields.ai.model.options.2": "(افتراضي مجاني تلقائي)",
   "collections.site-settings.descriptions.ai.model.select-a-multimodal-model-or-leave-as-au": "اختر نموذجاً متعدد الوسائط أو اتركه كـ \"(افتراضي مجاني تلقائي)\" لاستخدام النموذج الافتراضي للمزود. يمكن إضافة نماذج مخصصة في src/config/ai-models.json أو جلبها عبر /api/ai/models?refresh=true.",
   "collections.site-settings.fields.ai.aiApiKey": "مفتاح API للمزود",
+  "collections.site-settings.fields.socialLinks.icon": "الأيقونة",
+  "collections.site-settings.descriptions.socialLinks.icon": "الأيقونة المعروضة بجانب هذا الرابط. اختر من مكتبة الأيقونات.",
   "collections.site-settings.descriptions.ai.aiApiKey.the-secret-api-key-for-the-provider-abov": "مفتاح API السري للمزود أعلاه. مخزن مشفراً في حالة السكون. إذا تُرك فارغاً، يُستخدم مفتاح ملف .env (AI_API_KEY أو <PROVIDER>_API_KEY) كنسخة احتياطية. لا يُعرض أبداً للمتصفح أو الوكلاء أو واجهات API العامة."
 }

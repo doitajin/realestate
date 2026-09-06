@@ -34,6 +34,16 @@ const dashboardHref = (locale: string, role?: string) => {
   return getLocalizedPath(locale, base)
 }
 
+const notificationHref = (locale: string, role?: string) => {
+  const base =
+    role === 'super_admin' || role === 'admin'
+      ? '/dashboard/admin/notification-templates'
+      : role === 'agent'
+        ? '/dashboard/agent/notifications'
+        : '/dashboard/customer/notifications'
+  return getLocalizedPath(locale, base)
+}
+
 const isActive = (pathname: string, href: string) => {
   const base = href.split('?')[0]
   if (base === '/properties') {
@@ -145,7 +155,7 @@ export const Header = ({
           <>
             {/* Notification Bell */}
             <Link
-              href={localize('/dashboard/notifications')}
+              href={notificationHref(locale, user.role)}
               className="btn btn-sm btn-circle text-base-content/70 hover:text-base-content relative"
               aria-label="Notifications"
             >

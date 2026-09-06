@@ -98,6 +98,16 @@ import {
   FaFireFlameSimple,
   FaVrCardboard,
   FaLayerGroup,
+  FaFacebookF,
+  FaXTwitter,
+  FaInstagram,
+  FaLinkedinIn,
+  FaYoutube,
+  FaWhatsapp,
+  FaTiktok,
+  FaSnapchat,
+  FaTelegram,
+  FaPinterestP,
 } from 'react-icons/fa6'
 
 export interface IconEntry {
@@ -224,6 +234,32 @@ export const iconRegistry: IconEntry[] = [
   { key: 'fire-flame', component: FaFireFlameSimple, label: 'Fire Flame', keywords: ['bbq', 'grill', 'heat', 'fire'] },
   { key: 'vr', component: FaVrCardboard, label: 'VR', keywords: ['virtual', 'tour', '360', 'reality'] },
   { key: 'layer-group', component: FaLayerGroup, label: 'Layer Group', keywords: ['plan', 'architecture', 'design', 'floor'] },
+
+  // Social brands (used by the Social Links icon picker)
+  { key: 'facebook', component: FaFacebookF, label: 'Facebook', keywords: ['social', 'meta', 'share'] },
+  { key: 'x-twitter', component: FaXTwitter, label: 'X (Twitter)', keywords: ['social', 'twitter', 'x', 'share'] },
+  { key: 'instagram', component: FaInstagram, label: 'Instagram', keywords: ['social', 'photo', 'meta', 'share'] },
+  { key: 'linkedin', component: FaLinkedinIn, label: 'LinkedIn', keywords: ['social', 'business', 'jobs', 'share'] },
+  { key: 'youtube', component: FaYoutube, label: 'YouTube', keywords: ['social', 'video', 'channel', 'share'] },
+  { key: 'whatsapp', component: FaWhatsapp, label: 'WhatsApp', keywords: ['social', 'chat', 'message', 'meta'] },
+  { key: 'tiktok', component: FaTiktok, label: 'TikTok', keywords: ['social', 'video', 'shorts'] },
+  { key: 'snapchat', component: FaSnapchat, label: 'Snapchat', keywords: ['social', 'chat', 'stories'] },
+  { key: 'telegram', component: FaTelegram, label: 'Telegram', keywords: ['social', 'chat', 'message', 'channel'] },
+  { key: 'pinterest', component: FaPinterestP, label: 'Pinterest', keywords: ['social', 'pins', 'ideas', 'share'] },
+]
+
+/** Registry keys shown when an icon picker is restricted to social brands. */
+export const SOCIAL_ICON_KEYS = [
+  'facebook',
+  'x-twitter',
+  'instagram',
+  'linkedin',
+  'youtube',
+  'whatsapp',
+  'tiktok',
+  'snapchat',
+  'telegram',
+  'pinterest',
 ]
 
 export const iconMap: Record<string, IconEntry> = Object.fromEntries(
