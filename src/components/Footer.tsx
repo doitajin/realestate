@@ -33,7 +33,6 @@ export const Footer = async () => {
                   dark={logoDarkUrl}
                   fallback={logoUrl}
                   alt={company}
-                  width={144}
                   height={36}
                   className="h-9 w-auto object-contain"
                 />

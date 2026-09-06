@@ -21,6 +21,8 @@ export const PATCH = async (request: Request) => {
   if (typeof body.name === 'string' && body.name.trim()) data.name = body.name.trim()
   if (typeof body.phone === 'string') data.phone = body.phone.trim()
   if (typeof body.preferredLanguage === 'string') data.preferredLanguage = body.preferredLanguage
+  if (typeof body.avatar === 'number') data.avatar = body.avatar
+  if (body.avatar === null) data.avatar = null
   // Property preferences are customer-only; agents must not set/overwrite them.
   const isAgent = user.role === 'agent'
   if (!isAgent) {
@@ -51,6 +53,8 @@ export const PATCH = async (request: Request) => {
       budgetMin: updated.budgetMin ?? null,
       budgetMax: updated.budgetMax ?? null,
       preferredLocations: updated.preferredLocations ?? [],
+      avatar: updated.avatar,
+      avatarUrl: typeof updated.avatar === 'object' && updated.avatar?.url ? updated.avatar.url : null,
     })
   } catch (err: any) {
     return NextResponse.json(

@@ -46,6 +46,7 @@ export default async function ProfilePage() {
               budgetMin: full?.budgetMin ?? null,
               budgetMax: full?.budgetMax ?? null,
               preferredLocations: full?.preferredLocations ?? [],
+              avatarUrl: typeof full?.avatar === 'object' && full?.avatar?.url ? full.avatar.url : null,
             }}
           />
         </div>

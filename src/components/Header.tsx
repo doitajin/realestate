@@ -10,7 +10,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { getLocalizedPath } from '@/i18n/path'
 
-type HeaderUser = { id: number | string; name?: string; role?: string; email?: string } | null
+type HeaderUser = { id: number | string; name?: string; role?: string; email?: string; avatarUrl?: string | null } | null
 
 function useNavItems() {
   const t = useTranslations('nav')
@@ -108,7 +108,6 @@ export const Header = ({
               dark={logoDarkUrl}
               fallback={logoUrl}
               alt="Logo"
-              width={128}
               height={32}
               className="h-8 w-auto object-contain"
             />
@@ -171,11 +170,17 @@ export const Header = ({
               <div
                 tabIndex={0}
                 role="button"
-                className="btn btn-sm btn-circle avatar placeholder"
+                className="btn btn-sm btn-circle avatar"
               >
-                <div className="w-9 bg-primary text-primary-content">
-                  <span>{userInitials}</span>
-                </div>
+                {user?.avatarUrl ? (
+                  <div className="w-9 rounded-full overflow-hidden">
+                    <img src={user.avatarUrl} alt={user.name ?? 'User'} className="w-full h-full object-cover" />
+                  </div>
+                ) : (
+                  <div className="w-9 bg-primary text-primary-content">
+                    <span>{userInitials}</span>
+                  </div>
+                )}
               </div>
               <ul
                 tabIndex={-1}

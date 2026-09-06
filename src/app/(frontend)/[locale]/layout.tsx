@@ -105,7 +105,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <CurrencyProvider value={currency}>
               <ToastProvider>
                 <Header
-                  user={user ?? null}
+                  user={{ ...user, avatarUrl: user?.avatar?.url ?? null }}
                   logoUrl={brand.logoUrl}
                   logoLightUrl={brand.logoLightUrl}
                   logoDarkUrl={brand.logoDarkUrl}

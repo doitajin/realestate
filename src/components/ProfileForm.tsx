@@ -20,6 +20,7 @@ type Initial = {
   budgetMax: number | null
   preferredLocations: string[]
   currencyCode?: string
+  avatarUrl?: string | null
 }
 
 export const ProfileForm = ({
@@ -52,6 +53,10 @@ export const ProfileForm = ({
   const [loading, setLoading] = useState(false)
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [resendError, setResendError] = useState('')
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(initial.avatarUrl ?? null)
+  const [avatarMediaId, setAvatarMediaId] = useState<number | null>(null)
+  const [avatarError, setAvatarError] = useState('')
+  const [avatarLoading, setAvatarLoading] = useState(false)
 
   const getValues = () => {
     const base = { name, phone, preferredLanguage, password }
@@ -72,6 +77,41 @@ export const ProfileForm = ({
     getValues,
   )
 
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setAvatarError('')
+    setAvatarLoading(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await fetch('/api/media', {
+        method: 'POST',
+        body: fd,
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data?.error || 'Failed to upload image.')
+      }
+      const media = await res.json()
+      setAvatarMediaId(media.id)
+      setAvatarPreview(media.url ?? media.thumbnailURL ?? null)
+    } catch (err: any) {
+      setAvatarError(err?.message ?? 'Could not upload image.')
+      setAvatarMediaId(null)
+      setAvatarPreview(null)
+    } finally {
+      setAvatarLoading(false)
+      e.target.value = ''
+    }
+  }
+
+  const handleRemoveAvatar = async () => {
+    setAvatarPreview(null)
+    setAvatarMediaId(null)
+    setAvatarError('')
+  }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setServerError('')
@@ -80,10 +120,15 @@ export const ProfileForm = ({
     if (parsed.errors) return
     setLoading(true)
 
-    const body = {
+    const body: any = {
       ...parsed.data,
       budgetMin: parsed.data.budgetMin ?? null,
       budgetMax: parsed.data.budgetMax ?? null,
+    }
+    if (avatarMediaId !== null) {
+      body.avatar = avatarMediaId
+    } else if (avatarPreview === null && initial.avatarUrl) {
+      body.avatar = null
     }
 
     try {
@@ -97,6 +142,10 @@ export const ProfileForm = ({
         if (data.field) setFieldError(data.field, data.error ?? t('couldNotUpdate'))
         else setServerError(data?.error || t('couldNotUpdate'))
         return
+      }
+      if (data.avatarUrl) {
+        setAvatarPreview(data.avatarUrl)
+        setAvatarMediaId(data.avatar?.id ?? avatarMediaId)
       }
       setSuccess(true)
       setPassword('')
@@ -128,6 +177,43 @@ export const ProfileForm = ({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-2xl" noValidate>
+      <div className="flex items-center gap-4">
+        <div className="avatar">
+          <div className="w-20 ring-4 ring-base-200">
+            {avatarPreview ? (
+              <img src={avatarPreview} alt={name} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-xl">
+                {name
+                  .split(' ')
+                  .map((w) => w[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label className="btn btn-sm btn-primary cursor-pointer">
+            {avatarLoading ? t('uploading') ?? 'Uploading...' : t('changeAvatar') ?? 'Change photo'}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleAvatarChange}
+              disabled={avatarLoading}
+            />
+          </label>
+          {avatarPreview && (
+            <button type="button" className="btn btn-sm btn-ghost" onClick={handleRemoveAvatar}>
+              Remove
+            </button>
+          )}
+        </div>
+      </div>
+      {avatarError && <p className="text-error text-sm">{avatarError}</p>}
+
       <FormField label={t('name')} error={err('name')}>
         <input
           className="input input-bordered"

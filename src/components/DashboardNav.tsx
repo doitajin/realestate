@@ -95,7 +95,7 @@ const isActive = (pathname: string, href: string) => {
   return pathname === base || pathname.startsWith(base + '/')
 }
 
-export const DashboardNav = ({ role, name }: { role: string; name: string }) => {
+export const DashboardNav = ({ role, name, avatarUrl }: { role: string; name: string; avatarUrl?: string | null }) => {
   const pathname = usePathname()
   const locale = useLocale()
   const t = useTranslations('dashboard')
@@ -124,11 +124,17 @@ export const DashboardNav = ({ role, name }: { role: string; name: string }) => 
   return (
     <aside className="card bg-base-100 border border-base-200 shadow-sm p-4 lg:sticky lg:top-24">
       <div className="mb-4 flex items-center gap-3 border-b border-base-200 pb-4">
-        <div className="avatar placeholder">
-          <div className="w-10 rounded-xl bg-primary text-primary-content">
-            <span className="font-bold">{initials(name || 'U')}</span>
+        {avatarUrl ? (
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl overflow-hidden">
+            <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
           </div>
-        </div>
+        ) : (
+          <div className="avatar placeholder">
+            <div className="w-10 rounded-xl bg-primary text-primary-content">
+              <span className="font-bold">{initials(name || 'U')}</span>
+            </div>
+          </div>
+        )}
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-base-content">{name}</div>
           <div className="badge badge-primary badge-xs mt-1 capitalize">{role.replace('_', ' ')}</div>

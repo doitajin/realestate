@@ -296,6 +296,7 @@ export function PropertyDetail({
               agentPhone={agentPhone}
               title={title}
               reference={p.reference}
+              agentAvatarUrl={assignedAgent?.avatar?.url ?? null}
             />
           )}
 

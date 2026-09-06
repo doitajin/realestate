@@ -348,11 +348,27 @@ async function UserRow({
   perms: Promise<{ roleSlugs: string[]; permissions: string[] }>
 }) {
   const p = await perms
+  const avatarUrl = typeof u.avatar === 'object' && u.avatar?.url ? u.avatar.url : null
   return (
     <tr className="border-b border-base-300">
       <td>
-        <div className="font-bold text-base-content">{u.name || '—'}</div>
-        <div className="text-sm text-base-content/70">{u.email}</div>
+        <div className="flex items-center gap-3">
+          <div className="avatar">
+            <div className="w-10 rounded-full">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={u.name} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-sm">
+                  {(u.name || 'U').split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()}
+                </div>
+              )}
+            </div>
+          </div>
+          <div>
+            <div className="font-bold text-base-content">{u.name || '—'}</div>
+            <div className="text-sm text-base-content/70">{u.email}</div>
+          </div>
+        </div>
       </td>
       <td>
         <span className={`badge ${roleBadge[u.role] ?? 'badge-ghost'}`}>{u.role}</span>
