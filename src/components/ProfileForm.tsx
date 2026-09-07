@@ -10,6 +10,7 @@ import { FormField } from '@/components/FormField'
 import { FormGrid } from '@/components/FormGrid'
 import { PropertyPreferencesFieldset } from '@/components/PropertyPreferencesFieldset'
 import { useTranslations } from 'next-intl'
+import { avatarInitials } from '@/lib/avatar'
 
 type Initial = {
   name: string
@@ -90,15 +91,12 @@ export const ProfileForm = ({
     try {
       const fd = new FormData()
       fd.append('file', file)
-      console.log('[Avatar Debug] ProfileForm uploading file:', file.name, file.size, file.type)
       const res = await fetch(`${apiBase}/media`, {
         method: 'POST',
         body: fd,
         credentials: 'include',
       })
-      console.log('[Avatar Debug] ProfileForm upload response status:', res.status, 'statusText:', res.statusText)
       const text = await res.text()
-      console.log('[Avatar Debug] ProfileForm upload response body:', text)
       if (!res.ok) {
         let data: any = {}
         try { data = JSON.parse(text) } catch { /* ignore */ }
@@ -108,9 +106,7 @@ export const ProfileForm = ({
       const media = parsed.doc ?? parsed
       setAvatarMediaId(media.id)
       setAvatarPreview(media.url ?? media.thumbnailURL ?? null)
-      console.log('[Avatar Debug] ProfileForm upload success media.id:', media.id, 'media.url:', media.url)
     } catch (err: any) {
-      console.error('[Avatar Debug] ProfileForm upload error:', err)
       setAvatarError(err?.message ?? 'Could not upload image.')
       setAvatarMediaId(null)
       setAvatarPreview(null)
@@ -144,7 +140,6 @@ export const ProfileForm = ({
     } else if (avatarPreview === null && initial.avatarUrl) {
       body.avatar = null
     }
-    console.log('[Avatar Debug] ProfileForm submit body.avatar:', body.avatar, 'initial.avatarUrl:', initial.avatarUrl)
 
     try {
       const res = await fetch(`${apiBase}/profile`, {
@@ -199,12 +194,7 @@ export const ProfileForm = ({
               <img src={avatarPreview} alt={name} className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-xl">
-                {name
-                  .split(' ')
-                  .map((w) => w[0])
-                  .join('')
-                  .slice(0, 2)
-                  .toUpperCase()}
+                {avatarInitials(name)}
               </div>
             )}
           </div>

@@ -12,6 +12,7 @@ import { StatCard, StatGrid } from '@/components/StatCard'
 import { ExportBar } from '@/components/ExportBar'
 import { getEffectivePermissions } from '@/lib/effectivePermissions'
 import { getSiteBrand } from '@/lib/siteSettings'
+import { avatarInitials, avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
 
 export const dynamic = 'force-dynamic'
 
@@ -348,13 +349,7 @@ async function UserRow({
   perms: Promise<{ roleSlugs: string[]; permissions: string[] }>
 }) {
   const p = await perms
-  const avatarUrl = (() => {
-    if (typeof u.avatar === 'object' && u.avatar !== null) {
-      return (u.avatar as any).url ?? ((u.avatar as any).filename ? `/media/${(u.avatar as any).filename}` : null)
-    }
-    return null
-  })()
-  console.log('[Avatar Debug] Admin UserRow avatarUrl:', avatarUrl, 'u.avatar:', u.avatar, 'u.name:', u.name)
+  const avatarUrl = avatarUrlFromMedia(u.avatar as AvatarValue)
   return (
     <tr className="border-b border-base-300">
       <td>
@@ -365,7 +360,7 @@ async function UserRow({
                 <img src={avatarUrl} alt={u.name} className="w-full h-full object-cover" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-sm">
-                  {(u.name || 'U').split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()}
+                  {avatarInitials(u.name)}
                 </div>
               )}
             </div>

@@ -4,6 +4,7 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { unauthorized } from '@/lib/routeGuard'
+import { avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
 
 export const PATCH = async (request: Request) => {
   const payload = await getPayload({ config: await config })
@@ -23,7 +24,6 @@ export const PATCH = async (request: Request) => {
   if (typeof body.preferredLanguage === 'string') data.preferredLanguage = body.preferredLanguage
   if (typeof body.avatar === 'number') data.avatar = body.avatar
   if (body.avatar === null) data.avatar = null
-  console.log('[Avatar Debug] PATCH /api/profile body.avatar:', body.avatar, 'type:', typeof body.avatar)
   // Property preferences are customer-only; agents must not set/overwrite them.
   const isAgent = user.role === 'agent'
   if (!isAgent) {
@@ -43,9 +43,15 @@ export const PATCH = async (request: Request) => {
   }
 
   try {
-    console.log('[Avatar Debug] PATCH /api/profile saving user:', user.id, 'avatar data:', data.avatar)
-    const updated = await payload.update({ collection: 'users', id: user.id, data, overrideAccess: true })
-    console.log('[Avatar Debug] PATCH /api/profile saved updated.avatar:', updated.avatar)
+    // depth: 1 so the avatar upload relation comes back populated and we can
+    // return a usable `avatarUrl` instead of a bare media id.
+    const updated = await payload.update({
+      collection: 'users',
+      id: user.id,
+      data,
+      depth: 1,
+      overrideAccess: true,
+    })
     return NextResponse.json({
       id: updated.id,
       name: updated.name,
@@ -57,9 +63,8 @@ export const PATCH = async (request: Request) => {
       budgetMax: updated.budgetMax ?? null,
       preferredLocations: updated.preferredLocations ?? [],
       avatar: updated.avatar,
-      avatarUrl: typeof updated.avatar === 'object' && updated.avatar?.url ? updated.avatar.url : null,
+      avatarUrl: avatarUrlFromMedia(updated.avatar as AvatarValue),
     })
-    console.log('[Avatar Debug] PATCH /api/profile response avatarUrl:', typeof updated.avatar === 'object' && updated.avatar?.url ? updated.avatar.url : null, 'updated.avatar:', updated.avatar)
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message ?? 'Could not update profile.' },

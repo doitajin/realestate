@@ -21,6 +21,7 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { routing, getDir, type AppLocale } from '@/i18n/routing'
+import { resolveAvatarUrl, type AvatarValue } from '@/lib/avatar'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -83,6 +84,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const appLocale = locale as AppLocale
   void t // reserved for future per-locale metadata
 
+  // depth: 1 populates the `avatar` upload relation.
   const userWithAvatar = user
     ? await payload
         .findByID({
@@ -97,40 +99,7 @@ export default async function LocaleLayout({ children, params }: Props) {
         })
     : null
 
-  const userWithoutDepth = user
-    ? await payload.findByID({
-        collection: 'users',
-        id: user.id,
-        overrideAccess: true,
-      }).catch(() => null)
-    : null
-
-  console.log('[Avatar Debug] Frontend user ID:', user?.id, 'userWithAvatar.id:', userWithAvatar?.id, 'same as jwt?', userWithAvatar === user, 'full avatar (depth=1):', userWithAvatar?.avatar, 'raw avatar (depth=0):', userWithoutDepth?.avatar, 'userWithAvatar keys:', userWithAvatar ? Object.keys(userWithAvatar).filter(k => !['password', 'mfaSecret', 'emailVerificationToken', 'emailVerificationExpires'].includes(k)) : 'N/A')
-
-  let avatarUrl = null
-  if (userWithAvatar?.avatar) {
-    if (typeof userWithAvatar.avatar === 'object' && userWithAvatar.avatar !== null) {
-      avatarUrl = (userWithAvatar.avatar as any).url ?? null
-      if (!avatarUrl && (userWithAvatar.avatar as any).filename) {
-        avatarUrl = `/media/${(userWithAvatar.avatar as any).filename}`
-      }
-    } else if (typeof userWithAvatar.avatar === 'number') {
-      try {
-        const media = await payload.findByID({
-          collection: 'media',
-          id: userWithAvatar.avatar,
-          overrideAccess: true,
-        })
-        avatarUrl = media.url ?? null
-        if (!avatarUrl && media.filename) {
-          avatarUrl = `/media/${media.filename}`
-        }
-      } catch {
-        // ignore media lookup failures
-      }
-    }
-  }
-  console.log('[Avatar Debug] Frontend headerUser avatarUrl:', avatarUrl, 'userWithAvatar.avatar:', userWithAvatar?.avatar)
+  const avatarUrl = await resolveAvatarUrl(payload, userWithAvatar?.avatar as AvatarValue)
 
   const headerUser = userWithAvatar
     ? {

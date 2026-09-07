@@ -9,6 +9,7 @@ import { BrandLogo } from '@/components/BrandLogo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { getLocalizedPath } from '@/i18n/path'
+import { avatarInitials } from '@/lib/avatar'
 
 type HeaderUser = { id: number | string; name?: string; role?: string; email?: string; avatarUrl?: string | null } | null
 
@@ -82,14 +83,7 @@ export const Header = ({
   }, [])
 
   const companyInitial = (companyName?.[0] || 'R').toUpperCase()
-  const userInitials = user?.name
-    ? user.name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2)
-    : 'U'
+  const userInitials = avatarInitials(user?.name)
 
   const localize = (href: string) => getLocalizedPath(locale, href)
 
@@ -175,15 +169,13 @@ export const Header = ({
                  className="btn btn-sm btn-circle avatar"
                  suppressHydrationWarning
                >
-                {user?.avatarUrl ? (
-                  <div className="w-9 rounded-full overflow-hidden">
-                    <img src={user.avatarUrl} alt={user.name ?? 'User'} className="w-full h-full object-cover" />
-                  </div>
-                ) : (
-                  <div className="w-9 bg-primary text-primary-content">
-                    <span>{userInitials}</span>
-                  </div>
-                )}
+                <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary text-primary-content">
+                  {user?.avatarUrl ? (
+                    <img src={user.avatarUrl} alt={user.name ?? 'User'} className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="text-xs font-semibold">{userInitials}</span>
+                  )}
+                </div>
               </div>
               <ul
                 tabIndex={-1}

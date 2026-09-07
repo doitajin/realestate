@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
+import { avatarInitials } from '@/lib/avatar'
 
 type LinkItem = { href: string; label: string; external?: boolean }
 type Group = { label: string; links: LinkItem[] }
@@ -77,16 +78,6 @@ function roleGroups(role: string, t: ReturnType<typeof useTranslations<'dashboar
   ]
 }
 
-function initials(name: string): string {
-  return name
-    .split(' ')
-    .map((p) => p[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
-}
-
 const isActive = (pathname: string, href: string) => {
   const base = href.split('#')[0]
   if (base === '/dashboard/agent' || base === '/dashboard/customer' || base === '/dashboard/admin') {
@@ -131,7 +122,7 @@ export const DashboardNav = ({ role, name, avatarUrl }: { role: string; name: st
         ) : (
           <div className="avatar placeholder">
             <div className="w-10 rounded-xl bg-primary text-primary-content">
-              <span className="font-bold">{initials(name || 'U')}</span>
+              <span className="font-bold">{avatarInitials(name)}</span>
             </div>
           </div>
         )}
