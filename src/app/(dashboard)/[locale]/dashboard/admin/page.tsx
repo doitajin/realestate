@@ -98,7 +98,7 @@ export default async function SuperAdminDashboard({
     limit: USERS_PER_PAGE,
     page,
     sort: '-createdAt',
-    depth: 0,
+    depth: 1,
     overrideAccess: true,
     // users.name / phone are localized — without an explicit locale Payload
     // falls back to 'en', so Arabic admins would see English names.
@@ -348,7 +348,13 @@ async function UserRow({
   perms: Promise<{ roleSlugs: string[]; permissions: string[] }>
 }) {
   const p = await perms
-  const avatarUrl = typeof u.avatar === 'object' && u.avatar?.url ? u.avatar.url : null
+  const avatarUrl = (() => {
+    if (typeof u.avatar === 'object' && u.avatar !== null) {
+      return (u.avatar as any).url ?? ((u.avatar as any).filename ? `/media/${(u.avatar as any).filename}` : null)
+    }
+    return null
+  })()
+  console.log('[Avatar Debug] Admin UserRow avatarUrl:', avatarUrl, 'u.avatar:', u.avatar, 'u.name:', u.name)
   return (
     <tr className="border-b border-base-300">
       <td>

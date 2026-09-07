@@ -83,6 +83,65 @@ export default async function LocaleLayout({ children, params }: Props) {
   const appLocale = locale as AppLocale
   void t // reserved for future per-locale metadata
 
+  const userWithAvatar = user
+    ? await payload
+        .findByID({
+          collection: 'users',
+          id: user.id,
+          depth: 1,
+          overrideAccess: true,
+        })
+        .catch((err) => {
+          console.error('Frontend layout: failed to fetch user with avatar:', err)
+          return user
+        })
+    : null
+
+  const userWithoutDepth = user
+    ? await payload.findByID({
+        collection: 'users',
+        id: user.id,
+        overrideAccess: true,
+      }).catch(() => null)
+    : null
+
+  console.log('[Avatar Debug] Frontend user ID:', user?.id, 'userWithAvatar.id:', userWithAvatar?.id, 'same as jwt?', userWithAvatar === user, 'full avatar (depth=1):', userWithAvatar?.avatar, 'raw avatar (depth=0):', userWithoutDepth?.avatar, 'userWithAvatar keys:', userWithAvatar ? Object.keys(userWithAvatar).filter(k => !['password', 'mfaSecret', 'emailVerificationToken', 'emailVerificationExpires'].includes(k)) : 'N/A')
+
+  let avatarUrl = null
+  if (userWithAvatar?.avatar) {
+    if (typeof userWithAvatar.avatar === 'object' && userWithAvatar.avatar !== null) {
+      avatarUrl = (userWithAvatar.avatar as any).url ?? null
+      if (!avatarUrl && (userWithAvatar.avatar as any).filename) {
+        avatarUrl = `/media/${(userWithAvatar.avatar as any).filename}`
+      }
+    } else if (typeof userWithAvatar.avatar === 'number') {
+      try {
+        const media = await payload.findByID({
+          collection: 'media',
+          id: userWithAvatar.avatar,
+          overrideAccess: true,
+        })
+        avatarUrl = media.url ?? null
+        if (!avatarUrl && media.filename) {
+          avatarUrl = `/media/${media.filename}`
+        }
+      } catch {
+        // ignore media lookup failures
+      }
+    }
+  }
+  console.log('[Avatar Debug] Frontend headerUser avatarUrl:', avatarUrl, 'userWithAvatar.avatar:', userWithAvatar?.avatar)
+
+  const headerUser = userWithAvatar
+    ? {
+        id: userWithAvatar.id,
+        name: userWithAvatar.name,
+        role: userWithAvatar.role,
+        email: userWithAvatar.email,
+        avatarUrl,
+      }
+    : user ?? null
+
   return (
     <html lang={appLocale} dir={dir} suppressHydrationWarning>
       <head>
@@ -105,7 +164,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <CurrencyProvider value={currency}>
               <ToastProvider>
                 <Header
-                  user={{ ...user, avatarUrl: user?.avatar?.url ?? null }}
+                  user={headerUser}
                   logoUrl={brand.logoUrl}
                   logoLightUrl={brand.logoLightUrl}
                   logoDarkUrl={brand.logoDarkUrl}

@@ -110,3 +110,4 @@ Orphan tables (DB only)      : 0
   ✓ utilities_locales (4 cols)
   ✓ viewing_requests (10 cols)
   ✓ viewing_requests_locales (7 cols)
+EXIT=127

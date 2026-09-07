@@ -53,6 +53,64 @@ export default async function DashboardLayout({ children, params }: Props) {
   const dir = getDir(locale)
   const appLocale = locale as AppLocale
 
+  const userWithAvatar = await payload
+    .findByID({
+      collection: 'users',
+      id: user.id,
+      depth: 1,
+      overrideAccess: true,
+    })
+    .catch((err) => {
+      console.error('Failed to fetch user with avatar:', err)
+      return user
+    })
+
+  const userWithoutDepth = await payload.findByID({
+    collection: 'users',
+    id: user.id,
+    overrideAccess: true,
+  }).catch(() => null)
+
+  console.log('[Avatar Debug] Dashboard user ID:', user?.id, 'userWithAvatar.id:', userWithAvatar?.id, 'same as jwt?', userWithAvatar === user, 'full avatar (depth=1):', userWithAvatar?.avatar, 'raw avatar (depth=0):', userWithoutDepth?.avatar, 'userWithAvatar keys:', userWithAvatar ? Object.keys(userWithAvatar).filter(k => !['password', 'mfaSecret', 'emailVerificationToken', 'emailVerificationExpires'].includes(k)) : 'N/A')
+
+  let avatarUrl = null
+  if (userWithAvatar?.avatar) {
+    if (typeof userWithAvatar.avatar === 'object' && userWithAvatar.avatar !== null) {
+      avatarUrl = (userWithAvatar.avatar as any).url ?? null
+      if (!avatarUrl && (userWithAvatar.avatar as any).filename) {
+        avatarUrl = `/media/${(userWithAvatar.avatar as any).filename}`
+      }
+    } else if (typeof userWithAvatar.avatar === 'number') {
+      try {
+        const media = await payload.findByID({
+          collection: 'media',
+          id: userWithAvatar.avatar,
+          overrideAccess: true,
+        })
+        avatarUrl = media.url ?? null
+        if (!avatarUrl && media.filename) {
+          avatarUrl = `/media/${media.filename}`
+        }
+      } catch (err) {
+        console.error('Failed to fetch avatar media:', err)
+      }
+    }
+  }
+  console.log('[Avatar Debug] Dashboard headerUser avatarUrl:', avatarUrl, 'userWithAvatar.avatar:', userWithAvatar?.avatar)
+
+  const headerUser = {
+    id: userWithAvatar.id,
+    name: userWithAvatar.name,
+    role: userWithAvatar.role,
+    email: userWithAvatar.email,
+    avatarUrl,
+  }
+  const navUser = {
+    role: userWithAvatar.role,
+    name: userWithAvatar.name,
+    avatarUrl,
+  }
+
   return (
     <html lang={appLocale} dir={dir} suppressHydrationWarning>
       <head>
@@ -64,11 +122,11 @@ export default async function DashboardLayout({ children, params }: Props) {
         <NextIntlClientProvider locale={appLocale} messages={messages}>
           <ExtensionHydrationFix />
           <CurrencyProvider value={currency}>
-            <Header user={{ ...user, avatarUrl: user?.avatar?.url ?? null }} logoUrl={brand.logoUrl} logoLightUrl={brand.logoLightUrl} logoDarkUrl={brand.logoDarkUrl} companyName={brand.companyName} />
+            <Header user={headerUser} logoUrl={brand.logoUrl} logoLightUrl={brand.logoLightUrl} logoDarkUrl={brand.logoDarkUrl} companyName={brand.companyName} />
             <main className="container mx-auto max-w-7xl px-4 py-6 lg:py-8">
               <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
                 <div className="w-full lg:w-64 lg:flex-none">
-                  <DashboardNav role={user.role} name={user.name} avatarUrl={user?.avatar?.url ?? null} />
+                  <DashboardNav role={navUser.role} name={navUser.name} avatarUrl={navUser.avatarUrl} />
                 </div>
                 <div className="dashboard-content min-w-0 flex-1 space-y-8">{children}</div>
               </div>

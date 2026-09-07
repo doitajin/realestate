@@ -289,6 +289,7 @@ export const mediaRead: Access = ({ req: { user } }) => {
   if (!user) return true
   if (user.role === 'super_admin' || user.role === 'admin') return true
   if (user.role === 'agent') return { uploadedBy: { equals: user.id } } as any
+  if (user.role === 'customer') return true
   return false
 }
 

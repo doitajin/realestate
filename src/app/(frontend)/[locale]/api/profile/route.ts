@@ -23,6 +23,7 @@ export const PATCH = async (request: Request) => {
   if (typeof body.preferredLanguage === 'string') data.preferredLanguage = body.preferredLanguage
   if (typeof body.avatar === 'number') data.avatar = body.avatar
   if (body.avatar === null) data.avatar = null
+  console.log('[Avatar Debug] PATCH /api/profile body.avatar:', body.avatar, 'type:', typeof body.avatar)
   // Property preferences are customer-only; agents must not set/overwrite them.
   const isAgent = user.role === 'agent'
   if (!isAgent) {
@@ -42,7 +43,9 @@ export const PATCH = async (request: Request) => {
   }
 
   try {
+    console.log('[Avatar Debug] PATCH /api/profile saving user:', user.id, 'avatar data:', data.avatar)
     const updated = await payload.update({ collection: 'users', id: user.id, data, user })
+    console.log('[Avatar Debug] PATCH /api/profile saved updated.avatar:', updated.avatar)
     return NextResponse.json({
       id: updated.id,
       name: updated.name,
@@ -56,6 +59,7 @@ export const PATCH = async (request: Request) => {
       avatar: updated.avatar,
       avatarUrl: typeof updated.avatar === 'object' && updated.avatar?.url ? updated.avatar.url : null,
     })
+    console.log('[Avatar Debug] PATCH /api/profile response avatarUrl:', typeof updated.avatar === 'object' && updated.avatar?.url ? updated.avatar.url : null, 'updated.avatar:', updated.avatar)
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message ?? 'Could not update profile.' },

@@ -48,7 +48,9 @@ export default async function CustomerDashboard() {
     payload.find({ collection: 'favorites', where: { customer: { equals: user.id } }, depth: 2, limit: 20, locale: locale as any }),
   ])
 
-  const favDocs: any[] = (favorites.docs as any[]).map((f) => f.property).filter(Boolean)
+  const favDocs: any[] = Array.from(
+    new Map((favorites.docs as any[]).map((f) => [f.property.id, f.property])).values(),
+  ).filter(Boolean)
 
   return (
     <div className="space-y-8">

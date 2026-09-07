@@ -158,6 +158,7 @@ export const Header = ({
               href={notificationHref(locale, user.role)}
               className="btn btn-sm btn-circle text-base-content/70 hover:text-base-content relative"
               aria-label="Notifications"
+              suppressHydrationWarning
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
@@ -168,11 +169,12 @@ export const Header = ({
 
             {/* User Dropdown */}
             <div className="dropdown dropdown-end">
-              <div
-                tabIndex={0}
-                role="button"
-                className="btn btn-sm btn-circle avatar"
-              >
+                <div
+                 tabIndex={0}
+                 role="button"
+                 className="btn btn-sm btn-circle avatar"
+                 suppressHydrationWarning
+               >
                 {user?.avatarUrl ? (
                   <div className="w-9 rounded-full overflow-hidden">
                     <img src={user.avatarUrl} alt={user.name ?? 'User'} className="w-full h-full object-cover" />

@@ -85,18 +85,26 @@ export const ProfileForm = ({
     try {
       const fd = new FormData()
       fd.append('file', file)
+      console.log('[Avatar Debug] ProfileForm uploading file:', file.name, file.size, file.type)
       const res = await fetch('/api/media', {
         method: 'POST',
         body: fd,
+        credentials: 'include',
       })
+      console.log('[Avatar Debug] ProfileForm upload response status:', res.status, 'statusText:', res.statusText)
+      const text = await res.text()
+      console.log('[Avatar Debug] ProfileForm upload response body:', text)
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error(data?.error || 'Failed to upload image.')
+        let data: any = {}
+        try { data = JSON.parse(text) } catch { /* ignore */ }
+        throw new Error(data?.error || `Upload failed with status ${res.status}`)
       }
-      const media = await res.json()
+      const media = JSON.parse(text)
       setAvatarMediaId(media.id)
       setAvatarPreview(media.url ?? media.thumbnailURL ?? null)
+      console.log('[Avatar Debug] ProfileForm upload success media.id:', media.id, 'media.url:', media.url)
     } catch (err: any) {
+      console.error('[Avatar Debug] ProfileForm upload error:', err)
       setAvatarError(err?.message ?? 'Could not upload image.')
       setAvatarMediaId(null)
       setAvatarPreview(null)
@@ -130,6 +138,7 @@ export const ProfileForm = ({
     } else if (avatarPreview === null && initial.avatarUrl) {
       body.avatar = null
     }
+    console.log('[Avatar Debug] ProfileForm submit body.avatar:', body.avatar, 'initial.avatarUrl:', initial.avatarUrl)
 
     try {
       const res = await fetch('/api/profile', {

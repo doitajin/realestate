@@ -21,7 +21,7 @@ export default async function AgentProfilePage() {
     redirect(lpath('/login'))
 
   const full = await payload
-    .findByID({ collection: 'users', id: user.id, depth: 0, user, locale: locale as any })
+    .findByID({ collection: 'users', id: user.id, depth: 1, user, locale: locale as any })
     .catch(() => null)
 
   const currency = await loadCurrencyConfig()
