@@ -10,6 +10,8 @@ import {
   setProjectReferenceAndDates,
   enforceProjectStatusTransition,
 } from '@/hooks/project.hooks'
+import { ratingSummaryField } from '@/lib/reviewFields'
+import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
 
 export const Projects: CollectionConfig = {
@@ -518,6 +520,12 @@ export const Projects: CollectionConfig = {
               ],
             },
           ],
+        },
+
+        // ---------- Tab 8: Ratings & Reviews ----------
+        {
+          label: { en: 'Ratings & Reviews', ar: 'التقييمات والمراجعات' },
+          fields: [ratingSummaryField(REVIEW_CRITERIA.project)],
         },
       ],
     },

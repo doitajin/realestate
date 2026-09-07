@@ -171,6 +171,9 @@ export default async function SuperAdminDashboard({
             <Link href={lpath("/dashboard/admin/notification-templates")} className="btn btn-primary btn-sm">
               🔔 Notification Templates
             </Link>
+            <Link href={lpath("/dashboard/admin/reviews")} className="btn btn-primary btn-sm">
+              ⭐ Review Moderation
+            </Link>
             <Link href={lpath("/dashboard/mfa")} className="btn btn-ghost btn-sm">
               🔐 MFA Settings
             </Link>

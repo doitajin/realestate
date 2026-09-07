@@ -83,6 +83,7 @@ export interface Config {
     developers: Developer;
     projects: Project;
     properties: Property;
+    reviews: Review;
     enquiries: Enquiry;
     'viewing-requests': ViewingRequest;
     favorites: Favorite;
@@ -119,6 +120,7 @@ export interface Config {
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     properties: PropertiesSelect<false> | PropertiesSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     'viewing-requests': ViewingRequestsSelect<false> | ViewingRequestsSelect<true>;
     favorites: FavoritesSelect<false> | FavoritesSelect<true>;
@@ -211,6 +213,25 @@ export interface User {
   emailVerificationToken?: string | null;
   emailVerificationExpires?: string | null;
   lastLoginAt?: string | null;
+  /**
+   * Calculated from approved customer reviews. Recalculated automatically — do not edit.
+   */
+  ratingSummary?: {
+    average?: number | null;
+    count?: number | null;
+    distribution?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    responsiveness?: number | null;
+    knowledge?: number | null;
+    professionalism?: number | null;
+  };
   updatedAt: string;
   createdAt: string;
   resetPasswordToken?: string | null;
@@ -655,6 +676,26 @@ export interface Project {
   longitude?: number | null;
   mapZoom?: number | null;
   addressLine?: string | null;
+  /**
+   * Calculated from approved customer reviews. Recalculated automatically — do not edit.
+   */
+  ratingSummary?: {
+    average?: number | null;
+    count?: number | null;
+    distribution?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    value?: number | null;
+    amenities?: number | null;
+    constructionQuality?: number | null;
+    location?: number | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -1430,10 +1471,111 @@ export interface Property {
    * If this listing was rejected during review, record the reason here. The agent will be informed separately.
    */
   rejectionReason?: string | null;
+  /**
+   * Calculated from approved customer reviews. Recalculated automatically — do not edit.
+   */
+  ratingSummary?: {
+    average?: number | null;
+    count?: number | null;
+    distribution?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    value?: number | null;
+    location?: number | null;
+    condition?: number | null;
+    accuracy?: number | null;
+  };
   meta?: {
     title?: string | null;
     description?: string | null;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Customer ratings for properties, agents and projects. New reviews arrive as Pending and only become public once approved.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  /**
+   * Derived from whichever target field you fill in below.
+   */
+  targetType: 'property' | 'agent' | 'project';
+  property?: (number | null) | Property;
+  agent?: (number | null) | User;
+  project?: (number | null) | Project;
+  customer: number | User;
+  /**
+   * 1 = poor, 5 = excellent.
+   */
+  overall: number;
+  /**
+   * Short summary line, e.g. "Great location, slightly overpriced".
+   */
+  title?: string | null;
+  /**
+   * 20–1000 characters. Profanity, personal data and links will be rejected during moderation.
+   */
+  comment: string;
+  propertyCriteria?: {
+    value?: number | null;
+    location?: number | null;
+    condition?: number | null;
+    accuracy?: number | null;
+  };
+  agentCriteria?: {
+    responsiveness?: number | null;
+    knowledge?: number | null;
+    professionalism?: number | null;
+  };
+  projectCriteria?: {
+    value?: number | null;
+    amenities?: number | null;
+    constructionQuality?: number | null;
+    location?: number | null;
+  };
+  /**
+   * Only approved reviews are public and counted in the average.
+   */
+  status: 'pending' | 'approved' | 'rejected' | 'flagged';
+  verifiedInteraction?: boolean | null;
+  sourceViewing?: (number | null) | ViewingRequest;
+  sourceEnquiry?: (number | null) | Enquiry;
+  moderatedBy?: (number | null) | User;
+  moderatedAt?: string | null;
+  /**
+   * Never shown publicly. Record why a review was rejected or flagged.
+   */
+  moderationNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "viewing-requests".
+ */
+export interface ViewingRequest {
+  id: number;
+  customer: number | User;
+  property: number | Property;
+  assignedAgent?: (number | null) | User;
+  requestedDate: string;
+  status: 'requested' | 'pending_confirmation' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed' | 'no_show';
+  customerNotes?: string | null;
+  interestLevel?: ('very_interested' | 'interested' | 'maybe' | 'not_interested') | null;
+  nextAction?: string | null;
+  reference?: string | null;
+  customerFeedback?: string | null;
+  internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1465,26 +1607,6 @@ export interface Enquiry {
     | 'lost';
   priority?: ('low' | 'normal' | 'high' | 'urgent') | null;
   reference?: string | null;
-  internalNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "viewing-requests".
- */
-export interface ViewingRequest {
-  id: number;
-  customer: number | User;
-  property: number | Property;
-  assignedAgent?: (number | null) | User;
-  requestedDate: string;
-  status: 'requested' | 'pending_confirmation' | 'confirmed' | 'rescheduled' | 'cancelled' | 'completed' | 'no_show';
-  customerNotes?: string | null;
-  interestLevel?: ('very_interested' | 'interested' | 'maybe' | 'not_interested') | null;
-  nextAction?: string | null;
-  reference?: string | null;
-  customerFeedback?: string | null;
   internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -1641,7 +1763,11 @@ export interface AuditLog {
     | 'lead_assigned'
     | 'lead_status_changed'
     | 'viewing_cancelled'
-    | 'settings_changed';
+    | 'settings_changed'
+    | 'review_pending'
+    | 'review_approved'
+    | 'review_rejected'
+    | 'review_flagged';
   resource?: string | null;
   resourceId?: string | null;
   oldValue?:
@@ -1856,6 +1982,10 @@ export interface PayloadLockedDocument {
         value: number | Property;
       } | null)
     | ({
+        relationTo: 'reviews';
+        value: number | Review;
+      } | null)
+    | ({
         relationTo: 'enquiries';
         value: number | Enquiry;
       } | null)
@@ -1973,6 +2103,16 @@ export interface UsersSelect<T extends boolean = true> {
   emailVerificationToken?: T;
   emailVerificationExpires?: T;
   lastLoginAt?: T;
+  ratingSummary?:
+    | T
+    | {
+        average?: T;
+        count?: T;
+        distribution?: T;
+        responsiveness?: T;
+        knowledge?: T;
+        professionalism?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   resetPasswordToken?: T;
@@ -2320,6 +2460,17 @@ export interface ProjectsSelect<T extends boolean = true> {
   longitude?: T;
   mapZoom?: T;
   addressLine?: T;
+  ratingSummary?:
+    | T
+    | {
+        average?: T;
+        count?: T;
+        distribution?: T;
+        value?: T;
+        amenities?: T;
+        constructionQuality?: T;
+        location?: T;
+      };
   meta?:
     | T
     | {
@@ -2547,12 +2698,69 @@ export interface PropertiesSelect<T extends boolean = true> {
   customFieldValues?: T;
   internalNotes?: T;
   rejectionReason?: T;
+  ratingSummary?:
+    | T
+    | {
+        average?: T;
+        count?: T;
+        distribution?: T;
+        value?: T;
+        location?: T;
+        condition?: T;
+        accuracy?: T;
+      };
   meta?:
     | T
     | {
         title?: T;
         description?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  targetType?: T;
+  property?: T;
+  agent?: T;
+  project?: T;
+  customer?: T;
+  overall?: T;
+  title?: T;
+  comment?: T;
+  propertyCriteria?:
+    | T
+    | {
+        value?: T;
+        location?: T;
+        condition?: T;
+        accuracy?: T;
+      };
+  agentCriteria?:
+    | T
+    | {
+        responsiveness?: T;
+        knowledge?: T;
+        professionalism?: T;
+      };
+  projectCriteria?:
+    | T
+    | {
+        value?: T;
+        amenities?: T;
+        constructionQuality?: T;
+        location?: T;
+      };
+  status?: T;
+  verifiedInteraction?: T;
+  sourceViewing?: T;
+  sourceEnquiry?: T;
+  moderatedBy?: T;
+  moderatedAt?: T;
+  moderationNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }

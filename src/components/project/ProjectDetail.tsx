@@ -20,6 +20,8 @@ import { ProjectOverviewSection } from '@/components/project/ProjectOverviewSect
 import { ProjectSitePlanSection } from '@/components/project/ProjectSitePlanSection'
 import { ProjectFactSheet } from '@/components/project/ProjectFactSheet'
 import { ProjectDeveloperCard } from '@/components/project/ProjectDeveloperCard'
+import { ReviewSection } from '@/components/reviews/ReviewSection'
+import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
 import { searchProperties } from '@/services/property.service'
 import type { MapSettings } from '@/lib/map/settings'
 import type { PublicPropertyDTO } from '@/services/property.types'
@@ -135,8 +137,22 @@ export async function ProjectDetail({
 
   const shareUrl = `/projects/${slug}`
 
+  const projectRatingJsonLd = buildAggregateRatingJsonLd({
+    schemaType: 'Product',
+    name,
+    url: shareUrl,
+    summary: p.ratingSummary,
+  })
+
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6 md:py-10 lg:px-8">
+      {projectRatingJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(projectRatingJsonLd) }}
+        />
+      )}
+
       <Breadcrumbs items={breadcrumbItems} />
 
       <ProjectGallery
@@ -309,6 +325,13 @@ export async function ProjectDetail({
           <ShareBox url={shareUrl} title={name} label="Share Development:" />
         </aside>
       </div>
+
+      <ReviewSection
+        targetType="project"
+        targetId={String(p.id)}
+        summary={p.ratingSummary}
+        authenticated={Boolean(user)}
+      />
 
       <ProjectMobileBar
         projectName={name}

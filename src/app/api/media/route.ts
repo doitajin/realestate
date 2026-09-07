@@ -23,12 +23,13 @@ export const POST = async (request: Request) => {
     const incomingHeaders = await headers()
     const cookie = incomingHeaders.get('cookie') || ''
     const token = cookie.match(/payload-token=([^;]+)/)?.[1]
-    if (token) payloadForm.headers = new Headers({ authorization: `JWT ${token}` })
+    const uploadHeaders = new Headers()
+    if (token) uploadHeaders.set('authorization', `JWT ${token}`)
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/api/media`, {
       method: 'POST',
       body: payloadForm,
-      headers: payloadForm.headers as any,
+      headers: uploadHeaders,
     })
 
     const text = await res.text()

@@ -17,6 +17,8 @@ import { AmenityFeatureBadges, type BadgeItem } from '@/components/property/Amen
 import { PropertyLocationSection } from '@/components/property/PropertyLocationSection'
 import { PropertyDocumentList, type PropertyDocument } from '@/components/property/PropertyDocumentList'
 import { AssignedAgentCard } from '@/components/property/AssignedAgentCard'
+import { ReviewSection } from '@/components/reviews/ReviewSection'
+import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
 import type { MapSettings } from '@/lib/map/settings'
 
 const ACCESS_RANK: Record<string, number> = {
@@ -198,8 +200,22 @@ export function PropertyDetail({
 
   const shareUrl = `/properties/${slug}`
 
+  const propertyRatingJsonLd = buildAggregateRatingJsonLd({
+    schemaType: 'Residence',
+    name: title,
+    url: shareUrl,
+    summary: p.ratingSummary,
+  })
+
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6 md:py-10 lg:px-8">
+      {propertyRatingJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(propertyRatingJsonLd) }}
+        />
+      )}
+
       <Breadcrumbs items={breadcrumbItems} />
 
       <PropertyGallery media={galleryMedia} title={title} />
@@ -307,6 +323,13 @@ export function PropertyDetail({
           <ShareBox url={shareUrl} title={title} />
         </aside>
       </div>
+
+      <ReviewSection
+        targetType="property"
+        targetId={String(p.id)}
+        summary={p.ratingSummary}
+        authenticated={Boolean(user)}
+      />
 
       <MobileEnquiryBar priceLabel={priceLabel} pricePeriodLabel={pricePeriodLabel} />
     </article>

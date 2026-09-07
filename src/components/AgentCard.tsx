@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { pickLocalized } from '@/i18n/localized'
+import { RatingStars } from '@/components/reviews/RatingStars'
 
 export const AgentCard = ({ agent }: { agent: any }) => {
   const t = useTranslations('agents')
@@ -18,6 +19,10 @@ export const AgentCard = ({ agent }: { agent: any }) => {
 
   const phone = agent.phone || ''
   const email = agent.email || ''
+
+  const ratingSummary = agent.ratingSummary || {}
+  const ratingCount = Number(ratingSummary.count ?? 0)
+  const ratingAverage = Number(ratingSummary.average ?? 0)
 
   return (
     <div className="card group bg-base-100 shadow-sm ring-1 ring-base-300/60 transition-all duration-300 hover:shadow-md hover:ring-primary/40">
@@ -56,6 +61,14 @@ export const AgentCard = ({ agent }: { agent: any }) => {
             {t('omanPartner')}
           </p>
         </div>
+
+        {ratingCount > 0 && (
+          <div className="flex items-center justify-center gap-1.5" title={`${ratingAverage.toFixed(1)} / 5`}>
+            <RatingStars value={ratingAverage} size={14} />
+            <span className="text-xs font-semibold text-base-content/80">{ratingAverage.toFixed(1)}</span>
+            <span className="text-xs text-base-content/50">({ratingCount})</span>
+          </div>
+        )}
 
         <div className="card-actions w-full flex-col mt-1">
           {phone && (

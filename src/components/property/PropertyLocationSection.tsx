@@ -71,7 +71,7 @@ export function PropertyLocationSection({
         </a>
       </div>
 
-      <div className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+      <div className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 z-1 shadow-soft ring-1 ring-base-content/5">
         <div className="overflow-hidden rounded-[calc(1.5rem-0.375rem)]">
           <MapView
             lat={Number(lat)}

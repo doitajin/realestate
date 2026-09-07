@@ -35,6 +35,10 @@ export type AuditAction =
   | 'lead_status_changed'
   | 'viewing_cancelled'
   | 'settings_changed'
+  | 'review_pending'
+  | 'review_approved'
+  | 'review_rejected'
+  | 'review_flagged'
 
 export async function writeAudit(
   payload: Payload,

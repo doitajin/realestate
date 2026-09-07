@@ -35,6 +35,7 @@ import { Agents } from './collections/Agents'
 import { Developers } from './collections/Developers'
 import { Projects } from './collections/Projects'
 import { Properties } from './collections/Properties'
+import { Reviews } from './collections/Reviews'
 import { Enquiries } from './collections/Enquiries'
 import { ViewingRequests } from './collections/ViewingRequests'
 import { Favorites } from './collections/Favorites'
@@ -313,6 +314,7 @@ export default buildConfigWithRbacTweaks({
     Developers,
     Projects,
     Properties,
+    Reviews,
     Enquiries,
     ViewingRequests,
     Favorites,

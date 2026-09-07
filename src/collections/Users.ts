@@ -7,6 +7,8 @@ import {
   canAssignRole,
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
+import { ratingSummaryField } from '@/lib/reviewFields'
+import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
 import { t, tReplace } from '@/i18n'
 
@@ -256,6 +258,12 @@ export const Users: CollectionConfig = {
                 { name: 'lastLoginAt', type: 'date', admin: { readOnly: true }, access: { update: fieldAdminOnly }, label: labels['users'].fields.lastLoginAt },
               ],
             },
+          ],
+        },
+        {
+          label: { en: 'Ratings & Reviews', ar: 'التقييمات والمراجعات' },
+          fields: [
+            ratingSummaryField(REVIEW_CRITERIA.agent, (data) => data?.role === 'agent'),
           ],
         },
       ],

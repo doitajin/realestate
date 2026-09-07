@@ -1006,5 +1006,44 @@
     "lawBody": "تخضع هذه الشروط لقوانين سلطنة عُمان.",
     "changesTitle": "تغييرات هذه الشروط",
     "changesBody": "قد نحدّث هذه الشروط من وقت لآخر. يُعدّ استمرار استخدام المنصة بعد التغييرات قبولًا لها."
+  },
+  "reviews": {
+    "reviewsTitle": "التقييمات والتصنيفات",
+    "noReviews": "لا توجد تقييمات بعد.",
+    "reviewSingular": "تقييم",
+    "reviewsPlural": "تقييمات",
+    "writeReview": "اكتب تقييمًا",
+    "yourRating": "تقييمك العام",
+    "headline": "العنوان",
+    "headlinePlaceholder": "لخّص تجربتك بكلمات قليلة",
+    "comment": "تقييمك",
+    "commentPlaceholder": "شارك تفاصيل تجربتك (من ٢٠ إلى ١٠٠٠ حرف)",
+    "submit": "إرسال التقييم",
+    "submitting": "جارٍ الإرسال…",
+    "cancel": "إلغاء",
+    "thanksForReview": "شكرًا لتقييمك!",
+    "pendingNote": "تقييمك قيد المراجعة وسيظهر علنًا بعد الاعتماد.",
+    "errorGeneric": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "loading": "جارٍ تحميل التقييمات…",
+    "noReviewsYet": "كن أول من يترك تقييمًا.",
+    "prev": "السابق",
+    "next": "التالي",
+    "criteria": {
+      "value": "القيمة مقابل السعر",
+      "location": "الموقع",
+      "condition": "الحالة",
+      "accuracy": "دقة الإعلان",
+      "responsiveness": "سرعة الاستجابة",
+      "knowledge": "المعرفة بالسوق",
+      "professionalism": "الاحترافية",
+      "amenities": "المرافق",
+      "constructionQuality": "جودة البناء"
+    },
+    "ineligible": {
+      "login_required": "سجّل الدخول لكتابة تقييم.",
+      "not_customer": "يمكن للعملاء فقط ترك التقييمات.",
+      "no_interaction": "يمكنك التقييم فقط بعد معاينة هذا العقار أو الاستفسار عنه.",
+      "already_reviewed": "لقد قيّمت هذا مسبقًا. يمكنك تعديل تقييمك من حسابك."
+    }
   }
 }

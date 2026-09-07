@@ -12,6 +12,8 @@ import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransi
 import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
 import { writeAudit } from '@/lib/audit'
 import { coerceRichText } from '@/lib/richtext'
+import { ratingSummaryField } from '@/lib/reviewFields'
+import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
 
 export const Properties: CollectionConfig = {
@@ -1421,6 +1423,10 @@ export const Properties: CollectionConfig = {
               ],
             },
           ],
+        },
+        {
+          label: { en: 'Ratings & Reviews', ar: 'التقييمات والمراجعات' },
+          fields: [ratingSummaryField(REVIEW_CRITERIA.property)],
         },
 
       ],

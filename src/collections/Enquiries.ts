@@ -90,7 +90,8 @@ export const Enquiries: CollectionConfig = {
                         const user = req.user
                         if (!user) return true
                         if (user.role === 'super_admin' || user.role === 'admin') return true
-                        return { assignedAgent: { equals: user.id } }
+                        if (user.role === 'agent') return { assignedAgent: { equals: user.id } }
+                        return true
                       } },
                     { name: 'project', type: 'relationship', relationTo: 'projects', index: true, admin: { width: '50%' }, label: labels['enquiries'].fields.project },
                   ],

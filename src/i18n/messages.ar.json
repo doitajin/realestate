@@ -9,6 +9,13 @@
   "auth.resetPasswordIgnore": "إذا لم تطلب هذا، يمكنك تجاهل هذا البريد بأمان.",
   "auth.agentRoleRequired": "يجب أن يكون حساب المستخدم المرتبط قد تم تعيين دور الوكيل له في المستخدمين.",
 
+  "reviews.error.oneTarget": "يجب أن يستهدف التقييم هدفاً واحداً فقط: عقار أو وكيل أو مشروع.",
+  "reviews.error.loginRequired": "يجب تسجيل الدخول لإرسال تقييم.",
+  "reviews.error.alreadyReviewed": "لقد قيّمت هذا مسبقاً. يمكنك تعديل تقييمك الحالي بدلاً من ذلك.",
+  "reviews.error.notEligible": "يمكنك فقط تقييم عقار أو وكيل أو مشروع قمت بمعاينته أو الاستفسار عنه فعلياً.",
+  "reviews.error.criteriaRequired": "يرجى تقييم جميع المعايير من ١ إلى ٥.",
+  "reviews.error.overallRequired": "يرجى إعطاء تقييم عام من ١ إلى ٥.",
+
   "notification.agentApprovedTitle": "تمت الموافقة على طلب الوكالة",
   "notification.agentApprovedBody": "مرحباً بك في شبكة الوكلاء! يمكنك الآن تسجيل الدخول وإدارة القوائم.",
   "notification.agentRejectedTitle": "لم يتم الموافقة على طلب الوكالة",

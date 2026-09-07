@@ -9,6 +9,13 @@
   "auth.resetPasswordIgnore": "If you did not request this, you can safely ignore this email.",
   "auth.agentRoleRequired": "The linked user account must have the Agent role assigned in Users.",
 
+  "reviews.error.oneTarget": "A review must target exactly one of: a property, an agent, or a project.",
+  "reviews.error.loginRequired": "You must be signed in to submit a review.",
+  "reviews.error.alreadyReviewed": "You have already reviewed this. Edit your existing review instead.",
+  "reviews.error.notEligible": "You can only review a property, agent or project you have actually viewed or enquired about.",
+  "reviews.error.criteriaRequired": "Please score every criteria between 1 and 5.",
+  "reviews.error.overallRequired": "Please give an overall rating between 1 and 5.",
+
   "notification.agentApprovedTitle": "Your agent application was approved",
   "notification.agentApprovedBody": "Welcome to the agent network! You can now log in and manage listings.",
   "notification.agentRejectedTitle": "Your agent application was not approved",

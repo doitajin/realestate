@@ -1006,5 +1006,44 @@
     "lawBody": "These terms are governed by the laws of the Sultanate of Oman.",
     "changesTitle": "Changes to these terms",
     "changesBody": "We may update these terms from time to time. Continued use of the platform after changes constitutes acceptance."
+  },
+  "reviews": {
+    "reviewsTitle": "Reviews & ratings",
+    "noReviews": "No reviews yet.",
+    "reviewSingular": "review",
+    "reviewsPlural": "reviews",
+    "writeReview": "Write a review",
+    "yourRating": "Your overall rating",
+    "headline": "Headline",
+    "headlinePlaceholder": "Sum it up in a few words",
+    "comment": "Your review",
+    "commentPlaceholder": "Share details of your experience (20–1000 characters)",
+    "submit": "Submit review",
+    "submitting": "Submitting…",
+    "cancel": "Cancel",
+    "thanksForReview": "Thank you for your review!",
+    "pendingNote": "Your review is awaiting moderation and will appear publicly once approved.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "loading": "Loading reviews…",
+    "noReviewsYet": "Be the first to leave a review.",
+    "prev": "Previous",
+    "next": "Next",
+    "criteria": {
+      "value": "Value for money",
+      "location": "Location",
+      "condition": "Condition",
+      "accuracy": "Listing accuracy",
+      "responsiveness": "Responsiveness",
+      "knowledge": "Market knowledge",
+      "professionalism": "Professionalism",
+      "amenities": "Amenities",
+      "constructionQuality": "Construction quality"
+    },
+    "ineligible": {
+      "login_required": "Sign in to write a review.",
+      "not_customer": "Only customers can leave reviews.",
+      "no_interaction": "You can only review after you've viewed or enquired about this.",
+      "already_reviewed": "You've already reviewed this. You can edit your review from your account."
+    }
   }
 }

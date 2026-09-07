@@ -52,7 +52,12 @@ export async function proxy(req: NextRequest) {
   const headers = new Headers(req.headers)
   if (token) headers.set('Authorization', `JWT ${token}`)
 
-  // (2) Gate /admin (must run BEFORE i18n so /admin is never rewritten to /en/admin).
+  // (2) API routes: inject auth header but do NOT rewrite for i18n.
+  if (pathname.startsWith('/api')) {
+    return NextResponse.next({ request: { headers } })
+  }
+
+  // (3) Gate /admin (must run BEFORE i18n so /admin is never rewritten to /en/admin).
   if (pathname.startsWith('/admin')) {
     if (!token) {
       const url = req.nextUrl.clone()
@@ -95,8 +100,7 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Match everything except Next internals, static files, and API routes —
-  // APIs are not localized (Payload admin + REST clients hit /api/* directly
-  // and would otherwise be 302-redirected to /en/api/...).
-  matcher: ['/((?!_next|_vercel|api|media|.*\\..*).*)'],
+  // Match everything except Next internals, static files, and media —
+  // APIs are now included so the auth-header injection runs for them too.
+  matcher: ['/((?!_next|_vercel|media|.*\\..*).*)'],
 }

@@ -68,6 +68,7 @@ export const POST = async (request: Request) => {
     const viewing = await payload.create({
       collection: 'viewing-requests',
       data: {
+        customer: user.id,
         property: propertyId,
         requestedDate: requestedDate.toISOString(),
         assignedAgent: prop.assignedAgent ? Number(prop.assignedAgent) : undefined,
