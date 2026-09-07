@@ -1,8 +1,0 @@
-Dumping 52 tables from live DB...
-Found 28 referenced enum types: _locales, enum_agent_applications_status, enum_agent_availability_block_reason, enum_agent_availability_day_of_week, enum_agent_availability_kind, enum_audit_logs_action, enum_document_types_access_level, enum_feature_flags_environment, enum_follow_ups_priority, enum_follow_ups_status, enum_lead_activities_outcome, enum_lead_activities_type, enum_notification_templates_category, enum_notification_templates_channel, enum_notifications_type, enum_plugin_ai_instructions_field_type, enum_plugin_ai_instructions_model_id, enum_projects_milestones_status, enum_properties_agent_assignments_assignment_type, enum_properties_property_documents_access_level, enum_properties_utilities_availability, enum_properties_videos_provider, enum_properties_view_type, enum_property_custom_fields_field_type, enum_property_custom_fields_status, enum_property_custom_fields_visibility, enum_saved_searches_furnishing, enum_saved_searches_purpose
-FATAL TypeError: e.labels.map is not a function
-    at <anonymous> (D:\gazelle\Demos\applications\realestate\scripts\gen-missing-tables-migration.ts:108:31)
-    at Array.map (<anonymous>)
-    at main (D:\gazelle\Demos\applications\realestate\scripts\gen-missing-tables-migration.ts:107:6)
-    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
-EXIT=1
