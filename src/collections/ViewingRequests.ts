@@ -57,7 +57,8 @@ export const ViewingRequests: CollectionConfig = {
                     const user = req.user
                     if (!user) return true
                     if (user.role === 'super_admin' || user.role === 'admin') return true
-                    return { assignedAgent: { equals: user.id } }
+                    if (user.role === 'agent') return { assignedAgent: { equals: user.id } }
+                    return true
                   }
                 },
                 { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['viewing-requests'].fields.assignedAgent },

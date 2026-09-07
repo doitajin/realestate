@@ -8,8 +8,7 @@ import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 // Allowed status transitions (spec §10). Agents may move a lead forward along
 // the pipeline; "lost" is an allowed terminal outcome from any active state.
 const TRANSITIONS: Record<string, string[]> = {
-  new: ['assigned', 'contacted', 'lost'],
-  assigned: ['contacted', 'lost'],
+  new: ['contacted', 'lost'],
   contacted: ['qualified', 'lost'],
   qualified: ['viewing_requested', 'lost'],
   viewing_requested: ['viewing_scheduled', 'lost'],
@@ -37,7 +36,7 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
   }
 
   const newStatus = body?.status
-  const allowed = ['new', 'assigned', 'contacted', 'qualified', 'viewing_requested', 'viewing_scheduled', 'negotiating', 'converted', 'lost']
+  const allowed = ['new', 'contacted', 'qualified', 'viewing_requested', 'viewing_scheduled', 'negotiating', 'converted', 'lost']
   if (!newStatus || !allowed.includes(newStatus)) {
     return NextResponse.json({ error: 'Invalid status.' }, { status: 400 })
   }

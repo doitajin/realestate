@@ -5,7 +5,6 @@ import { useState } from 'react'
 
 const STATUS_ORDER = [
   'new',
-  'assigned',
   'contacted',
   'qualified',
   'viewing_requested',
@@ -17,7 +16,6 @@ const STATUS_ORDER = [
 
 const LABELS: Record<string, string> = {
   new: 'New',
-  assigned: 'Assigned',
   contacted: 'Contacted',
   qualified: 'Qualified',
   viewing_requested: 'Viewing Requested',
