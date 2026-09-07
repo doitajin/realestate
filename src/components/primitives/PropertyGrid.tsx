@@ -16,9 +16,10 @@ export function PropertyGrid({
   if (properties.length === 0) {
     return <>{empty ?? null}</>
   }
+  const unique = Array.from(new Map(properties.map((p) => [p.id, p])).values())
   return (
     <div className={`grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 ${className}`}>
-      {properties.map((p) => (
+      {unique.map((p) => (
         <PropertyCard key={p.id} property={p} brand={brand} />
       ))}
     </div>

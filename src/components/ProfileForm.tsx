@@ -1,13 +1,14 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocale } from 'next-intl'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
 import { FormGrid } from '@/components/FormGrid'
+import { PropertyPreferencesFieldset } from '@/components/PropertyPreferencesFieldset'
 import { useTranslations } from 'next-intl'
 
 type Initial = {
@@ -60,6 +61,7 @@ export const ProfileForm = ({
   const [avatarMediaId, setAvatarMediaId] = useState<number | null>(null)
   const [avatarError, setAvatarError] = useState('')
   const [avatarLoading, setAvatarLoading] = useState(false)
+  const [touched, setTouched] = useState<Record<string, boolean>>({})
 
   const getValues = () => {
     const base = { name, phone, preferredLanguage, password }
@@ -278,52 +280,31 @@ export const ProfileForm = ({
       </FormField>
 
       {showPrefs && (
-        <fieldset className="fieldset border border-base-300 rounded-box p-3">
-          <legend className="fieldset-legend text-sm">{t('propertyPreferences')}</legend>
-          <FormField label={t('lookingTo')}>
-            <select
-              className="select select-bordered"
-              value={buyRentPreference}
-              onChange={(e) => setBuyRentPreference(e.target.value)}
-            >
-              <option value="buy">{t('buy')}</option>
-              <option value="rent">{t('rent')}</option>
-              <option value="either">{t('either')}</option>
-            </select>
-          </FormField>
-          <FormGrid cols={2}>
-            <FormField label={t('budgetMin', { currency: currencyCode })} error={err('budgetMin')}>
-              <input
-                className="input input-bordered"
-                type="number"
-                min={0}
-                value={budgetMin}
-                aria-invalid={!!err('budgetMin')}
-                onBlur={() => { touch('budgetMin'); revalidate('budgetMin') }}
-                onChange={(e) => { setBudgetMin(e.target.value); revalidate('budgetMin') }}
-              />
-            </FormField>
-            <FormField label={t('budgetMax', { currency: currencyCode })} error={err('budgetMax')}>
-              <input
-                className="input input-bordered"
-                type="number"
-                min={0}
-                value={budgetMax}
-                aria-invalid={!!err('budgetMax')}
-                onBlur={() => { touch('budgetMax'); revalidate('budgetMax') }}
-                onChange={(e) => { setBudgetMax(e.target.value); revalidate('budgetMax') }}
-              />
-            </FormField>
-          </FormGrid>
-          <FormField label={t('preferredLocations')}>
-            <input
-              className="input input-bordered"
-              value={preferredLocations}
-              placeholder={t('preferredLocationsPlaceholder')}
-              onChange={(e) => setPreferredLocations(e.target.value)}
-            />
-          </FormField>
-        </fieldset>
+        <PropertyPreferencesFieldset
+          buyRentPreference={buyRentPreference}
+          budgetMin={budgetMin}
+          budgetMax={budgetMax}
+          preferredLocations={preferredLocations}
+          currencyCode={currencyCode}
+          onChange={(field, value) => {
+            if (field === 'buyRentPreference') setBuyRentPreference(value)
+            else if (field === 'budgetMin') setBudgetMin(value)
+            else if (field === 'budgetMax') setBudgetMax(value)
+            else if (field === 'preferredLocations') setPreferredLocations(value)
+          }}
+          onBlur={(field) => {
+            setTouched((prev) => ({ ...prev, [field]: true }))
+            revalidate(field)
+          }}
+          errors={{
+            budgetMin: err('budgetMin'),
+            budgetMax: err('budgetMax'),
+          }}
+          touched={{
+            budgetMin: touched.budgetMin,
+            budgetMax: touched.budgetMax,
+          }}
+        />
       )}
 
 
