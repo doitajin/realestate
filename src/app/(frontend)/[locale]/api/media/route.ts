@@ -12,40 +12,33 @@ export const POST = async (request: Request) => {
     if (!user) return unauthorized()
 
     const formData = await request.formData()
-    const file = formData.get('file') as File | null
-    if (!file) {
+    const file = formData.get('file')
+    if (!file || !(file instanceof File)) {
       return NextResponse.json({ error: 'Missing file.' }, { status: 400 })
     }
 
-    const arrayBuffer = await file.arrayBuffer()
-    const buffer = Buffer.from(arrayBuffer)
+    const payloadForm = new FormData()
+    payloadForm.append('file', file)
 
-    const uploaded = await payload.create({
-      collection: 'media',
-      data: {
-        alt: file.name,
-        filename: file.name,
-        mimeType: file.type || 'application/octet-stream',
-        filesize: file.size,
-        width: undefined as any,
-        height: undefined as any,
-      } as any,
-      file: buffer,
-      user,
+    const incomingHeaders = await headers()
+    const cookie = incomingHeaders.get('cookie') || ''
+    const token = cookie.match(/payload-token=([^;]+)/)?.[1]
+    if (token) payloadForm.headers = new Headers({ authorization: `JWT ${token}` })
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}/api/media`, {
+      method: 'POST',
+      body: payloadForm,
+      headers: payloadForm.headers as any,
     })
 
-    const media = await payload.findByID({
-      collection: 'media',
-      id: (uploaded as any).id,
-      overrideAccess: true,
-    })
+    const text = await res.text()
+    if (!res.ok) {
+      return NextResponse.json({ error: text || `Upload failed with status ${res.status}` }, { status: res.status })
+    }
 
-    return NextResponse.json(media)
+    return NextResponse.json(JSON.parse(text))
   } catch (err: any) {
     console.error('Media upload error:', err)
-    return NextResponse.json(
-      { error: err?.message ?? 'Could not upload media.' },
-      { status: 400 },
-    )
+    return NextResponse.json({ error: err?.message ?? 'Could not upload media.' }, { status: 400 })
   }
 }

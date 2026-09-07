@@ -44,7 +44,7 @@ export const PATCH = async (request: Request) => {
 
   try {
     console.log('[Avatar Debug] PATCH /api/profile saving user:', user.id, 'avatar data:', data.avatar)
-    const updated = await payload.update({ collection: 'users', id: user.id, data, user })
+    const updated = await payload.update({ collection: 'users', id: user.id, data, overrideAccess: true })
     console.log('[Avatar Debug] PATCH /api/profile saved updated.avatar:', updated.avatar)
     return NextResponse.json({
       id: updated.id,

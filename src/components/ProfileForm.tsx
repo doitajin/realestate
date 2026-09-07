@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { useLocale } from 'next-intl'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
@@ -36,8 +37,10 @@ export const ProfileForm = ({
   const t = useTranslations('profile')
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
+  const locale = useLocale()
   const showPrefs = showPropertyPreferences !== false
   const router = useRouter()
+  const apiBase = `/${locale}/api`
   const [name, setName] = useState(initial.name)
   const [phone, setPhone] = useState(initial.phone)
   const [preferredLanguage, setPreferredLanguage] = useState(initial.preferredLanguage)
@@ -86,7 +89,7 @@ export const ProfileForm = ({
       const fd = new FormData()
       fd.append('file', file)
       console.log('[Avatar Debug] ProfileForm uploading file:', file.name, file.size, file.type)
-      const res = await fetch('/api/media', {
+      const res = await fetch(`${apiBase}/media`, {
         method: 'POST',
         body: fd,
         credentials: 'include',
@@ -99,7 +102,8 @@ export const ProfileForm = ({
         try { data = JSON.parse(text) } catch { /* ignore */ }
         throw new Error(data?.error || `Upload failed with status ${res.status}`)
       }
-      const media = JSON.parse(text)
+      const parsed = JSON.parse(text)
+      const media = parsed.doc ?? parsed
       setAvatarMediaId(media.id)
       setAvatarPreview(media.url ?? media.thumbnailURL ?? null)
       console.log('[Avatar Debug] ProfileForm upload success media.id:', media.id, 'media.url:', media.url)
@@ -141,7 +145,7 @@ export const ProfileForm = ({
     console.log('[Avatar Debug] ProfileForm submit body.avatar:', body.avatar, 'initial.avatarUrl:', initial.avatarUrl)
 
     try {
-      const res = await fetch('/api/profile', {
+      const res = await fetch(`${apiBase}/profile`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

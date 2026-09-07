@@ -32,15 +32,15 @@ export function BrandLogo({
   const d = dark ?? fallback ?? null
   if (!l && !d) return null
   if (!l || !d || l === d) {
-    return <Image src={(l ?? d) as string} alt={alt} width={width} height={height} className={className} loading="eager" priority />
+    return <Image src={(l ?? d) as string} alt={alt} width={width} height={height} className={className} loading="eager" priority suppressHydrationWarning />
   }
   return (
     <>
       <span className="brand-logo-light" suppressHydrationWarning>
-        <Image src={l} alt={alt} width={width} height={height} className={className} loading="eager" priority />
+        <Image src={l} alt={alt} width={width} height={height} className={className} loading="eager" priority suppressHydrationWarning />
       </span>
       <span className="brand-logo-dark" suppressHydrationWarning>
-        <Image src={d} alt={alt} width={width} height={height} className={className} loading="eager" priority />
+        <Image src={d} alt={alt} width={width} height={height} className={className} loading="eager" priority suppressHydrationWarning />
       </span>
     </>
   )
