@@ -46,10 +46,6 @@ export const PropertyCard = ({
             />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-base-200 text-base-content/50 p-6 text-center">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="opacity-60">
-                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                <polyline points="9 22 9 12 15 12 15 22" />
-              </svg>
               {brand?.logoUrl ? (
                 <Image
                   src={brand.logoUrl}
@@ -59,7 +55,13 @@ export const PropertyCard = ({
                   className="h-8 w-auto max-w-[70%] object-contain opacity-70"
                 />
               ) : (
-                <span className="font-display font-semibold text-base-content/50">{brand?.companyName || 'Real Estate'}</span>
+                <>
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="opacity-60">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                  <span className="font-display font-semibold text-base-content/50">{brand?.companyName || 'Real Estate'}</span>
+                </>
               )}
             </div>
           )}
