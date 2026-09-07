@@ -22,6 +22,7 @@ function useNavItems() {
     { href: '/developers', label: t('developers') },
     { href: '/locations', label: t('locations') },
     { href: '/agents', label: t('agents') },
+    { href: '/become-an-agent', label: t('becomeAgent') },
   ]
 }
 

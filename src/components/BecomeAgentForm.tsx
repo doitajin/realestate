@@ -7,7 +7,9 @@ import { FaCheck } from 'react-icons/fa6'
 import { BRAND_DOMAIN } from '@/lib/brand'
 import { useTranslations } from 'next-intl'
 
-export function BecomeAgentForm() {
+export type AreaOption = { id: string; name: string }
+
+export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
   const t = useTranslations('becomeAgent')
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
@@ -18,18 +20,30 @@ export function BecomeAgentForm() {
     licenseNumber: '',
     agency: '',
     experienceYears: '',
-    location: '',
     bio: '',
     password: '',
     confirm: '',
   })
+  const [selectedAreas, setSelectedAreas] = useState<string[]>([])
+  const [locationText, setLocationText] = useState('')
   const [agreeToTerms, setAgreeToTerms] = useState(false)
   const [showPw, setShowPw] = useState(false)
   const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  const getValues = () => ({ ...form, agreeToTerms })
+  const getValues = () => ({
+    ...form,
+    location: areas.length > 0 ? selectedAreas.join(', ') : locationText,
+    agreeToTerms,
+  })
+
+  const toggleArea = (name: string) => {
+    setSelectedAreas((prev) =>
+      prev.includes(name) ? prev.filter((a) => a !== name) : [...prev, name],
+    )
+    revalidate('location')
+  }
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } =
     useInlineForm(becomeAgentSchema, getValues)
 
@@ -237,17 +251,38 @@ export function BecomeAgentForm() {
                 {t('areas')}
               </span>
             </label>
-            <input
-              type="text"
-              placeholder={t('areas')}
-              className={`input input-bordered w-full rounded-xl text-sm ${field('location') ? 'input-error' : 'focus:border-primary'}`}
-              value={form.location}
-              onChange={set('location')}
-              onBlur={() => {
-                touch('location')
-                revalidate('location')
-              }}
-            />
+            {areas.length > 0 ? (
+              <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-xl border border-base-300 p-3">
+                {areas.map((area) => {
+                  const active = selectedAreas.includes(area.name)
+                  return (
+                    <button
+                      key={area.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleArea(area.name)}
+                      className={`btn btn-sm rounded-full font-medium normal-case ${
+                        active ? 'btn-primary' : 'btn-outline border-base-300'
+                      }`}
+                    >
+                      {area.name}
+                    </button>
+                  )
+                })}
+              </div>
+            ) : (
+              <input
+                type="text"
+                placeholder={t('areas')}
+                className={`input input-bordered w-full rounded-xl text-sm ${field('location') ? 'input-error' : 'focus:border-primary'}`}
+                value={locationText}
+                onChange={(e) => setLocationText(e.target.value)}
+                onBlur={() => {
+                  touch('location')
+                  revalidate('location')
+                }}
+              />
+            )}
             <InlineError message={field('location')} />
           </div>
         </div>

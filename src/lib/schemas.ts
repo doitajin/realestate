@@ -99,7 +99,7 @@ export const agentApplicationSchema = z.object({
   licenseNumber: optionalString(80),
   agency: optionalString(120),
   experienceYears: experienceYearsSchema,
-  location: optionalString(120),
+  location: optionalString(300),
   bio: optionalString(2000),
   agreeToTerms: z.boolean().refine((v) => v === true, {
     message: 'You must agree to the agent terms.',
