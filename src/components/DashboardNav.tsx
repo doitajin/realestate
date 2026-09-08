@@ -28,6 +28,7 @@ function roleGroups(role: string, t: ReturnType<typeof useTranslations<'dashboar
           { href: '/admin/collections/viewing-requests', label: t('admin.viewings'), external: true },
           { href: '/admin/collections/users', label: t('admin.customers'), external: true },
           { href: '/admin/collections/agents', label: t('admin.agents'), external: true },
+          { href: '/dashboard/admin/reviews', label: t('admin.reviews') },
         ],
       },
       {

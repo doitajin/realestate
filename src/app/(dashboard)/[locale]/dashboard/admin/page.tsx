@@ -11,7 +11,6 @@ import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
 import { DashboardSection } from '@/components/DashboardSection'
 import { ExportBar } from '@/components/ExportBar'
-import { getEffectivePermissions } from '@/lib/effectivePermissions'
 import { getSiteBrand } from '@/lib/siteSettings'
 import { avatarInitials, avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
 
@@ -129,7 +128,6 @@ export default async function SuperAdminDashboard({
     (u: any) => (u.role === 'admin' || u.role === 'super_admin') && u.status === 'active',
   ).length
 
-  const perms = await getEffectivePermissions(payload, user)
   const { companyName } = await getSiteBrand()
   const brand = companyName || 'RealEstate.om'
 
@@ -144,7 +142,6 @@ export default async function SuperAdminDashboard({
         <StatCard label="Total users" value={totalUsers} accent="primary" />
         <StatCard label="Active admins" value={activeAdmins} accent="info" />
         <StatCard label="Audit entries" value={audit.length} />
-        <StatCard label="Your grants" value={perms.permissions.length} />
       </StatGrid>
 
       {/* Quick Action Matrix */}
@@ -152,8 +149,6 @@ export default async function SuperAdminDashboard({
         <div className="dash-panel">
           <div className="dash-actions">
             {[
-              { href: '/admin/collections/roles', label: 'Roles Matrix', icon: '👥', external: true },
-              { href: '/admin/collections/permissions', label: 'Permissions', icon: '🛡️', external: true },
               { href: lpath('/dashboard/admin/reports'), label: 'Reports & Analytics', icon: '📊' },
               { href: '/admin/globals/site-settings', label: 'Site Settings', icon: '⚙️', external: true },
               { href: '/admin/collections/feature-flags', label: 'Feature Flags', icon: '🚩', external: true },
@@ -215,7 +210,6 @@ export default async function SuperAdminDashboard({
                 <th>Role</th>
                 <th>Status</th>
                 <th>Last login</th>
-                <th>Permissions</th>
                 <th className="text-right">Action</th>
               </tr>
             </thead>
@@ -226,7 +220,6 @@ export default async function SuperAdminDashboard({
                   u={u}
                   canEdit={user.role === 'super_admin' || user.role === 'admin'}
                   onToggle={toggleUserStatus}
-                  perms={getEffectivePermissions(payload, u)}
                 />
               ))}
             </tbody>
@@ -260,7 +253,7 @@ export default async function SuperAdminDashboard({
       {/* Security Center */}
       <DashboardSection
         title="Security & Audit Center"
-        description="Account verification, active grants, and event monitoring"
+        description="Account verification and event monitoring"
         actions={<span className="badge text-info">{activeAdmins} active admins</span>}
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -270,11 +263,6 @@ export default async function SuperAdminDashboard({
             <p className="dash-kv-note">
               Last login: {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
             </p>
-          </div>
-          <div className="dash-panel dash-kv">
-            <p className="dash-kv-label">Effective RBAC Scope</p>
-            <p className="dash-kv-value">{perms.permissions.length} active grants</p>
-            <p className="dash-kv-note">Roles: [{perms.roleSlugs.join(', ') || 'none'}]</p>
           </div>
         </div>
 
@@ -321,14 +309,11 @@ async function UserRow({
   u,
   canEdit,
   onToggle,
-  perms,
 }: {
   u: any
   canEdit: boolean
   onToggle: (id: number, next: 'active' | 'suspended') => Promise<void>
-  perms: Promise<{ roleSlugs: string[]; permissions: string[] }>
 }) {
-  const p = await perms
   const avatarUrl = avatarUrlFromMedia(u.avatar as AvatarValue)
   return (
     <tr>
@@ -351,23 +336,6 @@ async function UserRow({
       </td>
       <td className="dash-list-meta whitespace-nowrap">
         {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—'}
-      </td>
-      <td>
-        <details>
-          <summary className="cursor-pointer text-sm font-semibold text-primary">
-            {p.permissions.length} permissions ▾
-          </summary>
-          <div className="mt-2">
-            <span className="dash-list-meta text-xs">Roles: {p.roleSlugs.join(', ') || '—'}</span>
-            <div className="dash-perm-list">
-              {p.permissions.map((perm) => (
-                <span key={perm} className="badge badge-ghost badge-sm dash-mono">
-                  {perm}
-                </span>
-              ))}
-            </div>
-          </div>
-        </details>
       </td>
       <td className="text-right">
         <div className="flex items-center justify-end gap-2">
