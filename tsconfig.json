@@ -30,5 +30,12 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "scripts"]
+  "exclude": [
+    "node_modules",
+    "scripts",
+    // Generated artifact, not imported anywhere. Its generator emits unescaped
+    // single quotes inside font-stack pgEnum values (e.g. 'Google Sans', ui-sans-serif),
+    // which is invalid TS — see eslint.config.mjs, which already ignores this file.
+    "src/payload-generated-schema.ts"
+  ]
 }

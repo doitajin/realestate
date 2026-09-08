@@ -16,10 +16,13 @@ export default async function DashboardProfileRedirect() {
   if (!user) redirect(lpath('/login'))
 
   if (user.role === 'admin' || user.role === 'super_admin') {
-    redirect(lpath('/admin/account'))
+    // There is no `/admin/account` route — admins previously landed on a 404
+    // from the header "Profile" link. `/dashboard/admin` is the
+    // role-agnostic staff profile page (it accepts agent/admin/super_admin).
+    redirect(lpath('/dashboard/admin'))
   }
   if (user.role === 'agent') {
-    redirect(lpath('/dashboard/agent/profile'))
+    redirect(lpath('/dashboard/admin'))
   }
   redirect(lpath('/dashboard/customer/profile'))
 }

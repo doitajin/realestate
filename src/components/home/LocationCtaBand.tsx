@@ -19,7 +19,7 @@ export async function LocationCtaBand() {
           </div>
           <Link
             href="/locations"
-            className="btn border-none bg-primary-content font-semibold text-primary"
+            className="btn btn-sm border-none bg-primary-content font-semibold text-primary"
           >
             {t('locationCtaButton')} →
           </Link>

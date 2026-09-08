@@ -6,15 +6,19 @@ import { registerSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
+import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 import { useTranslations } from 'next-intl'
 
 export default function RegisterPage() {
   const t = useTranslations('auth')
   const tCommon = useTranslations('common')
   const tErrors = useTranslations('errors')
+  const tConsent = useTranslations('consent')
   const router = useRouter()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
+  const [consentError, setConsentError] = useState<string | null>(null)
 
   const [values, setValues] = useState({
     name: '',
@@ -32,16 +36,27 @@ export default function RegisterPage() {
       setError(tErrors('validation'))
       return
     }
+    // Oman PDPL Art. 5 — account creation needs explicit, verifiable consent.
+    if (!consent.privacyAccepted) {
+      setConsentError(tConsent('requiredError'))
+      return
+    }
+    setConsentError(null)
     setLoading(true)
     setError('')
     try {
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
+        body: JSON.stringify({ ...parsed.data, consent }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
+        if (data?.field === 'privacyAccepted') {
+          setConsentError(data?.message || tConsent('requiredError'))
+          setLoading(false)
+          return
+        }
         setError(data?.message || t('errorBody'))
         return
       }
@@ -171,7 +186,16 @@ export default function RegisterPage() {
               {err('password') && <p className="label text-error">{err('password')}</p>}
             </fieldset>
 
-            <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+            <ConsentFields
+              values={consent}
+              onChange={(next) => {
+                setConsent(next)
+                if (next.privacyAccepted) setConsentError(null)
+              }}
+              error={consentError}
+            />
+
+            <button type="submit" className="btn btn-sm btn-primary w-full" disabled={loading}>
               {loading && <span className="loading loading-spinner loading-sm" />}
               {loading ? tCommon('loading') : t('signUpCta')}
             </button>

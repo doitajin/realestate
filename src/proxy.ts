@@ -23,6 +23,37 @@ const ADMIN_ROLES = new Set(['admin', 'super_admin', 'agent'])
 
 const intl = createIntlMiddleware(routing)
 
+/* ---------- Rate limiting (in-memory, per instance) ---------- */
+const RATE_LIMIT = 60 // requests per window
+const WINDOW_MS = 60_000
+
+type Bucket = { count: number; resetAt: number }
+const buckets = new Map<string, Bucket>()
+
+const PUBLIC_API_PREFIXES = [
+  '/api/ai',
+  '/api/enquiries',
+  '/api/viewings',
+  '/api/reviews',
+  '/api/contact',
+  '/api/auth',
+  '/api/agent',
+]
+
+function rateLimit(ip: string): { ok: boolean; retryAfter: number } {
+  const now = Date.now()
+  const rec = buckets.get(ip)
+  if (!rec || rec.resetAt <= now) {
+    buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS })
+    return { ok: true, retryAfter: 0 }
+  }
+  if (rec.count >= RATE_LIMIT) {
+    return { ok: false, retryAfter: Math.ceil((rec.resetAt - now) / 1000) }
+  }
+  rec.count += 1
+  return { ok: true, retryAfter: 0 }
+}
+
 function isStaticAsset(pathname: string): boolean {
   if (pathname.startsWith('/_next')) return true
   if (pathname.startsWith('/admin/_next')) return true
@@ -39,6 +70,17 @@ function localize(locale: AppLocale, path: string): string {
   return `/${locale}${path === '/' ? '' : path}`
 }
 
+function applySecurityHeaders(res: NextResponse) {
+  res.headers.set('X-Content-Type-Options', 'nosniff')
+  res.headers.set('X-Frame-Options', 'SAMEORIGIN')
+  res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+  res.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)')
+  res.headers.set('X-XSS-Protection', '1; mode=block')
+  if (process.env.NODE_ENV === 'production') {
+    res.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload')
+  }
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
@@ -47,22 +89,39 @@ export async function proxy(req: NextRequest) {
   const token = req.cookies.get('payload-token')?.value
   const locale = detectLocale(pathname)
 
-  // (1) Inject Authorization header from cookie so downstream handlers
-  // (Payload REST + payload.auth) resolve the user correctly.
   const headers = new Headers(req.headers)
   if (token) headers.set('Authorization', `JWT ${token}`)
 
-  // (2) API routes: inject auth header but do NOT rewrite for i18n.
   if (pathname.startsWith('/api')) {
-    return NextResponse.next({ request: { headers } })
+    // Rate-limit public API surface only.
+    if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) {
+      const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+      const { ok, retryAfter } = rateLimit(ip)
+      if (!ok) {
+        return new NextResponse(
+          JSON.stringify({ error: 'Too many requests. Please slow down and try again.' }),
+          {
+            status: 429,
+            headers: {
+              'content-type': 'application/json',
+              'retry-after': String(retryAfter),
+            },
+          },
+        )
+      }
+    }
+    const res = NextResponse.next({ request: { headers } })
+    applySecurityHeaders(res)
+    return res
   }
 
-  // (3) Gate /admin (must run BEFORE i18n so /admin is never rewritten to /en/admin).
   if (pathname.startsWith('/admin')) {
     if (!token) {
       const url = req.nextUrl.clone()
       url.pathname = localize(locale, '/login')
-      return NextResponse.redirect(url)
+      const res = NextResponse.redirect(url)
+      applySecurityHeaders(res)
+      return res
     }
     try {
       const payload = await getPayload({ config: payloadConfig })
@@ -74,28 +133,34 @@ export async function proxy(req: NextRequest) {
         if ((user as any).mfaEnabled && mfaCookie !== String((user as any).id)) {
           const url = req.nextUrl.clone()
           url.pathname = localize(locale, '/dashboard/mfa')
-          return NextResponse.redirect(url)
+          const res = NextResponse.redirect(url)
+          applySecurityHeaders(res)
+          return res
         }
-        return NextResponse.next({ request: { headers } })
+        const res = NextResponse.next({ request: { headers } })
+        applySecurityHeaders(res)
+        return res
       }
 
       const url = req.nextUrl.clone()
       if (role === 'agent') url.pathname = localize(locale, '/dashboard/agent')
       else if (role === 'customer') url.pathname = localize(locale, '/dashboard/customer')
       else url.pathname = localize(locale, '/dashboard')
-      return NextResponse.redirect(url)
+      const res = NextResponse.redirect(url)
+      applySecurityHeaders(res)
+      return res
     } catch {
       const url = req.nextUrl.clone()
       url.pathname = localize(locale, '/login')
-      return NextResponse.redirect(url)
+      const res = NextResponse.redirect(url)
+      applySecurityHeaders(res)
+      return res
     }
   }
 
-  // (3) i18n locale routing for everything else.
   const intlResponse = intl(req)
-
-  // Re-inject the Authorization header on the response that next-intl produced.
   if (token) intlResponse.headers.set('Authorization', `JWT ${token}`)
+  applySecurityHeaders(intlResponse)
   return intlResponse
 }
 

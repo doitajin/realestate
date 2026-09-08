@@ -57,7 +57,7 @@ export default async function ReportsPage() {
   const brand = companyName || 'RealEstate.om'
 
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <PageHeader
         title="Reports & Analytics"
         description="Comprehensive metrics across properties, leads, viewings, and users"
@@ -81,8 +81,8 @@ export default async function ReportsPage() {
       />
 
       <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Property Inventory ({propTotal})</h2>
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">Property Inventory ({propTotal})</h2>
         </div>
         <StatGrid>
           <StatCard label="Total Properties" value={propTotal} accent="primary" />
@@ -97,8 +97,8 @@ export default async function ReportsPage() {
       </section>
 
       <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Lead Pipeline ({leadTotal})</h2>
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">Lead Pipeline ({leadTotal})</h2>
         </div>
         <StatGrid>
           <StatCard label="Total Leads" value={leadTotal} accent="primary" />
@@ -113,8 +113,8 @@ export default async function ReportsPage() {
       </section>
 
       <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Viewing Requests ({viewTotal})</h2>
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">Viewing Requests ({viewTotal})</h2>
         </div>
         <StatGrid>
           <StatCard label="Total Viewings" value={viewTotal} accent="primary" />
@@ -129,8 +129,8 @@ export default async function ReportsPage() {
       </section>
 
       <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">User Accounts by Role</h2>
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">User Accounts by Role</h2>
         </div>
         <StatGrid>
           <StatCard label="Customers" value={users.customer ?? 0} />

@@ -33,7 +33,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="btn btn-ghost btn-circle btn-sm text-base-content/70 hover:text-base-content"
+      className="btn btn-ghost btn-circle btn-xs text-base-content/70 hover:text-base-content"
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={dark ? 'Light mode' : 'Dark mode'}
       suppressHydrationWarning

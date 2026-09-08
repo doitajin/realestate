@@ -62,7 +62,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   if (!lead) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-display font-bold text-base-content">Lead not found</h1>
+        <h1 className="dash-page-title">Lead not found</h1>
         <p className="text-base-content/70">
           This lead may not be assigned to you.{' '}
           <Link href={lpath("/dashboard/agent/leads")} className="link text-primary">
@@ -115,19 +115,19 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const customer = lead.customer ?? null
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-display font-bold text-base-content">{lead.reference ?? `Lead #${lead.id}`}</h1>
+    <div className="dash-content">
+      <div className="dash-section-head">
+        <h1 className="dash-page-title">{lead.reference ?? `Lead #${lead.id}`}</h1>
         <Link href={lpath("/dashboard/agent/leads")} className="btn btn-ghost btn-sm">
           ← Back
         </Link>
       </div>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="dash-section-head">
             <div>
-              <h2 className="text-lg font-display font-semibold text-base-content">Status</h2>
+              <h2 className="dash-section-title">Status</h2>
               <div className="mt-2">
                 <LeadStatusSelect leadId={lead.id} current={lead.status} />
               </div>
@@ -137,7 +137,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             </div>
           </div>
 
-          <h2 className="text-lg font-display font-semibold text-base-content">Customer</h2>
+          <h2 className="dash-section-title">Customer</h2>
           <p>
             <strong className="text-base-content">{customer?.name ?? lead.guestName ?? 'Unknown'}</strong>
           </p>
@@ -146,24 +146,24 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             {customer?.phone ?? lead.guestPhone ? `· ${customer?.phone ?? lead.guestPhone}` : ''}
           </p>
 
-          <h2 className="text-lg font-display font-semibold text-base-content">Interested property</h2>
+          <h2 className="dash-section-title">Interested property</h2>
           <p className="text-base-content">
             {pickLocalized(lead.property?.title, locale) || '—'}{' '}
             {lead.property?.price ? `· ${formatPrice(lead.property.price, lead.property.currency)}` : ''}
           </p>
 
-          <h2 className="text-lg font-display font-semibold text-base-content">Requirements</h2>
+          <h2 className="dash-section-title">Requirements</h2>
           <p className="text-base-content/70">{lead.message || '—'}</p>
 
-          <h2 className="text-lg font-display font-semibold text-base-content">Internal notes</h2>
+          <h2 className="dash-section-title">Internal notes</h2>
           <p className="text-base-content/70">{lead.internalNotes || '—'}</p>
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-display font-semibold text-base-content">Activity timeline</h2>
+          <div className="dash-section-head">
+            <h2 className="dash-section-title">Activity timeline</h2>
             <AddActivityForm leadId={lead.id} />
           </div>
           {activities.docs.length === 0 ? (
@@ -176,7 +176,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                     <div className="font-semibold text-base-content">
                       <span className="badge badge-sm badge-ghost">{ACTIVITY_LABELS[a.type] ?? a.type}</span> {a.summary}
                     </div>
-                    <div className="text-sm text-base-content/70">
+                    <div className="dash-list-meta">
                       {new Date(a.createdAt).toLocaleString('en-GB')}
                       {a.outcome ? ` · outcome: ${a.outcome}` : ''}
                       {a.nextAction ? ` · next: ${a.nextAction}` : ''}
@@ -189,9 +189,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-4">
-          <h2 className="text-lg font-display font-semibold text-base-content">Follow-ups</h2>
+          <h2 className="dash-section-title">Follow-ups</h2>
           {followUps.docs.length === 0 ? (
             <p className="text-base-content/70">None.</p>
           ) : (
@@ -200,7 +200,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                 <li key={f.id} className="list-row">
                   <div className="min-w-0">
                     <div className="font-semibold text-base-content">{f.title}</div>
-                    <div className="text-sm text-base-content/70">
+                    <div className="dash-list-meta">
                       {f.dueDate ? new Date(f.dueDate).toLocaleDateString('en-GB') : ''}{' '}
                       {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="badge badge-sm badge-ghost">{f.status}</span>
                     </div>
@@ -212,9 +212,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-4">
-          <h2 className="text-lg font-display font-semibold text-base-content">Viewings</h2>
+          <h2 className="dash-section-title">Viewings</h2>
           {viewings.docs.length === 0 ? (
             <p className="text-base-content/70">No viewing requests for this property.</p>
           ) : (
@@ -225,7 +225,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
                     <div className="font-semibold text-base-content">
                       {v.customer?.name ?? 'Customer'} — <span className="badge badge-sm badge-ghost">{v.status}</span>
                     </div>
-                    <div className="text-sm text-base-content/70">
+                    <div className="dash-list-meta">
                       {v.requestedDate ? new Date(v.requestedDate).toLocaleString('en-GB') : ''}
                     </div>
                   </div>

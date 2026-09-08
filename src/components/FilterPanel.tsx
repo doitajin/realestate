@@ -32,6 +32,8 @@ export const FilterPanel = ({
   const router = useRouter()
   const searchParams = useSearchParams()
   const [open, setOpen] = useState(false)
+  const [radiusM, setRadiusM] = useState<number>(params.radius ? Number(params.radius) : 5000)
+  const [locating, setLocating] = useState(false)
 
   const defaultPurposes: FilterPanelOption[] = [
     { value: 'sale', label: t('forSale') },
@@ -66,6 +68,23 @@ export const FilterPanel = ({
     router.push(`/properties/search?${sp.toString()}`)
   }
 
+  const useMyLocation = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        apply({
+          lat: String(pos.coords.latitude),
+          lng: String(pos.coords.longitude),
+          radius: String(radiusM),
+        })
+      },
+      () => setLocating(false),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    )
+  }
+
   const nameOf = (n: any) => pickLocalized(n as any, locale)
   const areas = locations.filter((l) => l.type === 'area' || l.type === 'city' || l.type === 'neighborhood' || l.type === 'governorate')
   const activePurpose = params.purpose ?? 'sale'
@@ -73,7 +92,7 @@ export const FilterPanel = ({
   return (
     <>
       <button
-        className="flex mb-4 w-full btn bg-base-100 justify-between shadow-sm lg:!hidden md:!hidden"
+        className="flex mb-4 w-full btn btn-sm bg-base-100 justify-between shadow-sm lg:!hidden md:!hidden"
         onClick={() => setOpen(!open)}
       >
         <span className="flex items-center gap-2">
@@ -151,7 +170,7 @@ export const FilterPanel = ({
             <select
               defaultValue={params.location ?? ''}
               onChange={(e) => apply({ location: e.target.value })}
-              className="select select-bordered w-full"
+              className="select select-sm select-bordered w-full"
             >
               <option value="">{t('any')}</option>
               {areas.map((l) => (
@@ -167,7 +186,7 @@ export const FilterPanel = ({
             <select
               defaultValue={params.propertyType ?? ''}
               onChange={(e) => apply({ propertyType: e.target.value })}
-              className="select select-bordered w-full"
+              className="select select-sm select-bordered w-full"
             >
               <option value="">{t('any')}</option>
               {types.map((tp) => (
@@ -186,14 +205,14 @@ export const FilterPanel = ({
                 defaultValue={params.minPrice ?? ''}
                 onBlur={(e) => apply({ minPrice: e.target.value })}
                 placeholder={tCommon('min')}
-                className="input input-bordered w-full"
+                className="input input-sm input-bordered w-full"
               />
               <input
                 type="number"
                 defaultValue={params.maxPrice ?? ''}
                 onBlur={(e) => apply({ maxPrice: e.target.value })}
                 placeholder={tCommon('max')}
-                className="input input-bordered w-full"
+                className="input input-sm input-bordered w-full"
               />
             </div>
           </fieldset>
@@ -207,7 +226,7 @@ export const FilterPanel = ({
                   <button
                     key={opt.value}
                     type="button"
-                    className={`btn btn-sm ${isSelected ? 'btn-primary' : 'btn-outline'}`}
+                    className={`btn btn-xs ${isSelected ? 'btn-primary' : 'btn-outline'}`}
                     onClick={() => apply({ bedrooms: opt.value })}
                   >
                     {opt.label}
@@ -222,7 +241,7 @@ export const FilterPanel = ({
             <select
               defaultValue={params.furnished ?? ''}
               onChange={(e) => apply({ furnished: e.target.value })}
-              className="select select-bordered w-full"
+              className="select select-sm select-bordered w-full"
             >
               {_furnishing.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -232,9 +251,46 @@ export const FilterPanel = ({
             </select>
           </fieldset>
 
+          <fieldset className="fieldset !m-0">
+            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('nearMe')}</legend>
+            <div className="flex flex-col gap-2">
+              <select
+                value={radiusM}
+                onChange={(e) => {
+                  const v = Number(e.target.value)
+                  setRadiusM(v)
+                  if (params.lat && params.lng) apply({ radius: String(v) })
+                }}
+                className="select select-sm select-bordered w-full"
+                aria-label={t('radius')}
+              >
+                <option value={1000}>1 km</option>
+                <option value={5000}>5 km</option>
+                <option value={10000}>10 km</option>
+                <option value={25000}>25 km</option>
+                <option value={50000}>50 km</option>
+              </select>
+              <button
+                type="button"
+                className={`btn btn-sm ${params.lat && params.lng ? 'btn-primary' : 'btn-outline'}`}
+                onClick={useMyLocation}
+                disabled={locating}
+              >
+                {locating ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+                  </svg>
+                )}
+                {t('useMyLocation')}
+              </button>
+            </div>
+          </fieldset>
+
           <button
             type="button"
-            className="w-full mt-2 btn btn-primary"
+            className="w-full mt-2 btn btn-sm btn-primary"
             onClick={() => router.push(`/properties/search?${new URLSearchParams(searchParams.toString()).toString()}`)}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
-import { useLocale } from 'next-intl'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
@@ -39,10 +38,12 @@ export const ProfileForm = ({
   const t = useTranslations('profile')
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
-  const locale = useLocale()
   const showPrefs = showPropertyPreferences !== false
   const router = useRouter()
-  const apiBase = `/${locale}/api`
+  // API routes live at the ROOT `/api/...`, not under the locale prefix.
+  // `/${locale}/api/...` resolves to no route (404/500) — see proxy.ts, which
+  // only injects the `Authorization: JWT` header for paths starting with `/api`.
+  const apiBase = '/api'
   const [name, setName] = useState(initial.name)
   const [phone, setPhone] = useState(initial.phone)
   const [preferredLanguage, setPreferredLanguage] = useState(initial.preferredLanguage)
@@ -221,7 +222,7 @@ export const ProfileForm = ({
 
       <FormField label={t('name')} error={err('name')}>
         <input
-          className="input input-bordered"
+          className="input input-sm input-bordered"
           value={name}
           maxLength={120}
           aria-invalid={!!err('name')}
@@ -230,7 +231,7 @@ export const ProfileForm = ({
         />
       </FormField>
       <FormField label={t('email')}>
-        <input className="input input-bordered" value={initial.email} disabled />
+        <input className="input input-sm input-bordered" value={initial.email} disabled />
         {initial.emailVerified ? (
           <span className="text-success text-xs mt-1 block">{t('verified')}</span>
         ) : (
@@ -251,7 +252,7 @@ export const ProfileForm = ({
       </FormField>
       <FormField label={t('phone')} error={err('phone')}>
         <input
-          className="input input-bordered"
+          className="input input-sm input-bordered"
           value={phone}
           aria-invalid={!!err('phone')}
           onBlur={() => { touch('phone'); revalidate('phone') }}
@@ -260,7 +261,7 @@ export const ProfileForm = ({
       </FormField>
       <FormField label={t('preferredLanguage')}>
         <select
-          className="select select-bordered"
+          className="select select-sm select-bordered"
           value={preferredLanguage}
           onChange={(e) => setPreferredLanguage(e.target.value)}
         >
@@ -300,7 +301,7 @@ export const ProfileForm = ({
 
       <FormField label={t('newPasswordOptional')} error={err('password')}>
         <input
-          className="input input-bordered"
+          className="input input-sm input-bordered"
           type="password"
           placeholder={t('leaveBlankPlaceholder')}
           minLength={8}
@@ -310,7 +311,7 @@ export const ProfileForm = ({
           onChange={(e) => { setPassword(e.target.value); revalidate('password') }}
         />
       </FormField>
-      <button type="submit" className="btn btn-primary" disabled={loading}>
+      <button type="submit" className="btn btn-sm btn-primary" disabled={loading}>
         {loading ? t('savingChanges') : t('saveChanges')}
       </button>
       <InlineError message={err('_')} />

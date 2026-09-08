@@ -4,13 +4,54 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
+import { t } from '@/i18n'
+import { notifyUser } from '@/lib/notify'
+import { localizedValue } from '@/lib/savedSearch'
 
-const notifyCustomer = async (payload: any, customerId: number | null, title: string, message: string, link?: string) => {
+const notifyCustomer = async (
+  payload: any,
+  customerId: number | null,
+  title: string,
+  message: string | { en: string; ar: string },
+  customer?: { email?: unknown; phone?: unknown } | null,
+  link?: string,
+  template?: { key: string; data: Record<string, unknown> },
+) => {
   if (!customerId) return
-  await payload.create({
-    collection: 'notifications',
-    data: { user: customerId, title, message, type: 'viewing', link },
-    overrideAccess: true,
+  await notifyUser({
+    payload,
+    userId: customerId,
+    title,
+    message,
+    type: 'viewing',
+    link: link ?? '/dashboard/customer',
+    email: customer?.email as string | Record<string, string> | null | undefined,
+    phone: customer?.phone as string | Record<string, string> | null | undefined,
+    templateKey: template?.key,
+    templateData: template?.data,
+  })
+}
+
+const notifyAgent = async (
+  payload: any,
+  agentId: number | string | null,
+  title: string,
+  message: string | { en: string; ar: string },
+  agent?: { email?: unknown; phone?: unknown } | null,
+  template?: { key: string; data: Record<string, unknown> },
+) => {
+  if (!agentId) return
+  await notifyUser({
+    payload,
+    userId: Number(agentId),
+    title,
+    message,
+    type: 'viewing',
+    link: '/dashboard/agent',
+    email: agent?.email as string | Record<string, string> | null | undefined,
+    phone: agent?.phone as string | Record<string, string> | null | undefined,
+    templateKey: template?.key,
+    templateData: template?.data,
   })
 }
 
@@ -133,13 +174,59 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       completed: 'marked complete',
       no_show: 'marked no-show',
     }
+    const customerObj = viewing.customer as any
     await notifyCustomer(
       payload,
       customerId,
       'Viewing update',
       `Your viewing request has been ${labels[action]}.`,
+      customerObj && typeof customerObj === 'object' ? customerObj : null,
       '/dashboard/customer',
+      {
+        key: 'viewing_status_updated',
+        data: {
+          propertyTitle: localizedValue((viewing.property as any)?.title) ?? '',
+          status: labels[action] ?? action,
+        },
+      },
     )
+
+    // When the customer cancels or reschedules, tell the assigned agent too.
+    if (user.role === 'customer' && (action === 'cancel' || action === 'reschedule')) {
+      const rawAgent =
+        (viewing.assignedAgent as any)?.id ??
+        viewing.assignedAgent ??
+        (viewing.property as any)?.assignedAgent?.id
+      const agentObj = viewing.assignedAgent as any
+      const lang: 'en' | 'ar' =
+        agentObj && typeof agentObj === 'object' && agentObj.preferredLanguage === 'ar' ? 'ar' : 'en'
+      const titleKey =
+        action === 'cancel'
+          ? 'notification.agentViewingCancelledTitle'
+          : 'notification.agentViewingRescheduledTitle'
+      const bodyKey =
+        action === 'cancel'
+          ? 'notification.agentViewingCancelledBody'
+          : 'notification.agentViewingRescheduledBody'
+      await notifyAgent(
+        payload,
+        rawAgent ?? null,
+        t(titleKey, lang),
+        {
+          en: t(bodyKey, 'en'),
+          ar: t(bodyKey, 'ar'),
+        },
+        agentObj && typeof agentObj === 'object' ? agentObj : null,
+        {
+          key: action === 'cancel' ? 'viewing_agent_cancelled' : 'viewing_agent_rescheduled',
+          data: {
+            customerName: localizedValue((viewing.customer as any)?.name) ?? '',
+            propertyTitle: localizedValue((viewing.property as any)?.title) ?? '',
+          },
+        },
+      )
+    }
+
     return NextResponse.json({ id: updated.id, status: updated.status })
   } catch (err: any) {
     return NextResponse.json(

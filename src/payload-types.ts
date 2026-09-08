@@ -96,6 +96,9 @@ export interface Config {
     'audit-logs': AuditLog;
     'feature-flags': FeatureFlag;
     'notification-templates': NotificationTemplate;
+    'consent-logs': ConsentLog;
+    'breach-logs': BreachLog;
+    'data-subject-requests': DataSubjectRequest;
     'plugin-ai-instructions': PluginAiInstruction;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -133,6 +136,9 @@ export interface Config {
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
     'notification-templates': NotificationTemplatesSelect<false> | NotificationTemplatesSelect<true>;
+    'consent-logs': ConsentLogsSelect<false> | ConsentLogsSelect<true>;
+    'breach-logs': BreachLogsSelect<false> | BreachLogsSelect<true>;
+    'data-subject-requests': DataSubjectRequestsSelect<false> | DataSubjectRequestsSelect<true>;
     'plugin-ai-instructions': PluginAiInstructionsSelect<false> | PluginAiInstructionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -213,6 +219,15 @@ export interface User {
   emailVerificationToken?: string | null;
   emailVerificationExpires?: string | null;
   lastLoginAt?: string | null;
+  consent?: {
+    policyVersion?: string | null;
+    consentedAt?: string | null;
+    marketingOptIn?: boolean | null;
+  };
+  /**
+   * Set when the user requests erasure. A 30-day grace period applies, after which the retention job anonymises or deletes the record.
+   */
+  deletionRequestedAt?: string | null;
   /**
    * Calculated from approved customer reviews. Recalculated automatically — do not edit.
    */
@@ -536,6 +551,10 @@ export interface Agent {
   name: string;
   user: number | User;
   licenseNumber?: string | null;
+  /**
+   * Royal Decree 79/2025 — brokerage may only be performed under a valid licence. Expired licences are flagged in the admin list view.
+   */
+  licenseExpiryDate?: string | null;
   phone?: string | null;
   email?: string | null;
   photo?: (number | null) | Media;
@@ -551,6 +570,11 @@ export interface Developer {
   id: number;
   name: string;
   slug?: string | null;
+  /**
+   * Royal Decree 79/2025 — a developer licence is required before any development project is initiated.
+   */
+  developerLicenseNumber?: string | null;
+  licenseExpiryDate?: string | null;
   /**
    * Agent who manages this developer record. Agents see and edit only developers assigned to them.
    */
@@ -604,6 +628,12 @@ export interface Project {
    * Completion percentage (0 to 100)
    */
   constructionProgress?: number | null;
+  escrowBank?: string | null;
+  /**
+   * Required for off-plan projects under Royal Decree 79/2025. Shown to buyers on the project page.
+   */
+  escrowAccountNumber?: string | null;
+  mohupRegistrationNumber?: string | null;
   featured?: boolean | null;
   publishedAt?: string | null;
   milestones?:
@@ -1556,6 +1586,22 @@ export interface Review {
    * Never shown publicly. Record why a review was rejected or flagged.
    */
   moderationNote?: string | null;
+  helpfulCount?: number | null;
+  helpfulVoters?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Public reply from the agent or staff member. Max 1000 characters.
+   */
+  responseBody?: string | null;
+  responseBy?: (number | null) | User;
+  responseAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1606,6 +1652,14 @@ export interface Enquiry {
     | 'converted'
     | 'lost';
   priority?: ('low' | 'normal' | 'high' | 'urgent') | null;
+  consent?: {
+    privacyAccepted?: boolean | null;
+    shareWithPartners?: boolean | null;
+    marketingOptIn?: boolean | null;
+    aiProcessingAccepted?: boolean | null;
+    policyVersion?: string | null;
+    consentedAt?: string | null;
+  };
   reference?: string | null;
   internalNotes?: string | null;
   updatedAt: string;
@@ -1809,6 +1863,8 @@ export interface FeatureFlag {
   createdAt: string;
 }
 /**
+ * Editable copy for system notifications. The Key is resolved at send time by notifyUser(); if no row matches a key the built-in bilingual text is used. Turning a template off stops that notification completely. Bodies are single-language and are delivered to every locale.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "notification-templates".
  */
@@ -1820,7 +1876,13 @@ export interface NotificationTemplate {
   key: string;
   name: string;
   category?: ('enquiry' | 'viewing' | 'property' | 'lead' | 'account' | 'system') | null;
+  /**
+   * Where this notification is delivered: In-app only skips email/WhatsApp/SMS, Email only skips the in-app inbox, Email + In-app sends both.
+   */
   channel?: ('in_app' | 'email' | 'both') | null;
+  /**
+   * Turn off to stop this notification from being sent at all (it does not fall back to the built-in text).
+   */
   enabled?: boolean | null;
   /**
    * Supports {{variable}} tokens, e.g. "New enquiry from {{customerName}}".
@@ -1852,6 +1914,84 @@ export interface NotificationTemplate {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Immutable, append-only proof of every consent / withdrawal captured on the site (Oman PDPL Article 5).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consent-logs".
+ */
+export interface ConsentLog {
+  id: number;
+  subject?: (number | null) | User;
+  /**
+   * Kept in addition to the user link so guest consents remain provable after any account deletion.
+   */
+  email?: string | null;
+  purpose: 'essential' | 'marketing' | 'data_sharing' | 'ai_processing' | 'analytics';
+  granted: boolean;
+  policyVersion?: string | null;
+  source?: string | null;
+  relatedEnquiry?: (number | null) | Enquiry;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Personal data breach register. MTCIT must be notified within 72 hours of becoming aware of a qualifying breach.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "breach-logs".
+ */
+export interface BreachLog {
+  id: number;
+  reference?: string | null;
+  reportedBy?: (number | null) | User;
+  detectedAt: string;
+  occurredAt?: string | null;
+  /**
+   * Statutory 72-hour notification deadline, derived from the detection time.
+   */
+  dueAt?: string | null;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  status: 'open' | 'assessing' | 'regulator_notified' | 'subjects_notified' | 'closed';
+  description: string;
+  dataCategories?: string | null;
+  affectedEstimate?: number | null;
+  riskAssessment?: string | null;
+  containmentActions?: string | null;
+  regulatorNotifiedAt?: string | null;
+  regulatorReference?: string | null;
+  subjectsNotifiedAt?: string | null;
+  notificationMethod?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Tracks access, correction, deletion and portability requests. Oman PDPL gives 45 days to respond.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "data-subject-requests".
+ */
+export interface DataSubjectRequest {
+  id: number;
+  reference?: string | null;
+  subject?: (number | null) | User;
+  email?: string | null;
+  type: 'access' | 'correction' | 'deletion' | 'portability' | 'restriction';
+  status: 'received' | 'in_progress' | 'completed' | 'refused';
+  channel?: ('self_service' | 'email' | 'phone' | 'in_person') | null;
+  /**
+   * Statutory 45-day response deadline, derived when the request is received.
+   */
+  dueAt?: string | null;
+  details?: string | null;
+  handledBy?: (number | null) | User;
+  completedAt?: string | null;
+  outcome?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2034,6 +2174,18 @@ export interface PayloadLockedDocument {
         value: number | NotificationTemplate;
       } | null)
     | ({
+        relationTo: 'consent-logs';
+        value: number | ConsentLog;
+      } | null)
+    | ({
+        relationTo: 'breach-logs';
+        value: number | BreachLog;
+      } | null)
+    | ({
+        relationTo: 'data-subject-requests';
+        value: number | DataSubjectRequest;
+      } | null)
+    | ({
         relationTo: 'plugin-ai-instructions';
         value: number | PluginAiInstruction;
       } | null);
@@ -2103,6 +2255,14 @@ export interface UsersSelect<T extends boolean = true> {
   emailVerificationToken?: T;
   emailVerificationExpires?: T;
   lastLoginAt?: T;
+  consent?:
+    | T
+    | {
+        policyVersion?: T;
+        consentedAt?: T;
+        marketingOptIn?: T;
+      };
+  deletionRequestedAt?: T;
   ratingSummary?:
     | T
     | {
@@ -2368,6 +2528,7 @@ export interface AgentsSelect<T extends boolean = true> {
   name?: T;
   user?: T;
   licenseNumber?: T;
+  licenseExpiryDate?: T;
   phone?: T;
   email?: T;
   photo?: T;
@@ -2382,6 +2543,8 @@ export interface AgentsSelect<T extends boolean = true> {
 export interface DevelopersSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  developerLicenseNumber?: T;
+  licenseExpiryDate?: T;
   assignedAgent?: T;
   website?: T;
   logo?: T;
@@ -2418,6 +2581,9 @@ export interface ProjectsSelect<T extends boolean = true> {
   completionStatus?: T;
   expectedCompletionDate?: T;
   constructionProgress?: T;
+  escrowBank?: T;
+  escrowAccountNumber?: T;
+  mohupRegistrationNumber?: T;
   featured?: T;
   publishedAt?: T;
   milestones?:
@@ -2761,6 +2927,11 @@ export interface ReviewsSelect<T extends boolean = true> {
   moderatedBy?: T;
   moderatedAt?: T;
   moderationNote?: T;
+  helpfulCount?: T;
+  helpfulVoters?: T;
+  responseBody?: T;
+  responseBy?: T;
+  responseAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2782,6 +2953,16 @@ export interface EnquiriesSelect<T extends boolean = true> {
   assignedAgent?: T;
   status?: T;
   priority?: T;
+  consent?:
+    | T
+    | {
+        privacyAccepted?: T;
+        shareWithPartners?: T;
+        marketingOptIn?: T;
+        aiProcessingAccepted?: T;
+        policyVersion?: T;
+        consentedAt?: T;
+      };
   reference?: T;
   internalNotes?: T;
   updatedAt?: T;
@@ -2972,6 +3153,66 @@ export interface NotificationTemplatesSelect<T extends boolean = true> {
         id?: T;
       };
   sampleData?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "consent-logs_select".
+ */
+export interface ConsentLogsSelect<T extends boolean = true> {
+  subject?: T;
+  email?: T;
+  purpose?: T;
+  granted?: T;
+  policyVersion?: T;
+  source?: T;
+  relatedEnquiry?: T;
+  ipAddress?: T;
+  userAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "breach-logs_select".
+ */
+export interface BreachLogsSelect<T extends boolean = true> {
+  reference?: T;
+  reportedBy?: T;
+  detectedAt?: T;
+  occurredAt?: T;
+  dueAt?: T;
+  severity?: T;
+  status?: T;
+  description?: T;
+  dataCategories?: T;
+  affectedEstimate?: T;
+  riskAssessment?: T;
+  containmentActions?: T;
+  regulatorNotifiedAt?: T;
+  regulatorReference?: T;
+  subjectsNotifiedAt?: T;
+  notificationMethod?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "data-subject-requests_select".
+ */
+export interface DataSubjectRequestsSelect<T extends boolean = true> {
+  reference?: T;
+  subject?: T;
+  email?: T;
+  type?: T;
+  status?: T;
+  channel?: T;
+  dueAt?: T;
+  details?: T;
+  handledBy?: T;
+  completedAt?: T;
+  outcome?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3972,6 +4213,46 @@ export interface SiteSetting {
      */
     aiApiKey?: string | null;
   };
+  /**
+   * Oman PDPL requires the controller identity and DPO contact details to be published in the privacy notice.
+   */
+  legal?: {
+    companyCrNumber?: string | null;
+    registeredAddress?: string | null;
+    dpoName?: string | null;
+    dpoEmail?: string | null;
+    dpoPhone?: string | null;
+    /**
+     * Bumped whenever the privacy notice changes. Stored with every consent record so consent can be re-proven.
+     */
+    privacyPolicyVersion?: string | null;
+    privacyPolicyUpdatedAt?: string | null;
+  };
+  /**
+   * Override the SEO title, description and social share image for individual frontend pages. Leave a row blank to fall back to the global SEO settings. Each page key may only be used once.
+   */
+  pageSeo?:
+    | {
+        key:
+          | 'home'
+          | 'about'
+          | 'agents'
+          | 'become-agent'
+          | 'contact'
+          | 'developers'
+          | 'favorites'
+          | 'locations'
+          | 'privacy'
+          | 'projects'
+          | 'properties'
+          | 'properties-search'
+          | 'terms';
+        title?: string | null;
+        description?: string | null;
+        ogImage?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -4104,6 +4385,26 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         provider?: T;
         model?: T;
         aiApiKey?: T;
+      };
+  legal?:
+    | T
+    | {
+        companyCrNumber?: T;
+        registeredAddress?: T;
+        dpoName?: T;
+        dpoEmail?: T;
+        dpoPhone?: T;
+        privacyPolicyVersion?: T;
+        privacyPolicyUpdatedAt?: T;
+      };
+  pageSeo?:
+    | T
+    | {
+        key?: T;
+        title?: T;
+        description?: T;
+        ogImage?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

@@ -7,9 +7,15 @@ import { SelectInput } from '@payloadcms/ui'
 import { currencies } from '@/data/currencies'
 
 const CurrencyCountrySelect: FieldClientComponent = ({ path, field }) => {
-  const { value, setValue } = useField<string>({ path })
+  const { value, setValue } = useField<string>({ path: path as string })
   const { dispatchFields } = useForm()
   const locale = useLocale()
+
+  // Payload's client field typing is loose here; narrow to the props we use.
+  const fieldMeta = field as unknown as {
+    label?: string | Record<string, string>
+    required?: boolean
+  }
 
   const options = useMemo(
     () =>
@@ -26,25 +32,29 @@ const CurrencyCountrySelect: FieldClientComponent = ({ path, field }) => {
   )
 
   const labelText =
-    typeof field.label === 'string'
-      ? field.label
-      : (field.label as Record<string, string> | undefined)?.[(locale as { code?: string } | undefined)?.code ?? 'en'] ??
-        'Default Country'
+    typeof fieldMeta.label === 'string'
+      ? fieldMeta.label
+      : (fieldMeta.label as Record<string, string> | undefined)?.[
+          (locale as { code?: string } | undefined)?.code ?? 'en'
+        ] ?? 'Default Country'
+
+  const currentValue = typeof value === 'string' ? value : ''
 
   return (
     <div className="fieldset">
       <legend className="fieldset-legend">
         {labelText}
-        {field.required && <span className="text-error">*</span>}
+        {fieldMeta.required && <span className="text-error">*</span>}
       </legend>
       <SelectInput
-        path={path}
+        path={path as string}
         name="defaultCountry"
         options={options}
-        value={value ?? ''}
-        onChange={(next) => {
-          const match = currencies.find((c) => c.country === next?.value) ?? null
-          setValue(next?.value ?? '')
+        value={currentValue}
+        onChange={(next: unknown) => {
+          const option = (Array.isArray(next) ? next[0] : next) as { value?: string } | null
+          const match = currencies.find((c) => c.country === option?.value) ?? null
+          setValue((option?.value ?? '') as string)
           if (match) {
             dispatchFields({
               type: 'UPDATE',

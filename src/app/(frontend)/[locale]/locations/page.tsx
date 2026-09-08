@@ -12,10 +12,7 @@ import type { Metadata } from 'next'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({
-    title: 'Locations',
-    description: 'Browse properties across Oman by area.',
-  })
+  return buildPageMetadata({ key: 'locations' })
 }
 
 export default async function LocationsPage() {

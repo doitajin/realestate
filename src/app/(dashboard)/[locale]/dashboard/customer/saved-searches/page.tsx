@@ -6,12 +6,14 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { pickLocalized } from '@/i18n/localized'
-import { SaveSearchForm } from '@/components/SaveSearchForm'
 import { SavedSearchDeleteButton } from '@/components/SavedSearchDeleteButton'
+import { savedSearchListingHref } from '@/lib/savedSearch'
+import Link from 'next/link'
 
-import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { Pagination } from '@/components/Pagination'
+import { DataTable } from '@/components/DataTable'
+import { type ColumnDef } from '@/lib/dataTable'
 import { getSiteSettings } from '@/lib/siteSettings'
 import { loadCurrencyConfig } from '@/lib/format'
 
@@ -54,27 +56,76 @@ export default async function SavedSearchesPage({
 
   const currencyCode = (await getSiteSettings())?.currency?.defaultCurrencyCode || 'OMR'
 
+  const criteriaOf = (s: any) => {
+    const purpose = s.purpose ? t(`purpose.${s.purpose}` as any, { defaultValue: s.purpose }) : ''
+    const locName = s.location ? pickLocalized({ name: s.location }, locale) : ''
+    const minPrice = s.minPrice ? `${t('common.min', { defaultValue: 'Min' })} ${currencyCode} ${s.minPrice}` : ''
+    const maxPrice = s.maxPrice ? `${t('common.max', { defaultValue: 'Max' })} ${currencyCode} ${s.maxPrice}` : ''
+    return [purpose, locName, minPrice, maxPrice]
+      .filter(Boolean)
+      .join(' · ') || t('forms.anyProperty', { defaultValue: 'Any property' })
+  }
+
+  const columns: ColumnDef<any>[] = [
+    {
+      id: 'name',
+      header: t('forms.searchName', { defaultValue: 'Search name' }),
+      sortKey: 'name',
+      cell: (s) => <span className="font-semibold text-base-content">{s.name}</span>,
+      exportValue: (s) => s.name,
+    },
+    {
+      id: 'criteria',
+      header: t('forms.criteria', { defaultValue: 'Filter criteria' }),
+      cell: (s) => <span className="text-base-content/70">{criteriaOf(s)}</span>,
+      exportValue: (s) => criteriaOf(s),
+    },
+    {
+      id: 'alerts',
+      header: t('forms.alerts', { defaultValue: 'Alerts' }),
+      sortKey: 'alertsEnabled',
+      cell: (s) => (
+        <span className={`badge badge-sm ${s.alertsEnabled ? 'text-success' : 'badge-ghost'}`}>
+          {s.alertsEnabled
+            ? t('forms.alertsActive', { defaultValue: '🔔 Instant alerts' })
+            : t('forms.alertsInactive', { defaultValue: '🔕 Inactive' })}
+        </span>
+      ),
+      exportValue: (s) => (s.alertsEnabled ? t('forms.alertsActive', { defaultValue: 'Instant alerts' }) : t('forms.alertsInactive', { defaultValue: 'Inactive' })),
+    },
+    {
+      header: t('customer.viewResults'),
+      align: 'right',
+      cell: (s) => (
+        <Link href={savedSearchListingHref(locale, s)} className="btn btn-ghost btn-sm">
+          {t('customer.viewResults')}
+        </Link>
+      ),
+    },
+    {
+      header: t('common.viewAll'),
+      align: 'right',
+      cell: (s) => <SavedSearchDeleteButton id={Number(s.id)} />,
+    },
+  ]
+
   return (
-    <div className="space-y-8">
-      <PageHeader
-        title={t('customer.savedSearchesTitle')}
-        description={t('customer.savedSearchesSubtitle')}
-      />
+    <div className="dash-content">
+      <div className="dash-page-head">
+        <div>
+          <h1 className="dash-page-title flex items-center gap-2">
+            {t('customer.savedSearchesTitle')}
+            {searches.length > 0 && (
+              <span className="badge badge-ghost badge-sm">{searches.length}</span>
+            )}
+          </h1>
+          <p className="dash-section-sub">{t('customer.savedSearchesSubtitle')}</p>
+        </div>
+      </div>
 
       <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">{t('customer.createAlert', { defaultValue: 'Create new alert' })}</h2>
-        </div>
-        <div className="card bg-base-100 shadow-sm">
-          <div className="card-body">
-            <SaveSearchForm />
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">
             {t('customer.yourSavedSearches', { defaultValue: 'Your saved searches' })} ({searches.length})
           </h2>
         </div>
@@ -82,51 +133,16 @@ export default async function SavedSearchesPage({
           <EmptyState
             title={t('customer.noSavedSearches')}
             description={t('customer.noSavedSearchesDesc')}
+            action={{ href: lpath('/properties'), label: t('customer.findProperty') }}
           />
         ) : (
-          <div className="overflow-x-auto rounded-box border border-base-300">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>{t('forms.searchName', { defaultValue: 'Search name' })}</th>
-                  <th>{t('forms.criteria', { defaultValue: 'Filter criteria' })}</th>
-                  <th>{t('forms.alerts', { defaultValue: 'Alerts' })}</th>
-                  <th className="text-right">{t('common.viewAll')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {searches.map((s: any) => {
-                  const purpose = s.purpose ? t(`purpose.${s.purpose}` as any, { defaultValue: s.purpose }) : ''
-                  const locName = s.location ? pickLocalized({ name: s.location }, locale) : ''
-                  const minPrice = s.minPrice ? `${t('common.min', { defaultValue: 'Min' })} ${currencyCode} ${s.minPrice}` : ''
-                  const maxPrice = s.maxPrice ? `${t('common.max', { defaultValue: 'Max' })} ${currencyCode} ${s.maxPrice}` : ''
-                  const criteria = [purpose, locName, minPrice, maxPrice]
-                    .filter(Boolean)
-                    .join(' · ') || t('forms.anyProperty', { defaultValue: 'Any property' })
-                  return (
-                    <tr key={s.id} className="border-b border-base-300">
-                      <td>
-                        <span className="font-semibold text-base-content">{s.name}</span>
-                      </td>
-                      <td className="text-base-content/70">
-                        {criteria}
-                      </td>
-                      <td>
-                        <span className={`badge badge-sm ${s.alertsEnabled ? 'badge-success' : 'badge-ghost'}`}>
-                          {s.alertsEnabled
-                            ? t('forms.alertsActive', { defaultValue: '🔔 Instant alerts' })
-                            : t('forms.alertsInactive', { defaultValue: '🔕 Inactive' })}
-                        </span>
-                      </td>
-                      <td className="text-right">
-                        <SavedSearchDeleteButton id={Number(s.id)} />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            docs={searches}
+            columns={columns}
+            locale={locale}
+            rowKey={(s) => s.id}
+            sort={{ basePath: lpath('/dashboard/customer/saved-searches'), params: sp as Record<string, string>, current: sp.sort as string | undefined }}
+          />
         )}
       </section>
 

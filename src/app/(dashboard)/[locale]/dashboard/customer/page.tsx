@@ -10,25 +10,27 @@ import Link from 'next/link'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
+import { DashboardSection } from '@/components/DashboardSection'
 import { EmptyState } from '@/components/EmptyState'
+import { DataRightsCard } from '@/components/DataRightsCard'
 
 export const dynamic = 'force-dynamic'
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'badge-info',
-  contacted: 'badge-warning',
-  qualified: 'badge-warning',
-  viewing_requested: 'badge-warning',
+  new: 'text-info',
+  contacted: 'text-warning',
+  qualified: 'text-warning',
+  viewing_requested: 'text-warning',
   viewing_scheduled: 'badge-primary',
   negotiating: 'badge-primary',
-  converted: 'badge-success',
-  lost: 'badge-error',
-  requested: 'badge-info',
-  pending_confirmation: 'badge-warning',
+  converted: 'text-success',
+  lost: 'text-error',
+  requested: 'text-info',
+  pending_confirmation: 'text-warning',
   confirmed: 'badge-primary',
-  completed: 'badge-success',
-  cancelled: 'badge-error',
-  no_show: 'badge-error',
+  completed: 'text-success',
+  cancelled: 'text-error',
+  no_show: 'text-error',
 }
 
 export default async function CustomerDashboard() {
@@ -42,6 +44,10 @@ export default async function CustomerDashboard() {
   await loadCurrencyConfig()
   if (!user || user.role !== 'customer') redirect(lpath('/login'))
 
+  const profile = await payload
+    .findByID({ collection: 'users', id: user.id, depth: 0, overrideAccess: true })
+    .catch(() => null)
+
   const [enquiries, viewings, favorites] = await Promise.all([
     payload.find({ collection: 'enquiries', where: { customer: { equals: user.id } }, limit: 10, depth: 1, locale: locale as any }),
     payload.find({ collection: 'viewing-requests', where: { customer: { equals: user.id } }, limit: 10, depth: 1, locale: locale as any }),
@@ -52,8 +58,14 @@ export default async function CustomerDashboard() {
     new Map((favorites.docs as any[]).map((f) => [f.property.id, f.property])).values(),
   ).filter(Boolean)
 
+  const viewAll = (href: string) => (
+    <Link href={href} className="btn btn-ghost btn-sm">
+      {t('common.viewAll')}
+    </Link>
+  )
+
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader title={t('customer.myAccount')} description={t('customer.welcome', { name: user.name })} />
 
       <StatGrid>
@@ -62,13 +74,7 @@ export default async function CustomerDashboard() {
         <StatCard label={t('customer.viewings')} value={viewings.totalDocs} href={lpath('/dashboard/customer/viewings')} />
       </StatGrid>
 
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">{t('customer.myFavorites')}</h2>
-          <Link href={lpath('/favorites')} className="btn btn-ghost btn-sm">
-            {t('common.viewAll')}
-          </Link>
-        </div>
+      <DashboardSection title={t('customer.myFavorites')} actions={viewAll(lpath('/favorites'))}>
         {favDocs.length === 0 ? (
           <EmptyState
             title={t('customer.noSavedProperties')}
@@ -76,26 +82,23 @@ export default async function CustomerDashboard() {
             action={{ href: lpath('/properties'), label: t('customer.browseProperties') }}
           />
         ) : (
-          <ul className="list bg-base-100 rounded-box shadow-sm">
+          <ul className="dash-list">
             {favDocs.map((p: any) => (
-              <li key={p.id} className="list-row">
-                <Link href={lpath(`/properties/${p.slug}`)} className="font-semibold text-base-content hover:text-primary">
+              <li key={p.id}>
+                <Link href={lpath(`/properties/${p.slug}`)} className="dash-list-title link link-hover">
                   {pickLocalized(p.title, locale)}
                 </Link>
-                <span className="text-base-content/70"> · {formatPrice(p.price, p.currency)}</span>
+                <span className="dash-list-meta">{formatPrice(p.price, p.currency)}</span>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </DashboardSection>
 
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">{t('customer.myEnquiries')}</h2>
-          <Link href={lpath('/dashboard/customer/enquiries')} className="btn btn-ghost btn-sm">
-            {t('common.viewAll')}
-          </Link>
-        </div>
+      <DashboardSection
+        title={t('customer.myEnquiries')}
+        actions={viewAll(lpath('/dashboard/customer/enquiries'))}
+      >
         {enquiries.totalDocs === 0 ? (
           <EmptyState
             title={t('customer.noEnquiries')}
@@ -103,11 +106,11 @@ export default async function CustomerDashboard() {
             action={{ href: lpath('/properties'), label: t('customer.findProperty') }}
           />
         ) : (
-          <ul className="list bg-base-100 rounded-box shadow-sm">
+          <ul className="dash-list">
             {enquiries.docs.map((e: any) => (
-              <li key={e.id} className="list-row">
-                <span className="text-base-content">
-                  {pickLocalized(e.property?.title, locale) || t('customer.defaultProperty')} —{' '}
+              <li key={e.id}>
+                <span className="dash-list-title">
+                  {pickLocalized(e.property?.title, locale) || t('customer.defaultProperty')}
                 </span>
                 <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>
                   {t(`status.${e.status}` as any) || e.status}
@@ -116,15 +119,9 @@ export default async function CustomerDashboard() {
             ))}
           </ul>
         )}
-      </section>
+      </DashboardSection>
 
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">{t('customer.myViewingsTitle')}</h2>
-          <Link href={lpath('/dashboard/customer/viewings')} className="btn btn-ghost btn-sm">
-            {t('common.viewAll')}
-          </Link>
-        </div>
+      <DashboardSection title={t('customer.myViewingsTitle')} actions={viewAll(lpath('/dashboard/customer/viewings'))}>
         {viewings.totalDocs === 0 ? (
           <EmptyState
             title={t('customer.noViewings')}
@@ -132,11 +129,11 @@ export default async function CustomerDashboard() {
             action={{ href: lpath('/properties'), label: t('customer.browseProperties') }}
           />
         ) : (
-          <ul className="list bg-base-100 rounded-box shadow-sm">
+          <ul className="dash-list">
             {viewings.docs.map((v: any) => (
-              <li key={v.id} className="list-row">
-                <span className="text-base-content">
-                  {pickLocalized(v.property?.title, locale) || t('customer.defaultProperty')} —{' '}
+              <li key={v.id}>
+                <span className="dash-list-title">
+                  {pickLocalized(v.property?.title, locale) || t('customer.defaultProperty')}
                 </span>
                 <span className={`badge badge-sm ${STATUS_BADGE[v.status] ?? 'badge-ghost'}`}>
                   {t(`status.${v.status}` as any) || v.status}
@@ -145,13 +142,15 @@ export default async function CustomerDashboard() {
             ))}
           </ul>
         )}
-      </section>
+      </DashboardSection>
+
+      <DataRightsCard deletionRequestedAt={(profile as any)?.deletionRequestedAt ?? null} />
 
       <form action="/api/logout" method="post">
         <button className="btn btn-ghost btn-sm" type="submit">
           {t('common.logout')}
         </button>
       </form>
-    </div>
+    </>
   )
 }

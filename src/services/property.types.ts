@@ -18,6 +18,8 @@ export interface PublicPropertyDTO {
   agent?: { id: string; name: string; slug?: string } | null
   featured: boolean
   publishedAt?: string
+  /** Straight-line distance from the search origin in metres (only set during geo/radius searches). Never exposes raw coordinates. */
+  distance?: number
 }
 
 export interface PropertySearchParams {
@@ -37,6 +39,12 @@ export interface PropertySearchParams {
   sort?: string
   page?: number
   limit?: number
+  /** Geo origin latitude (decimal degrees). Enables radius/distance search when paired with `lng`. */
+  lat?: number
+  /** Geo origin longitude (decimal degrees). */
+  lng?: number
+  /** Search radius in metres from the origin. Defaults to 5000 m when `lat`/`lng` are provided without an explicit radius. */
+  radius?: number
 }
 
 export interface PropertySearchResult {

@@ -11,12 +11,12 @@ type AIStatus =
   | 'connection_failed'
 
 const STATUS_BADGE: Record<AIStatus, { text: string; badge: string }> = {
-  connected: { text: 'Connected', badge: 'badge-success' },
+  connected: { text: 'Connected', badge: 'text-success' },
   disabled: { text: 'Disabled', badge: 'badge-ghost' },
-  not_configured: { text: 'Not Configured', badge: 'badge-warning' },
-  incomplete: { text: 'Configuration Incomplete', badge: 'badge-warning' },
-  sdk_missing: { text: 'Provider SDK Missing', badge: 'badge-error' },
-  connection_failed: { text: 'Connection Failed', badge: 'badge-error' },
+  not_configured: { text: 'Not Configured', badge: 'text-warning' },
+  incomplete: { text: 'Configuration Incomplete', badge: 'text-warning' },
+  sdk_missing: { text: 'Provider SDK Missing', badge: 'text-error' },
+  connection_failed: { text: 'Connection Failed', badge: 'text-error' },
 }
 
 /**
@@ -48,15 +48,15 @@ export default function AIStatusPanel({ canTest = true }: { canTest?: boolean })
 
   useEffect(() => {
     let active = true
-    ;(async () => {
-      try {
-        const res = await fetch('/api/ai/status').catch(() => null)
-        if (!active || !res || !res.ok) return
-        applyStatus(await res.json())
-      } catch {
-        /* ignore */
-      }
-    })()
+      ; (async () => {
+        try {
+          const res = await fetch('/api/ai/status').catch(() => null)
+          if (!active || !res || !res.ok) return
+          applyStatus(await res.json())
+        } catch {
+          /* ignore */
+        }
+      })()
     return () => {
       active = false
     }

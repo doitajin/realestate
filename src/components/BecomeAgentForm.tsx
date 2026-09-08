@@ -6,13 +6,13 @@ import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { FaCheck } from 'react-icons/fa6'
 import { BRAND_DOMAIN } from '@/lib/brand'
 import { useTranslations } from 'next-intl'
+import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 
-export type AreaOption = { id: string; name: string }
-
-export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
+export function BecomeAgentForm() {
   const t = useTranslations('becomeAgent')
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
+  const tConsent = useTranslations('consent')
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -24,9 +24,9 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
     password: '',
     confirm: '',
   })
-  const [selectedAreas, setSelectedAreas] = useState<string[]>([])
-  const [locationText, setLocationText] = useState('')
   const [agreeToTerms, setAgreeToTerms] = useState(false)
+  const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
+  const [consentError, setConsentError] = useState<string | null>(null)
   const [showPw, setShowPw] = useState(false)
   const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -34,31 +34,31 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
 
   const getValues = () => ({
     ...form,
-    location: areas.length > 0 ? selectedAreas.join(', ') : locationText,
     agreeToTerms,
   })
 
-  const toggleArea = (name: string) => {
-    setSelectedAreas((prev) =>
-      prev.includes(name) ? prev.filter((a) => a !== name) : [...prev, name],
-    )
-    revalidate('location')
-  }
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } =
     useInlineForm(becomeAgentSchema, getValues)
 
   const set =
     (key: keyof typeof form) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((f) => ({ ...f, [key]: e.target.value }))
-      revalidate(key)
-    }
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        setForm((f) => ({ ...f, [key]: e.target.value }))
+        revalidate(key)
+      }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setServerError('')
     const parsed = validateAll()
     if (parsed.errors) return
+    // Separate, explicit privacy consent — agreeing to the T&S is not consent
+    // to processing (Oman PDPL).
+    if (!consent.privacyAccepted) {
+      setConsentError(tConsent('requiredError'))
+      return
+    }
+    setConsentError(null)
     setLoading(true)
     try {
       const res = await fetch('/api/agent-applications/register', {
@@ -68,6 +68,7 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
           ...parsed.data,
           experienceYears: parsed.data.experienceYears == null ? undefined : Number(parsed.data.experienceYears),
           agreeToTerms: true,
+          consent,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -97,7 +98,7 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
               {t('successBody')}
             </p>
           </div>
-          <Link href="/" className="btn btn-primary mt-2 rounded-xl px-8 font-semibold shadow-md">
+          <Link href="/" className="btn btn-sm btn-primary mt-2 rounded-xl px-8 font-semibold shadow-md">
             {tCommon('back')}
           </Link>
         </div>
@@ -245,46 +246,6 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
             <InlineError message={field('experienceYears')} />
           </div>
 
-          <div className="form-control w-full">
-            <label className="label">
-              <span className="label-text text-xs font-semibold uppercase tracking-wider text-base-content/70">
-                {t('areas')}
-              </span>
-            </label>
-            {areas.length > 0 ? (
-              <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto rounded-xl border border-base-300 p-3">
-                {areas.map((area) => {
-                  const active = selectedAreas.includes(area.name)
-                  return (
-                    <button
-                      key={area.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleArea(area.name)}
-                      className={`btn btn-sm rounded-full font-medium normal-case ${
-                        active ? 'btn-primary' : 'btn-outline border-base-300'
-                      }`}
-                    >
-                      {area.name}
-                    </button>
-                  )
-                })}
-              </div>
-            ) : (
-              <input
-                type="text"
-                placeholder={t('areas')}
-                className={`input input-bordered w-full rounded-xl text-sm ${field('location') ? 'input-error' : 'focus:border-primary'}`}
-                value={locationText}
-                onChange={(e) => setLocationText(e.target.value)}
-                onBlur={() => {
-                  touch('location')
-                  revalidate('location')
-                }}
-              />
-            )}
-            <InlineError message={field('location')} />
-          </div>
         </div>
 
         <div className="form-control w-full">
@@ -367,7 +328,7 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
               type="checkbox"
               checked={agreeToTerms}
               onChange={(e) => setAgreeToTerms(e.target.checked)}
-              className="checkbox checkbox-primary rounded-md"
+              className="checkbox checkbox-primary checkbox-xs rounded-md"
               required
             />
             <span className="label-text text-xs text-base-content/80">
@@ -376,11 +337,23 @@ export function BecomeAgentForm({ areas = [] }: { areas?: AreaOption[] }) {
           </label>
         </div>
 
+        <div className="form-control">
+          <ConsentFields
+            values={consent}
+            onChange={(next) => {
+              setConsent(next)
+              if (next.privacyAccepted) setConsentError(null)
+            }}
+            error={consentError}
+            showShare={false}
+          />
+        </div>
+
         <div className="flex items-center justify-end gap-4 border-t border-base-200 pt-4">
-          <Link href="/agents" className="btn btn-ghost rounded-xl text-sm">
+          <Link href="/agents" className="btn btn-sm btn-ghost rounded-xl text-sm">
             {tCommon('cancel')}
           </Link>
-          <button type="submit" disabled={loading} className="btn btn-primary rounded-xl px-8 font-semibold shadow-md">
+          <button type="submit" disabled={loading} className="btn btn-sm btn-primary rounded-xl px-8 font-semibold shadow-md">
             {loading ? <span className="loading loading-spinner loading-sm" /> : t('submit')}
           </button>
         </div>

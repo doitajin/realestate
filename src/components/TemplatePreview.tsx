@@ -13,6 +13,14 @@ type Template = {
   body: string
   variables?: { token: string; description?: string }[]
   sampleData?: Record<string, any>
+  /** True when the application resolves this key at send time. */
+  linked?: boolean
+}
+
+const CHANNEL_LABEL: Record<string, string> = {
+  in_app: 'In-app only',
+  email: 'Email only',
+  both: 'Email + in-app',
 }
 
 function substitute(template: string, data: Record<string, any>): string {
@@ -42,10 +50,28 @@ export function TemplatePreview({ template }: { template: Template }) {
 
   return (
     <div className="card bg-base-100 shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
+      <div className="flex items-start justify-between gap-3 border-b border-base-300 px-4 py-3">
         <div className="min-w-0">
           <strong className="text-sm font-semibold text-base-content">{template.name}</strong>
           <span className="badge badge-ghost badge-sm ml-2">{template.key}</span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span
+              className={`badge badge-sm ${template.enabled ? 'badge-success' : 'badge-warning'}`}
+            >
+              {template.enabled ? 'Enabled' : 'Disabled'}
+            </span>
+            <span className="badge badge-ghost badge-sm">
+              {CHANNEL_LABEL[template.channel] ?? template.channel}
+            </span>
+            {template.linked === false && (
+              <span
+                className="badge badge-warning badge-sm"
+                title="No code path sends this key, so it is never delivered."
+              >
+                Not referenced by code
+              </span>
+            )}
+          </div>
         </div>
         <button type="button" className="btn btn-ghost btn-xs" onClick={() => setEditing((e) => !e)}>
           {editing ? 'Done' : 'Preview'}

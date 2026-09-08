@@ -9,6 +9,9 @@ export const Agents: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: labels['agents'].group,
+    // Licence validity is a Royal Decree 79/2025 disclosure requirement, so it
+    // is surfaced directly in the list view.
+    defaultColumns: ['name', 'licenseNumber', 'licenseExpiryDate', 'phone', 'email'],
   },
   access: {
     read: isPublic,
@@ -42,13 +45,31 @@ export const Agents: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'licenseNumber', type: 'text', admin: { width: '50%' }, label: labels['agents'].fields.licenseNumber },
-        { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['agents'].fields.phone },
+        {
+          name: 'licenseExpiryDate',
+          type: 'date',
+          admin: {
+            width: '50%',
+            date: { pickerAppearance: 'dayOnly' },
+            description: {
+              en: 'Royal Decree 79/2025 — brokerage may only be performed under a valid licence. Expired licences are flagged in the admin list view.',
+              ar: 'المرسوم السلطاني 79/2025 — لا تُمارس الوساطة إلا بترخيص سارٍ. تظهر الرخص المنتهية في قائمة لوحة التحكم.',
+            },
+          },
+          label: labels['agents'].fields.licenseExpiryDate,
+        },
       ],
     },
     {
       type: 'row',
       fields: [
+        { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['agents'].fields.phone },
         { name: 'email', type: 'email', admin: { width: '50%' }, label: labels['agents'].fields.email },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
         { name: 'photo', type: 'upload', relationTo: 'media', admin: { width: '50%' }, label: labels['agents'].fields.photo },
       ],
     },

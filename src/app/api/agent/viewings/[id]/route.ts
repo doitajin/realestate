@@ -4,21 +4,30 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
+import { notifyUser } from '@/lib/notify'
+import { localizedValue } from '@/lib/savedSearch'
 
 const notifyCustomer = async (
   payload: any,
   customerId: number | null,
   title: string,
-  message: string,
+  message: string | { en: string; ar: string },
+  customer?: { email?: unknown; phone?: unknown } | null,
+  template?: { key: string; data: Record<string, unknown> },
 ) => {
   if (!customerId) return
-  await payload
-    .create({
-      collection: 'notifications',
-      data: { user: customerId, title, message, type: 'viewing', link: '/dashboard/customer' },
-      overrideAccess: true,
-    })
-    .catch(() => null)
+  await notifyUser({
+    payload,
+    userId: customerId,
+    title,
+    message,
+    type: 'viewing',
+    link: '/dashboard/customer',
+    email: customer?.email as string | Record<string, string> | null | undefined,
+    phone: customer?.phone as string | Record<string, string> | null | undefined,
+    templateKey: template?.key,
+    templateData: template?.data,
+  })
 }
 
 export const POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
@@ -93,7 +102,21 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       completed: 'marked complete',
       no_show: 'marked no-show',
     }
-    await notifyCustomer(payload, customerId, 'Viewing update', `Your viewing has been ${labels[action]}.`)
+    const customerObj = viewing.customer as any
+    await notifyCustomer(
+      payload,
+      customerId,
+      'Viewing update',
+      `Your viewing has been ${labels[action]}.`,
+      customerObj && typeof customerObj === 'object' ? customerObj : null,
+      {
+        key: 'viewing_status_updated',
+        data: {
+          propertyTitle: localizedValue((viewing.property as any)?.title) ?? '',
+          status: labels[action] ?? action,
+        },
+      },
+    )
     return NextResponse.json({ id: updated.id, status: updated.status })
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? 'Could not update viewing.' }, { status: 500 })

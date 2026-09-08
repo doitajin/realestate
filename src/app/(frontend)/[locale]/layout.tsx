@@ -17,6 +17,7 @@ import { ThemeInitRunner } from '@/components/ThemeInitRunner'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 import { PWAInstallBanner } from '@/components/pwa/PWAInstallBanner'
 import { GlobalChatWidget } from '@/components/chat/GlobalChatWidget'
+import { CookieConsentProvider } from '@/components/consent/CookieConsent'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
@@ -127,24 +128,26 @@ export default async function LocaleLayout({ children, params }: Props) {
         <ThemeInitRunner />
         <ServiceWorkerRegister />
         <NextIntlClientProvider locale={appLocale} messages={messages}>
-          <PWAInstallBanner />
-          <ExtensionHydrationFix />
-          <MaintenanceGate>
-            <CurrencyProvider value={currency}>
-              <ToastProvider>
-                <Header
-                  user={headerUser}
-                  logoUrl={brand.logoUrl}
-                  logoLightUrl={brand.logoLightUrl}
-                  logoDarkUrl={brand.logoDarkUrl}
-                  companyName={brand.companyName}
-                />
-                <main id="main">{children}</main>
-                <Footer />
-                <GlobalChatWidget />
-              </ToastProvider>
-            </CurrencyProvider>
-          </MaintenanceGate>
+          <CookieConsentProvider policyVersion={settings?.legal?.privacyPolicyVersion}>
+            <PWAInstallBanner />
+            <ExtensionHydrationFix />
+            <MaintenanceGate>
+              <CurrencyProvider value={currency}>
+                <ToastProvider>
+                  <Header
+                    user={headerUser}
+                    logoUrl={brand.logoUrl}
+                    logoLightUrl={brand.logoLightUrl}
+                    logoDarkUrl={brand.logoDarkUrl}
+                    companyName={brand.companyName}
+                  />
+                  <main id="main">{children}</main>
+                  <Footer />
+                  <GlobalChatWidget />
+                </ToastProvider>
+              </CurrencyProvider>
+            </MaintenanceGate>
+          </CookieConsentProvider>
         </NextIntlClientProvider>
       </body>
     </html>

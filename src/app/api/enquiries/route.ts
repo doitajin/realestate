@@ -3,10 +3,18 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import {
+  clientIp,
+  getPolicyVersion,
+  recordConsent,
+  toPurposes,
+  type IncomingConsent,
+} from '@/lib/consent'
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
+  const h = await headers()
+  const { user } = await authenticate(payload, h)
 
   let body: any
   try {
@@ -25,11 +33,23 @@ export const POST = async (request: Request) => {
     phone,
     enquiryType,
     unitInterest,
+    consent,
   } = body
 
   if ((!property && !project) || !message) {
     return NextResponse.json(
       { field: 'message', error: 'Listing / Project and message are required.' },
+      { status: 400 },
+    )
+  }
+
+  // Oman PDPL Art. 5 — processing an enquiry requires explicit, verifiable
+  // consent to the privacy notice. Rejected server-side as well as client-side
+  // so the API cannot be used to bypass the form.
+  const incomingConsent = consent as IncomingConsent | undefined
+  if (!incomingConsent?.privacyAccepted) {
+    return NextResponse.json(
+      { field: 'privacyAccepted', error: 'Consent to the privacy policy is required.' },
       { status: 400 },
     )
   }
@@ -60,6 +80,9 @@ export const POST = async (request: Request) => {
       if (prop?.assignedAgent) assignedAgent = Number(prop.assignedAgent)
     }
 
+    const policyVersion = await getPolicyVersion(payload)
+    const now = new Date().toISOString()
+
     const enquiry = await payload.create({
       collection: 'enquiries',
       data: {
@@ -74,9 +97,31 @@ export const POST = async (request: Request) => {
         message,
         preferredContactMethod: preferredContactMethod ?? 'email',
         assignedAgent,
+        // Verifiable consent record stored with the enquiry itself.
+        consent: {
+          privacyAccepted: !!incomingConsent?.privacyAccepted,
+          shareWithPartners: !!incomingConsent?.shareWithPartners,
+          marketingOptIn: !!incomingConsent?.marketingOptIn,
+          aiProcessingAccepted: !!incomingConsent?.aiProcessingAccepted,
+          policyVersion,
+          consentedAt: now,
+        },
       } as any,
       user,
     })
+
+    // Append-only evidence in the consent register.
+    void recordConsent(payload, {
+      email: user ? (user as any)?.email : email,
+      subjectId: user ? Number(user.id) : undefined,
+      purposes: toPurposes(incomingConsent),
+      source: 'enquiry_form',
+      relatedEnquiryId: Number(enquiry.id),
+      ipAddress: clientIp(h),
+      userAgent: h.get('user-agent') ?? undefined,
+      policyVersion,
+    })
+
     return NextResponse.json({ id: enquiry.id }, { status: 201 })
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? 'Could not create enquiry.' }, { status: 500 })

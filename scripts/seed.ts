@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
 import { coerceRichText } from '../src/lib/richtext'
+import { DEFAULT_NOTIFICATION_TEMPLATES } from '../src/lib/notificationTemplates'
 
 const watchdog = setTimeout(() => {
   console.error('Seed timed out.')
@@ -140,6 +141,35 @@ async function seed() {
         featured: i < 2,
       } as any,
     })
+  }
+
+  // Notification templates: create the canonical keys the app resolves at send
+  // time. Existing rows are left untouched so an editor's copy always wins.
+  for (const tpl of DEFAULT_NOTIFICATION_TEMPLATES) {
+    const existing = await payload.find({
+      collection: 'notification-templates',
+      where: { key: { equals: tpl.key } },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (existing.totalDocs > 0) continue
+    await payload.create({
+      collection: 'notification-templates',
+      data: {
+        key: tpl.key,
+        name: tpl.name,
+        category: tpl.category,
+        channel: tpl.channel,
+        enabled: true,
+        subject: tpl.subject,
+        body: tpl.body,
+        variables: tpl.variables,
+        sampleData: tpl.sampleData,
+      } as any,
+      overrideAccess: true,
+    })
+    console.log(`Created notification template: ${tpl.key}`)
   }
 
   console.log('--- Seed Completed ---')

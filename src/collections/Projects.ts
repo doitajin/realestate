@@ -249,6 +249,41 @@ export const Projects: CollectionConfig = {
               ],
             },
             {
+              // Royal Decree 79/2025: off-plan projects must be sold through a
+              // registered escrow account. Stored admin-only and rendered on the
+              // public project page for off-plan units.
+              type: 'row',
+              fields: [
+                {
+                  name: 'escrowBank',
+                  type: 'text',
+                  admin: { width: '33.333%', condition: (data: any) => data?.completionStatus === 'off_plan' },
+                  access: { read: ({ req: { user } }) => Boolean(user) },
+                  label: labels['projects'].fields['escrowBank'],
+                },
+                {
+                  name: 'escrowAccountNumber',
+                  type: 'text',
+                  admin: {
+                    width: '33.333%',
+                    condition: (data: any) => data?.completionStatus === 'off_plan',
+                    description:
+                      labels['projects'].descriptions[
+                        'escrowAccountNumber.required-for-off-plan-projects-under'
+                      ],
+                  },
+                  access: { read: ({ req: { user } }) => Boolean(user) },
+                  label: labels['projects'].fields['escrowAccountNumber'],
+                },
+                {
+                  name: 'mohupRegistrationNumber',
+                  type: 'text',
+                  admin: { width: '33.333%', condition: (data: any) => data?.completionStatus === 'off_plan' },
+                  label: labels['projects'].fields['mohupRegistrationNumber'],
+                },
+              ],
+            },
+            {
               type: 'row',
               fields: [
                 {

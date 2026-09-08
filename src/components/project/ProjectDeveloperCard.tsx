@@ -2,6 +2,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import React from 'react'
 import { FaPhone, FaEnvelope, FaGlobe } from 'react-icons/fa6'
+import { useTranslations } from 'next-intl'
+import { isLicenceExpired } from '@/lib/licence'
 
 export function ProjectDeveloperCard({
   developerName,
@@ -11,6 +13,8 @@ export function ProjectDeveloperCard({
   developerPhone,
   developerEmail,
   developerWebsite,
+  developerLicenseNumber,
+  licenseExpiryDate,
 }: {
   developerName: string
   developerSlug?: string | null
@@ -19,7 +23,11 @@ export function ProjectDeveloperCard({
   developerPhone?: string | null
   developerEmail?: string | null
   developerWebsite?: string | null
+  /** Royal Decree 79/2025 — a developer licence is required before development. */
+  developerLicenseNumber?: string | null
+  licenseExpiryDate?: string | null
 }) {
+  const t = useTranslations('compliance')
   const initials = developerName.slice(0, 2).toUpperCase()
   return (
     <div className="rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
@@ -53,6 +61,20 @@ export function ProjectDeveloperCard({
 
         {developerBio && (
           <p className="line-clamp-3 text-xs leading-relaxed text-base-content/70">{developerBio}</p>
+        )}
+
+        {developerLicenseNumber && (
+          <dl className="flex items-baseline justify-between gap-3 rounded-xl bg-base-200/50 px-3 py-2">
+            <dt className="text-[11px] font-semibold uppercase tracking-wide text-base-content/60">
+              {t('developerLicense')}
+            </dt>
+            <dd className="font-mono text-xs font-semibold text-base-content">
+              {developerLicenseNumber}
+              {isLicenceExpired(licenseExpiryDate) && (
+                <span className="ml-2 badge badge-xs text-error">{t('licenseExpired')}</span>
+              )}
+            </dd>
+          </dl>
         )}
 
         <div className="flex flex-col gap-2 border-t border-base-200 pt-2 text-xs">

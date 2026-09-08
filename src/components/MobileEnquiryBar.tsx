@@ -16,7 +16,7 @@ export function MobileEnquiryBar({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[120] flex items-center gap-4 border-t border-base-200 bg-base-100/95 px-4 py-3 backdrop-blur-lg shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.25)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-[120] flex items-center justify-between gap-4 border-t border-base-200 bg-base-100/95 px-4 py-3 backdrop-blur-lg shadow-[0_-6px_20px_-8px_rgba(15,23,42,0.25)] lg:hidden"
       role="region"
       aria-label="Quick enquiry"
     >

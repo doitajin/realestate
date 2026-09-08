@@ -4,9 +4,7 @@ import { ContentPage } from '@/components/ContentPage'
 import { getTranslations } from 'next-intl/server'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({
-    title: 'Terms of Service',
-  })
+  return buildPageMetadata({ key: 'terms' })
 }
 
 export default async function TermsPage() {

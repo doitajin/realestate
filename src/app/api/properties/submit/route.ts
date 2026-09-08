@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
+import { requireRole, unauthorized, forbidden, guardPermission } from '@/lib/routeGuard'
 
 const notifyAdmins = async (payload: any, title: string, message: string, link?: string) => {
   const admins = await payload.find({
@@ -27,6 +27,8 @@ export const POST = async (request: Request) => {
   const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
   if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
+  const denied = guardPermission(user, 'properties')
+  if (denied) return denied
 
   let body: any
   try {

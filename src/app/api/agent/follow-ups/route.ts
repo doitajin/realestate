@@ -3,13 +3,15 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
+import { requireRole, unauthorized, forbidden, guardPermission } from '@/lib/routeGuard'
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
   if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
+  const denied = guardPermission(user, 'follow-ups')
+  if (denied) return denied
 
   let body: any
   try {
@@ -51,6 +53,8 @@ export const PATCH = async (request: Request) => {
   const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
   if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
+  const denied = guardPermission(user, 'follow-ups')
+  if (denied) return denied
 
   let body: any
   try {

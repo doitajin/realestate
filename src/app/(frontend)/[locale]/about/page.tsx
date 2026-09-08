@@ -8,10 +8,7 @@ import { getTranslations } from 'next-intl/server'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({
-    title: 'About Us',
-    description: 'Learn more about our real estate portal and the team behind it.',
-  })
+  return buildPageMetadata({ key: 'about' })
 }
 
 export default async function AboutPage() {

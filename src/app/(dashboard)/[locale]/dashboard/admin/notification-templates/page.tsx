@@ -8,6 +8,7 @@ import { getLocalizedPath } from '@/i18n/path'
 
 import { PageHeader } from '@/components/PageHeader'
 import { TemplatePreview } from '@/components/TemplatePreview'
+import { DEFAULT_NOTIFICATION_TEMPLATES } from '@/lib/notificationTemplates'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,8 +31,15 @@ export default async function NotificationTemplatesPage() {
     .then((r) => r.docs)
     .catch(() => [] as any[])
 
+  // Keys the application actually resolves at send time. Anything else in the
+  // collection is inert, so flag it rather than letting an editor wonder why
+  // their edits never reach a user.
+  const knownKeys = new Set(DEFAULT_NOTIFICATION_TEMPLATES.map((t) => t.key))
+  const presentKeys = new Set(templates.map((t: any) => t.key))
+  const missing = DEFAULT_NOTIFICATION_TEMPLATES.filter((t) => !presentKeys.has(t.key))
+
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <PageHeader
         title="Notification Templates"
         description="Manage automated email & in-app notification templates. Edit the source templates in the CMS; preview token substitution here."
@@ -53,10 +61,20 @@ export default async function NotificationTemplatesPage() {
       />
 
       <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Templates ({templates.length})</h2>
-          <span className="badge badge-info">Tokens use {'{{variable}}'} syntax</span>
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">Templates ({templates.length})</h2>
+          <span className="badge text-info">Tokens use {'{{variable}}'} syntax</span>
         </div>
+
+        {missing.length > 0 && (
+          <div className="alert alert-warning mb-4 text-sm">
+            <span>
+              {missing.length} key{missing.length === 1 ? '' : 's'} the app sends has no template
+              yet: <span className="font-mono">{missing.map((m) => m.key).join(', ')}</span>. Until
+              one is created the built-in text is used.
+            </span>
+          </div>
+        )}
 
         {templates.length === 0 ? (
           <p className="text-base-content/70">
@@ -85,6 +103,7 @@ export default async function NotificationTemplatesPage() {
                     typeof t.sampleData === 'string'
                       ? safeParse(t.sampleData)
                       : t.sampleData,
+                  linked: knownKeys.has(t.key),
                 }}
               />
             ))}

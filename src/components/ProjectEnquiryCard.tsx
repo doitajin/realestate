@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { FaWhatsapp, FaFileArrowDown, FaCalendarCheck, FaPaperPlane } from 'react-icons/fa6'
 import { useTranslations } from 'next-intl'
+import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 
 export interface ProjectEnquiryCardProps {
   projectId: string | number
@@ -35,15 +36,26 @@ export function ProjectEnquiryCard({
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [feedback, setFeedback] = useState('')
+  const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
+  const [consentError, setConsentError] = useState<string | null>(null)
+  const tConsent = useTranslations('consent')
 
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('submitting')
     setFeedback('')
+    setConsentError(null)
 
     if (!authenticated && (!name.trim() || !email.trim())) {
       setStatus('error')
       setFeedback('Please provide your name and email.')
+      return
+    }
+
+    // Oman PDPL — no personal data leaves the browser without this.
+    if (!consent.privacyAccepted) {
+      setStatus('error')
+      setConsentError(tConsent('requiredError'))
       return
     }
 
@@ -64,6 +76,7 @@ export function ProjectEnquiryCard({
           enquiryType: activeTab === 'inquire' ? 'general' : activeTab === 'tour' ? 'site_visit' : 'brochure_download',
           unitInterest,
           preferredContactMethod: 'email',
+          consent,
         }),
       })
 
@@ -87,6 +100,12 @@ export function ProjectEnquiryCard({
       setFeedback('Please enter your email to receive the digital brochure.')
       return
     }
+    if (!consent.privacyAccepted) {
+      setStatus('error')
+      setConsentError(tConsent('requiredError'))
+      return
+    }
+    setConsentError(null)
 
     // Submit lead for brochure download
     void fetch('/api/enquiries', {
@@ -101,6 +120,7 @@ export function ProjectEnquiryCard({
         enquiryType: 'brochure_download',
         unitInterest,
         preferredContactMethod: 'email',
+        consent,
       }),
     }).catch(() => {})
 
@@ -241,14 +261,25 @@ export function ProjectEnquiryCard({
                 placeholder={tForms('notesPlaceholder')}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="textarea textarea-bordered w-full rounded-xl bg-base-100 focus:textarea-primary text-sm"
+                className="textarea textarea-sm textarea-bordered w-full rounded-xl bg-base-100 focus:textarea-primary text-sm"
               />
             </div>
+
+            <ConsentFields
+              dense
+              values={consent}
+              onChange={(next) => {
+                setConsent(next)
+                if (next.privacyAccepted) setConsentError(null)
+              }}
+              error={consentError}
+              showAi
+            />
 
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="btn btn-primary w-full rounded-xl gap-2 font-semibold shadow-sm hover:shadow-md transition-all mt-1"
+              className="btn btn-sm btn-primary w-full rounded-xl gap-2 font-semibold shadow-sm hover:shadow-md transition-all mt-1"
             >
               {status === 'submitting' ? (
                 <span className="loading loading-spinner loading-sm" />
@@ -289,9 +320,20 @@ export function ProjectEnquiryCard({
               />
             </div>
 
+            <ConsentFields
+              dense
+              values={consent}
+              onChange={(next) => {
+                setConsent(next)
+                if (next.privacyAccepted) setConsentError(null)
+              }}
+              error={consentError}
+              showShare={false}
+            />
+
             <button
               type="submit"
-              className="btn btn-primary w-full rounded-xl gap-2 font-semibold shadow-sm transition-all"
+              className="btn btn-sm btn-primary w-full rounded-xl gap-2 font-semibold shadow-sm transition-all"
             >
               <FaFileArrowDown />
               <span>{brochureUrl ? 'Download PDF Brochure' : 'Request PDF Brochure'}</span>
@@ -318,7 +360,7 @@ export function ProjectEnquiryCard({
               href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-outline btn-primary w-full rounded-xl gap-2 font-semibold"
+              className="btn btn-sm btn-outline btn-primary w-full rounded-xl gap-2 font-semibold"
             >
               <FaWhatsapp className="text-base text-emerald-600" />
               <span>Schedule Tour via WhatsApp</span>
@@ -345,7 +387,7 @@ export function ProjectEnquiryCard({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="btn btn-block bg-[#1f8473]/10 hover:bg-[#1f8473]/20 text-[#146356] border border-[#1f8473]/30 rounded-xl text-xs font-bold gap-2"
+            className="btn btn-sm btn-block bg-[#1f8473]/10 hover:bg-[#1f8473]/20 text-[#146356] border border-[#1f8473]/30 rounded-xl text-xs font-bold gap-2"
           >
             <FaWhatsapp className="text-base text-emerald-600" />
             <span>Chat Directly on WhatsApp</span>

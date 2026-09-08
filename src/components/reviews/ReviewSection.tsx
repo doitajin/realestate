@@ -49,7 +49,13 @@ export function ReviewSection({
   }, [targetType, targetId, page])
 
   useEffect(() => {
-    load()
+    let cancelled = false
+    void (async () => {
+      if (!cancelled) await load()
+    })()
+    return () => {
+      cancelled = true
+    }
   }, [load])
 
   const checkEligibility = useCallback(async () => {
@@ -103,7 +109,7 @@ export function ReviewSection({
         ) : reviews.length === 0 ? (
           <p className="text-sm text-base-content/50">{t('noReviewsYet')}</p>
         ) : (
-          reviews.map((r) => <ReviewCard key={r.id} review={r} targetType={targetType} />)
+          reviews.map((r) => <ReviewCard key={r.id} review={r} targetType={targetType} authenticated={authenticated} />)
         )}
       </div>
 

@@ -51,7 +51,7 @@ export function PropertyHeader({
         <div className="flex flex-wrap items-center gap-2">
           <span className="badge px-3 py-2.5 text-xs font-semibold badge-primary">{purposeName}</span>
           {verificationStatus === 'verified' && (
-            <span className="badge gap-1 px-3 py-2.5 text-xs font-semibold text-white badge-success">
+            <span className="badge gap-1 px-3 py-2.5 text-xs font-semibold text-white text-success">
               <FaCheck className="text-[10px]" /> Verified Listing
             </span>
           )}

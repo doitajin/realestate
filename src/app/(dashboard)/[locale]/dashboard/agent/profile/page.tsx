@@ -27,11 +27,11 @@ export default async function AgentProfilePage() {
   const currency = await loadCurrencyConfig()
 
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <div>
-        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.profileTitle')}</h1>
+        <h1 className="dash-page-title">{t('agent.profileTitle')}</h1>
       </div>
-      <div className="card bg-base-100 shadow-sm max-w-md">
+      <div className="card dash-panel max-w-md">
         <div className="card-body">
           <ProfileForm
             showPropertyPreferences={false}

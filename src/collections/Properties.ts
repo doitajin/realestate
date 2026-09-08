@@ -10,6 +10,7 @@ import {
 } from '@/access'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
 import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
+import { notifySavedSearchMatches } from '@/hooks/savedSearchAlerts'
 import { writeAudit } from '@/lib/audit'
 import { coerceRichText } from '@/lib/richtext'
 import { ratingSummaryField } from '@/lib/reviewFields'
@@ -1445,6 +1446,7 @@ export const Properties: CollectionConfig = {
     ],
     afterChange: [
       syncPropertyToQdrant,
+      notifySavedSearchMatches,
       async ({ doc, previousDoc, req, operation }) => {
         if (operation === 'update') {
           if (previousDoc?.status !== doc.status) {

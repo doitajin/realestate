@@ -1,0 +1,416 @@
+/* ---------------------------------------------------------------------------
+   Dashboard layer — thin custom CSS on top of daisyUI component classes.
+   Every color/radius reads a daisyUI theme variable, so the backend-driven
+   theme (siteSettings -> #backend-theme) and dark mode keep working.
+   --------------------------------------------------------------------------- */
+
+@layer components {
+
+  /* ---------- layout shell ---------- */
+  .dash-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .dash-shell {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .dash-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* Field-level validation error text. Reads the CMS-driven error token
+     (emitted by #backend-theme via themeToCssVars from Payload Site Settings),
+     falling back to a hardcoded red if the token is absent. Used by <InlineError>
+     in dashboard forms (e.g. MFA) and admin components such as
+     PropertyLocationPicker, so validation messages follow the operator theme. */
+  .field-error {
+    display: block;
+    margin: 4px 0 0;
+    color: var(--color-error, #b42318);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
+  /* ---------- side nav ---------- */
+  .dash-nav {
+    background: var(--color-base-100);
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    padding: .6rem;
+    box-shadow: var(--shadow-soft);
+  }
+
+  @media (min-width: 1024px) {
+    .dash-nav {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .dash-nav-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block-end: 1rem;
+    margin-block-end: 0.5rem;
+    border-block-end: 1px solid var(--color-base-200);
+  }
+
+  .dash-nav-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: var(--radius-box);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--color-primary);
+    color: var(--color-primary-content);
+    font-weight: 700;
+  }
+
+  .dash-nav-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- page header ---------- */
+  .dash-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .dash-page-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--color-base-content);
+  }
+
+  /* ---------- section ---------- */
+  .dash-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 1rem;
+  }
+
+  .dash-section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-base-content);
+  }
+
+  .dash-section-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  }
+
+  .dash-section-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dash-subsection {
+    margin-block-start: 1.5rem;
+  }
+
+  /* ---------- stats ---------- */
+  .dash-stats {
+    background: var(--color-base-200);
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    .dash-stats {
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
+  }
+
+  .dash-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--color-base-100);
+    text-decoration: none;
+    transition: background-color 0.18s var(--ease-out-quart, ease-out);
+  }
+
+  .dash-stat:hover {
+    background: color-mix(in oklab, var(--color-base-200) 5%, transparent);
+  }
+
+  .dash-stat:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .dash-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-base-content);
+  }
+
+  .dash-stat-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .dash-stat[data-accent='primary'] .dash-stat-value {
+    color: var(--color-primary);
+  }
+
+  .dash-stat[data-accent='info'] .dash-stat-value {
+    color: var(--color-info);
+  }
+
+  .dash-stat[data-accent='warn'] .dash-stat-value {
+    color: var(--color-warning);
+  }
+
+  .dash-stat[data-accent='danger'] .dash-stat-value {
+    color: var(--color-error);
+  }
+
+  .dash-stat[data-accent='alert'] .dash-stat-value {
+    color: var(--color-error);
+  }
+
+  /* ---------- surfaces ---------- */
+  .dash-panel {
+    background: var(--color-base-100);
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .dash-kv {
+    padding: 1rem 1.25rem;
+  }
+
+  .dash-kv-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .dash-kv-value {
+    margin-block-start: 0.25rem;
+    font-weight: 700;
+    color: var(--color-base-content);
+  }
+
+  .dash-kv-note {
+    margin-block-start: 0.25rem;
+    font-size: 0.875rem;
+    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  }
+
+  /* ---------- detail (definition) grid ---------- */
+  .dash-def {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1px;
+    background: var(--color-base-200);
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    overflow: hidden;
+  }
+
+  .dash-def>div {
+    background: var(--color-base-100);
+    padding: 0.875rem 1.125rem;
+  }
+
+  /* ---------- message / long-form body ---------- */
+  .dash-message {
+    background: color-mix(in oklab, var(--color-base-200) 45%, transparent);
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    padding: 1rem 1.125rem;
+    white-space: pre-wrap;
+    color: var(--color-base-content);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* ---------- quick actions ---------- */
+  .dash-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .dash-action {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-field);
+    border: 1px solid var(--color-base-200);
+    background: var(--color-base-100);
+    color: var(--color-base-content);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.18s var(--ease-out-quart, ease-out),
+      background-color 0.18s var(--ease-out-quart, ease-out),
+      transform 0.18s var(--ease-out-quart, ease-out);
+  }
+
+  .dash-action:hover {
+    border-color: color-mix(in oklab, var(--color-primary) 4%, transparent);
+    background: color-mix(in oklab, var(--color-primary) 06%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .dash-action:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .dash-action svg {
+    flex: none;
+    opacity: 0.75;
+  }
+
+  /* ---------- lists & tables ---------- */
+  .dash-list {
+    background: var(--color-base-100);
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dash-list>li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-block-end: 1px solid var(--color-base-200);
+  }
+
+  .dash-list>li:last-child {
+    border-block-end: 0;
+  }
+
+  .dash-list-title {
+    font-weight: 600;
+    color: var(--color-base-content);
+    min-width: 0;
+  }
+
+  .dash-list-meta {
+    font-size: 0.875rem;
+    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  }
+
+  .dash-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-base-200);
+    border-radius: var(--radius-box);
+    background: var(--color-base-100);
+  }
+
+  .dash-perm-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    max-width: 22rem;
+    margin-block-start: 0.5rem;
+  }
+
+  /* ---------- user cell ---------- */
+  .dash-user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .dash-user-avatar {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 9999px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+
+  .dash-user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- pagination ---------- */
+  .dash-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-start: 1rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--color-base-200);
+    font-size: 0.875rem;
+    color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  }
+
+  /* ---------- misc ---------- */
+  .dash-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .dash-capitalize {
+    text-transform: capitalize;
+  }
+}

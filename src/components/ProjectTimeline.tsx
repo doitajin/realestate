@@ -101,20 +101,20 @@ export function ProjectTimeline({
                 </div>
                 <div
                   className={`timeline-end timeline-box rounded-2xl p-4 my-2 border transition-all ${isCurrent
-                      ? 'bg-base-100 border-primary/40 shadow-sm ring-1 ring-primary/20'
-                      : isDone
-                        ? 'bg-base-100/80 border-base-200 opacity-90'
-                        : 'bg-base-200/40 border-base-300/60 opacity-60'
+                    ? 'bg-base-100 border-primary/40 shadow-sm ring-1 ring-primary/20'
+                    : isDone
+                      ? 'bg-base-100/80 border-base-200 opacity-90'
+                      : 'bg-base-200/40 border-base-300/60 opacity-60'
                     }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
                     {step.timeframe && (
                       <span
                         className={`badge badge-sm font-semibold ${isDone
-                            ? 'badge-success text-white'
-                            : isCurrent
-                              ? 'badge-primary text-white'
-                              : 'badge-ghost text-base-content/60'
+                          ? 'text-success text-white'
+                          : isCurrent
+                            ? 'badge-primary text-white'
+                            : 'badge-ghost text-base-content/60'
                           }`}
                       >
                         {step.timeframe}

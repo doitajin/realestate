@@ -1,12 +1,13 @@
 'use client'
 
+import { useId } from 'react'
 import { useLocale } from 'next-intl'
 
 const GOLD = '#c6a664'
 
 function Star({ fill }: { fill: number }) {
-  // fill: 0 → 1
-  const id = `star-${Math.round(fill * 100)}-${Math.random().toString(36).slice(2, 7)}`
+  // fill: 0 → 1. Stable per-instance id (no Math.random in render).
+  const id = `star-${useId().replace(/:/g, '')}`
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
       <defs>

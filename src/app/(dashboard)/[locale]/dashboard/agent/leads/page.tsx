@@ -11,6 +11,8 @@ import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { ExportBar } from '@/components/ExportBar'
 import { Pagination } from '@/components/Pagination'
+import { DataTable } from '@/components/DataTable'
+import { toExportColumns, toExportRows, type ColumnDef } from '@/lib/dataTable'
 import { getSiteBrand } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
@@ -18,15 +20,14 @@ export const dynamic = 'force-dynamic'
 const PAGE_SIZE = 25
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'badge-info',
-  assigned: 'badge-info',
-  contacted: 'badge-warning',
-  qualified: 'badge-warning',
-  viewing_requested: 'badge-warning',
+  new: 'text-info',
+  contacted: 'text-warning',
+  qualified: 'text-warning',
+  viewing_requested: 'text-warning',
   viewing_scheduled: 'badge-primary',
   negotiating: 'badge-primary',
-  converted: 'badge-success',
-  lost: 'badge-error',
+  converted: 'text-success',
+  lost: 'text-error',
 }
 
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
@@ -50,20 +51,127 @@ export default async function AgentLeadsPage({
   const status = typeof sp.status === 'string' ? sp.status : ''
   const priority = typeof sp.priority === 'string' ? sp.priority : ''
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+  const sortParam = typeof sp.sort === 'string' ? sp.sort : '-createdAt'
+
+  const spStr = Object.fromEntries(
+    Object.entries(sp)
+      .filter(([, v]) => typeof v === 'string')
+      .map(([k, v]) => [k, v as string]),
+  ) as Record<string, string>
+  const sortParams = { ...spStr }
+  delete sortParams.sort
 
   const where: Record<string, any> = { assignedAgent: { equals: user.id } }
   if (status) where.status = { equals: status }
   if (priority) where.priority = { equals: priority }
 
   const result = await payload
-    .find({ collection: 'enquiries', where, depth: 1, limit: PAGE_SIZE, page, sort: '-createdAt', user, locale: locale as any })
+    .find({ collection: 'enquiries', where, depth: 1, limit: PAGE_SIZE, page, sort: sortParam, user, locale: locale as any })
     .catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 0, page: 1 }))
 
   const { companyName } = await getSiteBrand()
   const brand = companyName || 'RealEstate.om'
 
+  const prioLabel = (e: any) =>
+    t(`agentLead.priority${e.priority ? e.priority.charAt(0).toUpperCase() + e.priority.slice(1) : 'Normal'}` as any, {
+      defaultValue: e.priority ?? 'Normal',
+    })
+
+  // Single column definition drives both the table and the CSV/PDF export.
+  const columns: ColumnDef<any>[] = [
+    {
+      id: 'reference',
+      header: t('forms.leadRef', { defaultValue: 'Lead / Ref' }),
+      sortKey: 'reference',
+      cell: (e) => (
+        <Link
+          href={lpath(`/dashboard/agent/leads/${e.id}`)}
+          className="dash-list-title link link-hover"
+        >
+          {e.reference ?? `Lead #${e.id}`}
+        </Link>
+      ),
+      accessor: (e) => e.reference ?? `Lead #${e.id}`,
+    },
+    {
+      id: 'property',
+      header: t('agent.defaultProperty', { defaultValue: 'Property' }),
+      cell: (e) => (
+        <span className="font-semibold text-base-content">
+          {pickLocalized(e.property?.title, locale) || t('forms.generalEnquiry', { defaultValue: 'General enquiry' })}
+        </span>
+      ),
+      exportValue: (e) =>
+        pickLocalized(e.property?.title, locale) || t('forms.generalEnquiry', { defaultValue: 'General enquiry' }),
+    },
+    {
+      id: 'client',
+      header: t('forms.clientContact', { defaultValue: 'Client / Contact' }),
+      cell: (e) => (
+        <>
+          <div className="font-semibold text-base-content">
+            {e.customer?.name ?? e.guestName ?? t('forms.guest', { defaultValue: 'Guest' })}
+          </div>
+          {(e.customer?.email || e.guestEmail || e.customer?.phone || e.guestPhone) && (
+            <div className="dash-list-meta">
+              {e.customer?.email ?? e.guestEmail ?? ''}
+              {(e.customer?.phone || e.guestPhone) ? ` · ${e.customer?.phone ?? e.guestPhone}` : ''}
+            </div>
+          )}
+        </>
+      ),
+      exportValue: (e) => e.customer?.name ?? e.guestName ?? t('forms.guest', { defaultValue: 'Guest' }),
+    },
+    {
+      id: 'email',
+      header: t('auth.email', { defaultValue: 'Email' }),
+      hidden: true,
+      exportValue: (e) => e.customer?.email ?? e.guestEmail ?? '',
+    },
+    {
+      id: 'phone',
+      header: t('auth.phone', { defaultValue: 'Phone' }),
+      hidden: true,
+      exportValue: (e) => e.customer?.phone ?? e.guestPhone ?? '',
+    },
+    {
+      id: 'status',
+      header: t('forms.status', { defaultValue: 'Status' }),
+      sortKey: 'status',
+      cell: (e) => (
+        <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>
+          {t(`status.${e.status}` as any) || e.status}
+        </span>
+      ),
+      exportValue: (e) => t(`status.${e.status}` as any) || e.status,
+    },
+    {
+      id: 'priority',
+      header: t('forms.priority', { defaultValue: 'Priority' }),
+      sortKey: 'priority',
+      cell: (e) => <span className="badge badge-sm badge-ghost">{prioLabel(e)}</span>,
+      exportValue: (e) => prioLabel(e),
+    },
+    {
+      id: 'date',
+      header: t('forms.date', { defaultValue: 'Date' }),
+      sortKey: 'createdAt',
+      cell: (e) => <span className="text-base-content/70">{new Date(e.createdAt).toLocaleDateString(locale)}</span>,
+      exportValue: (e) => new Date(e.createdAt).toLocaleDateString(locale),
+    },
+    {
+      header: t('common.viewAll'),
+      align: 'right',
+      cell: (e) => (
+        <Link href={lpath(`/dashboard/agent/leads/${e.id}`)} className="btn btn-ghost btn-sm">
+          {t('forms.viewDetails', { defaultValue: 'View details' })}
+        </Link>
+      ),
+    },
+  ]
+
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <PageHeader
         title={t('agent.myLeadsTitle')}
         description={`${result.totalDocs} ${t('agent.assignedLeadsDesc', { defaultValue: 'assigned client enquiries and leads' })}`}
@@ -71,36 +179,18 @@ export default async function AgentLeadsPage({
           <ExportBar
             filename="my-leads-export"
             title={`${brand} — ${t('agent.myLeadsTitle')}`}
-            rows={result.docs.map((e: any) => ({
-              reference: e.reference ?? `Lead #${e.id}`,
-              property: pickLocalized(e.property?.title, locale) || t('forms.generalEnquiry', { defaultValue: 'General enquiry' }),
-              client: e.customer?.name ?? e.guestName ?? t('forms.guest', { defaultValue: 'Guest' }),
-              email: e.customer?.email ?? e.guestEmail ?? '',
-              phone: e.customer?.phone ?? e.guestPhone ?? '',
-              status: t(`status.${e.status}` as any) || e.status,
-              priority: t(`agentLead.priority${e.priority ? e.priority.charAt(0).toUpperCase() + e.priority.slice(1) : 'Normal'}` as any, { defaultValue: e.priority ?? 'Normal' }),
-              date: new Date(e.createdAt).toLocaleDateString(locale),
-            }))}
-            columns={[
-              { header: t('forms.reference', { defaultValue: 'Reference' }), key: 'reference' },
-              { header: t('agent.defaultProperty', { defaultValue: 'Property' }), key: 'property' },
-              { header: t('forms.client', { defaultValue: 'Client' }), key: 'client' },
-              { header: t('auth.email', { defaultValue: 'Email' }), key: 'email' },
-              { header: t('auth.phone', { defaultValue: 'Phone' }), key: 'phone' },
-              { header: t('forms.status', { defaultValue: 'Status' }), key: 'status' },
-              { header: t('forms.priority', { defaultValue: 'Priority' }), key: 'priority' },
-              { header: t('forms.date', { defaultValue: 'Date' }), key: 'date' },
-            ]}
+            rows={toExportRows(result.docs, columns)}
+            columns={toExportColumns(columns)}
           />
         }
       />
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body">
           <form method="get" className="flex flex-wrap items-end gap-4">
             <fieldset className="w-full sm:w-48">
               <legend className="fieldset-legend">{t('forms.status', { defaultValue: 'Status' })}</legend>
-              <select name="status" defaultValue={status} className="select select-bordered w-full">
+              <select name="status" defaultValue={status} className="select select-sm select-bordered w-full">
                 <option value="">{t('common.all', { defaultValue: 'All' })}</option>
                 {Object.keys(STATUS_BADGE).map((v) => (
                   <option key={v} value={v}>
@@ -111,7 +201,7 @@ export default async function AgentLeadsPage({
             </fieldset>
             <fieldset className="w-full sm:w-48">
               <legend className="fieldset-legend">{t('forms.priority', { defaultValue: 'Priority' })}</legend>
-              <select name="priority" defaultValue={priority} className="select select-bordered w-full">
+              <select name="priority" defaultValue={priority} className="select select-sm select-bordered w-full">
                 <option value="">{t('common.all', { defaultValue: 'All' })}</option>
                 {PRIORITIES.map((v) => (
                   <option key={v} value={v}>
@@ -120,7 +210,7 @@ export default async function AgentLeadsPage({
                 ))}
               </select>
             </fieldset>
-            <button type="submit" className="btn btn-primary">
+            <button type="submit" className="btn btn-sm btn-primary">
               {t('common.filter')}
             </button>
           </form>
@@ -133,66 +223,13 @@ export default async function AgentLeadsPage({
           description={t('agent.noLeadsDesc', { defaultValue: 'No leads matched your selected filter criteria.' })}
         />
       ) : (
-        <div className="overflow-x-auto rounded-box border border-base-300">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('forms.leadRef', { defaultValue: 'Lead / Ref' })}</th>
-                <th>{t('agent.defaultProperty', { defaultValue: 'Property' })}</th>
-                <th>{t('forms.clientContact', { defaultValue: 'Client / Contact' })}</th>
-                <th>{t('forms.status', { defaultValue: 'Status' })}</th>
-                <th>{t('forms.priority', { defaultValue: 'Priority' })}</th>
-                <th>{t('forms.date', { defaultValue: 'Date' })}</th>
-                <th className="text-right">{t('common.viewAll')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.docs.map((e: any) => (
-                <tr key={e.id} className="border-b border-base-300">
-                  <td>
-                    <Link href={lpath(`/dashboard/agent/leads/${e.id}`)} className="font-semibold text-base-content hover:text-primary">
-                      {e.reference ?? `Lead #${e.id}`}
-                    </Link>
-                  </td>
-                  <td>
-                    <span className="font-semibold text-base-content">
-                      {pickLocalized(e.property?.title, locale) || t('forms.generalEnquiry', { defaultValue: 'General enquiry' })}
-                    </span>
-                  </td>
-                  <td>
-                    <div className="font-semibold text-base-content">
-                      {e.customer?.name ?? e.guestName ?? t('forms.guest', { defaultValue: 'Guest' })}
-                    </div>
-                    {(e.customer?.email || e.guestEmail || e.customer?.phone || e.guestPhone) && (
-                      <div className="text-sm text-base-content/70">
-                        {e.customer?.email ?? e.guestEmail ?? ''}
-                        {(e.customer?.phone || e.guestPhone) ? ` · ${e.customer?.phone ?? e.guestPhone}` : ''}
-                      </div>
-                    )}
-                  </td>
-                  <td>
-                    <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>
-                      {t(`status.${e.status}` as any) || e.status}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="badge badge-sm badge-ghost">
-                      {t(`agentLead.priority${e.priority ? e.priority.charAt(0).toUpperCase() + e.priority.slice(1) : 'Normal'}` as any, { defaultValue: e.priority ?? 'Normal' })}
-                    </span>
-                  </td>
-                  <td className="text-base-content/70">
-                    {new Date(e.createdAt).toLocaleDateString(locale)}
-                  </td>
-                  <td className="text-right">
-                    <Link href={lpath(`/dashboard/agent/leads/${e.id}`)} className="btn btn-ghost btn-sm">
-                      {t('forms.viewDetails', { defaultValue: 'View details' })}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          docs={result.docs}
+          columns={columns}
+          locale={locale}
+          rowKey={(e) => e.id}
+          sort={{ basePath: lpath('/dashboard/agent/leads'), params: sortParams, current: sortParam }}
+        />
       )}
 
       <div className="flex justify-center">
@@ -200,7 +237,7 @@ export default async function AgentLeadsPage({
           page={result.page ?? 1}
           totalPages={result.totalPages}
           basePath={lpath('/dashboard/agent/leads')}
-          params={sp as Record<string, string>}
+          params={spStr}
         />
       </div>
     </div>

@@ -51,7 +51,7 @@ export const ProjectCard = ({ project }: { project: any }) => {
             {status}
           </span>
           {project.featured && (
-            <span className="badge badge-warning badge-sm">{t('featured')}</span>
+            <span className="badge text-warning badge-sm">{t('featured')}</span>
           )}
         </div>
       </figure>
@@ -74,7 +74,7 @@ export const ProjectCard = ({ project }: { project: any }) => {
 
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-base-200 text-xs text-base-content/70 font-medium">
           {project.totalUnits ? (
-            <span className="badge badge-soft gap-1">
+            <span className="badge badge-soft badge-sm gap-1">
               🏢 {project.totalUnits} {t('units')}
             </span>
           ) : null}

@@ -44,7 +44,7 @@ export async function WhyUsSection({ totalListings }: { totalListings: number })
             <span className="block text-sm text-base-content/60">verified properties active across Oman</span>
           </div>
           <div className="card-actions">
-            <Link href="/properties" className="btn btn-primary">
+            <Link href="/properties" className="btn btn-sm btn-primary">
               {t('heroCtaPrimary')} →
             </Link>
           </div>

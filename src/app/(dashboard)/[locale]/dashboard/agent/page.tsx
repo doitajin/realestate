@@ -9,24 +9,25 @@ import Link from 'next/link'
 import { ReviewProperty } from '@/components/ReviewProperty'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
+import { DashboardSection } from '@/components/DashboardSection'
 import { EmptyState } from '@/components/EmptyState'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'badge-info',
-  assigned: 'badge-info',
-  contacted: 'badge-warning',
-  qualified: 'badge-warning',
-  viewing_requested: 'badge-warning',
+  new: 'text-info',
+  assigned: 'text-info',
+  contacted: 'text-warning',
+  qualified: 'text-warning',
+  viewing_requested: 'text-warning',
   viewing_scheduled: 'badge-primary',
   negotiating: 'badge-primary',
-  converted: 'badge-success',
-  lost: 'badge-error',
-  pending_review: 'badge-warning',
-  rejected: 'badge-error',
-  published: 'badge-success',
+  converted: 'text-success',
+  lost: 'text-error',
+  pending_review: 'text-warning',
+  rejected: 'text-error',
+  published: 'text-success',
 }
 
 function startOfToday() {
@@ -73,12 +74,12 @@ export default async function AgentDashboard() {
       .catch(() => ({ docs: [] as any[] })),
     isAdmin
       ? payload.find({
-          collection: 'properties',
-          where: { status: { in: ['pending_review', 'rejected'] } },
-          depth: 1,
-          limit: 20,
-          locale: locale as any,
-        })
+        collection: 'properties',
+        where: { status: { in: ['pending_review', 'rejected'] } },
+        depth: 1,
+        limit: 20,
+        locale: locale as any,
+      })
       : Promise.resolve({ docs: [] as any[], totalDocs: 0 }),
   ])
 
@@ -114,7 +115,7 @@ export default async function AgentDashboard() {
   const title = isAdmin ? t('agent.adminTitle') : t('agent.agentTitle')
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader title={title} description={t('agent.welcome', { name: user.name })} />
 
       <StatGrid>
@@ -124,27 +125,24 @@ export default async function AgentDashboard() {
       </StatGrid>
 
       {isAdmin && (
-        <section>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-display font-semibold text-base-content">{t('agent.propertyApproval', { count: pending.totalDocs })}</h2>
-          </div>
+        <DashboardSection title={t('agent.propertyApproval', { count: pending.totalDocs })}>
           {pending.totalDocs === 0 ? (
             <EmptyState title={t('agent.nothingToReview')} description={t('agent.nothingToReviewDesc')} />
           ) : (
-            <ul className="list bg-base-100 rounded-box shadow-sm">
+            <ul className="dash-list">
               {pending.docs.map((p: any) => (
-                <li key={p.id} className="list-row items-center">
+                <li key={p.id}>
                   <div className="min-w-0">
-                    <strong className="text-base-content">{pickLocalized(p.title, locale)}</strong>{' '}
+                    <span className="dash-list-title">{pickLocalized(p.title, locale)}</span>{' '}
                     <span className={`badge badge-sm ${STATUS_BADGE[p.status] ?? 'badge-ghost'}`}>
                       {t(`status.${p.status}` as any) || p.status}
                     </span>
-                    <div className="text-sm text-base-content/70">
+                    <div className="dash-list-meta">
                       {p.price ? formatPrice(p.price, p.currency) : ''} ·{' '}
                       {p.assignedAgent?.name ?? t('agent.noAgent')}
                     </div>
                     {p.status === 'rejected' && p.rejectionReason && (
-                      <div className="text-sm text-base-content/70">{t('agent.reason')}: {p.rejectionReason}</div>
+                      <div className="dash-list-meta">{t('agent.reason')}: {p.rejectionReason}</div>
                     )}
                   </div>
                   <ReviewProperty id={p.id} />
@@ -152,58 +150,58 @@ export default async function AgentDashboard() {
               ))}
             </ul>
           )}
-        </section>
+        </DashboardSection>
       )}
 
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">{t('agent.todaysFollowUpsTitle', { count: todaysFollowUps.length })}</h2>
+      <DashboardSection
+        title={t('agent.todaysFollowUpsTitle', { count: todaysFollowUps.length })}
+        actions={
           <Link href={lpath('/dashboard/agent/follow-ups')} className="btn btn-ghost btn-sm">
             {t('common.viewAll')}
           </Link>
-        </div>
+        }
+      >
         {todaysFollowUps.length === 0 ? (
           <EmptyState title={t('agent.nothingDueToday')} description={t('agent.nothingDueTodayDesc')} />
         ) : (
-          <ul className="list bg-base-100 rounded-box shadow-sm">
+          <ul className="dash-list">
             {todaysFollowUps.slice(0, 8).map((f: any) => (
-              <li key={f.id} className="list-row">
-                <span className="font-semibold text-base-content">{f.title}</span>
-                <span className="text-sm text-base-content/70">
-                  {' '}
-                  {f.dueTime ? `· ${f.dueTime}` : ''} · <span className="badge badge-sm">{f.priority}</span>
+              <li key={f.id}>
+                <span className="dash-list-title">{f.title}</span>
+                <span className="dash-list-meta">
+                  {f.dueTime ? `${f.dueTime} · ` : ''}
+                  <span className="badge badge-sm">{f.priority}</span>
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </DashboardSection>
 
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">{t('agent.todaysViewingsTitle', { count: todaysViewings.length })}</h2>
+      <DashboardSection
+        title={t('agent.todaysViewingsTitle', { count: todaysViewings.length })}
+        actions={
           <Link href={lpath('/dashboard/agent/calendar')} className="btn btn-ghost btn-sm">
             {t('common.viewAll')}
           </Link>
-        </div>
+        }
+      >
         {todaysViewings.length === 0 ? (
           <EmptyState title={t('agent.noViewingsToday')} description={t('agent.noViewingsTodayDesc')} />
         ) : (
-          <ul className="list bg-base-100 rounded-box shadow-sm">
+          <ul className="dash-list">
             {todaysViewings.slice(0, 8).map((v: any) => (
-              <li key={v.id} className="list-row">
-                <span className="font-semibold text-base-content">
-                  {pickLocalized(v.property?.title, locale) || t('agent.defaultProperty')} —{' '}
-                  <span className="badge badge-sm">
-                    {t(`status.${v.status}` as any) || v.status}
-                  </span>
+              <li key={v.id}>
+                <span className="dash-list-title">
+                  {pickLocalized(v.property?.title, locale) || t('agent.defaultProperty')}{' '}
+                  <span className="badge badge-sm">{t(`status.${v.status}` as any) || v.status}</span>
                 </span>
-                <span className="text-sm text-base-content/70"> · {v.customer?.name ?? t('agent.defaultCustomer')}</span>
+                <span className="dash-list-meta">{v.customer?.name ?? t('agent.defaultCustomer')}</span>
               </li>
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </DashboardSection>
+    </>
   )
 }

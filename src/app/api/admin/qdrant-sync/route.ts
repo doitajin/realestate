@@ -14,6 +14,7 @@ import config from '@/payload.config'
 import { authenticate } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { upsertProperty, isQdrantConfigured } from '@/lib/qdrant'
+import { guardPermission } from '@/lib/routeGuard'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -24,8 +25,10 @@ export const maxDuration = 300
 async function handleSync(req: NextRequest) {
   const payload = await getPayload({ config: await config })
 
-  // Admin-only access
+  // Admin-only access (defense-in-depth: role + feature check)
   const { user } = await authenticate(payload, await headers())
+  const denied = guardPermission(user, 'properties', 'Admin access required.')
+  if (denied) return denied
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
     return NextResponse.json({ error: 'Unauthorized. Please login as admin first.' }, { status: 403 })
   }

@@ -5,7 +5,91 @@ import {
   deleteSuperAdminOnly,
   fieldInternalOnly,
 } from '@/access'
-import { collections as labels } from '@/i18n'
+import { collections as labels, t } from '@/i18n'
+import { notifyUser } from '@/lib/notify'
+import {
+  formatNotificationDate,
+  resolvePropertyTitle,
+  resolveUserName,
+} from '@/lib/notifyContext'
+
+// Notify the assigned agent when a brand-new viewing request is created.
+// Skips updates (previousDoc present) so agents aren't spammed on status changes.
+const notifyAgentOnNewRequest = async ({ doc, previousDoc, req }: any) => {
+  if (previousDoc?.id) return doc
+  const raw = (doc as any).assignedAgent
+  const agentId = raw && typeof raw === 'object' ? raw.id : raw
+  if (!agentId) return doc
+  const agent = await req.payload
+    .findByID({ collection: 'users', id: Number(agentId), depth: 0, overrideAccess: true })
+    .catch(() => null)
+  const lang: 'en' | 'ar' = (agent as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
+  // Values for the `viewing_request_received` template.
+  const [customerName, propertyTitle] = await Promise.all([
+    resolveUserName(req.payload, (doc as any).customer),
+    resolvePropertyTitle(req.payload, (doc as any).property),
+  ])
+  // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
+  await notifyUser({
+    payload: req.payload,
+    userId: Number(agentId),
+    title: t('notification.newViewingRequestTitle', lang),
+    message: {
+      en: t('notification.newViewingRequestBody', 'en'),
+      ar: t('notification.newViewingRequestBody', 'ar'),
+    },
+    type: 'viewing',
+    link: '/dashboard/agent',
+    email: (agent as any)?.email,
+    phone: (agent as any)?.phone,
+    templateKey: 'viewing_request_received',
+    templateData: {
+      customerName,
+      propertyTitle,
+      requestedDate: formatNotificationDate((doc as any).requestedDate),
+    },
+  })
+  return doc
+}
+
+// Notify the customer when a viewing is marked completed, prompting them to leave a review.
+const notifyCustomerOnCompletedViewing = async ({ doc, previousDoc, req }: any) => {
+  if (!previousDoc?.id) return doc
+  const prevStatus = (previousDoc as any).status
+  const nextStatus = (doc as any).status
+  if (prevStatus === 'completed' || nextStatus !== 'completed') return doc
+
+  const rawCustomer = (doc as any).customer
+  const customerId = rawCustomer && typeof rawCustomer === 'object' ? rawCustomer.id : rawCustomer
+  if (!customerId) return doc
+
+  const customer = await req.payload
+    .findByID({ collection: 'users', id: Number(customerId), depth: 0, overrideAccess: true })
+    .catch(() => null)
+  const lang: 'en' | 'ar' = (customer as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
+
+  const rawProperty = (doc as any).property
+  const propertyId = rawProperty && typeof rawProperty === 'object' ? rawProperty.id : rawProperty
+  const reviewLink = propertyId ? `/properties/${propertyId}#reviews` : '/dashboard/customer'
+  const propertyTitle = await resolvePropertyTitle(req.payload, rawProperty)
+
+  await notifyUser({
+    payload: req.payload,
+    userId: Number(customerId),
+    title: t('notification.rateExperienceTitle', lang),
+    message: {
+      en: t('notification.rateExperienceBody', 'en'),
+      ar: t('notification.rateExperienceBody', 'ar'),
+    },
+    type: 'viewing',
+    link: reviewLink,
+    email: (customer as any)?.email,
+    phone: (customer as any)?.phone,
+    templateKey: 'viewing_completed',
+    templateData: { propertyTitle },
+  })
+  return doc
+}
 
 export const ViewingRequests: CollectionConfig = {
   slug: 'viewing-requests',
@@ -40,6 +124,7 @@ export const ViewingRequests: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [notifyAgentOnNewRequest, notifyCustomerOnCompletedViewing],
   },
   fields: [
     {

@@ -1521,7 +1521,162 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        {
+          // Oman PDPL + Royal Decree 79/2025 disclosure data. Rendered on the
+          // public privacy policy page (see docs/oman-regulatory-compliance-audit.md).
+          label: labels['site-settings'].tabs['legal'],
+          fields: [
+            {
+              type: 'group',
+              name: 'legal',
+              label: labels['site-settings'].fields['legalSection'],
+              admin: {
+                description:
+                  labels['site-settings'].descriptions[
+                    'legalSection.oman-pdpl-requires-the-controller-ident'
+                  ],
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'companyCrNumber',
+                      type: 'text',
+                      admin: { width: '50%' },
+                      label: labels['site-settings'].fields['companyCrNumber'],
+                    },
+                    {
+                      name: 'registeredAddress',
+                      type: 'text',
+                      admin: { width: '50%' },
+                      label: labels['site-settings'].fields['registeredAddress'],
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'dpoName',
+                      type: 'text',
+                      admin: { width: '33.333%' },
+                      label: labels['site-settings'].fields['dpoName'],
+                    },
+                    {
+                      name: 'dpoEmail',
+                      type: 'email',
+                      admin: { width: '33.333%' },
+                      label: labels['site-settings'].fields['dpoEmail'],
+                    },
+                    {
+                      name: 'dpoPhone',
+                      type: 'text',
+                      admin: { width: '33.333%' },
+                      label: labels['site-settings'].fields['dpoPhone'],
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'privacyPolicyVersion',
+                      type: 'text',
+                      defaultValue: '1.0',
+                      admin: {
+                        width: '50%',
+                        description:
+                          labels['site-settings'].descriptions[
+                            'privacyPolicyVersion.bumped-whenever-the-privacy-not'
+                          ],
+                      },
+                      label: labels['site-settings'].fields['privacyPolicyVersion'],
+                    },
+                    {
+                      name: 'privacyPolicyUpdatedAt',
+                      type: 'date',
+                      admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } },
+                      label: labels['site-settings'].fields['privacyPolicyUpdatedAt'],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+            {
+              label: labels['site-settings'].tabs['page-seo'],
+              fields: [
+                {
+                  name: 'pageSeo',
+                  type: 'array',
+                  label: labels['site-settings'].fields['page-seo.section'],
+                  admin: {
+                    description: {
+                      en: 'Override the SEO title, description and social share image for individual frontend pages. Leave a row blank to fall back to the global SEO settings. Each page key may only be used once.',
+                      ar: 'تجاوز عنوان وتوصيف وصورة مشاركة محركات البحث لصفحات الواجهة الأمامية الفردية. اترك الصف فارغاً للعودة إلى إعدادات تحسين محركات البحث العامة. يمكن استخدام مفتاح كل صفحة مرة واحدة فقط.',
+                    },
+                  },
+                  fields: [
+                    {
+                      name: 'key',
+                      type: 'select',
+                      label: labels['site-settings'].fields['page-seo.key'],
+                      required: true,
+                      options: [
+                        { label: 'Home', value: 'home' },
+                        { label: 'About', value: 'about' },
+                        { label: 'Agents', value: 'agents' },
+                        { label: 'Become an Agent', value: 'become-agent' },
+                        { label: 'Contact', value: 'contact' },
+                        { label: 'Developers', value: 'developers' },
+                        { label: 'Favorites', value: 'favorites' },
+                        { label: 'Locations', value: 'locations' },
+                        { label: 'Privacy Policy', value: 'privacy' },
+                        { label: 'Projects', value: 'projects' },
+                        { label: 'Properties', value: 'properties' },
+                        { label: 'Property Search', value: 'properties-search' },
+                        { label: 'Terms of Service', value: 'terms' },
+                      ],
+                    },
+                    {
+                      name: 'title',
+                      type: 'text',
+                      label: labels['site-settings'].fields['page-seo.title'],
+                    },
+                    {
+                      name: 'description',
+                      type: 'textarea',
+                      label: labels['site-settings'].fields['page-seo.description'],
+                    },
+                    {
+                      name: 'ogImage',
+                      type: 'upload',
+                      relationTo: 'media',
+                      label: labels['site-settings'].fields['page-seo.ogImage'],
+                    },
+                  ],
+                  validate: (value: unknown) => {
+                    const rows = Array.isArray(value)
+                      ? (value as Array<{ key?: string }>)
+                      : []
+                    const seen = new Set<string>()
+                    for (const row of rows) {
+                      const k = row?.key
+                      if (k) {
+                        if (seen.has(k)) {
+                          return `Duplicate page key "${k}". Each page may only have one SEO override.`
+                        }
+                        seen.add(k)
+                      }
+                    }
+                    return true
+                  },
+                },
+              ],
+            },
+          ],
+        },
       ],
-    },
-  ],
 }

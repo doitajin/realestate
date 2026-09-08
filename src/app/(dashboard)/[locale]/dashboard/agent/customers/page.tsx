@@ -8,11 +8,23 @@ import { getLocalizedPath } from '@/i18n/path'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { ExportBar } from '@/components/ExportBar'
+import { Pagination } from '@/components/Pagination'
+import { DataTable } from '@/components/DataTable'
+import { toExportColumns, toExportRows, type ColumnDef } from '@/lib/dataTable'
 import { getSiteBrand } from '@/lib/siteSettings'
 
 export const dynamic = 'force-dynamic'
 
-export default async function AgentCustomersPage() {
+const PAGE_SIZE = 25
+// Cap on leads scanned to derive customers for an agent. Realistic agent
+// portfolios stay well under this; raise if needed.
+const LEADS_SCAN_LIMIT = 1000
+
+export default async function AgentCustomersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
   const locale = await getLocale()
   const [payload, t] = await Promise.all([
     getPayload({ config: await config }),
@@ -23,19 +35,34 @@ export default async function AgentCustomersPage() {
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
 
-  const leads = await payload
+  const sp = await searchParams
+  const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
+  const sortParam = typeof sp.sort === 'string' ? sp.sort : 'name'
+
+  const spStr = Object.fromEntries(
+    Object.entries(sp)
+      .filter(([, v]) => typeof v === 'string')
+      .map(([k, v]) => [k, v as string]),
+  ) as Record<string, string>
+  const sortParams = { ...spStr }
+  delete sortParams.sort
+
+  // Fetch this agent's leads (no pagination) to derive their distinct customers.
+  const leadsRes = await payload
     .find({
       collection: 'enquiries',
       where: { assignedAgent: { equals: user.id } },
-      limit: 500,
+      limit: LEADS_SCAN_LIMIT,
+      pagination: false,
       depth: 1,
       user,
       locale: locale as any,
     })
     .catch(() => ({ docs: [] as any[] }))
+  const leads = leadsRes.docs
 
   const customerIds = new Set<number>()
-  for (const l of leads.docs) {
+  for (const l of leads) {
     const cid = l.customer?.id ?? (typeof l.customer === 'number' ? l.customer : null)
     if (cid) customerIds.add(Number(cid))
   }
@@ -46,10 +73,10 @@ export default async function AgentCustomersPage() {
         .findByID({ collection: 'users', id: cid, depth: 0, user, locale: locale as any })
         .catch(() => null),
     ),
-  ).then((arr) => arr.filter(Boolean))
+  ).then((arr) => arr.filter(Boolean)) as any[]
 
-  const enriched = customers.map((c: any) => {
-    const myLeads = leads.docs.filter((l: any) => Number(l.customer?.id ?? l.customer) === Number(c.id))
+  const enrichedAll = customers.map((c: any) => {
+    const myLeads = leads.filter((l: any) => Number(l.customer?.id ?? l.customer) === Number(c.id))
     const props = new Set(myLeads.map((l: any) => l.property?.id ?? l.property).filter(Boolean))
     return {
       ...c,
@@ -59,11 +86,101 @@ export default async function AgentCustomersPage() {
     }
   })
 
+  // Sort the derived customer list in-memory (data is not a single Payload collection).
+  const dir = sortParam.startsWith('-') ? 'desc' : 'asc'
+  const field = sortParam.replace(/^[-]/, '')
+  enrichedAll.sort((a: any, b: any) => {
+    const av = field === 'enquiries' ? a._leads : String(a[field] ?? '')
+    const bv = field === 'enquiries' ? b._leads : String(b[field] ?? '')
+    const cmp = av < bv ? -1 : av > bv ? 1 : 0
+    return dir === 'asc' ? cmp : -cmp
+  })
+
+  const totalDocs = enrichedAll.length
+  const totalPages = Math.max(1, Math.ceil(totalDocs / PAGE_SIZE))
+  const docs = enrichedAll.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+
   const { companyName } = await getSiteBrand()
   const brand = companyName || 'RealEstate.om'
 
+  // Single column definition drives both the table and the CSV/PDF export.
+  const columns: ColumnDef<any>[] = [
+    {
+      id: 'name',
+      header: t('forms.customerName', { defaultValue: 'Customer name' }),
+      sortKey: 'name',
+      cell: (c) => (
+        <div className="font-semibold text-base-content">
+          {c.name || t('forms.anonymousCustomer', { defaultValue: 'Anonymous customer' })}
+        </div>
+      ),
+      accessor: (c) => c.name || t('forms.anonymousCustomer', { defaultValue: 'Anonymous customer' }),
+    },
+    {
+      id: 'contact',
+      header: t('forms.contactDetails', { defaultValue: 'Contact details' }),
+      cell: (c) => (
+        <>
+          <div className="font-semibold text-base-content">{c.email ?? '—'}</div>
+          {c.phone && <div className="dash-list-meta">{c.phone}</div>}
+        </>
+      ),
+      exportValue: (c) => `${c.email ?? '—'}${c.phone ? ` ${c.phone}` : ''}`,
+    },
+    {
+      id: 'email',
+      header: t('auth.email', { defaultValue: 'Email' }),
+      hidden: true,
+      exportValue: (c) => c.email ?? '—',
+    },
+    {
+      id: 'phone',
+      header: t('auth.phone', { defaultValue: 'Phone' }),
+      hidden: true,
+      exportValue: (c) => c.phone ?? '—',
+    },
+    {
+      id: 'enquiries',
+      header: t('forms.enquiries', { defaultValue: 'Enquiries' }),
+      sortKey: 'enquiries',
+      cell: (c) => (
+        <span className="badge badge-primary badge-sm">
+          {c._leads} {t('forms.leads', { defaultValue: 'leads' })}
+        </span>
+      ),
+      exportValue: (c) => c._leads,
+    },
+    {
+      id: 'properties',
+      header: t('forms.interestedProperties', { defaultValue: 'Interested properties' }),
+      cell: (c) => <span className="font-semibold text-base-content">{c._props} {t('forms.properties', { defaultValue: 'properties' })}</span>,
+      exportValue: (c) => c._props,
+    },
+    {
+      id: 'latestMessage',
+      header: t('forms.latestMessage', { defaultValue: 'Latest message / notes' }),
+      cell: (c) =>
+        c._lastMsg ? (
+          <div className="max-w-[280px] truncate text-sm text-base-content/70">&ldquo;{c._lastMsg}&rdquo;</div>
+        ) : (
+          <span className="text-base-content/50">—</span>
+        ),
+      exportValue: (c) => c._lastMsg ?? '',
+    },
+    {
+      header: t('common.viewAll'),
+      align: 'right',
+      cell: (c) =>
+        c.email ? (
+          <a href={`mailto:${c.email}`} className="btn btn-ghost btn-sm">
+            {t('auth.email', { defaultValue: 'Email' })}
+          </a>
+        ) : null,
+    },
+  ]
+
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <PageHeader
         title={t('agent.customersTitle')}
         description={t('agent.customersSubtitle')}
@@ -71,80 +188,35 @@ export default async function AgentCustomersPage() {
           <ExportBar
             filename="my-clients-export"
             title={`${brand} — ${t('agent.customersTitle')}`}
-            rows={enriched.map((c: any) => ({
-              name: c.name || t('forms.anonymousCustomer', { defaultValue: 'Anonymous customer' }),
-              email: c.email ?? '—',
-              phone: c.phone ?? '—',
-              enquiriesCount: c._leads,
-              propertiesCount: c._props,
-              latestMessage: c._lastMsg ?? '',
-            }))}
-            columns={[
-              { header: t('forms.customerName', { defaultValue: 'Customer name' }), key: 'name' },
-              { header: t('auth.email', { defaultValue: 'Email' }), key: 'email' },
-              { header: t('auth.phone', { defaultValue: 'Phone' }), key: 'phone' },
-              { header: t('forms.enquiriesCount', { defaultValue: 'Enquiries count' }), key: 'enquiriesCount' },
-              { header: t('forms.propertiesCount', { defaultValue: 'Properties count' }), key: 'propertiesCount' },
-              { header: t('forms.latestMessage', { defaultValue: 'Latest message / notes' }), key: 'latestMessage' },
-            ]}
+            rows={toExportRows(enrichedAll, columns)}
+            columns={toExportColumns(columns)}
           />
         }
       />
 
-      {enriched.length === 0 ? (
+      {totalDocs === 0 ? (
         <EmptyState
           title={t('agent.noCustomers')}
           description={t('agent.customersEmpty', { defaultValue: 'When customers send enquiries on your listings, they will appear here.' })}
         />
       ) : (
-        <div className="overflow-x-auto rounded-box border border-base-300">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('forms.customerName', { defaultValue: 'Customer name' })}</th>
-                <th>{t('forms.contactDetails', { defaultValue: 'Contact details' })}</th>
-                <th>{t('forms.enquiries', { defaultValue: 'Enquiries' })}</th>
-                <th>{t('forms.interestedProperties', { defaultValue: 'Interested properties' })}</th>
-                <th>{t('forms.latestMessage', { defaultValue: 'Latest message / notes' })}</th>
-                <th className="text-right">{t('common.viewAll')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {enriched.map((c: any) => (
-                <tr key={c.id} className="border-b border-base-300">
-                  <td>
-                    <div className="font-semibold text-base-content">{c.name || t('forms.anonymousCustomer', { defaultValue: 'Anonymous customer' })}</div>
-                  </td>
-                  <td>
-                    <div className="font-semibold text-base-content">{c.email ?? '—'}</div>
-                    {c.phone && <div className="text-sm text-base-content/70">{c.phone}</div>}
-                  </td>
-                  <td>
-                    <span className="badge badge-primary badge-sm">{c._leads} {t('forms.leads', { defaultValue: 'leads' })}</span>
-                  </td>
-                  <td>
-                    <span className="font-semibold text-base-content">{c._props} {t('forms.properties', { defaultValue: 'properties' })}</span>
-                  </td>
-                  <td className="max-w-[280px]">
-                    {c._lastMsg ? (
-                      <div className="truncate text-sm text-base-content/70">&ldquo;{c._lastMsg}&rdquo;</div>
-                    ) : (
-                      <span className="text-base-content/50">—</span>
-                    )}
-                  </td>
-                  <td className="text-right">
-                    {c.email && (
-                      <a href={`mailto:${c.email}`} className="btn btn-ghost btn-sm">
-                        {t('auth.email', { defaultValue: 'Email' })}
-                      </a>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          docs={docs}
+          columns={columns}
+          locale={locale}
+          rowKey={(c) => c.id}
+          sort={{ basePath: lpath('/dashboard/agent/customers'), params: sortParams, current: sortParam }}
+        />
       )}
+
+      <div className="flex justify-center">
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          basePath={lpath('/dashboard/agent/customers')}
+          params={spStr}
+        />
+      </div>
     </div>
   )
 }

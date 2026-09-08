@@ -1,4 +1,5 @@
 import React from 'react'
+import { getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/format'
 import { locText } from '@/lib/i18n-text'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
@@ -9,6 +10,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { ProjectGallery } from '@/components/ProjectGallery'
 import { ProjectTimeline } from '@/components/ProjectTimeline'
 import { ProjectEnquiryCard } from '@/components/ProjectEnquiryCard'
+import { OffPlanDisclosure } from '@/components/project/OffPlanDisclosure'
 import { ProjectMobileBar } from '@/components/ProjectMobileBar'
 import { FloorPlanList, type FloorPlanItem } from '@/components/property/FloorPlanList'
 import { MediaEmbedList } from '@/components/property/MediaEmbedList'
@@ -39,6 +41,7 @@ export async function ProjectDetail({
   slug: string
   payload: any
 }) {
+  const t = await getTranslations('projects')
   const p = project
 
   const name = locText(p.name) || 'Exclusive Development'
@@ -55,6 +58,7 @@ export async function ProjectDetail({
   const developerWebsite = p.developer?.website
   const developerPhone = p.developer?.phone
   const developerEmail = p.developer?.email
+  const developerObj = typeof p.developer === 'object' && p.developer !== null ? p.developer : null
   const brochureUrl = p.brochure?.url
   const masterPlanUrl = p.masterPlan?.url
   const virtualTourUrl = p.virtualTourUrl
@@ -189,6 +193,19 @@ export async function ProjectDetail({
         ownershipLabel={ownershipLabel}
       />
 
+      {p.completionStatus === 'off_plan' && (
+        <OffPlanDisclosure
+          escrowBank={p.escrowBank}
+          escrowAccountNumber={p.escrowAccountNumber}
+          mohupRegistrationNumber={p.mohupRegistrationNumber}
+          developerLicenseNumber={
+            typeof p.developer === 'object' && p.developer !== null
+              ? (p.developer as any).developerLicenseNumber
+              : undefined
+          }
+        />
+      )}
+
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="flex flex-col gap-12 lg:col-span-8">
           <ProjectOverviewSection shortDescription={shortDescription} description={description} />
@@ -266,8 +283,8 @@ export async function ProjectDetail({
               properties={propertyDocs}
               empty={
                 <EmptyState
-                  title="VIP Release Coming Soon"
-                  description="Specific unit inventory is currently in allocation. Inquire directly to receive off-market unit releases and pre-launch prices."
+                  title={t('noUnitsTitle')}
+                  description={t('noUnitsDesc')}
                   icon={
                     <svg
                       width="48"
@@ -300,6 +317,8 @@ export async function ProjectDetail({
               developerPhone={developerPhone}
               developerEmail={developerEmail}
               developerWebsite={developerWebsite}
+              developerLicenseNumber={developerObj?.developerLicenseNumber}
+              licenseExpiryDate={developerObj?.licenseExpiryDate}
             />
           )}
 

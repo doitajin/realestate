@@ -27,7 +27,7 @@ export function PageHeader({
             </span>
           </div>
         ) : null}
-        <h1 className="font-display text-3xl font-bold tracking-tight text-base-content sm:text-4xl lg:text-5xl">
+        <h1>
           {title}
         </h1>
         {description ? (

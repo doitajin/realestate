@@ -203,11 +203,11 @@ export default function MfaClient({
             <FaShieldHalved className="text-[10px]" /> Security &amp; Access
           </span>
           {mfaEnabled ? (
-            <span className="badge badge-sm badge-success text-white text-[11px] font-semibold gap-1">
+            <span className="badge badge-sm text-success text-white text-[11px] font-semibold gap-1">
               <FaCircleCheck className="text-[10px]" /> 2FA Active
             </span>
           ) : (
-            <span className="badge badge-sm badge-warning text-[11px] font-semibold">
+            <span className="badge badge-sm text-warning text-[11px] font-semibold">
               2FA Not Configured
             </span>
           )}

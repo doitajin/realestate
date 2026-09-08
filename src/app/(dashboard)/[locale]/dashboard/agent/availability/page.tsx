@@ -38,15 +38,15 @@ export default async function AgentAvailabilityPage() {
   const blocked = result.docs.filter((a: any) => a.kind === 'blocked')
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.availabilityTitle')}</h1>
+    <div className="dash-content">
+      <div className="dash-page-head">
+        <h1 className="dash-page-title">{t('agent.availabilityTitle')}</h1>
         <AvailabilityForm />
       </div>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.workingHours', { defaultValue: 'Working hours' })}</h2>
+          <h2 className="dash-section-title">{t('agent.workingHours', { defaultValue: 'Working hours' })}</h2>
           {recurring.length === 0 ? (
             <p className="text-base-content/70">{t('agent.noRecurringHours', { defaultValue: 'No recurring hours set.' })}</p>
           ) : (
@@ -65,9 +65,9 @@ export default async function AgentAvailabilityPage() {
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.blockedTimes', { defaultValue: 'Blocked times' })}</h2>
+          <h2 className="dash-section-title">{t('agent.blockedTimes', { defaultValue: 'Blocked times' })}</h2>
           {blocked.length === 0 ? (
             <p className="text-base-content/70">{t('agent.noBlockedTimes', { defaultValue: 'No blocked times.' })}</p>
           ) : (

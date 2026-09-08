@@ -148,17 +148,17 @@ export function GlobalChatWidget() {
 
       const reader = res.body.getReader()
       const decoder = new TextDecoder()
-      let accumulated = ''
 
       while (true) {
         const { value, done } = await reader.read()
         if (done) break
         const chunk = decoder.decode(value, { stream: true })
-        accumulated += chunk
         setMessages((prev) => {
           const next = [...prev]
           if (next[assistantIndex]) {
-            next[assistantIndex] = { role: 'assistant', content: accumulated }
+            const prevContent =
+              typeof next[assistantIndex].content === 'string' ? next[assistantIndex].content : ''
+            next[assistantIndex] = { ...next[assistantIndex], content: prevContent + chunk }
           }
           return next
         })

@@ -19,6 +19,7 @@ import { routing, getDir, type AppLocale } from '@/i18n/routing'
 import { getLocalizedPath } from '@/i18n/path'
 import { resolveAvatarUrl, type AvatarValue } from '@/lib/avatar'
 import '../../(frontend)/[locale]/globals.css'
+import './dashboard.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -95,11 +96,9 @@ export default async function DashboardLayout({ children, params }: Props) {
           <CurrencyProvider value={currency}>
             <Header user={headerUser} logoUrl={brand.logoUrl} logoLightUrl={brand.logoLightUrl} logoDarkUrl={brand.logoDarkUrl} companyName={brand.companyName} />
             <main className="container mx-auto max-w-7xl px-4 py-6 lg:py-8">
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-                <div className="w-full lg:w-64 lg:flex-none">
-                  <DashboardNav role={navUser.role} name={navUser.name} avatarUrl={navUser.avatarUrl} />
-                </div>
-                <div className="dashboard-content min-w-0 flex-1 space-y-8">{children}</div>
+              <div className="dash-shell">
+                <DashboardNav role={navUser.role} name={navUser.name} avatarUrl={navUser.avatarUrl} />
+                <div className="dash-content">{children}</div>
               </div>
             </main>
             <Footer />

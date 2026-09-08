@@ -1961,8 +1961,8 @@ Handle API failures
 [ ] Facets
 [ ] Autocomplete
 [ ] Map bounds
-[ ] Radius
-[ ] Distance sorting
+[x] Radius
+[x] Distance sorting
 [ ] Search caching
 [ ] Search analytics
 [ ] Zero-result tracking

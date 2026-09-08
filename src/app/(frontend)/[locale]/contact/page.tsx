@@ -9,10 +9,7 @@ import ContactForm from './ContactForm'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({
-    title: 'Contact Us',
-    description: 'Get in touch with our team about properties, viewings and enquiries.',
-  })
+  return buildPageMetadata({ key: 'contact' })
 }
 
 export default async function ContactPage() {

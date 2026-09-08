@@ -2,16 +2,43 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 
 export default function ContactForm({ email }: { email?: string }) {
   const t = useTranslations('contact')
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
+  const tConsent = useTranslations('consent')
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
   const [values, setValues] = useState({ name: '', email: '', phone: '', message: '' })
+  const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
+  const [consentError, setConsentError] = useState<string | null>(null)
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (!consent.privacyAccepted) {
+      setConsentError(tConsent('requiredError'))
+      return
+    }
+    setConsentError(null)
+    setSending(true)
+    // Record the consent decision before the message is handled, so the
+    // controller can prove the legal basis later (Oman PDPL Art. 5).
+    await fetch('/api/consent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: values.email,
+        purposes: {
+          essential: consent.privacyAccepted,
+          marketing: consent.marketingOptIn,
+          data_sharing: consent.shareWithPartners,
+        },
+        source: 'contact_form',
+      }),
+    }).catch(() => {})
+    setSending(false)
     setSent(true)
   }
 
@@ -50,7 +77,7 @@ export default function ContactForm({ email }: { email?: string }) {
           <fieldset className="fieldset">
             <legend className="fieldset-legend">{t('name')}</legend>
             <input
-              className="input w-full"
+              className="input input-sm w-full"
               type="text"
               required
               value={values.name}
@@ -61,7 +88,7 @@ export default function ContactForm({ email }: { email?: string }) {
           <fieldset className="fieldset">
             <legend className="fieldset-legend">{t('email')}</legend>
             <input
-              className="input w-full"
+              className="input input-sm w-full"
               type="email"
               placeholder={t('emailPlaceholder')}
               required
@@ -74,7 +101,7 @@ export default function ContactForm({ email }: { email?: string }) {
         <fieldset className="fieldset">
           <legend className="fieldset-legend">{t('phone')} <span className="opacity-60">({tCommon('optional')})</span></legend>
           <input
-            className="input w-full"
+            className="input input-sm w-full"
             type="tel"
             placeholder={tAuth('phonePlaceholder')}
             value={values.phone}
@@ -85,7 +112,7 @@ export default function ContactForm({ email }: { email?: string }) {
         <fieldset className="fieldset">
           <legend className="fieldset-legend">{t('message')}</legend>
           <textarea
-            className="textarea w-full"
+            className="textarea textarea-sm w-full"
             rows={4}
             required
             value={values.message}
@@ -93,12 +120,25 @@ export default function ContactForm({ email }: { email?: string }) {
           />
         </fieldset>
 
+        <ConsentFields
+          values={consent}
+          onChange={(next) => {
+            setConsent(next)
+            if (next.privacyAccepted) setConsentError(null)
+          }}
+          error={consentError}
+        />
+
         <div className="card-actions">
-          <button type="submit" className="btn btn-primary">
-            {t('submit')}
+          <button type="submit" className="btn btn-sm btn-primary" disabled={sending}>
+            {sending ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : (
+              t('submit')
+            )}
           </button>
           {email && (
-            <a href={`mailto:${email}`} className="btn btn-ghost">
+            <a href={`mailto:${email}`} className="btn btn-sm btn-ghost">
               {t('email')}
             </a>
           )}

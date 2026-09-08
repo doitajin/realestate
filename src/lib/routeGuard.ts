@@ -38,11 +38,14 @@ export function requireRole(user: any, roles: Role[]): boolean {
 }
 
 /**
- * Permission seam. Delegates to a role mapping that mirrors the collection
- * `access` rules in `src/access/index.ts` (super_admin/admin => all; agent =>
- * CRM/MGMT subset; customer => self). NOTE: this is a route-level convenience
- * only — the real enforcement lives in the collection access functions. It is
- * not yet wired into any handler; kept as a reference mapping.
+ * Feature-based permission seam. Mirrors the collection `access` rules in
+ * `src/access/index.ts` (super_admin/admin => all; agent => CRM/MGMT subset;
+ * customer => self). Used as defense-in-depth in custom API handlers that call
+ * Payload with `overrideAccess: true`.
+ *
+ * The authoritative authorization is still enforced by collection `access`
+ * functions. This route-level check prevents accidentally widening access
+ * beyond what the collection allows.
  */
 const ROLE_FEATURE_ALLOW: Record<Role, string[]> = {
   super_admin: ['*'],
@@ -58,6 +61,8 @@ const ROLE_FEATURE_ALLOW: Record<Role, string[]> = {
     'leads',
     'enquiries',
     'viewings',
+    'follow-ups',
+    'lead-activities',
     'favorites',
     'saved-searches',
     'notifications',
@@ -73,9 +78,24 @@ export function requirePermission(user: any, feature: string): boolean {
   return allowed.includes('*') || allowed.includes(feature)
 }
 
-/** Convenience: return a 401/403 response if the user lacks the given role. */
+/**
+ * Convenience: return a 401/403 response if the user lacks the given role.
+ * Returns `null` when the user passes the check so you can do:
+ *   const denied = guardRole(user, ['admin'])
+ *   if (denied) return denied
+ */
 export function guardRole(user: any, roles: Role[], message?: string) {
   if (!user) return unauthorized()
   if (!requireRole(user, roles)) return forbidden(message)
+  return null
+}
+
+/**
+ * Convenience: return a 401/403 response if the user lacks the given feature
+ * permission. Composes `requirePermission` with HTTP responses.
+ */
+export function guardPermission(user: any, feature: string, message?: string) {
+  if (!user) return unauthorized()
+  if (!requirePermission(user, feature)) return forbidden(message ?? `Feature '${feature}' not allowed.`)
   return null
 }

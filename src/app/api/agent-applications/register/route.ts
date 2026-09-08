@@ -1,8 +1,10 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { NextResponse } from 'next/server'
+import { headers } from 'next/headers'
 import { becomeAgentSchema } from '@/lib/schemas'
 import { sendVerificationToEmail } from '@/lib/verification'
+import { clientIp, getPolicyVersion, recordConsent, toPurposes } from '@/lib/consent'
 
 /**
  * Combined "become an agent" registration.
@@ -15,6 +17,7 @@ import { sendVerificationToEmail } from '@/lib/verification'
  */
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
+  const h = await headers()
 
   let body: any
   try {
@@ -34,7 +37,16 @@ export const POST = async (request: Request) => {
 
   const d = parsed.data
 
+  // Oman PDPL Art. 5 — explicit consent, separate from agreeing to the T&S.
+  if (!body?.consent?.privacyAccepted) {
+    return NextResponse.json(
+      { field: 'privacyAccepted', error: 'Consent to the privacy policy is required.' },
+      { status: 400 },
+    )
+  }
+
   try {
+    const policyVersion = await getPolicyVersion(payload)
     const user = await payload.create({
       collection: 'users',
       data: {
@@ -45,8 +57,23 @@ export const POST = async (request: Request) => {
         role: 'agent',
         status: 'pending',
         preferredLanguage: 'en',
+        consent: {
+          policyVersion,
+          consentedAt: new Date().toISOString(),
+          marketingOptIn: !!body?.consent?.marketingOptIn,
+        },
       },
       overrideAccess: true,
+    })
+
+    void recordConsent(payload, {
+      email: d.email,
+      subjectId: Number(user.id),
+      purposes: toPurposes(body?.consent),
+      source: 'agent_application',
+      ipAddress: clientIp(h),
+      userAgent: h.get('user-agent') ?? undefined,
+      policyVersion,
     })
 
     await payload

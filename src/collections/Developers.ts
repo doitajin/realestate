@@ -13,6 +13,7 @@ export const Developers: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: labels['developers'].group,
+    defaultColumns: ['name', 'developerLicenseNumber', 'licenseExpiryDate', 'slug'],
   },
   access: {
     read: agentOwnedRead('assignedAgent'),
@@ -45,6 +46,29 @@ export const Developers: CollectionConfig = {
           unique: true,
           admin: { width: '50%' },
           label: labels['developers'].fields.slug,
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'developerLicenseNumber',
+          type: 'text',
+          admin: {
+            width: '50%',
+            description: {
+              en: 'Royal Decree 79/2025 — a developer licence is required before any development project is initiated.',
+              ar: 'المرسوم السلطاني 79/2025 — يلزم ترخيص مطوّر قبل بدء أي مشروع تطوير.',
+            },
+          },
+          label: labels['developers'].fields['developerLicenseNumber'],
+        },
+        {
+          name: 'licenseExpiryDate',
+          type: 'date',
+          admin: { width: '50%', date: { pickerAppearance: 'dayOnly' } },
+          label: labels['developers'].fields['licenseExpiryDate'],
         },
       ],
     },

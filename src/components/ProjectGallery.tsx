@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { mediaUrl } from '@/lib/mediaUrl'
 
 export interface ProjectGalleryProps {
@@ -68,6 +69,8 @@ export function ProjectGallery({
     return () => window.removeEventListener('keydown', onKey)
   }, [lightboxOpen, count])
 
+  const t = useTranslations('projects')
+
   if (count === 0) {
     return (
       <div className="relative flex aspect-[21/9] min-h-[320px] w-full flex-col items-center justify-center rounded-box border border-base-300 bg-base-200 p-8 text-base-content/60">
@@ -87,7 +90,8 @@ export function ProjectGallery({
           <circle cx="9" cy="9" r="2" />
           <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
         </svg>
-        <span className="text-sm font-medium uppercase tracking-wide">Architectural Photography Coming Soon</span>
+        <span className="text-sm font-medium">{t('noPhotosTitle')}</span>
+        <span className="text-xs text-center max-w-[280px] mt-1">{t('noPhotosDesc')}</span>
       </div>
     )
   }
@@ -124,7 +128,7 @@ export function ProjectGallery({
             </span>
           )}
           {featured && (
-            <span className="badge badge-warning border-none backdrop-blur-md">Featured</span>
+            <span className="badge text-warning border-none backdrop-blur-md">Featured</span>
           )}
         </div>
 
@@ -199,11 +203,10 @@ export function ProjectGallery({
                 key={m?.id ?? i}
                 type="button"
                 onClick={() => setActiveIdx(i)}
-                className={`relative h-14 w-20 flex-shrink-0 overflow-hidden rounded-box transition-all duration-200 md:h-16 md:w-24 ${
-                  isActive
+                className={`relative h-14 w-20 flex-shrink-0 overflow-hidden rounded-box transition-all duration-200 md:h-16 md:w-24 ${isActive
                     ? 'scale-[1.02] ring-2 ring-primary shadow-sm'
                     : 'opacity-60 ring-1 ring-base-content/10 hover:opacity-100'
-                }`}
+                  }`}
                 aria-label={`View photo ${i + 1}`}
               >
                 <Image
@@ -287,9 +290,8 @@ export function ProjectGallery({
                   key={m?.id ?? i}
                   type="button"
                   onClick={() => setLightboxIdx(i)}
-                  className={`relative h-10 w-14 flex-shrink-0 overflow-hidden rounded-lg transition-all ${
-                    i === lightboxIdx ? 'scale-105 opacity-100 ring-2 ring-primary' : 'opacity-40 hover:opacity-80'
-                  }`}
+                  className={`relative h-10 w-14 flex-shrink-0 overflow-hidden rounded-lg transition-all ${i === lightboxIdx ? 'scale-105 opacity-100 ring-2 ring-primary' : 'opacity-40 hover:opacity-80'
+                    }`}
                 >
                   <Image src={mediaUrl(m, 'thumbnail') || m.url} alt="" fill sizes="56px" className="object-cover" />
                 </button>

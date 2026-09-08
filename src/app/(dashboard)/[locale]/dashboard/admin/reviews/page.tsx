@@ -107,7 +107,7 @@ export default async function ReviewsModerationPage({
   const countMap = Object.fromEntries(counts.map((c) => [c.status, c.total])) as Record<string, number>
 
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <PageHeader
         title="Review Moderation"
         description="Approve, reject or flag customer reviews. Approved reviews are published and roll up into the target's rating."

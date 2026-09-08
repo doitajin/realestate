@@ -4,9 +4,11 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { pickLocalized } from '@/i18n/localized'
 import { RatingStars } from '@/components/reviews/RatingStars'
+import { isLicenceExpired } from '@/lib/licence'
 
 export const AgentCard = ({ agent }: { agent: any }) => {
   const t = useTranslations('agents')
+  const tCompliance = useTranslations('compliance')
   const locale = useLocale()
   const name: string =
     typeof agent.name === 'string' ? agent.name : pickLocalized(agent.name as any, locale)
@@ -50,7 +52,7 @@ export const AgentCard = ({ agent }: { agent: any }) => {
           </span>
         </div>
 
-        <span className="badge badge-soft badge-success gap-1">
+        <span className="badge badge-soft text-success gap-1">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
           {t('verifiedSpecialist')}
         </span>
@@ -61,6 +63,21 @@ export const AgentCard = ({ agent }: { agent: any }) => {
             {t('omanPartner')}
           </p>
         </div>
+
+        {/* Royal Decree 79/2025 — licence details must be visible to consumers. */}
+        {agent.licenseNumber && (
+          <div className="w-full rounded-xl bg-base-200/50 px-3 py-2 text-left">
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-base-content/50">
+              {tCompliance('mohupLicense')}
+            </span>
+            <span className="font-mono text-xs font-semibold text-base-content">
+              {agent.licenseNumber}
+            </span>
+            {isLicenceExpired(agent.licenseExpiryDate) && (
+              <span className="ml-2 badge badge-sm text-error">{tCompliance('licenseExpired')}</span>
+            )}
+          </div>
+        )}
 
         {ratingCount > 0 && (
           <div className="flex items-center justify-center gap-1.5" title={`${ratingAverage.toFixed(1)} / 5`}>

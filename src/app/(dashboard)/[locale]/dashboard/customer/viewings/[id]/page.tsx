@@ -22,13 +22,13 @@ const STATUS_LABELS: Record<string, string> = {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  requested: 'badge-info',
-  pending_confirmation: 'badge-warning',
+  requested: 'text-info',
+  pending_confirmation: 'text-warning',
   confirmed: 'badge-primary',
-  rescheduled: 'badge-warning',
-  cancelled: 'badge-error',
-  completed: 'badge-success',
-  no_show: 'badge-error',
+  rescheduled: 'text-warning',
+  cancelled: 'text-error',
+  completed: 'text-success',
+  no_show: 'text-error',
 }
 
 export default async function ViewingDetail({
@@ -65,12 +65,12 @@ export default async function ViewingDetail({
   const date = new Date(viewing.requestedDate)
 
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <Link href={lpath("/dashboard/customer/viewings")} className="link text-primary">
         ← Back to viewings
       </Link>
-      <h1 className="text-2xl font-display font-bold text-base-content">{title}</h1>
-      <div className="card bg-base-100 shadow-sm">
+      <h1 className="dash-page-title">{title}</h1>
+      <div className="card dash-panel">
         <div className="card-body gap-2">
           <div>
             <span className="text-base-content/70">Reference:</span> {viewing.reference}
@@ -97,7 +97,7 @@ export default async function ViewingDetail({
         </div>
       </div>
 
-      <div className="card bg-base-100 shadow-sm max-w-sm">
+      <div className="card dash-panel max-w-sm">
         <div className="card-body">
           <h2 className="mb-2 text-lg font-display font-semibold text-base-content">Manage</h2>
           <ViewingActions viewingId={Number(viewing.id)} status={viewing.status} />

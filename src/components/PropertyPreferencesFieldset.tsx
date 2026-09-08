@@ -34,7 +34,7 @@ export const PropertyPreferencesFieldset = ({
       <legend className="fieldset-legend text-sm">{t('propertyPreferences')}</legend>
       <FormField label={t('lookingTo')}>
         <select
-          className="select select-bordered"
+          className="select select-sm select-bordered"
           value={buyRentPreference}
           onChange={(e) => onChange('buyRentPreference', e.target.value)}
         >
@@ -46,7 +46,7 @@ export const PropertyPreferencesFieldset = ({
       <FormGrid cols={2}>
         <FormField label={t('budgetMin', { currency: currencyCode })} error={errors.budgetMin}>
           <input
-            className="input input-bordered"
+            className="input input-sm input-bordered"
             type="number"
             min={0}
             value={budgetMin}
@@ -57,7 +57,7 @@ export const PropertyPreferencesFieldset = ({
         </FormField>
         <FormField label={t('budgetMax', { currency: currencyCode })} error={errors.budgetMax}>
           <input
-            className="input input-bordered"
+            className="input input-sm input-bordered"
             type="number"
             min={0}
             value={budgetMax}
@@ -69,7 +69,7 @@ export const PropertyPreferencesFieldset = ({
       </FormGrid>
       <FormField label={t('preferredLocations')}>
         <input
-          className="input input-bordered"
+          className="input input-sm input-bordered"
           value={preferredLocations}
           placeholder={t('preferredLocationsPlaceholder')}
           onChange={(e) => onChange('preferredLocations', e.target.value)}

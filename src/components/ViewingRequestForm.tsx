@@ -123,7 +123,7 @@ export const ViewingRequestForm = ({
         </div>
       )}
 
-      <button type="submit" className="btn btn-primary w-full" disabled={status === 'submitting'}>
+      <button type="submit" className="btn btn-sm btn-primary w-full" disabled={status === 'submitting'}>
         {status === 'submitting' ? (
           <>
             <span className="loading loading-spinner loading-sm" /> {t('submitting')}

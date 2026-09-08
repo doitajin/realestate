@@ -1,7 +1,7 @@
 ﻿import Link from 'next/link'
 import React from 'react'
 
-type Accent = 'primary' | 'warn' | 'danger' | 'info' | 'alert'
+export type StatAccent = 'primary' | 'info' | 'warn' | 'danger' | 'alert'
 
 export function StatCard({
   label,
@@ -12,29 +12,30 @@ export function StatCard({
   label: string
   value: number | string
   href?: string
-  accent?: Accent
+  accent?: StatAccent
 }) {
   const inner = (
     <>
-      <div className="stat-value">{value}</div>
-      <div className="stat-label">{label}</div>
+      <span className="dash-stat-value">{value}</span>
+      <span className="dash-stat-label">{label}</span>
     </>
   )
-  
-  // Mapping existing custom accent keys to daisyUI-like behavior or keeping custom if needed.
-  // Assuming 'stat' class for individual items.
-  const cls = `stat${accent ? ' text-' + (accent === 'warn' ? 'warning' : accent === 'danger' ? 'error' : accent) : ''}`
-  
+  const attrs = accent ? { 'data-accent': accent } : {}
+
   if (href) {
     return (
-      <Link href={href} className={cls}>
+      <Link href={href} className="dash-stat" {...attrs}>
         {inner}
       </Link>
     )
   }
-  return <div className={cls}>{inner}</div>
+  return (
+    <div className="dash-stat" {...attrs}>
+      {inner}
+    </div>
+  )
 }
 
 export function StatGrid({ children }: { children: React.ReactNode }) {
-  return <div className="stats stats-vertical lg:stats-horizontal shadow w-full">{children}</div>
+  return <div className="dash-stats">{children}</div>
 }

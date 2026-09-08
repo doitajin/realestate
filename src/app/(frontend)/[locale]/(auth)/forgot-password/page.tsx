@@ -72,7 +72,7 @@ export default function ForgotPasswordPage() {
               <div role="status" className="alert alert-success alert-soft">
                 <span>{t('verifyEmailBody')}</span>
               </div>
-              <Link href="/login" className="btn btn-primary w-full">
+              <Link href="/login" className="btn btn-sm btn-primary w-full">
                 ← {t('signInCta')}
               </Link>
             </>
@@ -118,7 +118,7 @@ export default function ForgotPasswordPage() {
                   {err('email') && <p className="label text-error">{err('email')}</p>}
                 </fieldset>
 
-                <button type="submit" className="btn btn-primary mt-5 w-full" disabled={loading}>
+                <button type="submit" className="btn btn-sm btn-primary mt-5 w-full" disabled={loading}>
                   {loading && <span className="loading loading-spinner loading-sm" />}
                   {loading ? tCommon('loading') : t('sendResetLink')}
                 </button>

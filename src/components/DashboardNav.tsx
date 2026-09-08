@@ -12,7 +12,13 @@ type Group = { label: string; links: LinkItem[] }
 function roleGroups(role: string, t: ReturnType<typeof useTranslations<'dashboard'>>): Group[] {
   if (role === 'admin' || role === 'super_admin') {
     return [
-      { label: t('groups.overview'), links: [{ href: '/dashboard/admin', label: t('admin.controlCenter') }] },
+      {
+        label: t('groups.overview'),
+        links: [
+          { href: '/dashboard/admin', label: t('admin.controlCenter') },
+          { href: '/dashboard/admin/notifications', label: t('admin.notificationsTitle') },
+        ],
+      },
       {
         label: t('groups.manage'),
         links: [
@@ -95,48 +101,40 @@ export const DashboardNav = ({ role, name, avatarUrl }: { role: string; name: st
 
   const items = groups.flatMap((g) => [
     <li key={`t-${g.label}`} className="menu-title px-2 first:pt-0">{g.label}</li>,
-      ...g.links.map((l) => {
-        const localizedHref = l.external ? l.href : getLocalizedPath(locale, l.href)
-        return (
-          <li key={l.href}>
-            <Link
-              href={localizedHref}
-              target={l.external ? '_blank' : undefined}
-              rel={l.external ? 'noreferrer' : undefined}
-              className={isActive(pathname, localizedHref) ? 'bg-primary/10 text-primary font-semibold' : ''}
-            >
-              {l.label}
-            </Link>
-          </li>
-        )
-      }),
+    ...g.links.map((l) => {
+      const localizedHref = l.external ? l.href : getLocalizedPath(locale, l.href)
+      return (
+        <li key={l.href}>
+          <Link
+            href={localizedHref}
+            target={l.external ? '_blank' : undefined}
+            rel={l.external ? 'noreferrer' : undefined}
+            className={isActive(pathname, localizedHref) ? 'bg-primary/10 text-primary font-semibold' : ''}
+          >
+            {l.label}
+          </Link>
+        </li>
+      )
+    }),
   ])
 
   return (
-    <aside className="card bg-base-100 border border-base-200 shadow-sm p-4 lg:sticky lg:top-24">
-      <div className="mb-4 flex items-center gap-3 border-b border-base-200 pb-4">
-        {avatarUrl ? (
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl overflow-hidden">
-            <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
-          </div>
-        ) : (
-          <div className="avatar placeholder">
-            <div className="w-10 rounded-xl bg-primary text-primary-content">
-              <span className="font-bold">{avatarInitials(name)}</span>
-            </div>
-          </div>
-        )}
+    <aside className="dash-nav">
+      <div className="dash-nav-identity">
+        <div className="dash-nav-avatar">
+          {avatarUrl ? <img src={avatarUrl} alt={name} /> : avatarInitials(name)}
+        </div>
         <div className="min-w-0">
           <div className="truncate text-sm font-bold text-base-content">{name}</div>
-          <div className="badge badge-primary badge-xs mt-1 capitalize">{role.replace('_', ' ')}</div>
+          <span className="dash-capitalize">{role.replace('_', ' ')}</span>
         </div>
       </div>
       <nav aria-label="Dashboard">
-        <ul className="menu menu-sm gap-1">
+        <ul className="menu menu-sm gap-1 w-full">
           {items}
           {isAdmin && (
             <li>
-              <a href="/admin" target="_blank" rel="noreferrer" className="text-base-content/70">
+              <a href="/admin" target="_blank" rel="noreferrer">
                 CMS (Payload)
               </a>
             </li>

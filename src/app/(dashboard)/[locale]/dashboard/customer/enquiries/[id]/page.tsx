@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { redirect, notFound } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
@@ -21,14 +22,43 @@ const STATUS_LABELS: Record<string, string> = {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'badge-info',
-  contacted: 'badge-warning',
-  qualified: 'badge-warning',
-  viewing_requested: 'badge-warning',
+  new: 'text-info',
+  contacted: 'text-warning',
+  qualified: 'text-warning',
+  viewing_requested: 'text-warning',
   viewing_scheduled: 'badge-primary',
   negotiating: 'badge-primary',
-  converted: 'badge-success',
-  lost: 'badge-error',
+  converted: 'text-success',
+  lost: 'text-error',
+}
+
+const PRIORITY_LABELS: Record<string, string> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  urgent: 'Urgent',
+}
+
+const CONTACT_LABELS: Record<string, string> = {
+  email: 'Email',
+  phone: 'Phone',
+  whatsapp: 'WhatsApp',
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  general: 'General Inquiry',
+  brochure_download: 'Brochure Download',
+  site_visit: 'Site Visit / Tour',
+  investment_consultation: 'Investment Consultation',
+}
+
+const UNIT_LABELS: Record<string, string> = {
+  any: 'Any / All Layouts',
+  '1bed': '1 Bedroom',
+  '2bed': '2 Bedrooms',
+  '3bed+': '3+ Bedrooms / Penthouse',
+  villa: 'Villa / Townhouse',
+  investment: 'Full Floor / Investor Package',
 }
 
 export default async function EnquiryDetail({
@@ -62,48 +92,101 @@ export default async function EnquiryDetail({
 
   const prop = enquiry.property
   const title =
-    typeof prop?.title === 'string' ? prop.title : (prop?.title as any)?.en ?? 'Property'
+    typeof prop?.title === 'string'
+      ? prop.title
+      : pickLocalized((prop?.title as any) ?? null, locale) || TYPE_LABELS[enquiry.enquiryType] || 'Enquiry'
+
+  const agent = enquiry.assignedAgent
+  const agentName =
+    typeof agent?.name === 'string'
+      ? agent.name
+      : pickLocalized((agent?.name as any) ?? null, locale) || ''
 
   return (
-    <div className="space-y-6">
-      <Link href={lpath("/dashboard/customer/enquiries")} className="link text-primary">
+    <div className="dash-content">
+      <Link href={lpath('/dashboard/customer/enquiries')} className="link link-hover text-primary">
         ← Back to enquiries
       </Link>
-      <h1 className="text-2xl font-display font-bold text-base-content">{title}</h1>
-      <div className="card bg-base-100 shadow-sm">
-        <div className="card-body gap-2">
-          <div>
-            <span className="text-base-content/70">Reference:</span> {enquiry.reference}
-          </div>
-          <div>
-            <span className="text-base-content/70">Status:</span>{' '}
-            <span className={`badge badge-sm ${STATUS_BADGE[enquiry.status] ?? 'badge-ghost'}`}>
-              {STATUS_LABELS[enquiry.status] ?? enquiry.status}
-            </span>
-          </div>
-          <div>
-            <span className="text-base-content/70">Date:</span> {new Date(enquiry.createdAt).toLocaleString()}
-          </div>
-          <div>
-            <span className="text-base-content/70">Preferred contact:</span> {enquiry.preferredContactMethod}
-          </div>
-          <div>
-            <span className="text-base-content/70">Message:</span>
-            <p className="mt-1 whitespace-pre-wrap text-base-content">{enquiry.message}</p>
-          </div>
-          {enquiry.assignedAgent && (
-            <div>
-              <span className="text-base-content/70">Assigned agent:</span>{' '}
-              {typeof enquiry.assignedAgent.name === 'string'
-                ? enquiry.assignedAgent.name
-                : (enquiry.assignedAgent.name as any)?.en ?? ''}
-            </div>
-          )}
-        </div>
+
+      <div className="dash-page-head">
+        <h1 className="dash-page-title">{title}</h1>
+        <span className={`badge badge-sm ${STATUS_BADGE[enquiry.status] ?? 'badge-ghost'}`}>
+          {STATUS_LABELS[enquiry.status] ?? enquiry.status}
+        </span>
       </div>
-      <p className="text-sm text-base-content/70">
+
+      <div className="dash-def">
+        <div>
+          <div className="dash-kv-label">Reference</div>
+          <div className="dash-kv-value font-mono text-sm">{enquiry.reference ?? `ENQ-${enquiry.id}`}</div>
+        </div>
+        <div>
+          <div className="dash-kv-label">Submitted</div>
+          <div className="dash-kv-value">{new Date(enquiry.createdAt).toLocaleString()}</div>
+        </div>
+        {enquiry.enquiryType && (
+          <div>
+            <div className="dash-kv-label">Type</div>
+            <div className="dash-kv-value">{TYPE_LABELS[enquiry.enquiryType] ?? enquiry.enquiryType}</div>
+          </div>
+        )}
+        {enquiry.preferredContactMethod && (
+          <div>
+            <div className="dash-kv-label">Preferred contact</div>
+            <div className="dash-kv-value">
+              {CONTACT_LABELS[enquiry.preferredContactMethod] ?? enquiry.preferredContactMethod}
+            </div>
+          </div>
+        )}
+        {enquiry.unitInterest && enquiry.unitInterest !== 'any' && (
+          <div>
+            <div className="dash-kv-label">Interested in</div>
+            <div className="dash-kv-value">{UNIT_LABELS[enquiry.unitInterest] ?? enquiry.unitInterest}</div>
+          </div>
+        )}
+        {enquiry.priority && (
+          <div>
+            <div className="dash-kv-label">Priority</div>
+            <div className="dash-kv-value">{PRIORITY_LABELS[enquiry.priority] ?? enquiry.priority}</div>
+          </div>
+        )}
+      </div>
+
+      <section>
+        <div className="dash-section-head">
+          <h2 className="dash-section-title">Your message</h2>
+        </div>
+        <div className="dash-message">{enquiry.message}</div>
+      </section>
+
+      {agent && (
+        <section>
+          <div className="dash-section-head">
+            <h2 className="dash-section-title">Assigned agent</h2>
+          </div>
+          <div className="card dash-panel">
+            <div className="card-body items-center gap-3 text-center sm:flex-row sm:text-left">
+              <div className="dash-user-avatar">
+                {agent.avatarUrl ? (
+                  <img src={agent.avatarUrl} alt={agentName} />
+                ) : (
+                  <span>{(agentName || '?').slice(0, 1).toUpperCase()}</span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="font-bold text-base-content">{agentName}</div>
+                {agent.email && <div className="dash-list-meta">{agent.email}</div>}
+                {agent.phone && <div className="dash-list-meta">{agent.phone}</div>}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <p className="dash-list-meta">
         For privacy, internal notes and lead scoring are not shown here.
       </p>
+
       {prop?.slug && (
         <Link href={`/properties/${prop.slug}`} className="btn btn-primary btn-sm">
           View property

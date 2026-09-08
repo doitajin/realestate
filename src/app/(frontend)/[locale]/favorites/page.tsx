@@ -12,8 +12,14 @@ import type { PublicPropertyDTO } from '@/services/property.types'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { pickLocalized } from '@/i18n/localized'
+import { buildPageMetadata } from '@/lib/siteSettings'
+import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  return buildPageMetadata({ key: 'favorites' })
+}
 
 const PAGE_SIZE = 12
 

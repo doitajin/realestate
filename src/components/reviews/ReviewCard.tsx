@@ -1,3 +1,6 @@
+'use client'
+
+import { useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { RatingStars } from './RatingStars'
 
@@ -14,7 +17,24 @@ function criteriaGroup(targetType: string, review: any) {
   return undefined
 }
 
-export function ReviewCard({ review, targetType }: { review: any; targetType: string }) {
+function responderName(review: any): string {
+  const by = review.responseBy
+  if (!by) return ''
+  if (typeof by === 'object') {
+    return by.name ?? by.email ?? 'Staff'
+  }
+  return 'Staff'
+}
+
+export function ReviewCard({
+  review,
+  targetType,
+  authenticated,
+}: {
+  review: any
+  targetType: string
+  authenticated?: boolean
+}) {
   const t = useTranslations('reviews')
   const keys = CRITERIA_LABEL_KEYS[targetType] ?? []
   const group = criteriaGroup(targetType, review) ?? {}
@@ -22,6 +42,30 @@ export function ReviewCard({ review, targetType }: { review: any; targetType: st
   const name =
     customer && typeof customer === 'object' ? (customer.name ?? customer.email ?? 'Customer') : 'Customer'
   const date = review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ''
+
+  const [helpfulCount, setHelpfulCount] = useState(Number(review.helpfulCount) || 0)
+  const [voted, setVoted] = useState(false)
+  const [voting, setVoting] = useState(false)
+
+  const voteHelpful = useCallback(async () => {
+    if (voting || voted) return
+    setVoting(true)
+    try {
+      const res = await fetch(`/api/reviews/${review.id}/helpful`, { method: 'POST' })
+      const data = await res.json()
+      if (res.ok) {
+        setHelpfulCount(data.helpfulCount ?? helpfulCount + 1)
+        setVoted(true)
+      }
+    } catch {
+      // ignore
+    } finally {
+      setVoting(false)
+    }
+  }, [review.id, voting, voted, helpfulCount])
+
+  const hasResponse = Boolean(review.responseBody)
+  const responseDate = review.responseAt ? new Date(review.responseAt).toLocaleDateString() : ''
 
   return (
     <article className="rounded-2xl border border-base-200 bg-base-100 p-5 shadow-sm">
@@ -53,6 +97,33 @@ export function ReviewCard({ review, targetType }: { review: any; targetType: st
               </div>
             )
           })}
+        </div>
+      )}
+
+      {/* Helpful button */}
+      <div className="mt-3 flex items-center gap-2 border-t border-base-200 pt-3">
+        <button
+          type="button"
+          onClick={voteHelpful}
+          disabled={!authenticated || voting || voted}
+          className={`btn btn-xs ${voted ? 'btn-ghost text-success' : 'btn-ghost'}`}
+        >
+          {voted ? t('helpfulVoted') : t('helpful')}
+          {helpfulCount > 0 && (
+            <span className="ml-1 rounded-full bg-base-200 px-1.5 text-xs">{helpfulCount}</span>
+          )}
+        </button>
+      </div>
+
+      {/* Agent/staff response */}
+      {hasResponse && (
+        <div className="mt-3 rounded-xl bg-base-200/60 p-4">
+          <div className="mb-1 flex items-center gap-2">
+            <span className="badge badge-primary badge-sm">{t('responseLabel')}</span>
+            <span className="text-xs font-semibold text-base-content">{responderName(review)}</span>
+            {responseDate && <span className="text-xs text-base-content/50">{responseDate}</span>}
+          </div>
+          <p className="text-sm leading-relaxed text-base-content/80">{review.responseBody}</p>
         </div>
       )}
     </article>

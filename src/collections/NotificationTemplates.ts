@@ -1,6 +1,14 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, isSuperAdmin, deleteSuperAdminOnly } from '@/access'
+import { deleteSuperAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
+import { clearNotificationTemplateCache } from '@/lib/notificationTemplates'
+
+// Resolved templates are cached for 60s (see lib/notificationTemplates.ts), so a
+// save must evict the entry or editors wait out the TTL before seeing changes.
+const invalidateCache = ({ doc }: any) => {
+  if (doc?.key) clearNotificationTemplateCache(doc.key)
+  return doc
+}
 
 export const NotificationTemplates: CollectionConfig = {
   slug: 'notification-templates',
@@ -9,6 +17,14 @@ export const NotificationTemplates: CollectionConfig = {
     useAsTitle: 'name',
     group: labels['notification-templates'].group,
     defaultColumns: ['key', 'channel', 'category', 'enabled', 'updatedAt'],
+    description: {
+      en: 'Editable copy for system notifications. The Key is resolved at send time by notifyUser(); if no row matches a key the built-in bilingual text is used. Turning a template off stops that notification completely. Bodies are single-language and are delivered to every locale.',
+      ar: 'نصوص قابلة للتعديل لإشعارات النظام. يستخدم النظام المفتاح عند الإرسال؛ وإذا لم يوجد صف مطابق يُستخدم النص المدمج ثنائي اللغة. إيقاف القالب يوقف الإشعار تمامًا. النص بلغة واحدة ويُرسل لكل اللغات.',
+    },
+  },
+  hooks: {
+    afterChange: [invalidateCache],
+    afterDelete: [invalidateCache],
   },
   access: {
     read: ({ req: { user } }) =>
@@ -57,6 +73,12 @@ export const NotificationTemplates: CollectionConfig = {
         { label: { en: 'Email + In-app', ar: 'البريد الإلكتروني وداخل التطبيق' }, value: 'both' },
       ],
       defaultValue: 'both',
+      admin: {
+        description: {
+          en: 'Where this notification is delivered: In-app only skips email/WhatsApp/SMS, Email only skips the in-app inbox, Email + In-app sends both.',
+          ar: 'قناة التسليم: داخل التطبيق فقط يتخطى البريد/واتساب/رسائل نصية، البريد فقط يتخطى صندوق الإشعارات، والاثنان يرسل للقناتين.',
+        },
+      },
     },
     {
       name: 'enabled',
@@ -64,6 +86,12 @@ export const NotificationTemplates: CollectionConfig = {
       defaultValue: true,
       index: true,
       label: labels['notification-templates'].fields.enabled,
+      admin: {
+        description: {
+          en: 'Turn off to stop this notification from being sent at all (it does not fall back to the built-in text).',
+          ar: 'أوقفه لمنع إرسال هذا الإشعار نهائيًا (لن يتم استخدام النص المدمج كبديل).',
+        },
+      },
     },
     {
       name: 'subject',

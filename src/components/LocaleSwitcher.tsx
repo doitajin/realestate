@@ -37,12 +37,12 @@ export function LocaleSwitcher() {
           <path d="M2 12h20" />
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
         </svg>
-        <span className="hidden sm:inline">{LOCALE_LABELS[currentLocale]}</span>
+        {/* <span className="hidden sm:inline">{LOCALE_LABELS[currentLocale]}</span> */}
         <span className="sm:hidden uppercase">{currentLocale}</span>
       </div>
       <ul
         tabIndex={-1}
-        className="dropdown-content menu bg-base-100 rounded-box z-50 mt-3 w-44 p-2 shadow-lg border border-base-200"
+        className="dropdown-content menu bg-base-100 rounded-box z-50 mt-3 w-auto min-w-max max-w-[calc(100vw-2rem)] p-2 shadow-lg border border-base-200"
       >
         {routing.locales.map((loc) => (
           <li key={loc}>
@@ -53,7 +53,7 @@ export function LocaleSwitcher() {
               className={loc === currentLocale ? 'active text-primary font-semibold' : ''}
             >
               <span className="uppercase text-xs opacity-60 w-6">{loc}</span>
-              <span>{LOCALE_LABELS[loc as AppLocale]}</span>
+              {/* <span>{LOCALE_LABELS[loc as AppLocale]}</span> */}
             </button>
           </li>
         ))}

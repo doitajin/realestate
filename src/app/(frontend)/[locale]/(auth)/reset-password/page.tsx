@@ -78,7 +78,7 @@ function ResetPasswordForm() {
                 {t('forgotSubtitle')}
               </p>
             </div>
-            <Link href="/forgot-password" className="btn btn-primary w-full">
+            <Link href="/forgot-password" className="btn btn-sm btn-primary w-full">
               {t('sendResetLink')}
             </Link>
             <p className="text-center text-sm text-base-content/70">
@@ -171,7 +171,7 @@ function ResetPasswordForm() {
                   </fieldset>
                 </div>
 
-                <button type="submit" className="btn btn-primary mt-5 w-full" disabled={loading}>
+                <button type="submit" className="btn btn-sm btn-primary mt-5 w-full" disabled={loading}>
                   {loading && <span className="loading loading-spinner loading-sm" />}
                   {loading ? tCommon('loading') : t('resetCta')}
                 </button>

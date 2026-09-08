@@ -9,23 +9,24 @@ import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
-import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { Pagination } from '@/components/Pagination'
+import { DataTable } from '@/components/DataTable'
+import { type ColumnDef } from '@/lib/dataTable'
 
 export const dynamic = 'force-dynamic'
 
 const PAGE_SIZE = 25
 
 const STATUS_BADGE: Record<string, string> = {
-  new: 'badge-info',
-  contacted: 'badge-warning',
-  qualified: 'badge-warning',
-  viewing_requested: 'badge-warning',
+  new: 'text-info',
+  contacted: 'text-warning',
+  qualified: 'text-warning',
+  viewing_requested: 'text-warning',
   viewing_scheduled: 'badge-primary',
   negotiating: 'badge-primary',
-  converted: 'badge-success',
-  lost: 'badge-error',
+  converted: 'text-success',
+  lost: 'text-error',
 }
 
 export default async function MyEnquiries({
@@ -46,7 +47,7 @@ export default async function MyEnquiries({
   const sp = await searchParams
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
-  const { docs, totalPages } = await payload.find({
+  const { docs, totalDocs, totalPages } = await payload.find({
     collection: 'enquiries',
     where: { customer: { equals: user.id } },
     sort: '-createdAt',
@@ -57,17 +58,86 @@ export default async function MyEnquiries({
     locale: locale as any,
   })
 
-  return (
-    <div className="space-y-8">
-      <PageHeader
-        title={t('customer.enquiriesTitle')}
-        description={t('customer.enquiriesSubtitle')}
-        actions={
-          <Link href={lpath('/properties')} className="btn btn-primary btn-sm">
-            {t('customer.browseProperties')}
+  const columns: ColumnDef<any>[] = [
+    {
+      id: 'property',
+      header: t('customer.defaultProperty'),
+      sortKey: 'property',
+      cell: (e) => (
+        <>
+          <Link href={lpath(`/dashboard/customer/enquiries/${e.id}`)} className="dash-list-title link link-hover">
+            {pickLocalized(e.property?.title, locale) || t('customer.defaultProperty')}
           </Link>
-        }
-      />
+          {e.property?.location?.name && (
+            <div className="dash-list-meta">{pickLocalized(e.property.location.name, locale)}</div>
+          )}
+        </>
+      ),
+      exportValue: (e) => pickLocalized(e.property?.title, locale) || t('customer.defaultProperty'),
+    },
+    {
+      id: 'reference',
+      header: t('forms.reference', { defaultValue: 'Reference' }),
+      sortKey: 'reference',
+      cell: (e) => <span className="font-mono text-sm text-base-content/70">{e.reference ?? `ENQ-${e.id}`}</span>,
+      exportValue: (e) => e.reference ?? `ENQ-${e.id}`,
+    },
+    {
+      id: 'agent',
+      header: t('customer.assignedAgent', { defaultValue: 'Assigned Agent' }),
+      sortKey: 'assignedAgent',
+      cell: (e) => (
+        <span className="font-semibold text-base-content">
+          {e.assignedAgent?.name ?? t('customer.assignedAgentFallback', { defaultValue: 'Assigned Agent' })}
+        </span>
+      ),
+      exportValue: (e) => e.assignedAgent?.name ?? '',
+    },
+    {
+      id: 'status',
+      header: t('customer.status', { defaultValue: 'Status' }),
+      sortKey: 'status',
+      cell: (e) => (
+        <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>
+          {t(`status.${e.status}` as any) || e.status}
+        </span>
+      ),
+      exportValue: (e) => t(`status.${e.status}` as any) || e.status,
+    },
+    {
+      id: 'date',
+      header: t('customer.dateSent', { defaultValue: 'Date Sent' }),
+      sortKey: 'createdAt',
+      cell: (e) => <span className="text-base-content/70">{new Date(e.createdAt).toLocaleDateString(locale)}</span>,
+      exportValue: (e) => new Date(e.createdAt).toLocaleDateString(locale),
+    },
+    {
+      header: t('common.viewAll'),
+      align: 'right',
+      cell: (e) => (
+        <Link href={lpath(`/dashboard/customer/enquiries/${e.id}`)} className="btn btn-ghost btn-sm">
+          {t('customer.viewThread', { defaultValue: 'View thread' })}
+        </Link>
+      ),
+    },
+  ]
+
+  return (
+    <div className="dash-content">
+      <div className="dash-page-head">
+        <div>
+          <h1 className="dash-page-title flex items-center gap-2">
+            {t('customer.enquiriesTitle')}
+            {totalDocs > 0 && (
+              <span className="badge badge-ghost badge-sm">{totalDocs}</span>
+            )}
+          </h1>
+          <p className="dash-section-sub">{t('customer.enquiriesSubtitle')}</p>
+        </div>
+        <Link href={lpath('/properties')} className="btn btn-primary btn-sm">
+          {t('customer.browseProperties')}
+        </Link>
+      </div>
 
       {docs.length === 0 ? (
         <EmptyState
@@ -76,61 +146,13 @@ export default async function MyEnquiries({
           action={{ href: lpath('/properties'), label: t('customer.browseProperties') }}
         />
       ) : (
-        <div className="overflow-x-auto rounded-box border border-base-300">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('customer.defaultProperty')}</th>
-                <th>{t('forms.reference', { defaultValue: 'Reference' })}</th>
-                <th>{t('customer.assignedAgent', { defaultValue: 'Assigned Agent' })}</th>
-                <th>{t('customer.status', { defaultValue: 'Status' })}</th>
-                <th>{t('customer.dateSent', { defaultValue: 'Date Sent' })}</th>
-                <th className="text-right">{t('common.viewAll')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {docs.map((e: any) => {
-                const prop = e.property
-                const title = pickLocalized(prop?.title, locale) || t('customer.defaultProperty')
-                return (
-                  <tr key={e.id} className="border-b border-base-300">
-                    <td>
-                      <Link href={lpath(`/dashboard/customer/enquiries/${e.id}`)} className="font-semibold text-base-content hover:text-primary">
-                        {title}
-                      </Link>
-                      {prop?.location?.name && (
-                        <div className="text-sm text-base-content/70">{pickLocalized(prop.location.name, locale)}</div>
-                      )}
-                    </td>
-                    <td>
-                      <span className="font-mono text-sm text-base-content/70">
-                        {e.reference ?? `ENQ-${e.id}`}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="font-semibold text-base-content">
-                        {e.assignedAgent?.name ?? t('customer.assignedAgentFallback', { defaultValue: 'Assigned Agent' })}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`badge badge-sm ${STATUS_BADGE[e.status] ?? 'badge-ghost'}`}>
-                        {t(`status.${e.status}` as any) || e.status}
-                      </span>
-                    </td>
-                    <td className="text-base-content/70">
-                      {new Date(e.createdAt).toLocaleDateString(locale)}
-                    </td>
-                    <td className="text-right">
-                      <Link href={lpath(`/dashboard/customer/enquiries/${e.id}`)} className="btn btn-ghost btn-sm">
-                        {t('customer.viewThread', { defaultValue: 'View thread' })}
-                      </Link>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          docs={docs}
+          columns={columns}
+          locale={locale}
+          rowKey={(e) => e.id}
+          sort={{ basePath: lpath('/dashboard/customer/enquiries'), params: sp as Record<string, string>, current: sp.sort as string | undefined }}
+        />
       )}
 
       <div className="flex justify-center">

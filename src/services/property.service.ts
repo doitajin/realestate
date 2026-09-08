@@ -92,9 +92,27 @@ const SORT_MAP: Record<string, Record<string, 'asc' | 'desc'>> = {
   relevance: { featured: 'desc' },
 }
 
+const EARTH_RADIUS_M = 6371000
+
+/** Great-circle distance in metres between two decimal-degree coordinates (Haversine). */
+function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (d: number) => (d * Math.PI) / 180
+  const dLat = toRad(lat2 - lat1)
+  const dLng = toRad(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2
+  return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)))
+}
+
 /**
  * Search published properties using indexed Payload queries.
  * Public endpoint — only returns public, published listings.
+ *
+ * Geo/radius search: when `lat` & `lng` are supplied, results are narrowed to a
+ * bounding box on the stored `latitude`/`longitude` columns, then refined in JS to
+ * the exact radius (Haversine) and — if `sort: 'distance'` — ordered by true distance.
+ * This keeps the MVP PostGIS-free; see docs/09-search-module.md §1990 for the SQL path.
  */
 export async function searchProperties(
   payload: Payload,
@@ -125,9 +143,100 @@ export async function searchProperties(
     where.amenities = { in: params.amenities }
   }
 
-  const sort = SORT_MAP[params.sort ?? 'newest'] ?? SORT_MAP.newest
+  const isDistanceSort = params.sort === 'distance' || params.sort === 'distance-asc'
+  const sortKey = (params.sort && SORT_MAP[params.sort]) ? params.sort : 'newest'
+  const sort = SORT_MAP[sortKey]
   const page = params.page && params.page > 0 ? params.page : 1
   const limit = params.limit && params.limit > 0 ? Math.min(params.limit, 50) : 12
+
+  // ---- Geo / radius search ----
+  const hasGeo = typeof params.lat === 'number' && typeof params.lng === 'number'
+  if (hasGeo) {
+    const radiusM =
+      typeof params.radius === 'number' && params.radius > 0 ? params.radius : 5000
+    // Bounding box (pre-filter in DB, then refine with exact Haversine in JS).
+    const dLat = radiusM / 111320
+    const dLng = radiusM / (111320 * Math.cos((params.lat! * Math.PI) / 180) || 1)
+    where.latitude = {
+      greater_than_equal: params.lat! - dLat,
+      less_than_equal: params.lat! + dLat,
+    }
+    where.longitude = {
+      greater_than_equal: params.lng! - dLng,
+      less_than_equal: params.lng! + dLng,
+    }
+
+    const result = await payload.find({
+      collection: 'properties',
+      where,
+      // Distance sort is computed in JS; use a stable fallback order for the DB query.
+      sort: Object.entries(isDistanceSort ? SORT_MAP.newest : sort)
+        .map(([k, v]) => `${v === 'desc' ? '-' : ''}${k}`)
+        .join(','),
+      // Fetch the whole bounding box, then filter/sort/paginate in JS for accuracy.
+      pagination: false,
+      limit: 0,
+      locale: locale as any,
+      depth: 1,
+      // latitude/longitude are needed only to compute distance server-side (never exposed).
+      select: {
+        id: true,
+        reference: true,
+        title: true,
+        slug: true,
+        shortDescription: true,
+        purpose: true,
+        propertyType: true,
+        status: true,
+        price: true,
+        currency: true,
+        pricePeriod: true,
+        bedrooms: true,
+        bathrooms: true,
+        area: true,
+        location: true,
+        propertyMedia: true,
+        assignedAgent: true,
+        featured: true,
+        publishedAt: true,
+        latitude: true,
+        longitude: true,
+      },
+    })
+
+    const currency = await resolveCurrency(payload)
+    const enriched = result.docs
+      .map((doc: any) => {
+        const lat = typeof doc.latitude === 'number' ? doc.latitude : null
+        const lng = typeof doc.longitude === 'number' ? doc.longitude : null
+        const distance = lat != null && lng != null
+          ? haversineMeters(params.lat!, params.lng!, lat, lng)
+          : Infinity
+        return { doc, distance }
+      })
+      .filter((x) => x.distance <= radiusM)
+
+    if (isDistanceSort) {
+      enriched.sort((a, b) => a.distance - b.distance)
+    }
+
+    const totalDocs = enriched.length
+    const totalPages = Math.max(1, Math.ceil(totalDocs / limit))
+    const start = (page - 1) * limit
+    const pageDocs = enriched.slice(start, start + limit)
+
+    return {
+      docs: pageDocs.map((x) => {
+        const dto = toPublicProperty(x.doc, locale, currency)
+        dto.distance = x.distance === Infinity ? undefined : Math.round(x.distance)
+        return dto
+      }),
+      totalDocs,
+      totalPages,
+      page,
+      limit,
+    }
+  }
 
   const result = await payload.find({
     collection: 'properties',

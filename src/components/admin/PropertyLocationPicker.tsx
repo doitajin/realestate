@@ -211,9 +211,7 @@ export function PropertyLocationPicker() {
         written to the Latitude / Longitude fields above.
       </p>
       {geoError && (
-        <p className="field-error" style={{ color: 'var(--theme-error, #c00)', margin: '4px 0' }}>
-          {geoError}
-        </p>
+        <p className="field-error">{geoError}</p>
       )}
       <div
         ref={mapElRef}

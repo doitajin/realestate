@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
 
-export const LogoutButton = () => {
+export const LogoutButton = ({ className }: { className?: string } = {}) => {
   const router = useRouter()
   const locale = useLocale()
   const tNav = useTranslations('nav')
@@ -27,7 +27,12 @@ export const LogoutButton = () => {
   }
 
   return (
-    <button type="button" className="btn btn-ghost btn-sm w-full justify-start" onClick={handleLogout} disabled={loading}>
+    <button
+      type="button"
+      className={className || 'btn btn-ghost btn-sm w-full justify-start'}
+      onClick={handleLogout}
+      disabled={loading}
+    >
       {loading ? '…' : tNav('logout')}
     </button>
   )

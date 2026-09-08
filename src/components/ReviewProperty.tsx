@@ -65,7 +65,7 @@ export const ReviewProperty = ({ id }: { id: string }) => {
           <textarea
             value={reason}
             placeholder={t('reasonForRejection')}
-            className="textarea textarea-bordered"
+            className="textarea textarea-sm textarea-bordered"
             aria-invalid={!!err('reason')}
             onBlur={() => { touch('reason'); revalidate('reason') }}
             onChange={(e) => { setReason(e.target.value); revalidate('reason') }}

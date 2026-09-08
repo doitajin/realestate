@@ -28,7 +28,7 @@ export const SortSelect = ({ basePath, className = '' }: { basePath: string; cla
         </svg>
       </div>
       <select
-        className={`select select-bordered select-sm rounded-xl pl-9 ${className}`.trim()}
+        className={`select select-bordered select-sm rounded-xl ${className}`.trim()}
         defaultValue={searchParams.get('sort') ?? 'newest'}
         onChange={handleChange}
         aria-label={t('sortBy')}
@@ -38,6 +38,9 @@ export const SortSelect = ({ basePath, className = '' }: { basePath: string; cla
         <option value="price-desc">{t('sortPriceHigh')}</option>
         <option value="area-asc">Area: Small to Large</option>
         <option value="area-desc">Area: Large to Small</option>
+        {searchParams.get('lat') && searchParams.get('lng') && (
+          <option value="distance">{t('sortDistance')}</option>
+        )}
       </select>
     </div>
   )

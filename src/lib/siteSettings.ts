@@ -26,6 +26,30 @@ export const getSiteSettings = cache(async (): Promise<any | null> => {
   }
 })
 
+/**
+ * Read the CMS-driven SEO override for a static/listing page key from the
+ * `pageSeo` array on the site-settings global (the "Page SEO" tab). Returns null
+ * when no row matches, so callers fall back to the global SEO Settings default.
+ */
+export const getPageSeo = cache(async (key?: string): Promise<{
+  title?: string
+  description?: string
+  image: string | null
+} | null> => {
+  if (!key) return null
+  const settings = await getSiteSettings().catch(() => null)
+  const row = (settings?.pageSeo as Array<Record<string, any>> | undefined)?.find(
+    (r) => r?.key === key,
+  )
+  if (!row) return null
+  return {
+    title: typeof row.title === 'string' && row.title.trim() ? row.title : undefined,
+    description:
+      typeof row.description === 'string' && row.description.trim() ? row.description : undefined,
+    image: mediaUrlFrom(row.ogImage),
+  }
+})
+
 export interface SiteBrand {
   companyName: string
   logoUrl: string | null
@@ -35,7 +59,7 @@ export interface SiteBrand {
   pwaIcon: { url: string; width?: number | null; height?: number | null } | null
 }
 
-function mediaUrlFrom(m: any): string | null {
+export function mediaUrlFrom(m: any): string | null {
   if (!m) return null
   if (typeof m === 'object') return m.url ?? null
   return null
@@ -247,8 +271,13 @@ export async function buildPageMetadata(input: {
   description?: string
   image?: string | null
   path?: string
+  key?: string
 } = {}): Promise<Metadata> {
-  const [seo, brand] = await Promise.all([getSeo().catch(() => null), getSiteBrand()])
+  const [seo, brand, pageSeo] = await Promise.all([
+    getSeo().catch(() => null),
+    getSiteBrand(),
+    getPageSeo(input.key),
+  ])
   // Brand name precedence: SEO default title (operator-controlled marketing
   // string) → site-settings `companyName` → 'RealEstate.om'. The SEO global
   // wins so operators can override the marketing name independently of the
@@ -262,9 +291,12 @@ export async function buildPageMetadata(input: {
   const fallbackImage = mediaUrl(seo?.defaultOGImage) || '/images/hero-villa.png'
   const robots = (seo?.robots as string) || 'index, follow'
 
-  const title = input.title || fallbackTitle
-  const description = input.description || fallbackDesc
-  const image = input.image || fallbackImage
+  // Resolution precedence: explicit call arg → CMS "Page SEO" row → global SEO
+  // Settings default → brand name. Lets marketing override any static/listing
+  // page's title & description from the CMS without a deploy.
+  const title = input.title || pageSeo?.title || fallbackTitle
+  const description = input.description || pageSeo?.description || fallbackDesc
+  const image = input.image || pageSeo?.image || fallbackImage
 
   const metadataBase = new URL(
     process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',

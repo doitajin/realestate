@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { fieldAdminOnly, isAuthenticated, deleteSuperAdminOnly } from '@/access'
+import { collections as labels } from '@/i18n'
 import {
   normalizeReviewTarget,
   enforceReviewRules,
@@ -8,32 +9,28 @@ import {
   syncRatingSummaryAfterDelete,
 } from '@/hooks/review.hooks'
 
-const en = 'Reviews & Ratings'
-const ar = 'التقييمات والتصنيفات'
+const L = labels['reviews']
 
-const score = (name: string, enLabel: string, arLabel: string, description?: string) => ({
+/** Builds a 1–5 criteria score field, labelled from the i18n catalogue. */
+const score = (group: 'propertyCriteria' | 'agentCriteria' | 'projectCriteria', name: string) => ({
   name,
   type: 'number' as const,
   min: 1,
   max: 5,
-  label: { en: enLabel, ar: arLabel },
-  admin: { width: '50%', ...(description ? { description: { en: description, ar: '' } } : {}) },
+  label: L.fields[`${group}.fields.${name}`],
 })
 
 export const Reviews: CollectionConfig = {
   slug: 'reviews',
   labels: {
-    singular: { en: 'Review', ar: 'تقييم' },
-    plural: { en: 'Reviews', ar: 'التقييمات' },
+    singular: L.labels.singular,
+    plural: L.labels.plural,
   },
   admin: {
     useAsTitle: 'title',
-    group: { en, ar },
+    group: L.group,
     defaultColumns: ['title', 'targetType', 'overall', 'status', 'customer', 'createdAt'],
-    description: {
-      en: 'Customer ratings for properties, agents and projects. New reviews arrive as Pending and only become public once approved.',
-      ar: 'تقييمات العملاء للعقارات والوكلاء والمشاريع. تصل التقييمات الجديدة بحالة «قيد الانتظار» ولا تُنشر إلا بعد الموافقة.',
-    },
+    description: L.descriptions.collection,
   },
   access: {
     read: ({ req: { user } }) => {
@@ -84,19 +81,16 @@ export const Reviews: CollectionConfig = {
           type: 'select',
           required: true,
           index: true,
-          label: { en: 'Target type', ar: 'نوع الهدف' },
+          label: L.fields.targetType,
           options: [
-            { label: { en: 'Property', ar: 'عقار' }, value: 'property' },
-            { label: { en: 'Agent', ar: 'وكيل' }, value: 'agent' },
-            { label: { en: 'Project', ar: 'مشروع' }, value: 'project' },
+            { label: L.options.targetType.property, value: 'property' },
+            { label: L.options.targetType.agent, value: 'agent' },
+            { label: L.options.targetType.project, value: 'project' },
           ],
           admin: {
             width: '25%',
             readOnly: true,
-            description: {
-              en: 'Derived from whichever target field you fill in below.',
-              ar: 'يُشتق من حقل الهدف الذي تقوم بتعبئته أدناه.',
-            },
+            description: L.descriptions.targetType,
           },
         },
         {
@@ -104,7 +98,7 @@ export const Reviews: CollectionConfig = {
           type: 'relationship',
           relationTo: 'properties',
           index: true,
-          label: { en: 'Property', ar: 'العقار' },
+          label: L.fields.property,
           admin: { width: '25%', condition: (data) => (data as any)?.targetType !== 'agent' && (data as any)?.targetType !== 'project' },
           access: { update: fieldAdminOnly },
         },
@@ -114,7 +108,7 @@ export const Reviews: CollectionConfig = {
           relationTo: 'users',
           index: true,
           filterOptions: { role: { equals: 'agent' } },
-          label: { en: 'Agent', ar: 'الوكيل' },
+          label: L.fields.agent,
           admin: { width: '25%', condition: (data) => (data as any)?.targetType === 'agent' },
           access: { update: fieldAdminOnly },
         },
@@ -123,7 +117,7 @@ export const Reviews: CollectionConfig = {
           type: 'relationship',
           relationTo: 'projects',
           index: true,
-          label: { en: 'Project', ar: 'المشروع' },
+          label: L.fields.project,
           admin: { width: '25%', condition: (data) => (data as any)?.targetType === 'project' },
           access: { update: fieldAdminOnly },
         },
@@ -138,7 +132,7 @@ export const Reviews: CollectionConfig = {
           relationTo: 'users',
           required: true,
           index: true,
-          label: { en: 'Customer', ar: 'العميل' },
+          label: L.fields.customer,
           admin: { width: '50%', readOnly: true },
           access: { update: fieldAdminOnly },
         },
@@ -149,10 +143,10 @@ export const Reviews: CollectionConfig = {
           index: true,
           min: 1,
           max: 5,
-          label: { en: 'Overall rating', ar: 'التقييم العام' },
+          label: L.fields.overall,
           admin: {
             width: '50%',
-            description: { en: '1 = poor, 5 = excellent.', ar: '١ = ضعيف، ٥ = ممتاز.' },
+            description: L.descriptions.overall,
           },
         },
       ],
@@ -161,9 +155,9 @@ export const Reviews: CollectionConfig = {
       name: 'title',
       type: 'text',
       maxLength: 120,
-      label: { en: 'Headline', ar: 'العنوان' },
+      label: L.fields.title,
       admin: {
-        description: { en: 'Short summary line, e.g. "Great location, slightly overpriced".', ar: 'سطر ملخص قصير، مثل «موقع رائع، سعره مرتفع قليلاً».' },
+        description: L.descriptions.title,
       },
     },
     {
@@ -172,29 +166,29 @@ export const Reviews: CollectionConfig = {
       required: true,
       maxLength: 1000,
       minLength: 20,
-      label: { en: 'Review', ar: 'التقييم' },
+      label: L.fields.comment,
       admin: {
-        description: { en: '20–1000 characters. Profanity, personal data and links will be rejected during moderation.', ar: 'من ٢٠ إلى ١٠٠٠ حرف. يُرفض أثناء المراجعة أي محتوى مسيء أو بيانات شخصية أو روابط.' },
+        description: L.descriptions.comment,
       },
     },
     {
       name: 'propertyCriteria',
       type: 'group',
-      label: { en: 'Property criteria', ar: 'معايير العقار' },
+      label: L.fields.propertyCriteria,
       admin: { condition: (data) => (data as any)?.targetType === 'property' },
       fields: [
         {
           type: 'row',
           fields: [
-            score('value', 'Value for money', 'القيمة مقابل السعر'),
-            score('location', 'Location', 'الموقع'),
+            score('propertyCriteria', 'value'),
+            score('propertyCriteria', 'location'),
           ],
         },
         {
           type: 'row',
           fields: [
-            score('condition', 'Condition', 'الحالة'),
-            score('accuracy', 'Listing accuracy', 'دقة الإعلان'),
+            score('propertyCriteria', 'condition'),
+            score('propertyCriteria', 'accuracy'),
           ],
         },
       ],
@@ -202,40 +196,40 @@ export const Reviews: CollectionConfig = {
     {
       name: 'agentCriteria',
       type: 'group',
-      label: { en: 'Agent criteria', ar: 'معايير الوكيل' },
+      label: L.fields.agentCriteria,
       admin: { condition: (data) => (data as any)?.targetType === 'agent' },
       fields: [
         {
           type: 'row',
           fields: [
-            score('responsiveness', 'Responsiveness', 'سرعة الاستجابة'),
-            score('knowledge', 'Market knowledge', 'المعرفة بالسوق'),
+            score('agentCriteria', 'responsiveness'),
+            score('agentCriteria', 'knowledge'),
           ],
         },
         {
           type: 'row',
-          fields: [score('professionalism', 'Professionalism', 'الاحترافية')],
+          fields: [score('agentCriteria', 'professionalism')],
         },
       ],
     },
     {
       name: 'projectCriteria',
       type: 'group',
-      label: { en: 'Project criteria', ar: 'معايير المشروع' },
+      label: L.fields.projectCriteria,
       admin: { condition: (data) => (data as any)?.targetType === 'project' },
       fields: [
         {
           type: 'row',
           fields: [
-            score('value', 'Value for money', 'القيمة مقابل السعر'),
-            score('amenities', 'Amenities', 'المرافق'),
+            score('projectCriteria', 'value'),
+            score('projectCriteria', 'amenities'),
           ],
         },
         {
           type: 'row',
           fields: [
-            score('constructionQuality', 'Construction quality', 'جودة البناء'),
-            score('location', 'Location', 'الموقع'),
+            score('projectCriteria', 'constructionQuality'),
+            score('projectCriteria', 'location'),
           ],
         },
       ],
@@ -249,27 +243,24 @@ export const Reviews: CollectionConfig = {
           required: true,
           index: true,
           defaultValue: 'pending',
-          label: { en: 'Status', ar: 'الحالة' },
+          label: L.fields.status,
           options: [
-            { label: { en: 'Pending', ar: 'قيد الانتظار' }, value: 'pending' },
-            { label: { en: 'Approved', ar: 'مُعتمد' }, value: 'approved' },
-            { label: { en: 'Rejected', ar: 'مرفوض' }, value: 'rejected' },
-            { label: { en: 'Flagged', ar: 'مُعلّم' }, value: 'flagged' },
+            { label: L.options.status.pending, value: 'pending' },
+            { label: L.options.status.approved, value: 'approved' },
+            { label: L.options.status.rejected, value: 'rejected' },
+            { label: L.options.status.flagged, value: 'flagged' },
           ],
           access: { update: fieldAdminOnly },
           admin: {
             width: '50%',
-            description: {
-              en: 'Only approved reviews are public and counted in the average.',
-              ar: 'التقييمات المعتمدة فقط هي العامة والمحتسبة في المتوسط.',
-            },
+            description: L.descriptions.status,
           },
         },
         {
           name: 'verifiedInteraction',
           type: 'checkbox',
           defaultValue: false,
-          label: { en: 'Verified interaction', ar: 'تفاعل موثّق' },
+          label: L.fields.verifiedInteraction,
           admin: { width: '50%', readOnly: true },
           access: { update: fieldAdminOnly },
         },
@@ -278,33 +269,73 @@ export const Reviews: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'sourceViewing', type: 'relationship', relationTo: 'viewing-requests', label: { en: 'Source viewing', ar: 'المعاينة المصدر' }, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
-        { name: 'sourceEnquiry', type: 'relationship', relationTo: 'enquiries', label: { en: 'Source enquiry', ar: 'الاستفسار المصدر' }, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
+        { name: 'sourceViewing', type: 'relationship', relationTo: 'viewing-requests', label: L.fields.sourceViewing, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
+        { name: 'sourceEnquiry', type: 'relationship', relationTo: 'enquiries', label: L.fields.sourceEnquiry, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
       ],
     },
     {
       type: 'collapsible',
-      label: { en: 'Moderation', ar: 'المراجعة' },
+      label: L.fields.moderationSection,
       admin: { initCollapsed: true },
       fields: [
         {
           type: 'row',
           fields: [
-            { name: 'moderatedBy', type: 'relationship', relationTo: 'users', label: { en: 'Moderated by', ar: 'راجعه' }, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
-            { name: 'moderatedAt', type: 'date', label: { en: 'Moderated at', ar: 'تاريخ المراجعة' }, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
+            { name: 'moderatedBy', type: 'relationship', relationTo: 'users', label: L.fields.moderatedBy, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
+            { name: 'moderatedAt', type: 'date', label: L.fields.moderatedAt, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
           ],
         },
         {
           name: 'moderationNote',
           type: 'textarea',
-          label: { en: 'Moderation note (internal)', ar: 'ملاحظة المراجعة (داخلية)' },
+          label: L.fields.moderationNote,
           access: { read: fieldAdminOnly, update: fieldAdminOnly },
           admin: {
-            description: {
-              en: 'Never shown publicly. Record why a review was rejected or flagged.',
-              ar: 'لا تُعرض علناً أبداً. سجّل سبب رفض التقييم أو تعليمه.',
-            },
+            description: L.descriptions.moderationNote,
           },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'helpfulCount',
+          type: 'number',
+          defaultValue: 0,
+          min: 0,
+          label: L.fields.helpfulCount,
+          admin: { width: '50%', readOnly: true },
+        },
+        {
+          name: 'helpfulVoters',
+          type: 'json',
+          label: L.fields.helpfulVoters,
+          admin: { hidden: true, readOnly: true },
+          defaultValue: [],
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: L.fields.responseSection,
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'responseBody',
+          type: 'textarea',
+          maxLength: 1000,
+          label: L.fields.responseBody,
+          admin: {
+            description: L.descriptions.responseBody,
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'responseBy', type: 'relationship', relationTo: 'users', label: L.fields.responseBy, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
+            { name: 'responseAt', type: 'date', label: L.fields.responseAt, admin: { width: '50%', readOnly: true }, access: { update: fieldAdminOnly } },
+          ],
         },
       ],
     },

@@ -9,10 +9,10 @@ const REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'flagged'] as const
 type ReviewStatus = (typeof REVIEW_STATUSES)[number]
 
 const STATUS_BADGE: Record<string, string> = {
-  pending: 'badge-warning',
-  approved: 'badge-success',
-  rejected: 'badge-error',
-  flagged: 'badge-info',
+  pending: 'text-warning',
+  approved: 'text-success',
+  rejected: 'text-error',
+  flagged: 'text-info',
 }
 
 type ReviewRow = {
@@ -194,7 +194,7 @@ export function ReviewsQueue({
                     type="checkbox"
                     checked={selected.has(r.id)}
                     onChange={() => toggle(r.id)}
-                    className="checkbox checkbox-sm"
+                    className="checkbox checkbox-xs"
                   />
                 </td>
                 <td>

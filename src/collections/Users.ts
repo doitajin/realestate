@@ -261,6 +261,70 @@ export const Users: CollectionConfig = {
           ],
         },
         {
+          // Oman PDPL — consent record + data-subject lifecycle (see
+          // docs/oman-regulatory-compliance-audit.md §1.1 / §1.3 / §1.7).
+          label: { en: 'Consent & Data Rights', ar: 'الموافقة وحقوق البيانات' },
+          fields: [
+            {
+              type: 'collapsible',
+              label: labels['users'].fields['consentSection'],
+              fields: [
+                {
+                  name: 'consent',
+                  type: 'group',
+                  label: labels['users'].fields['consent'],
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'policyVersion',
+                          type: 'text',
+                          admin: { width: '33.333%', readOnly: true },
+                          label: labels['users'].fields['consent.policyVersion'],
+                        },
+                        {
+                          name: 'consentedAt',
+                          type: 'date',
+                          admin: { width: '33.333%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+                          label: labels['users'].fields['consent.consentedAt'],
+                        },
+                        {
+                          name: 'marketingOptIn',
+                          type: 'checkbox',
+                          defaultValue: false,
+                          admin: { width: '33.333%' },
+                          label: labels['users'].fields['consent.marketingOptIn'],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: { en: 'Erasure', ar: 'الحذف' },
+              admin: { initCollapsed: true },
+              fields: [
+                {
+                  name: 'deletionRequestedAt',
+                  type: 'date',
+                  admin: {
+                    readOnly: true,
+                    date: { pickerAppearance: 'dayAndTime' },
+                    description: {
+                      en: 'Set when the user requests erasure. A 30-day grace period applies, after which the retention job anonymises or deletes the record.',
+                      ar: 'يُعيَّن عند طلب صاحب البيانات الحذف. تُطبَّق فترة سماح 30 يومًا، وبعدها تعمل مهمة الاستبقاء على إخفاء هوية السجل أو حذفه.',
+                    },
+                  },
+                  label: labels['users'].fields['deletionRequestedAt'],
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: { en: 'Ratings & Reviews', ar: 'التقييمات والمراجعات' },
           fields: [
             ratingSummaryField(REVIEW_CRITERIA.agent, (data) => data?.role === 'agent'),

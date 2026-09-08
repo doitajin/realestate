@@ -4,6 +4,7 @@ import { makeEnquirySchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { FaCheck, FaPaperPlane } from 'react-icons/fa6'
 import { useTranslations } from 'next-intl'
+import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 
 export const EnquiryForm = ({
   propertyId,
@@ -13,6 +14,9 @@ export const EnquiryForm = ({
   authenticated?: boolean
 }) => {
   const t = useTranslations('forms')
+  const tConsent = useTranslations('consent')
+  const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
+  const [consentError, setConsentError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -42,6 +46,13 @@ export const EnquiryForm = ({
       setStatus('idle')
       return
     }
+    // Oman PDPL: consent is a hard precondition, checked before any data is sent.
+    if (!consent.privacyAccepted) {
+      setConsentError(tConsent('requiredError'))
+      setStatus('idle')
+      return
+    }
+    setConsentError(null)
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',
@@ -53,6 +64,7 @@ export const EnquiryForm = ({
           name,
           email,
           phone,
+          consent,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -161,7 +173,7 @@ export const EnquiryForm = ({
         <legend className="fieldset-legend">{t('subject', { defaultValue: 'Preferred Contact Method' })}</legend>
         <select
           value={contactMethod}
-          className="select w-full"
+          className="select select-sm w-full"
           onChange={(e) => setContactMethod(e.target.value)}
         >
           <option value="email">{t('email')}</option>
@@ -170,11 +182,21 @@ export const EnquiryForm = ({
         </select>
       </fieldset>
 
+      <ConsentFields
+        values={consent}
+        onChange={(next) => {
+          setConsent(next)
+          if (next.privacyAccepted) setConsentError(null)
+        }}
+        error={consentError}
+        showAi
+      />
+
       {err('_') && <p className="label text-error">{err('_')}</p>}
 
       <button
         type="submit"
-        className="btn btn-primary w-full gap-2 font-semibold text-sm mt-2 shadow-sm"
+        className="btn btn-sm btn-primary w-full gap-2 font-semibold text-sm mt-2 shadow-sm"
         disabled={status === 'submitting'}
       >
         {status === 'submitting' ? (

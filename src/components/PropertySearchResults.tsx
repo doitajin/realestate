@@ -6,6 +6,7 @@ import { PropertyCard } from '@/components/PropertyCard'
 import { FilterPanel } from '@/components/FilterPanel'
 import { Pagination } from '@/components/Pagination'
 import { SortSelect } from '@/components/SortSelect'
+import { SaveThisSearchButton } from '@/components/SaveThisSearchButton'
 import { EmptyState } from '@/components/EmptyState'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { getSiteBrand } from '@/lib/siteSettings'
@@ -36,6 +37,9 @@ function parseParams(searchParams: Record<string, string | string[] | undefined>
     sort: get('sort') ?? 'newest',
     page: get('page') ? Number(get('page')) : 1,
     limit: 12,
+    lat: get('lat') ? Number(get('lat')) : undefined,
+    lng: get('lng') ? Number(get('lng')) : undefined,
+    radius: get('radius') ? Number(get('radius')) : undefined,
   }
 }
 
@@ -100,11 +104,20 @@ export async function PropertySearchResults({
   if (getRaw('bedrooms')) activeFilters.push({ label: `${getRaw('bedrooms')}+ ${tProp('beds', { count: Number(getRaw('bedrooms') ?? 1) })}`, param: 'bedrooms' })
   if (getRaw('propertyType')) activeFilters.push({ label: tProp('type'), param: 'propertyType' })
   if (getRaw('furnished')) activeFilters.push({ label: `${tProp('furnished')}: ${furnishName(getRaw('furnished')) ?? getRaw('furnished')}`, param: 'furnished' })
+  if (getRaw('lat') && getRaw('lng')) {
+    const km = getRaw('radius') ? Math.round(Number(getRaw('radius')) / 1000) : 5
+    activeFilters.push({ label: `${tProp('nearMe')} · ${km} km`, param: '__geo' })
+  }
 
   const removeParam = (key: string) => {
     const out = new URLSearchParams()
     for (const [k, v] of Object.entries(sp)) {
-      if (k === key) continue
+      if (key === '__geo') {
+        if (k === 'lat' || k === 'lng' || k === 'radius') continue
+        if (k === 'sort' && (Array.isArray(v) ? v[0] : v) === 'distance') continue
+      } else if (k === key) {
+        continue
+      }
       const val = Array.isArray(v) ? v[0] : v
       if (val != null && val !== '') out.set(k, String(val))
     }
@@ -136,6 +149,7 @@ export async function PropertySearchResults({
                 <p className="mt-1 text-sm text-base-content/60">{tProp('foundN', { count: result.totalDocs })}</p>
               </div>
               <SortSelect basePath="/properties/search" />
+              {result.docs.length > 0 && <SaveThisSearchButton />}
             </div>
 
             {activeFilters.length > 0 && (

@@ -103,7 +103,7 @@ export function ReviewForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t('headlinePlaceholder')}
-          className="input input-bordered w-full rounded-xl"
+          className="input input-sm input-bordered w-full rounded-xl"
         />
       </div>
 
@@ -116,7 +116,7 @@ export function ReviewForm({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           placeholder={t('commentPlaceholder')}
-          className="textarea textarea-bordered w-full rounded-xl"
+          className="textarea textarea-sm textarea-bordered w-full rounded-xl"
         />
       </div>
 
@@ -125,11 +125,11 @@ export function ReviewForm({
       )}
 
       <div className="flex gap-2">
-        <button type="submit" disabled={submitting || overall === 0} className="btn btn-primary rounded-xl">
+        <button type="submit" disabled={submitting || overall === 0} className="btn btn-sm btn-primary rounded-xl">
           {submitting ? t('submitting') : t('submit')}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="btn btn-ghost rounded-xl">
+          <button type="button" onClick={onCancel} className="btn btn-sm btn-ghost rounded-xl">
             {t('cancel')}
           </button>
         )}

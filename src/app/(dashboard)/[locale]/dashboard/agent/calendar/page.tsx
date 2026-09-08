@@ -42,9 +42,9 @@ export default async function AgentCalendarPage() {
   const dates = Object.keys(groups).sort()
 
   return (
-    <div className="space-y-8">
+    <div className="dash-content">
       <div>
-        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.calendarTitle')}</h1>
+        <h1 className="dash-page-title">{t('agent.calendarTitle')}</h1>
         <p className="mt-1 text-sm text-base-content/70">{t('agent.calendarSubtitle')}</p>
       </div>
 
@@ -52,9 +52,9 @@ export default async function AgentCalendarPage() {
         <p className="mt-4 text-base-content/70">{t('agent.noCalendar')}</p>
       ) : (
         dates.map((date) => (
-          <section key={date} className="card bg-base-100 shadow-sm">
+          <section key={date} className="card dash-panel">
             <div className="card-body gap-3">
-              <h2 className="text-lg font-display font-semibold text-base-content">
+              <h2 className="dash-section-title">
                 {date === 'undated'
                   ? t('forms.undated', { defaultValue: 'Undated' })
                   : new Date(date).toLocaleDateString(locale, {
@@ -72,7 +72,7 @@ export default async function AgentCalendarPage() {
                         {pickLocalized(v.property?.title, locale) || t('agent.defaultProperty')} —{' '}
                         <span className="badge badge-sm">{t(`status.${v.status}` as any) || v.status}</span>
                       </div>
-                      <div className="text-sm text-base-content/70">
+                      <div className="dash-list-meta">
                         {v.customer?.name ?? t('agent.defaultCustomer')}
                         {v.requestedDate
                           ? ` · ${new Date(v.requestedDate).toLocaleTimeString(locale, {

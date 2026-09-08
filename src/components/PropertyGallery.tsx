@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Image from 'next/image'
+import { useTranslations } from 'next-intl'
 import { mediaUrl } from '@/lib/mediaUrl'
 
 function PropertyPlaceholder({ title }: { title: string }) {
+  const t = useTranslations('properties')
   return (
     <div
       className="flex h-full w-full flex-col items-center justify-center gap-2 text-base-content/50"
@@ -16,7 +18,8 @@ function PropertyPlaceholder({ title }: { title: string }) {
         <circle cx="9" cy="9" r="2" />
         <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
       </svg>
-      <span className="text-sm">Image coming soon</span>
+      <span className="text-sm font-medium">{t('noImageTitle')}</span>
+      <span className="text-xs text-center max-w-[200px]">{t('noImageDesc')}</span>
     </div>
   )
 }

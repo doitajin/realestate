@@ -74,7 +74,7 @@
   --radius-field: 0.5rem;
   --radius-box: 0.75rem;
   --size-selector: 0.45rem;
-  --size-field: 0.45rem;
+  --size-field: 0.40rem;
   --border: 1px;
   --depth: 1;
   --noise: 0;
@@ -106,7 +106,7 @@
     --radius-field: 0.5rem;
     --radius-box: 0.75rem;
     --size-selector: 0.45rem;
-    --size-field: 0.45rem;
+    --size-field: 0.40rem;
     --border: 1px;
     --depth: 1;
     --noise: 0;
@@ -161,7 +161,7 @@
   --radius-field: 0.5rem;
   --radius-box: 0.75rem;
   --size-selector: 0.45rem;
-  --size-field: 0.45rem;
+  --size-field: 0.40rem;
   --border: 1px;
   --depth: 1;
   --noise: 0;
@@ -399,6 +399,20 @@
     font-size: 0.92rem;
     line-height: 1.5;
   }
+
+  /* Field-level validation error text. Reads the CMS-driven error token
+     (emitted by #backend-theme via themeToCssVars from Payload Site Settings),
+     falling back to a hardcoded red if the token is absent. Used by <InlineError>
+     across all frontend forms, so validation messages follow the operator theme. */
+  .field-error {
+    display: block;
+    margin: 4px 0 0;
+    color: var(--color-error, #b42318);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    font-weight: 500;
+  }
+
 }
 
 @layer utilities {
@@ -513,8 +527,721 @@
   }
 
   /* Notification dot was placed with absolute `right-1`; mirror it for RTL. */
-  html[dir='rtl'] .navbar .btn-circle > .absolute.top-1 {
+  html[dir='rtl'] .navbar .btn-circle>.absolute.top-1 {
     right: auto;
     left: 1;
+  }
+}
+
+/* ===========================================================================
+   Site header + mobile navigation drawer
+   Deliberately UNLAYERED so it wins over daisyUI/Tailwind utility defaults
+   (`.navbar` padding / min-height, `bg-base-100`, etc.). All colours come from
+   the backend-driven theme tokens (--color-primary, --color-base-*,
+   --font-display) emitted by themeToCssVars() from Payload Site Settings, so
+   the header follows the CMS theme automatically.
+   =========================================================================== */
+
+.site-header {
+  --header-h: 3.5rem;
+  min-height: var(--header-h);
+  padding: 0 0.75rem;
+  background: color-mix(in oklab, var(--color-base-100) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom: 1px solid var(--color-base-200);
+}
+
+@media (min-width: 640px) {
+  .site-header {
+    --header-h: 4rem;
+    padding: 0 1.25rem;
+  }
+}
+
+.site-header__logo img {
+  height: 1.75rem;
+  width: auto;
+  max-width: 8.25rem;
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .site-header__logo img {
+    height: 2rem;
+    max-width: 10.5rem;
+  }
+}
+
+.site-header__wordmark {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-base-content);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 8.5rem;
+}
+
+@media (min-width: 640px) {
+  .site-header__wordmark {
+    font-size: 1.15rem;
+    max-width: none;
+  }
+}
+
+/* --- drawer backdrop --- */
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  /* above MobileEnquiryBar (z-120) and the sticky header (z-50) */
+  z-index: 130;
+  background: rgb(15 23 32 / 0.45);
+  animation: nav-backdrop-in 0.2s var(--ease-haptic, ease) forwards;
+}
+
+.nav-backdrop[data-closing='true'] {
+  animation: nav-backdrop-out 0.18s var(--ease-haptic, ease) forwards;
+}
+
+@keyframes nav-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-backdrop-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- drawer panel: slides from the inline-start edge, RTL aware --- */
+.nav-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 131;
+  display: flex;
+  flex-direction: column;
+  width: min(88vw, 21rem);
+  background: var(--color-base-100);
+  border-inline-end: 1px solid var(--color-base-200);
+  box-shadow: var(--shadow-lift);
+  overscroll-behavior: contain;
+  animation: nav-drawer-in 0.26s var(--ease-haptic, ease) forwards;
+}
+
+.nav-drawer[data-closing='true'] {
+  animation: nav-drawer-out 0.2s var(--ease-haptic, ease) forwards;
+}
+
+@keyframes nav-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nav-drawer-out {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes nav-drawer-in-rtl {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nav-drawer-out-rtl {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+html[dir='rtl'] .nav-drawer {
+  animation-name: nav-drawer-in-rtl;
+}
+
+html[dir='rtl'] .nav-drawer[data-closing='true'] {
+  animation-name: nav-drawer-out-rtl;
+}
+
+/* Drawer only exists below the desktop-nav breakpoint (xl). */
+@media (min-width: 1280px) {
+
+  .nav-drawer,
+  .nav-backdrop {
+    display: none;
+  }
+}
+
+.nav-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  padding-top: calc(0.85rem + env(safe-area-inset-top));
+  border-bottom: 1px solid var(--color-base-200);
+}
+
+.nav-drawer__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-base-content);
+}
+
+.nav-drawer__brand img {
+  height: 1.75rem;
+  width: auto;
+  max-width: 8rem;
+  object-fit: contain;
+}
+
+.nav-drawer__brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-drawer__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.85rem 0.75rem;
+}
+
+.nav-drawer__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-card, 0.75rem);
+  background: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-100));
+  border: 1px solid color-mix(in oklab, var(--color-primary) 20%, transparent);
+}
+
+.nav-drawer__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.nav-drawer__user-meta {
+  min-width: 0;
+}
+
+.nav-drawer__user-name,
+.nav-drawer__user-mail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-drawer__user-name {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--color-base-content);
+}
+
+.nav-drawer__user-mail {
+  font-size: 0.76rem;
+  color: var(--color-base-content);
+  opacity: 0.6;
+}
+
+.nav-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.nav-drawer__section-label {
+  padding: 0.7rem 0.8rem 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-base-content);
+  opacity: 0.45;
+}
+
+.nav-drawer__link {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.7rem;
+  color: var(--color-base-content);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  transition: background-color 0.18s var(--ease-haptic, ease),
+    color 0.18s var(--ease-haptic, ease);
+}
+
+.nav-drawer__link:hover {
+  background: var(--color-base-200);
+}
+
+.nav-drawer__link[aria-current='page'] {
+  background: color-mix(in oklab, var(--color-primary) 12%, var(--color-base-100));
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.nav-drawer__icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+  transition: background-color 0.18s var(--ease-haptic, ease),
+    color 0.18s var(--ease-haptic, ease);
+}
+
+.nav-drawer__link[aria-current='page'] .nav-drawer__icon {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.nav-drawer__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-drawer__chevron {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  opacity: 0.35;
+}
+
+.nav-drawer__foot {
+  padding: 0.75rem 1rem;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-base-200);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.nav-drawer__prefs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .nav-drawer,
+  .nav-backdrop {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ===========================================================================
+   Site footer
+   Same approach as the header: unlayered so it wins over daisyUI/Tailwind
+   utilities, and every colour/font/radius reads the CMS theme tokens.
+   =========================================================================== */
+
+.site-footer {
+  margin-top: auto;
+  padding: 2.5rem 0 1.5rem;
+  background: color-mix(in oklab, var(--color-primary) 4%, var(--color-base-100));
+  border-top: 1px solid var(--color-base-200);
+  color: var(--color-base-content);
+}
+
+@media (min-width: 640px) {
+  .site-footer {
+    padding: 3.5rem 0 2rem;
+  }
+}
+
+.site-footer__inner {
+  width: 100%;
+  margin: 0 auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .site-footer__inner {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-footer__inner {
+    padding-inline: 2rem;
+  }
+}
+
+.site-footer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .site-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-footer__grid {
+    grid-template-columns: 4fr 3fr 2fr 3fr;
+    gap: 2.5rem;
+  }
+
+  .site-footer__brand {
+    grid-column: auto;
+  }
+}
+
+/* --- brand column --- */
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.site-footer__logo {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.site-footer__logo img {
+  height: 2rem;
+  width: auto;
+  max-width: 11rem;
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .site-footer__logo img {
+    height: 2.25rem;
+  }
+}
+
+.site-footer__wordmark {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 12rem;
+}
+
+.site-footer__tagline {
+  max-width: 26rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--color-base-content);
+  opacity: 0.68;
+}
+
+.site-footer__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  color: var(--color-primary);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+
+.site-footer__badge-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+}
+
+.site-footer__socials {
+  list-style: none;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-footer__social {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 16%, transparent);
+  transition: background-color 0.2s var(--ease-haptic, ease),
+    color 0.2s var(--ease-haptic, ease), transform 0.2s var(--ease-haptic, ease);
+}
+
+.site-footer__social:hover {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  transform: translateY(-2px);
+}
+
+/* --- collapsible link sections --- */
+.site-footer__section {
+  min-width: 0;
+  border-bottom: 1px solid var(--color-base-200);
+  padding-bottom: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .site-footer__section {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.site-footer__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-base-content);
+  text-align: start;
+}
+
+@media (min-width: 768px) {
+  .site-footer__head {
+    cursor: default;
+    padding: 0 0 0.85rem;
+  }
+
+  .site-footer__chev {
+    display: none;
+  }
+}
+
+.site-footer__head-text {
+  min-width: 0;
+}
+
+.site-footer__chev {
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-haptic, ease);
+}
+
+.site-footer__head[aria-expanded='true'] .site-footer__chev {
+  transform: rotate(180deg);
+}
+
+.site-footer__body {
+  display: none;
+}
+
+.site-footer__body[data-open='true'] {
+  display: block;
+}
+
+@media (min-width: 768px) {
+
+  .site-footer__body,
+  .site-footer__body[data-open='false'] {
+    display: block;
+  }
+}
+
+.site-footer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.site-footer__link {
+  display: inline-block;
+  padding: 0.35rem 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-base-content);
+  opacity: 0.7;
+  text-decoration: none;
+  transition: opacity 0.18s var(--ease-haptic, ease),
+    color 0.18s var(--ease-haptic, ease);
+}
+
+.site-footer__link:hover {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+/* --- contact rows --- */
+.site-footer__contact {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.35rem 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-base-content);
+  opacity: 0.78;
+  text-decoration: none;
+}
+
+a.site-footer__contact:hover {
+  opacity: 1;
+  color: var(--color-primary);
+}
+
+.site-footer__contact-icon {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+}
+
+.site-footer__contact-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* --- bottom bar --- */
+.site-footer__bottom {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-base-200);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .site-footer__bottom {
+    margin-top: 3rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+}
+
+.site-footer__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--color-base-content);
+  opacity: 0.6;
+}
+
+.site-footer__meta p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .site-footer__legal {
+    justify-content: flex-end;
   }
 }

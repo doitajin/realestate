@@ -54,9 +54,10 @@ export function useCurrency(): ResolvedCurrency {
 /**
  * Context-aware price formatter for use inside client components. Uses the
  * resolved Site Settings currency from the provider, so browser-rendered prices
- * match server-rendered ones.
+ * match server-rendered ones. Must be called like a hook (top-level, not inside
+ * conditions/loops) because it reads React context.
  */
-export function formatPriceFromContext(
+export function useFormatPrice(
   amount: number,
   currency?: string,
   locale = 'en',

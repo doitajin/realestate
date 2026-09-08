@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { UserStatusToggle } from '@/components/UserStatusToggle'
 import { PageHeader } from '@/components/PageHeader'
 import { StatCard, StatGrid } from '@/components/StatCard'
+import { DashboardSection } from '@/components/DashboardSection'
 import { ExportBar } from '@/components/ExportBar'
 import { getEffectivePermissions } from '@/lib/effectivePermissions'
 import { getSiteBrand } from '@/lib/siteSettings'
@@ -51,10 +52,10 @@ async function toggleUserStatus(id: number, next: 'active' | 'suspended') {
 }
 
 const statusBadge: Record<string, string> = {
-  active: 'badge-success',
-  pending: 'badge-info',
-  suspended: 'badge-warning',
-  disabled: 'badge-error',
+  active: 'text-success',
+  pending: 'text-info',
+  suspended: 'text-warning',
+  disabled: 'text-error',
 }
 
 const roleBadge: Record<string, string> = {
@@ -133,7 +134,7 @@ export default async function SuperAdminDashboard({
   const brand = companyName || 'RealEstate.om'
 
   return (
-    <div className="space-y-8">
+    <>
       <PageHeader
         title="Control Center"
         description={`Super Admin overview · Signed in as ${user.role.replace('_', ' ')}`}
@@ -147,80 +148,66 @@ export default async function SuperAdminDashboard({
       </StatGrid>
 
       {/* Quick Action Matrix */}
-      <section>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Admin Management Tools</h2>
-        </div>
-        <div className="card bg-base-100 shadow-sm">
-          <div className="card-body flex flex-row flex-wrap gap-2">
-            <Link href="/admin/collections/roles" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              👥 Roles Matrix
-            </Link>
-            <Link href="/admin/collections/permissions" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              🛡️ Permissions
-            </Link>
-            <Link href={lpath("/dashboard/admin/reports")} className="btn btn-primary btn-sm">
-              📊 Reports & Analytics
-            </Link>
-            <Link href="/admin/globals/site-settings" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              ⚙️ Site Settings
-            </Link>
-            <Link href="/admin/collections/feature-flags" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              🚩 Feature Flags
-            </Link>
-            <Link href={lpath("/dashboard/admin/notification-templates")} className="btn btn-primary btn-sm">
-              🔔 Notification Templates
-            </Link>
-            <Link href={lpath("/dashboard/admin/reviews")} className="btn btn-primary btn-sm">
-              ⭐ Review Moderation
-            </Link>
-            <Link href={lpath("/dashboard/mfa")} className="btn btn-ghost btn-sm">
-              🔐 MFA Settings
-            </Link>
-            <Link href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              📋 Audit Logs
-            </Link>
+      <DashboardSection title="Admin Management Tools">
+        <div className="dash-panel">
+          <div className="dash-actions">
+            {[
+              { href: '/admin/collections/roles', label: 'Roles Matrix', icon: '👥', external: true },
+              { href: '/admin/collections/permissions', label: 'Permissions', icon: '🛡️', external: true },
+              { href: lpath('/dashboard/admin/reports'), label: 'Reports & Analytics', icon: '📊' },
+              { href: '/admin/globals/site-settings', label: 'Site Settings', icon: '⚙️', external: true },
+              { href: '/admin/collections/feature-flags', label: 'Feature Flags', icon: '🚩', external: true },
+              { href: lpath('/dashboard/admin/notification-templates'), label: 'Notification Templates', icon: '🔔' },
+              { href: lpath('/dashboard/admin/reviews'), label: 'Review Moderation', icon: '⭐' },
+              { href: lpath('/dashboard/mfa'), label: 'MFA Settings', icon: '🔐' },
+              { href: '/admin/collections/audit-logs', label: 'Audit Logs', icon: '📋', external: true },
+            ].map((a) => (
+              <Link
+                key={a.href + a.label}
+                href={a.href}
+                target={a.external ? '_blank' : undefined}
+                rel={a.external ? 'noreferrer' : undefined}
+                className="dash-action"
+              >
+                <span aria-hidden>{a.icon}</span>
+                {a.label}
+              </Link>
+            ))}
           </div>
         </div>
-      </section>
+      </DashboardSection>
 
       {/* User Management */}
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-display font-semibold text-base-content">User Management</h2>
-            <p className="mt-1 text-sm text-base-content/70">
-              {totalUsers} registered users across all roles
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <ExportBar
-              filename="users-export"
-              title={`${brand} — User Accounts`}
-              rows={userList.map((u: any) => ({
-                id: u.id,
-                name: u.name || '',
-                email: u.email || '',
-                role: u.role || '',
-                status: u.status || '',
-                lastLogin: u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—',
-              }))}
-              columns={[
-                { header: 'ID', key: 'id' },
-                { header: 'Name', key: 'name' },
-                { header: 'Email', key: 'email' },
-                { header: 'Role', key: 'role' },
-                { header: 'Status', key: 'status' },
-                { header: 'Last Login', key: 'lastLogin' },
-              ]}
-            />
-            <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              Open in CMS ↗
-            </a>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto rounded-box border border-base-300">
+      <DashboardSection
+        title="User Management"
+        description={`${totalUsers} registered users across all roles`}
+        actions={<>
+          <ExportBar
+            filename="users-export"
+            title={`${brand} — User Accounts`}
+            rows={userList.map((u: any) => ({
+              id: u.id,
+              name: u.name || '',
+              email: u.email || '',
+              role: u.role || '',
+              status: u.status || '',
+              lastLogin: u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—',
+            }))}
+            columns={[
+              { header: 'ID', key: 'id' },
+              { header: 'Name', key: 'name' },
+              { header: 'Email', key: 'email' },
+              { header: 'Role', key: 'role' },
+              { header: 'Status', key: 'status' },
+              { header: 'Last Login', key: 'lastLogin' },
+            ]}
+          />
+          <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+            Open in CMS ↗
+          </a>
+        </>}
+      >
+        <div className="dash-table-wrap">
           <table className="table table-zebra">
             <thead>
               <tr>
@@ -248,95 +235,85 @@ export default async function SuperAdminDashboard({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="mt-4 flex items-center justify-between gap-4 border-t border-base-300 pt-4">
-            <span className="text-sm text-base-content/70">
+          <div className="dash-pager">
+            <span>
               Page {page} of {totalPages} ({totalUsers} total users)
             </span>
-            <div className="flex gap-2">
+            <div className="join">
               <Link
                 href={`/dashboard/admin?page=${page - 1}`}
-                className={`btn btn-ghost btn-sm ${page <= 1 ? 'btn-disabled' : ''}`}
+                className={`btn btn-sm btn-ghost join-item ${page <= 1 ? 'btn-disabled' : ''}`}
               >
-                ← Prev
+                « Prev
               </Link>
               <Link
                 href={`/dashboard/admin?page=${page + 1}`}
-                className={`btn btn-ghost btn-sm ${page >= totalPages ? 'btn-disabled' : ''}`}
+                className={`btn btn-sm btn-ghost join-item ${page >= totalPages ? 'btn-disabled' : ''}`}
               >
-                Next →
+                Next »
               </Link>
             </div>
           </div>
         )}
-      </section>
+      </DashboardSection>
 
       {/* Security Center */}
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-display font-semibold text-base-content">Security & Audit Center</h2>
-            <p className="mt-1 text-sm text-base-content/70">
-              Account verification, active grants, and event monitoring
+      <DashboardSection
+        title="Security & Audit Center"
+        description="Account verification, active grants, and event monitoring"
+        actions={<span className="badge text-info">{activeAdmins} active admins</span>}
+      >
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="dash-panel dash-kv">
+            <p className="dash-kv-label">Current Account</p>
+            <p className="dash-kv-value dash-capitalize">{user.role.replace('_', ' ')}</p>
+            <p className="dash-kv-note">
+              Last login: {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
             </p>
           </div>
-          <span className="badge badge-info">{activeAdmins} active admins</span>
-        </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="card bg-base-100 shadow-sm">
-            <div className="card-body">
-              <p className="text-sm text-base-content/70">Current Account</p>
-              <p className="font-bold text-base-content">{user.role.replace('_', ' ')}</p>
-              <p className="text-sm text-base-content/70">
-                Last login: {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
-              </p>
-            </div>
-          </div>
-          <div className="card bg-base-100 shadow-sm">
-            <div className="card-body">
-              <p className="text-sm text-base-content/70">Effective RBAC Scope</p>
-              <p className="font-bold text-base-content">{perms.permissions.length} active grants</p>
-              <p className="text-sm text-base-content/70">
-                Roles: [{perms.roleSlugs.join(', ') || 'none'}]
-              </p>
-            </div>
+          <div className="dash-panel dash-kv">
+            <p className="dash-kv-label">Effective RBAC Scope</p>
+            <p className="dash-kv-value">{perms.permissions.length} active grants</p>
+            <p className="dash-kv-note">Roles: [{perms.roleSlugs.join(', ') || 'none'}]</p>
           </div>
         </div>
 
-        <h3 className="mb-3 mt-6 text-base font-display font-semibold text-base-content">Recent Security Events</h3>
-        <SecurityFeed events={securityEvents} />
-      </section>
+        <div className="dash-subsection">
+          <div className="dash-section-head">
+            <h3 className="dash-section-title">Recent Security Events</h3>
+          </div>
+          <SecurityFeed events={securityEvents} />
+        </div>
+      </DashboardSection>
 
       {/* Audit Log */}
-      <section>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-display font-semibold text-base-content">Recent Activity Audit Log</h2>
-          <div className="flex items-center gap-2">
-            <ExportBar
-              filename="audit-log-export"
-              title={`${brand} — Audit Log`}
-              rows={audit.map((a: any) => ({
-                action: a.action || '',
-                resource: a.resource || '',
-                resourceId: a.resourceId || '',
-                actor: a.actor?.name || a.actor?.email || 'system',
-                createdAt: new Date(a.createdAt).toLocaleString(),
-              }))}
-              columns={[
-                { header: 'Action', key: 'action' },
-                { header: 'Resource', key: 'resource' },
-                { header: 'Resource ID', key: 'resourceId' },
-                { header: 'Actor', key: 'actor' },
-                { header: 'When', key: 'createdAt' },
-              ]}
-            />
-            <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
-              View All in CMS ↗
-            </a>
-          </div>
-        </div>
+      <DashboardSection title="Recent Activity Audit Log" actions={<>
+        <ExportBar
+          filename="audit-log-export"
+          title={`${brand} — Audit Log`}
+          rows={audit.map((a: any) => ({
+            action: a.action || '',
+            resource: a.resource || '',
+            resourceId: a.resourceId || '',
+            actor: a.actor?.name || a.actor?.email || 'system',
+            createdAt: new Date(a.createdAt).toLocaleString(),
+          }))}
+          columns={[
+            { header: 'Action', key: 'action' },
+            { header: 'Resource', key: 'resource' },
+            { header: 'Resource ID', key: 'resourceId' },
+            { header: 'Actor', key: 'actor' },
+            { header: 'When', key: 'createdAt' },
+          ]}
+        />
+        <a href="/admin/collections/audit-logs" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
+          View All in CMS ↗
+        </a>
+      </>}
+      >
         <AuditTable rows={audit} />
-      </section>
-    </div>
+      </DashboardSection>
+    </>
   )
 }
 
@@ -354,23 +331,15 @@ async function UserRow({
   const p = await perms
   const avatarUrl = avatarUrlFromMedia(u.avatar as AvatarValue)
   return (
-    <tr className="border-b border-base-300">
+    <tr>
       <td>
-        <div className="flex items-center gap-3">
-          <div className="avatar">
-            <div className="w-10 rounded-full">
-              {avatarUrl ? (
-                <img src={avatarUrl} alt={u.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-sm">
-                  {avatarInitials(u.name)}
-                </div>
-              )}
-            </div>
+        <div className="dash-user">
+          <div className="dash-user-avatar">
+            {avatarUrl ? <img src={avatarUrl} alt={u.name} /> : avatarInitials(u.name)}
           </div>
           <div>
             <div className="font-bold text-base-content">{u.name || '—'}</div>
-            <div className="text-sm text-base-content/70">{u.email}</div>
+            <div className="dash-list-meta">{u.email}</div>
           </div>
         </div>
       </td>
@@ -380,19 +349,19 @@ async function UserRow({
       <td>
         <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>
       </td>
-      <td className="whitespace-nowrap text-sm text-base-content/70">
+      <td className="dash-list-meta whitespace-nowrap">
         {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—'}
       </td>
       <td>
-        <details className="group">
+        <details>
           <summary className="cursor-pointer text-sm font-semibold text-primary">
             {p.permissions.length} permissions ▾
           </summary>
-          <div className="mt-2 flex max-w-[340px] flex-col gap-1.5">
-            <span className="text-xs text-base-content/70">Roles: {p.roleSlugs.join(', ') || '—'}</span>
-            <div className="flex flex-wrap gap-1">
+          <div className="mt-2">
+            <span className="dash-list-meta text-xs">Roles: {p.roleSlugs.join(', ') || '—'}</span>
+            <div className="dash-perm-list">
               {p.permissions.map((perm) => (
-                <span key={perm} className="badge badge-ghost badge-sm font-mono">
+                <span key={perm} className="badge badge-ghost badge-sm dash-mono">
                   {perm}
                 </span>
               ))}
@@ -420,9 +389,9 @@ async function UserRow({
 }
 
 function AuditTable({ rows }: { rows: any[] }) {
-  if (!rows.length) return <p className="text-base-content/70">No audit entries yet.</p>
+  if (!rows.length) return <p className="dash-list-meta">No audit entries yet.</p>
   return (
-    <div className="overflow-x-auto rounded-box border border-base-300">
+    <div className="dash-table-wrap">
       <table className="table table-zebra">
         <thead>
           <tr>
@@ -434,13 +403,13 @@ function AuditTable({ rows }: { rows: any[] }) {
         </thead>
         <tbody>
           {rows.map((a) => (
-            <tr key={a.id} className="border-b border-base-300">
+            <tr key={a.id}>
               <td>
                 <span className="badge badge-primary badge-sm">{a.action}</span>
               </td>
               <td className="text-base-content">{a.resource}{a.resourceId ? ` #${a.resourceId}` : ''}</td>
-              <td className="text-base-content/70">{a.actor?.name || a.actor?.email || 'system'}</td>
-              <td className="whitespace-nowrap text-right text-sm text-base-content/70">
+              <td className="dash-list-meta">{a.actor?.name || a.actor?.email || 'system'}</td>
+              <td className="dash-list-meta whitespace-nowrap text-right">
                 {new Date(a.createdAt).toLocaleString()}
               </td>
             </tr>
@@ -452,18 +421,16 @@ function AuditTable({ rows }: { rows: any[] }) {
 }
 
 function SecurityFeed({ events }: { events: any[] }) {
-  if (!events.length) return <p className="text-base-content/70">No recent security events.</p>
+  if (!events.length) return <p className="dash-list-meta">No recent security events.</p>
   return (
-    <ul className="list bg-base-100 rounded-box shadow-sm">
+    <ul className="dash-list">
       {events.slice(0, 8).map((e) => (
-        <li key={e.id} className="list-row">
-          <div className="flex items-center gap-3">
-            <span className="badge badge-warning badge-sm">{e.action}</span>
-            <span className="font-semibold text-base-content">
-              {e.resource}{e.resourceId ? ` #${e.resourceId}` : ''}
-            </span>
-          </div>
-          <span className="text-sm text-base-content/70">
+        <li key={e.id}>
+          <span className="dash-list-title">
+            <span className="badge text-warning badge-sm">{e.action}</span>{' '}
+            {e.resource}{e.resourceId ? ` #${e.resourceId}` : ''}
+          </span>
+          <span className="dash-list-meta">
             by {e.actor?.name || 'system'} · {new Date(e.createdAt).toLocaleDateString()}
           </span>
         </li>

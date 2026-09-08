@@ -112,7 +112,7 @@ export default function LoginPage() {
               {err('password') && <p className="label text-error">{err('password')}</p>}
             </fieldset>
 
-            <button type="submit" className="btn btn-primary w-full" disabled={loading}>
+            <button type="submit" className="btn btn-sm btn-primary w-full" disabled={loading}>
               {loading && <span className="loading loading-spinner loading-sm" />}
               {loading ? tCommon('loading') : t('signInCta')}
             </button>

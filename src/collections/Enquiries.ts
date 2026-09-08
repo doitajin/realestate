@@ -5,7 +5,47 @@ import {
   fieldInternalOnly,
   fieldWriteAdminOrAgent,
 } from '@/access'
-import { collections as labels } from '@/i18n'
+import { collections as labels, t } from '@/i18n'
+import { notifyUser } from '@/lib/notify'
+import { resolvePropertyTitle } from '@/lib/notifyContext'
+import { localizedValue } from '@/lib/savedSearch'
+
+// Notify the assigned agent when a brand-new lead/enquiry is created.
+// Skips updates (previousDoc present) so agents aren't spammed on status changes.
+const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
+  if (previousDoc?.id) return doc
+  const raw = (doc as any).assignedAgent
+  const agentId = raw && typeof raw === 'object' ? raw.id : raw
+  if (!agentId) return doc
+  const agent = await req.payload
+    .findByID({ collection: 'users', id: Number(agentId), depth: 0, overrideAccess: true })
+    .catch(() => null)
+  const lang: 'en' | 'ar' = (agent as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
+  // Values for the `enquiry_received` template; best-effort so a missing
+  // property never blocks the notification.
+  const propertyTitle = await resolvePropertyTitle(req.payload, (doc as any).property)
+  // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
+  await notifyUser({
+    payload: req.payload,
+    userId: Number(agentId),
+    title: t('notification.newLeadTitle', lang),
+    message: {
+      en: t('notification.newLeadBody', 'en'),
+      ar: t('notification.newLeadBody', 'ar'),
+    },
+    type: 'lead',
+    link: '/dashboard/agent',
+    email: (agent as any)?.email,
+    phone: (agent as any)?.phone,
+    templateKey: 'enquiry_received',
+    templateData: {
+      customerName: localizedValue((doc as any).guestName) ?? '',
+      propertyTitle,
+      enquiryType: (doc as any).enquiryType ?? '',
+    },
+  })
+  return doc
+}
 
 export const Enquiries: CollectionConfig = {
   slug: 'enquiries',
@@ -40,6 +80,7 @@ export const Enquiries: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [notifyAgentOnNewLead],
   },
   fields: [
     {
@@ -187,6 +228,82 @@ export const Enquiries: CollectionConfig = {
                         { label: { en: 'Urgent', ar: 'عاجلة' }, value: 'urgent' },
                       ],
                       defaultValue: 'normal',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          // Oman PDPL Art. 5: consent must be verifiable, so the exact notice
+          // version and timestamp are stored next to the enquiry itself.
+          label: labels['enquiries'].tabs['consent'],
+          fields: [
+            {
+              type: 'collapsible',
+              label: labels['enquiries'].fields['consentSection'],
+              admin: {
+                description:
+                  labels['enquiries'].descriptions[
+                    'consentSection.verifiable-proof-of-consent-required-by'
+                  ],
+              },
+              fields: [
+                {
+                  name: 'consent',
+                  type: 'group',
+                  label: labels['enquiries'].fields['consent'],
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'privacyAccepted',
+                          type: 'checkbox',
+                          defaultValue: false,
+                          admin: { width: '25%' },
+                          label: labels['enquiries'].fields['consent.privacyAccepted'],
+                        },
+                        {
+                          name: 'shareWithPartners',
+                          type: 'checkbox',
+                          defaultValue: false,
+                          admin: { width: '25%' },
+                          label: labels['enquiries'].fields['consent.shareWithPartners'],
+                        },
+                        {
+                          name: 'marketingOptIn',
+                          type: 'checkbox',
+                          defaultValue: false,
+                          admin: { width: '25%' },
+                          label: labels['enquiries'].fields['consent.marketingOptIn'],
+                        },
+                        {
+                          name: 'aiProcessingAccepted',
+                          type: 'checkbox',
+                          defaultValue: false,
+                          admin: { width: '25%' },
+                          label: labels['enquiries'].fields['consent.aiProcessingAccepted'],
+                        },
+                      ],
+                    },
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'policyVersion',
+                          type: 'text',
+                          admin: { width: '50%', readOnly: true },
+                          label: labels['enquiries'].fields['consent.policyVersion'],
+                        },
+                        {
+                          name: 'consentedAt',
+                          type: 'date',
+                          admin: { width: '50%', readOnly: true, date: { pickerAppearance: 'dayAndTime' } },
+                          label: labels['enquiries'].fields['consent.consentedAt'],
+                        },
+                      ],
                     },
                   ],
                 },

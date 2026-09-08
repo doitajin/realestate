@@ -17,10 +17,7 @@ export const dynamic = 'force-dynamic'
 const PAGE_SIZE = 12
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({
-    title: 'Our Real Estate Agents',
-    description: 'Meet our trusted licensed real estate advisors and property experts in Oman.',
-  })
+  return buildPageMetadata({ key: 'agents' })
 }
 
 export default async function AgentsPage({

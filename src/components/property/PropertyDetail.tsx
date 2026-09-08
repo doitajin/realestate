@@ -17,6 +17,7 @@ import { AmenityFeatureBadges, type BadgeItem } from '@/components/property/Amen
 import { PropertyLocationSection } from '@/components/property/PropertyLocationSection'
 import { PropertyDocumentList, type PropertyDocument } from '@/components/property/PropertyDocumentList'
 import { AssignedAgentCard } from '@/components/property/AssignedAgentCard'
+import { ListingDisclaimer } from '@/components/property/ListingDisclaimer'
 import { ReviewSection } from '@/components/reviews/ReviewSection'
 import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
 import type { MapSettings } from '@/lib/map/settings'
@@ -51,18 +52,18 @@ export function PropertyDetail({
 
   const galleryMedia = Array.isArray(p.propertyMedia) && p.propertyMedia.length > 0
     ? [...p.propertyMedia]
-        .sort((a: any, b: any) => {
-          const pa = a?.isPrimary ? 1 : 0
-          const pb = b?.isPrimary ? 1 : 0
-          if (pa !== pb) return pb - pa
-          return (a?.sortOrder ?? 0) - (b?.sortOrder ?? 0)
-        })
-        .map((pm: any) =>
-          typeof pm.media === 'object' && pm.media !== null
-            ? { ...pm.media, alt: pm.altText || pm.caption }
-            : pm.media,
-        )
-        .filter(Boolean)
+      .sort((a: any, b: any) => {
+        const pa = a?.isPrimary ? 1 : 0
+        const pb = b?.isPrimary ? 1 : 0
+        if (pa !== pb) return pb - pa
+        return (a?.sortOrder ?? 0) - (b?.sortOrder ?? 0)
+      })
+      .map((pm: any) =>
+        typeof pm.media === 'object' && pm.media !== null
+          ? { ...pm.media, alt: pm.altText || pm.caption }
+          : pm.media,
+      )
+      .filter(Boolean)
     : []
 
   const priceLabel = formatPrice(p.price, p.currency)
@@ -130,16 +131,16 @@ export function PropertyDetail({
   const viewerRank = user?.role ? ACCESS_RANK[user.role] ?? 0 : 0
   const propertyDocuments: PropertyDocument[] = Array.isArray(p.propertyDocuments)
     ? p.propertyDocuments
-        .filter((doc: any) => {
-          if (!doc?.file?.url) return false
-          const required = doc.accessLevel || 'public'
-          return viewerRank >= (ACCESS_RANK[required] ?? 0)
-        })
-        .map((doc: any) => ({
-          id: doc.id,
-          title: locText(doc.documentType?.name) || 'Property Document',
-          url: doc.file.url,
-        }))
+      .filter((doc: any) => {
+        if (!doc?.file?.url) return false
+        const required = doc.accessLevel || 'public'
+        return viewerRank >= (ACCESS_RANK[required] ?? 0)
+      })
+      .map((doc: any) => ({
+        id: doc.id,
+        title: locText(doc.documentType?.name) || 'Property Document',
+        url: doc.file.url,
+      }))
     : []
 
   const projectObj = typeof p.project === 'object' && p.project !== null ? p.project : null
@@ -285,11 +286,13 @@ export function PropertyDetail({
               mapSettings={mapSettings}
             />
           )}
+
+          <ListingDisclaimer updatedAt={p.updatedAt} />
         </div>
 
         <aside className="sticky top-24 flex flex-col gap-6 lg:col-span-4">
           <div className="rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
-            <div className="flex flex-col gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-6">
+            <div className="flex flex-col gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-4">
               <div className="flex flex-col border-b border-base-200 pb-3">
                 <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
                   {p.purpose === 'rent' ? 'Rental Rate' : 'Price'}
@@ -313,6 +316,8 @@ export function PropertyDetail({
               title={title}
               reference={p.reference}
               agentAvatarUrl={assignedAgent?.avatar?.url ?? null}
+              licenseNumber={assignedAgent?.licenseNumber ?? null}
+              licenseExpiryDate={assignedAgent?.licenseExpiryDate ?? null}
             />
           )}
 

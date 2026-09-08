@@ -13,10 +13,7 @@ export const dynamic = 'force-dynamic'
 const PAGE_SIZE = 12
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({
-    title: 'Projects',
-    description: 'Discover residential and commercial projects across Oman.',
-  })
+  return buildPageMetadata({ key: 'projects' })
 }
 
 export default async function ProjectsPage({
@@ -53,7 +50,7 @@ export default async function ProjectsPage({
             <span className="h-px w-6 bg-primary/60" />
             {t('pageTitle')}
           </span>
-          <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          <h1>
             {t('pageTitle')}
           </h1>
           <p className="mt-3 max-w-2xl text-lg text-base-content/70">

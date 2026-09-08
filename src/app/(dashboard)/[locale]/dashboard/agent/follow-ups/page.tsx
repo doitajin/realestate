@@ -68,36 +68,36 @@ export default async function AgentFollowUpsPage() {
     )
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-display font-bold text-base-content">{t('agent.followUpsTitle')}</h1>
+    <div className="dash-content">
+      <div className="dash-page-head">
+        <h1 className="dash-page-title">{t('agent.followUpsTitle')}</h1>
         <FollowUpForm />
       </div>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.overdueTitle', { defaultValue: 'Overdue' })} ({overdue.length})</h2>
+          <h2 className="dash-section-title">{t('agent.overdueTitle', { defaultValue: 'Overdue' })} ({overdue.length})</h2>
           {renderList(overdue)}
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.todaysFollowUps', { defaultValue: 'Today' })} ({todayItems.length})</h2>
+          <h2 className="dash-section-title">{t('agent.todaysFollowUps', { defaultValue: 'Today' })} ({todayItems.length})</h2>
           {renderList(todayItems)}
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.upcomingFollowUps', { defaultValue: 'Upcoming' })} ({upcoming.length})</h2>
+          <h2 className="dash-section-title">{t('agent.upcomingFollowUps', { defaultValue: 'Upcoming' })} ({upcoming.length})</h2>
           {renderList(upcoming)}
         </div>
       </section>
 
-      <section className="card bg-base-100 shadow-sm">
+      <section className="card dash-panel">
         <div className="card-body gap-3">
-          <h2 className="text-lg font-display font-semibold text-base-content">{t('agent.completedCancelled', { defaultValue: 'Completed / Cancelled' })} ({done.length})</h2>
+          <h2 className="dash-section-title">{t('agent.completedCancelled', { defaultValue: 'Completed / Cancelled' })} ({done.length})</h2>
           {renderList(done)}
         </div>
       </section>
