@@ -13,6 +13,9 @@ import { DashboardSection } from '@/components/DashboardSection'
 import { ExportBar } from '@/components/ExportBar'
 import { getSiteBrand } from '@/lib/siteSettings'
 import { avatarInitials, avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
+import { DataTable } from '@/components/DataTable'
+import { Pagination } from '@/components/Pagination'
+import { type ColumnDef, toExportColumns, toExportRows } from '@/lib/dataTable'
 
 export const dynamic = 'force-dynamic'
 
@@ -78,7 +81,7 @@ const SECURITY_ACTIONS = [
 export default async function SuperAdminDashboard({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>
+  searchParams: Promise<{ page?: string; sort?: string }>
 }) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
@@ -98,7 +101,7 @@ export default async function SuperAdminDashboard({
     collection: 'users',
     limit: USERS_PER_PAGE,
     page,
-    sort: '-createdAt',
+    sort: sp.sort || '-createdAt',
     depth: 1,
     overrideAccess: true,
     // users.name / phone are localized — without an explicit locale Payload
@@ -108,6 +111,75 @@ export default async function SuperAdminDashboard({
   const userList = userRes.docs
   const totalUsers = userRes.totalDocs
   const totalPages = userRes.totalPages
+
+  const canEdit = user.role === 'super_admin' || user.role === 'admin'
+
+  const columns: ColumnDef<any>[] = [
+    {
+      id: 'user',
+      header: 'User',
+      sortKey: 'name',
+      cell: (u) => {
+        const avatarUrl = avatarUrlFromMedia(u.avatar as AvatarValue)
+        return (
+          <div className="dash-user">
+            <div className="dash-user-avatar">
+              {avatarUrl ? <img src={avatarUrl} alt={u.name} /> : avatarInitials(u.name)}
+            </div>
+            <div>
+              <div className="font-bold text-base-content">{u.name || '—'}</div>
+              <div className="dash-list-meta">{u.email}</div>
+            </div>
+          </div>
+        )
+      },
+      exportValue: (u) => u.name || '',
+    },
+    {
+      id: 'role',
+      header: 'Role',
+      sortKey: 'role',
+      cell: (u) => <span className={`badge ${roleBadge[u.role] ?? 'badge-ghost'}`}>{u.role}</span>,
+      exportValue: (u) => u.role || '',
+    },
+    {
+      id: 'status',
+      header: 'Status',
+      sortKey: 'status',
+      cell: (u) => <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>,
+      exportValue: (u) => u.status || '',
+    },
+    {
+      id: 'lastLogin',
+      header: 'Last login',
+      sortKey: 'lastLoginAt',
+      cell: (u) => (
+        <span className="dash-list-meta whitespace-nowrap">
+          {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—'}
+        </span>
+      ),
+      exportValue: (u) => (u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—'),
+    },
+    {
+      header: 'Action',
+      align: 'right',
+      cell: (u) => (
+        <div className="flex items-center justify-end gap-2">
+          {canEdit && (
+            <Link
+              href={`/admin/collections/users/${u.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-xs btn-ghost"
+            >
+              Edit
+            </Link>
+          )}
+          <UserStatusToggle userId={Number(u.id)} currentStatus={u.status} onToggle={toggleUserStatus} />
+        </div>
+      ),
+    },
+  ]
 
   const audit = await payload
     .find({
@@ -180,74 +252,31 @@ export default async function SuperAdminDashboard({
           <ExportBar
             filename="users-export"
             title={`${brand} — User Accounts`}
-            rows={userList.map((u: any) => ({
-              id: u.id,
-              name: u.name || '',
-              email: u.email || '',
-              role: u.role || '',
-              status: u.status || '',
-              lastLogin: u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString() : '—',
-            }))}
-            columns={[
-              { header: 'ID', key: 'id' },
-              { header: 'Name', key: 'name' },
-              { header: 'Email', key: 'email' },
-              { header: 'Role', key: 'role' },
-              { header: 'Status', key: 'status' },
-              { header: 'Last Login', key: 'lastLogin' },
-            ]}
+            rows={toExportRows(userList, columns)}
+            columns={toExportColumns(columns)}
           />
           <a href="/admin/collections/users" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">
             Open in CMS ↗
           </a>
         </>}
       >
-        <div className="dash-table-wrap">
-          <table className="table table-zebra">
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Last login</th>
-                <th className="text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {userList.map((u: any) => (
-                <UserRow
-                  key={u.id}
-                  u={u}
-                  canEdit={user.role === 'super_admin' || user.role === 'admin'}
-                  onToggle={toggleUserStatus}
-                />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          docs={userList}
+          columns={columns}
+          locale={locale}
+          rowKey={(u) => u.id}
+          sort={{ basePath: lpath('/dashboard/admin'), params: sp as Record<string, string>, current: sp.sort }}
+        />
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="dash-pager">
-            <span>
-              Page {page} of {totalPages} ({totalUsers} total users)
-            </span>
-            <div className="join">
-              <Link
-                href={`/dashboard/admin?page=${page - 1}`}
-                className={`btn btn-sm btn-ghost join-item ${page <= 1 ? 'btn-disabled' : ''}`}
-              >
-                « Prev
-              </Link>
-              <Link
-                href={`/dashboard/admin?page=${page + 1}`}
-                className={`btn btn-sm btn-ghost join-item ${page >= totalPages ? 'btn-disabled' : ''}`}
-              >
-                Next »
-              </Link>
-            </div>
-          </div>
-        )}
+        <div className="flex items-center justify-between mt-4">
+          <span className="dash-list-meta">{totalUsers} total users</span>
+          <Pagination
+            page={page}
+            totalPages={totalPages}
+            basePath={lpath('/dashboard/admin')}
+            params={sp as Record<string, string>}
+          />
+        </div>
       </DashboardSection>
 
       {/* Security Center */}
@@ -302,57 +331,6 @@ export default async function SuperAdminDashboard({
         <AuditTable rows={audit} />
       </DashboardSection>
     </>
-  )
-}
-
-async function UserRow({
-  u,
-  canEdit,
-  onToggle,
-}: {
-  u: any
-  canEdit: boolean
-  onToggle: (id: number, next: 'active' | 'suspended') => Promise<void>
-}) {
-  const avatarUrl = avatarUrlFromMedia(u.avatar as AvatarValue)
-  return (
-    <tr>
-      <td>
-        <div className="dash-user">
-          <div className="dash-user-avatar">
-            {avatarUrl ? <img src={avatarUrl} alt={u.name} /> : avatarInitials(u.name)}
-          </div>
-          <div>
-            <div className="font-bold text-base-content">{u.name || '—'}</div>
-            <div className="dash-list-meta">{u.email}</div>
-          </div>
-        </div>
-      </td>
-      <td>
-        <span className={`badge ${roleBadge[u.role] ?? 'badge-ghost'}`}>{u.role}</span>
-      </td>
-      <td>
-        <span className={`badge ${statusBadge[u.status] ?? 'badge-ghost'}`}>{u.status}</span>
-      </td>
-      <td className="dash-list-meta whitespace-nowrap">
-        {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—'}
-      </td>
-      <td className="text-right">
-        <div className="flex items-center justify-end gap-2">
-          {canEdit && (
-            <Link
-              href={`/admin/collections/users/${u.id}`}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-xs btn-ghost"
-            >
-              Edit
-            </Link>
-          )}
-          <UserStatusToggle userId={Number(u.id)} currentStatus={u.status} onToggle={onToggle} />
-        </div>
-      </td>
-    </tr>
   )
 }
 
