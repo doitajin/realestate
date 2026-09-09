@@ -278,6 +278,7 @@ export default buildConfigWithRbacTweaks({
     },
     components: {
       providers: ['@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer'],
+      afterNavLinks: ['@/components/payload/AdminLogoutLink#AdminLogoutLink'],
     },
   },
   i18n: {

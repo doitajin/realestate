@@ -43,6 +43,7 @@ import { default as default_5106e47ff5783b87fdc590d9b1665665 } from '@/component
 import { EncryptedTextField as EncryptedTextField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { ModelRowLabel as ModelRowLabel_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { VoicesFetcher as VoicesFetcher_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
+import { AdminLogoutLink as AdminLogoutLink_484521f769799b9b0ae3abbde546c3f9 } from '@/components/payload/AdminLogoutLink'
 import { LocaleLanguageSynchronizer as LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30 } from '@/components/payload/LocaleLanguageSynchronizer'
 import { InstructionsProvider as InstructionsProvider_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -94,6 +95,7 @@ export const importMap = {
   "@ai-stack/payloadcms/client#EncryptedTextField": EncryptedTextField_4490b89d4413c1ffaecdacfe72efaf73,
   "@ai-stack/payloadcms/client#ModelRowLabel": ModelRowLabel_4490b89d4413c1ffaecdacfe72efaf73,
   "@ai-stack/payloadcms/client#VoicesFetcher": VoicesFetcher_4490b89d4413c1ffaecdacfe72efaf73,
+  "@/components/payload/AdminLogoutLink#AdminLogoutLink": AdminLogoutLink_484521f769799b9b0ae3abbde546c3f9,
   "@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer": LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30,
   "@ai-stack/payloadcms/client#InstructionsProvider": InstructionsProvider_4490b89d4413c1ffaecdacfe72efaf73,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

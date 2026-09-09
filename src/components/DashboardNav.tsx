@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
 import { avatarInitials } from '@/lib/avatar'
+import { LogoutButton } from '@/components/LogoutButton'
 
 type LinkItem = { href: string; label: string; external?: boolean }
 type Group = { label: string; links: LinkItem[] }
@@ -134,11 +135,16 @@ export const DashboardNav = ({ role, name, avatarUrl }: { role: string; name: st
         <ul className="menu menu-sm gap-1 w-full">
           {items}
           {isAdmin && (
-            <li>
-              <a href="/admin" target="_blank" rel="noreferrer">
-                CMS (Payload)
-              </a>
-            </li>
+            <>
+              <li>
+                <a href="/admin" target="_blank" rel="noreferrer">
+                  CMS (Payload)
+                </a>
+              </li>
+              <li>
+                <LogoutButton />
+              </li>
+            </>
           )}
         </ul>
       </nav>

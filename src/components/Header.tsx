@@ -194,10 +194,17 @@ export const Header = ({
   const companyInitial = (companyName?.[0] || 'R').toUpperCase()
   const userInitials = avatarInitials(user?.name)
 
-  const accountLinks = [
+  // "Profile Settings" / "Favorites" are customer-facing; admins manage their
+  // account from the Payload CMS, so both are disabled for admin / super_admin.
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
+  const accountLinks: Array<{ href: string; label: string; icon: string }> = [
     { href: dashboardHref(locale, user?.role), label: tNav('dashboard'), icon: 'grid' },
-    { href: localize('/dashboard/profile'), label: tNav('profile'), icon: 'user' },
-    { href: localize('/favorites'), label: tNav('favorites'), icon: 'heart' },
+    ...(isAdmin
+      ? []
+      : [
+          { href: localize('/dashboard/profile'), label: tNav('profile'), icon: 'user' },
+          { href: localize('/favorites'), label: tNav('favorites'), icon: 'heart' },
+        ]),
   ]
 
   return (
