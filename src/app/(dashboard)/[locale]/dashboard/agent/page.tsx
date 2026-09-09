@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { authenticate } from '@/lib/auth'
 import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { ReviewProperty } from '@/components/ReviewProperty'
@@ -42,7 +43,7 @@ export default async function AgentDashboard({ searchParams }: { searchParams: P
     getTranslations({ locale, namespace: 'dashboard' }),
   ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   await loadCurrencyConfig()
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin')) {
     redirect(lpath('/login'))

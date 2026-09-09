@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { authenticate } from '@/lib/auth'
 import { FollowUpItem } from '@/components/agent/FollowUpItem'
 import { FollowUpForm } from '@/components/agent/FollowUpForm'
 import Link from 'next/link'
@@ -19,7 +20,7 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
     getTranslations({ locale, namespace: 'common' }),
   ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
 

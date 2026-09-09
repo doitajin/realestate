@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getLocale } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { authenticate } from '@/lib/auth'
 import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
@@ -47,7 +48,7 @@ async function getLead(payload: any, user: any, id: number, locale: string) {
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const payload = await getPayload({ config: await config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   const locale = await getLocale()
   const lpath = (p: string) => getLocalizedPath(locale, p)
   await loadCurrencyConfig()

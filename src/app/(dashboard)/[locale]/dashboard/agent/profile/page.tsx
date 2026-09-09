@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
+import { authenticate } from '@/lib/auth'
 import { ProfileForm } from '@/components/ProfileForm'
 import { loadCurrencyConfig } from '@/lib/format'
 
@@ -16,7 +17,7 @@ export default async function AgentProfilePage() {
     getTranslations({ locale, namespace: 'dashboard' }),
   ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await authenticate(payload, await headers())
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
 

@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
 
 const mocks = vi.hoisted(() => ({
-  find: vi.fn(), count: vi.fn(), auth: vi.fn(),
+  find: vi.fn(), count: vi.fn(),
+  user: { id: 7, role: 'admin', name: 'Agent' },
 }))
 vi.mock('payload', () => ({ getPayload: async () => mocks }))
+vi.mock('@/lib/auth', () => ({ authenticate: async () => ({ user: mocks.user }) }))
 vi.mock('@/payload.config', () => ({ default: {} }))
 vi.mock('next/headers', () => ({ headers: async () => new Headers() }))
 vi.mock('next/navigation', () => ({ redirect: (url: string) => { throw new Error(`redirect:${url}`) } }))
@@ -32,7 +34,6 @@ function elements(node: any): ReactElement<any>[] {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.auth.mockResolvedValue({ user: { id: 7, role: 'admin', name: 'Agent' } })
   mocks.find.mockResolvedValue({ docs: [], totalDocs: 0, totalPages: 1 })
   mocks.count.mockImplementation(async ({ where }) => ({ totalDocs: where.and ? 250 : 3000 }))
 })
