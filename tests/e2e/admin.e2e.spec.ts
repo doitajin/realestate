@@ -38,4 +38,34 @@ test.describe('Admin Panel', () => {
     const editViewArtifact = page.locator('input[name="email"]')
     await expect(editViewArtifact).toBeVisible()
   })
+
+  for (const { slug, fields } of [
+    { slug: 'site-settings', fields: ['#field-companyName'] },
+    {
+      slug: 'seo-settings',
+      fields: ['#field-defaultTitle', '#field-defaultDescription', '#field-defaultOGImage', '#field-robots'],
+    },
+  ]) {
+    test(`renders ${slug} fields on direct load, reload, and navigation`, async () => {
+      const errors: string[] = []
+      const onError = (error: Error) => errors.push(error.message)
+      page.on('pageerror', onError)
+      try {
+        await page.goto(`http://localhost:3000/admin/globals/${slug}`)
+        for (const selector of fields) await expect(page.locator(selector)).toBeVisible()
+
+        await page.reload()
+        for (const selector of fields) await expect(page.locator(selector)).toBeVisible()
+
+        await page.goto('http://localhost:3000/admin')
+        await page.locator(`a[href="/admin/globals/${slug}"]`).first().click()
+        await expect(page).toHaveURL(new RegExp(`/admin/globals/${slug}$`))
+        await expect(page.locator('.template-default')).toBeVisible()
+        for (const selector of fields) await expect(page.locator(selector)).toBeVisible()
+        expect(errors).toEqual([])
+      } finally {
+        page.off('pageerror', onError)
+      }
+    })
+  }
 })

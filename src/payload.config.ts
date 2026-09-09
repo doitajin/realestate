@@ -213,13 +213,22 @@ const mcpPluginInstance = mcpEnabled
 // central model" rule (Site Settings → AI drives generation), the per-field
 // Settings menu item — which contains the model picker — is disabled for all
 // roles; generation uses the CENTRAL model (injected via generationModels).
+// AI_PLUGIN_ENABLED=true is required to activate the @ai-stack/payloadcms field-level
+// AI plugin. This is kept separate from AI_API_KEY (which drives the AI assistant and
+// central model) because @ai-stack/payloadcms 3.68.0 is NOT yet compatible with
+// payload 3.88.0 and causes blank admin form fields when active.
+// Only set AI_PLUGIN_ENABLED=true once @ai-stack/payloadcms releases a version that
+// supports payload >=3.88.0.
 const aiConfigured = Boolean(
-  process.env.AI_API_KEY ||
-  process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-  process.env.OPENAI_API_KEY ||
-  process.env.ANTHROPIC_API_KEY ||
-  process.env.MISTRAL_API_KEY ||
-  process.env.OPENROUTER_API_KEY,
+  process.env.AI_PLUGIN_ENABLED === 'true' &&
+  (
+    process.env.AI_API_KEY ||
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+    process.env.OPENAI_API_KEY ||
+    process.env.ANTHROPIC_API_KEY ||
+    process.env.MISTRAL_API_KEY ||
+    process.env.OPENROUTER_API_KEY
+  ),
 )
 
 const aiPlugin = aiConfigured
