@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
 import { pickLocalized } from '@/i18n/localized'
 import { getLocalizedPath } from '@/i18n/path'
+import { RiMapPin2Line, RiBuilding4Line } from 'react-icons/ri'
 
 const STATUS_KEYS: Record<string, string> = {
   active: 'statusActive',
@@ -13,21 +14,29 @@ const STATUS_KEYS: Record<string, string> = {
   upcoming: 'statusUpcoming',
 }
 
+const STATUS_BADGE: Record<string, string> = {
+  completed: 'badge-success',
+  active: 'badge-primary',
+  upcoming: 'badge-info',
+  planning: 'badge-neutral',
+}
+
 export const ProjectCard = ({ project }: { project: any }) => {
   const t = useTranslations('projects')
-  const tCommon = useTranslations('common')
   const locale = useLocale()
   const name = pickLocalized(project.name as any, locale)
   const location = pickLocalized(project.location?.name as any, locale)
   const statusKey = STATUS_KEYS[project.status] ?? 'statusPlanning'
-  const status = t(statusKey)
+  const statusBadge = STATUS_BADGE[project.status] ?? 'badge-neutral'
   const imageUrl = project.heroImage?.url
+  const href = getLocalizedPath(locale, `/projects/${project.slug}`)
 
   return (
     <Link
-      href={getLocalizedPath(locale, `/projects/${project.slug}`)}
-      className="card group relative overflow-hidden bg-base-100 shadow-sm ring-1 ring-base-300/60 hover:shadow-md hover:ring-primary/40 transition-all duration-300 no-underline"
+      href={href}
+      className="card group relative overflow-hidden bg-base-100 rounded-[var(--radius-card)] shadow-[var(--shadow-soft)] ring-1 ring-base-300/50 transition-all duration-[400ms] ease-[var(--ease-haptic)] hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5 hover:ring-primary/30 no-underline"
     >
+      {/* ── 1. Hero image ──────────────────────────────────────────────────── */}
       <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
         {imageUrl ? (
           <Image
@@ -35,50 +44,54 @@ export const ProjectCard = ({ project }: { project: any }) => {
             alt={name}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className="object-cover transition-transform duration-[600ms] ease-[var(--ease-haptic)] group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-primary/10 via-base-200 to-base-300 text-primary p-6 text-center">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-2 opacity-70">
-              <path d="M2 20h20" /><path d="M4 20V10l8-6 8 6v10" /><path d="M10 20v-6h4v6" />
-            </svg>
-            <span className="text-xs font-bold tracking-wider uppercase opacity-75">Master Development</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-primary/10 via-base-200 to-base-300 text-primary p-6 text-center">
+            <RiBuilding4Line size={40} className="opacity-60" aria-hidden="true" />
+            <span className="text-xs font-bold tracking-widest uppercase text-primary/60">Master Development</span>
           </div>
         )}
 
-        <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span className={`badge ${project.status === 'completed' ? 'badge-primary badge-sm' : 'badge-neutral badge-sm'}`}>
-            {status}
+        {/* gradient scrim at bottom for potential future overlay use */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-neutral/50 to-transparent z-10" />
+
+        {/* ── 1a. Status + featured badges */}
+        <div className="absolute top-3 left-3 flex gap-1.5 z-20">
+          <span className={`badge badge-sm font-medium ${statusBadge}`}>
+            {t(statusKey)}
           </span>
           {project.featured && (
-            <span className="badge text-warning badge-sm">{t('featured')}</span>
+            <span className="badge badge-sm badge-warning">{t('featured')}</span>
           )}
         </div>
       </figure>
 
-      <div className="card-body gap-3 p-5">
-        <div className="flex flex-col gap-1">
-          {location && (
-            <div className="flex items-center gap-1.5 text-xs text-base-content/60 font-medium">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-primary">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-              <span>{location}</span>
-            </div>
-          )}
-          <h3 className="card-title text-lg">
-            {name}
-          </h3>
-        </div>
+      {/* ── 2. Card body ──────────────────────────────────────────────────── */}
+      <div className="p-4 pb-4 flex flex-col gap-2.5">
 
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-base-200 text-xs text-base-content/70 font-medium">
-          {project.totalUnits ? (
-            <span className="badge badge-soft badge-sm gap-1">
-              🏢 {project.totalUnits} {t('units')}
+        {/* ── 2a. Location ──────────────────────────────────────────────── */}
+        {location && (
+          <div className="flex items-center gap-1 text-xs text-base-content/50 font-medium -mb-0.5">
+            <RiMapPin2Line className="shrink-0 text-primary" size={13} />
+            <span className="truncate">{location}</span>
+          </div>
+        )}
+
+        {/* ── 2b. Project name ──────────────────────────────────────────── */}
+        <h3 className="font-display text-base font-semibold text-base-content leading-snug line-clamp-2">
+          {name}
+        </h3>
+
+        {/* ── 2c. Stats row ─────────────────────────────────────────────── */}
+        {project.totalUnits && (
+          <div className="flex items-center gap-0 pt-2.5 border-t border-base-200">
+            <span className="flex items-center gap-1 text-xs text-base-content/60 font-medium">
+              <RiBuilding4Line className="shrink-0 text-primary" size={13} />
+              {project.totalUnits} {t('units')}
             </span>
-          ) : null}
-        </div>
+          </div>
+        )}
       </div>
     </Link>
   )
