@@ -5,11 +5,15 @@ import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
 import type { ListingAssistantContext } from '@/lib/publicDto'
+import { ViewingRequestForm } from '@/components/ViewingRequestForm'
+import { EnquiryForm } from '@/components/EnquiryForm'
 import {
   FaWandMagicSparkles,
   FaPaperPlane,
   FaLightbulb,
   FaRotateRight,
+  FaCalendarCheck,
+  FaEnvelope,
 } from 'react-icons/fa6'
 
 interface Message {
@@ -89,8 +93,12 @@ function renderMarkdown(content: string) {
 
 export function ListingAssistant({
   propertyContext,
+  propertyId,
+  authenticated,
 }: {
   propertyContext: ListingAssistantContext
+  propertyId: string
+  authenticated: boolean
 }) {
   const t = useTranslations('chat')
   const locale = useLocale()
@@ -99,6 +107,8 @@ export function ListingAssistant({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [loginRequired, setLoginRequired] = useState(false)
+  /** Which inline booking form is expanded (null = both collapsed). */
+  const [activeAction, setActiveAction] = useState<'viewing' | 'enquiry' | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const sampleQuestions = [
@@ -283,6 +293,50 @@ export function ListingAssistant({
             >
               {t('loginCta')}
             </Link>
+          </div>
+        )}
+
+        {/* Quick actions — book or enquire without typing into the chat */}
+        <div className="flex flex-col gap-2">
+          <span className="text-[11px] font-medium text-base-content/60">
+            {t('quickActions')}
+          </span>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveAction(activeAction === 'viewing' ? null : 'viewing')}
+              aria-expanded={activeAction === 'viewing'}
+              className={`btn btn-sm rounded-xl gap-1.5 text-xs font-semibold normal-case ${
+                activeAction === 'viewing'
+                  ? 'btn-primary'
+                  : 'btn-ghost border border-base-200 hover:bg-base-200'
+              }`}
+            >
+              <FaCalendarCheck className="text-[11px]" /> {t('bookViewing')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveAction(activeAction === 'enquiry' ? null : 'enquiry')}
+              aria-expanded={activeAction === 'enquiry'}
+              className={`btn btn-sm rounded-xl gap-1.5 text-xs font-semibold normal-case ${
+                activeAction === 'enquiry'
+                  ? 'btn-primary'
+                  : 'btn-ghost border border-base-200 hover:bg-base-200'
+              }`}
+            >
+              <FaEnvelope className="text-[11px]" /> {t('sendEnquiry')}
+            </button>
+          </div>
+        </div>
+
+        {/* Inline booking panel — same trusted forms used by the property tabs */}
+        {activeAction && (
+          <div className="rounded-2xl border border-base-300/70 bg-base-200/30 p-3">
+            {activeAction === 'viewing' ? (
+              <ViewingRequestForm propertyId={propertyId} authenticated={authenticated} />
+            ) : (
+              <EnquiryForm propertyId={propertyId} authenticated={authenticated} />
+            )}
           </div>
         )}
 

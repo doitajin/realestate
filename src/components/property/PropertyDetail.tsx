@@ -317,7 +317,11 @@ export function PropertyDetail({
 
           {propertyDocuments.length > 0 && <PropertyDocumentList documents={propertyDocuments} />}
 
-          <ListingAssistant propertyContext={toListingAssistantContext(p, title)} />
+          <ListingAssistant
+            propertyContext={toListingAssistantContext(p, title)}
+            propertyId={String(p.id)}
+            authenticated={Boolean(user)}
+          />
 
           <ShareBox url={shareUrl} title={title} />
         </aside>

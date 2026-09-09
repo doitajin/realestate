@@ -678,7 +678,10 @@
     "welcome": "Hello! I am your AI Real Estate Concierge for Oman. Ask me about properties, pricing, neighborhoods, or buying procedures across the Sultanate.",
     "placeholder": "Ask about properties, prices, locations…",
     "loginRequired": "Please log in to chat with the AI assistant.",
-    "loginCta": "Log in to chat"
+    "loginCta": "Log in to chat",
+    "quickActions": "Quick actions:",
+    "bookViewing": "Book a viewing",
+    "sendEnquiry": "Send an enquiry"
   },
   "furnished": {
     "yes": "Furnished",
