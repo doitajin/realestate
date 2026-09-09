@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import type { Transporter } from 'nodemailer'
 import { BRAND_FROM_EMAIL } from '@/lib/brand'
 
 /**
@@ -26,9 +27,9 @@ export const isEmailConfigured = (): boolean => {
   )
 }
 
-let transporter: nodemailer.Transporter | null = null
+let transporter: Transporter | null = null
 
-function getTransporter(): nodemailer.Transporter | null {
+function getTransporter(): Transporter | null {
   if (!isEmailConfigured()) return null
   if (transporter) return transporter
   transporter = nodemailer.createTransport({

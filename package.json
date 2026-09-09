@@ -51,16 +51,16 @@
     "graphql": "^16.8.1",
     "leaflet": "^1.9.4",
     "maplibre-gl": "^6.4.1",
-    "next": "16.3.0",
+    "next": "^16.3.4",
     "next-intl": "^4.14.2",
-    "nodemailer": "^6.10.1",
+    "nodemailer": "^10.0.1",
     "payload": "3.88.0",
     "qrcode": "^1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-icons": "^5.7.0",
     "recharts": "^3.10.1",
-    "sharp": "0.34.2",
+    "sharp": "^0.35.4",
     "ui-ux-pro-max-cli": "^2.15.0",
     "zod": "^4.4.3"
   },
@@ -70,7 +70,6 @@
     "@testing-library/react": "16.3.0",
     "@types/leaflet": "^1.9.22",
     "@types/node": "22.19.9",
-    "@types/nodemailer": "^8.0.1",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "4.5.2",
@@ -90,6 +89,12 @@
   "engines": {
     "node": "^18.20.2 || >=20.9.0",
     "pnpm": "^9 || ^10 || ^11"
+  },
+  "overrides": {
+    "@babel/runtime": "^7.26.10",
+    "form-data": "^4.0.6",
+    "handlebars": "^4.7.9",
+    "qs": "^6.16.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -10,7 +10,8 @@ import {
   FaRegComments,
   FaLightbulb,
 } from 'react-icons/fa6'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
+import { getLocalizedPath } from '@/i18n/path'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -97,7 +98,9 @@ function renderMarkdown(content: string) {
 export function GlobalChatWidget() {
   const t = useTranslations('chat')
   const tForms = useTranslations('forms')
+  const locale = useLocale()
   const [open, setOpen] = useState(false)
+  const [loginRequired, setLoginRequired] = useState(false)
   const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
@@ -141,6 +144,11 @@ export function GlobalChatWidget() {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
+        if (res.status === 401) {
+          setLoginRequired(true)
+          setMessages((prev) => prev.slice(0, assistantIndex))
+          return
+        }
         throw new Error(data.error || 'Failed to connect to AI Assistant.')
       }
 
@@ -181,7 +189,21 @@ export function GlobalChatWidget() {
       },
     ])
     setError('')
+    setLoginRequired(false)
   }
+
+  const loginPrompt = loginRequired && (
+    <div className="p-3 rounded-2xl bg-warning/10 border border-warning/20 text-xs text-base-content flex flex-col gap-2">
+      <span>{t('loginRequired')}</span>
+      <Link
+        href={getLocalizedPath(locale, '/login')}
+        className="btn btn-primary btn-xs rounded-lg self-start"
+        onClick={() => setOpen(false)}
+      >
+        {t('loginCta')}
+      </Link>
+    </div>
+  )
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
@@ -263,11 +285,12 @@ export function GlobalChatWidget() {
                 {error}
               </div>
             )}
+            {loginPrompt}
             <div ref={messagesEndRef} />
           </div>
 
           {/* Quick Prompts */}
-          {messages.length <= 2 && (
+          {messages.length <= 2 && !loginRequired && (
             <div className="px-4 py-2 border-t border-base-200/60 bg-base-200/30">
               <span className="text-[10px] font-semibold text-base-content/50 flex items-center gap-1 mb-1.5">
                 <FaLightbulb className="text-amber-500 text-[9px]" /> Suggested Questions:
@@ -289,30 +312,32 @@ export function GlobalChatWidget() {
           )}
 
           {/* Input Box */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              send()
-            }}
-            className="p-3 bg-base-100 border-t border-base-200 flex items-center gap-2"
-          >
-            <input
-              type="text"
-              placeholder={tForms('aiAssistantPlaceholder')}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              disabled={loading}
-              className="input input-sm input-bordered flex-1 rounded-xl text-xs focus:input-primary"
-            />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="btn btn-primary btn-sm btn-circle shrink-0 disabled:opacity-40"
-              aria-label={tForms('send')}
+          {!loginRequired && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                send()
+              }}
+              className="p-3 bg-base-100 border-t border-base-200 flex items-center gap-2"
             >
-              <FaPaperPlane className="text-xs" />
-            </button>
-          </form>
+              <input
+                type="text"
+                placeholder={tForms('aiAssistantPlaceholder')}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                disabled={loading}
+                className="input input-sm input-bordered flex-1 rounded-xl text-xs focus:input-primary"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="btn btn-primary btn-sm btn-circle shrink-0 disabled:opacity-40"
+                aria-label={tForms('send')}
+              >
+                <FaPaperPlane className="text-xs" />
+              </button>
+            </form>
+          )}
         </div>
       )}
     </div>

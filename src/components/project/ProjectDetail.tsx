@@ -153,7 +153,10 @@ export async function ProjectDetail({
       {projectRatingJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(projectRatingJsonLd) }}
+          dangerouslySetInnerHTML={{
+            // `\u003c` keeps a `</script>` sequence inside a CMS value from closing the tag.
+            __html: JSON.stringify(projectRatingJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       )}
 

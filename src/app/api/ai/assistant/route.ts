@@ -7,9 +7,17 @@ import { createProviderModel } from '@/lib/ai/provider'
 import { AIError, aiErrorResponse } from '@/lib/ai/errors'
 import { getSiteSettings } from '@/lib/siteSettings'
 import { searchProperties, isQdrantConfigured } from '@/lib/qdrant'
+import { authenticate } from '@/lib/auth'
+import { unauthorized } from '@/lib/routeGuard'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+
+// Hard caps so a logged-in user cannot ship an oversized prompt to the paid
+// provider. The route additionally trims multi-turn history to the last 4.
+const MAX_BODY_BYTES = 64 * 1024
+const MAX_MESSAGES = 20
+const MAX_MESSAGE_CHARS = 4000
 
 const SYSTEM_PROMPT_BASE =
   'You are a polite, professional real-estate assistant for an Oman property portal. ' +
@@ -25,6 +33,17 @@ const SYSTEM_PROMPT_BASE =
   'Format links as: [Property Name](/properties/slug). Always do this so users can navigate directly to listings.'
 
 export async function POST(req: NextRequest) {
+  // F1 (cost-abuse): only active, fully-authenticated users (incl. customers)
+  // may spend provider credits. The proxy IP rate limit still applies on top.
+  const contentLength = Number(req.headers.get('content-length') ?? '0')
+  if (contentLength > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: 'Request body too large.' }, { status: 413 })
+  }
+
+  const payload = await getPayload({ config: await config })
+  const { user } = await authenticate(payload, req.headers)
+  if (!user) return unauthorized('Log in to chat with the AI assistant.')
+
   // Central AI configuration: resolve through the single resolver so
   // this customer chatbot uses the exact same provider/key/model as every other
   // AI feature. No hardcoded provider/key here.
@@ -49,9 +68,18 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     // Support both multi-turn (messages[]) and legacy single-turn (question) formats
     if (Array.isArray(body?.messages)) {
+      if (body.messages.length > MAX_MESSAGES) {
+        return NextResponse.json({ error: 'Too many messages.' }, { status: 400 })
+      }
       messages = body.messages
     } else if (typeof body?.question === 'string') {
       question = body.question
+    }
+    if (
+      (messages && messages.some((m) => typeof m?.content !== 'string' || m.content.length > MAX_MESSAGE_CHARS)) ||
+      (question && question.length > MAX_MESSAGE_CHARS)
+    ) {
+      return NextResponse.json({ error: 'Message too long.' }, { status: 400 })
     }
     if (body?.propertyContext && typeof body.propertyContext === 'object') {
       propertyContext = body.propertyContext
@@ -116,7 +144,6 @@ Answer questions specifically about this property using these facts.${propertyUr
       }
     } else {
       // Fallback: raw Payload query (Qdrant not configured or empty query)
-      const payload = await getPayload({ config: await config })
       const { docs } = await payload.find({
         collection: 'properties',
         where: { status: { equals: 'published' }, visibility: { equals: 'public' } },

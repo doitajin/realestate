@@ -204,7 +204,10 @@ export function PropertyDetail({
       {propertyRatingJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(propertyRatingJsonLd) }}
+          dangerouslySetInnerHTML={{
+            // `\u003c` keeps a `</script>` sequence inside a CMS value from closing the tag.
+            __html: JSON.stringify(propertyRatingJsonLd).replace(/</g, '\\u003c'),
+          }}
         />
       )}
 

@@ -20,7 +20,8 @@ import { type ColumnDef, toExportColumns, toExportRows } from '@/lib/dataTable'
 import { TrendChart } from '@/components/charts/TrendChart'
 import { BreakdownChart } from '@/components/charts/BreakdownChart'
 import { BarChartCard } from '@/components/charts/BarChartCard'
-import { lastMonths, ymKey, groupCount } from '@/lib/chartData'
+import { lastMonths } from '@/lib/chartData'
+import { PROPERTY_STATUSES, LEAD_STATUSES, VIEWING_STATUSES } from '@/lib/dashboard'
 
 export const dynamic = 'force-dynamic'
 
@@ -206,24 +207,59 @@ export default async function SuperAdminDashboard({
   const brand = companyName || 'RealEstate.om'
 
   // ---- Chart datasets (aggregated server-side) ----
-  const [chartUsers, chartProps, chartLeads, chartViews] = await Promise.all([
-    payload.find({ collection: 'users', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
-    payload.find({ collection: 'properties', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
-    payload.find({ collection: 'enquiries', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
-    payload.find({ collection: 'viewing-requests', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
+  // COUNT(*) per bucket via payload.count instead of fetching every row
+  // (F4: the old limit:2000 finds were a memory/DoS amplifier as data grows).
+  const months = lastMonths(6, locale)
+  const monthRanges = months.map((m) => {
+    const [y, mo] = m.key.split('-').map(Number)
+    return { key: m.key, start: new Date(y, mo - 1, 1), end: new Date(y, mo, 1) }
+  })
+
+  const countByStatus = async (
+    collection: string,
+    statuses: readonly string[],
+  ): Promise<{ label: string; value: number }[]> =>
+    Promise.all(
+      statuses.map((s) =>
+        payload
+          .count({ collection: collection as any, where: { status: { equals: s } } })
+          .then((r) => ({ label: s, value: r.totalDocs }))
+          .catch(() => ({ label: s, value: 0 })),
+      ),
+    )
+
+  const [signupCounts, propertyStatusAll, leadStatusAll, viewingStatusAll] = await Promise.all([
+    Promise.all(
+      monthRanges.map((r) =>
+        payload
+          .count({
+            collection: 'users',
+            where: {
+              createdAt: {
+                greater_than_equal: r.start.toISOString(),
+                less_than: r.end.toISOString(),
+              },
+            },
+          })
+          .then((r2) => r2.totalDocs)
+          .catch(() => 0),
+      ),
+    ),
+    countByStatus('properties', PROPERTY_STATUSES),
+    countByStatus('enquiries', LEAD_STATUSES),
+    countByStatus('viewing-requests', VIEWING_STATUSES),
   ])
 
-  const months = lastMonths(6, locale)
-  const signupCounts = new Array(months.length).fill(0)
-  for (const u of chartUsers.docs) {
-    const idx = months.findIndex((m) => m.key === ymKey(u.createdAt))
-    if (idx >= 0) signupCounts[idx]++
-  }
   const signupTrend = months.map((m, i) => ({ label: m.label, value: signupCounts[i] }))
 
-  const propertyStatus = groupCount(chartProps.docs, 'status')
-  const leadStatus = groupCount(chartLeads.docs, 'status')
-  const viewingStatus = groupCount(chartViews.docs, 'status')
+  // Only non-empty buckets appear, matching the previous in-memory groupCount().
+  const propertyStatus = propertyStatusAll
+    .filter((s) => s.value > 0)
+    .sort((a, b) => b.value - a.value)
+  const leadStatus = leadStatusAll.filter((s) => s.value > 0).sort((a, b) => b.value - a.value)
+  const viewingStatus = viewingStatusAll
+    .filter((s) => s.value > 0)
+    .sort((a, b) => b.value - a.value)
 
   return (
     <>

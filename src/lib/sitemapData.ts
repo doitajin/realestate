@@ -13,7 +13,7 @@
  */
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { SITE_LOCALES } from '@/lib/seoPath'
+import { SITE_LOCALES, type SiteLocale } from '@/lib/seoPath'
 import { getRuntimeServerUrl } from '@/lib/runtimeEnv'
 
 /** Split into a new sitemap every N URLs. */
@@ -62,6 +62,15 @@ const ROUTE: Record<EntityGroup, string> = {
   locations: '/locations',
 }
 
+/**
+ * Ordering used when paging through a group.
+ *
+ * Without an explicit sort Postgres may return rows in any order, so page 2 of
+ * a >200 URL group could repeat or skip URLs that page 1 already emitted.
+ * `id` is unique and stable, which makes the chunks exact and disjoint.
+ */
+const STABLE_SORT = 'id'
+
 export type SitemapEntry = {
   /** Path WITHOUT a locale prefix, e.g. `/properties/villa`. The renderer
    *  localizes it and derives the hreflang alternates from it. */
@@ -80,7 +89,7 @@ function isEntityGroup(group: SitemapGroup): group is EntityGroup {
   return group !== 'pages'
 }
 
-/** Parse `en-properties-0` back into its parts. */
+/** Parse `en-properties-0` (or `en-properties-0.xml`) back into its parts. */
 export function parseSitemapId(id: string): SitemapPlanItem | null {
   const clean = id.replace(/\.xml$/, '')
   const cut = clean.lastIndexOf('-')
@@ -88,7 +97,7 @@ export function parseSitemapId(id: string): SitemapPlanItem | null {
   const page = Number(clean.slice(cut + 1))
   if (!Number.isInteger(page) || page < 0) return null
   const [locale, group] = clean.slice(0, cut).split('-')
-  if (!SITE_LOCALES.includes(locale as (typeof SITE_LOCALES)[number])) return null
+  if (!SITE_LOCALES.includes(locale as SiteLocale)) return null
   if (!SITEMAP_GROUPS.includes(group as SitemapGroup)) return null
   return { id: clean, locale, group: group as SitemapGroup, page }
 }
@@ -132,12 +141,16 @@ export async function getSitemapPlan(): Promise<SitemapPlanItem[]> {
   return plan
 }
 
-/** The URLs for one child sitemap. */
+/** The URLs for one child sitemap — never more than `SITEMAP_URL_LIMIT`. */
 export async function getSitemapEntries(item: SitemapPlanItem): Promise<SitemapEntry[]> {
   const { locale, group, page } = item
+  const start = page * SITEMAP_URL_LIMIT
+  const end = start + SITEMAP_URL_LIMIT
 
   if (!isEntityGroup(group)) {
-    return STATIC_PAGES.map((path) => ({ path, lastModified: null }))
+    // Static pages are a fixed list, but they still have to honour the page
+    // index or every chunk would repeat the whole list.
+    return STATIC_PAGES.slice(start, end).map((path) => ({ path, lastModified: null }))
   }
 
   const payload = await getPayload({ config: await config })
@@ -148,8 +161,9 @@ export async function getSitemapEntries(item: SitemapPlanItem): Promise<SitemapE
       where: FILTERS[group] as never,
       limit: SITEMAP_URL_LIMIT,
       page: page + 1,
+      sort: STABLE_SORT,
       depth: 0,
-      locale: locale as 'en' | 'ar',
+      locale: locale as SiteLocale,
       overrideAccess: false,
     })
     docs = result.docs as Record<string, unknown>[]
@@ -159,10 +173,13 @@ export async function getSitemapEntries(item: SitemapPlanItem): Promise<SitemapE
 
   const prefix = ROUTE[group]
   const entries: SitemapEntry[] = []
+  const seen = new Set<string>()
   for (const doc of docs) {
     const slug = doc.slug
     if (typeof slug !== 'string' || !slug.trim()) continue
     const path = `${prefix}/${slug}`
+    if (seen.has(path)) continue
+    seen.add(path)
     const lastModified = typeof doc.updatedAt === 'string' ? doc.updatedAt : null
     entries.push({ path, lastModified })
   }
@@ -187,18 +204,26 @@ function escapeXml(value: string): string {
 
 /** Absolute, locale-prefixed URL for a path. */
 export function absoluteUrl(path: string): string {
-  const base = getRuntimeServerUrl()
+  const base = getRuntimeServerUrl().replace(/\/+$/, '')
   return `${base}${path.startsWith('/') ? '' : '/'}${path}`
 }
 
-/** hreflang alternates for one path, one entry per locale. */
+/**
+ * hreflang alternates for one path: one entry per locale plus `x-default`,
+ * which tells crawlers where to send users whose language is not matched.
+ */
 export function hreflang(path: string): Record<string, string> {
-  return Object.fromEntries(
-    SITE_LOCALES.map((locale) => [
-      locale,
-      absoluteUrl(path === '/' ? `/${locale}` : `/${locale}${path}`),
-    ]),
-  )
+  const alternates: Record<string, string> = {}
+  for (const locale of SITE_LOCALES) {
+    alternates[locale] = absoluteUrl(localizeBarePath(path, locale))
+  }
+  alternates['x-default'] = alternates[SITE_LOCALES[0]]
+  return alternates
+}
+
+/** `/` becomes `/<locale>`, everything else becomes `/<locale><path>`. */
+function localizeBarePath(path: string, locale: string): string {
+  return path === '/' ? `/${locale}` : `/${locale}${path}`
 }
 
 export function renderSitemapIndex(ids: string[]): string {
@@ -215,14 +240,21 @@ ${body}
 `
 }
 
+/** W3C datetime, or `null` when the value cannot be parsed. */
+function toW3cDate(value: string | null): string | null {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return date.toISOString()
+}
+
 export function renderUrlset(entries: SitemapEntry[], locale: string): string {
   const body = entries
     .map((entry) => {
-      const loc = escapeXml(
-        absoluteUrl(entry.path === '/' ? `/${locale}` : `/${locale}${entry.path}`),
-      )
-      const lastmod = entry.lastModified
-        ? `\n    <lastmod>${escapeXml(new Date(entry.lastModified).toISOString())}</lastmod>`
+      const loc = escapeXml(absoluteUrl(localizeBarePath(entry.path, locale)))
+      const lastmodDate = toW3cDate(entry.lastModified)
+      const lastmod = lastmodDate
+        ? `\n    <lastmod>${escapeXml(lastmodDate)}</lastmod>`
         : ''
       const alternates = Object.entries(hreflang(entry.path))
         .map(

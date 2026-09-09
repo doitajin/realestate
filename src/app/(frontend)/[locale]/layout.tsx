@@ -129,7 +129,10 @@ export default async function LocaleLayout({ children, params }: Props) {
         {siteJsonLd && (
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+            dangerouslySetInnerHTML={{
+            // `\u003c` keeps a `</script>` sequence inside a CMS value from closing the tag.
+            __html: JSON.stringify(siteJsonLd).replace(/</g, '\\u003c'),
+          }}
           />
         )}
       </head>

@@ -2,6 +2,8 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
+import { useTranslations, useLocale } from 'next-intl'
+import { getLocalizedPath } from '@/i18n/path'
 import type { ListingAssistantContext } from '@/lib/publicDto'
 import {
   FaWandMagicSparkles,
@@ -90,10 +92,13 @@ export function ListingAssistant({
 }: {
   propertyContext: ListingAssistantContext
 }) {
+  const t = useTranslations('chat')
+  const locale = useLocale()
   const [messages, setMessages] = useState<Message[]>([])
   const [question, setQuestion] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [loginRequired, setLoginRequired] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const sampleQuestions = [
@@ -135,6 +140,11 @@ export function ListingAssistant({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
+        if (res.status === 401) {
+          setLoginRequired(true)
+          setMessages((prev) => prev.slice(0, assistantIndex))
+          return
+        }
         throw new Error(data?.error ?? 'Unable to get an answer right now. Please try again.')
       }
 
@@ -169,6 +179,7 @@ export function ListingAssistant({
     setMessages([])
     setError('')
     setQuestion('')
+    setLoginRequired(false)
   }
 
   return (
@@ -262,31 +273,46 @@ export function ListingAssistant({
           </div>
         )}
 
+        {/* Login Required (401 from the AI endpoint) */}
+        {loginRequired && (
+          <div className="rounded-2xl border border-warning/20 bg-warning/10 p-3 text-xs text-base-content flex flex-col gap-2">
+            <span>{t('loginRequired')}</span>
+            <Link
+              href={getLocalizedPath(locale, '/login')}
+              className="btn btn-primary btn-xs rounded-lg self-start"
+            >
+              {t('loginCta')}
+            </Link>
+          </div>
+        )}
+
         {/* Input Form */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            ask()
-          }}
-          className="relative"
-        >
-          <input
-            type="text"
-            className="input input-bordered w-full rounded-2xl bg-base-100 pr-10 text-xs focus:input-primary"
-            placeholder="Ask about payment plans, size, amenities, or viewings…"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            disabled={loading}
-          />
-          <button
-            type="submit"
-            className="btn btn-circle btn-primary btn-xs absolute right-2.5 top-1/2 -translate-y-1/2 shadow-sm disabled:opacity-40"
-            disabled={loading || !question.trim()}
-            aria-label="Send Question"
+        {!loginRequired && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              ask()
+            }}
+            className="relative"
           >
-            <FaPaperPlane className="text-[10px]" />
-          </button>
-        </form>
+            <input
+              type="text"
+              className="input input-bordered w-full rounded-2xl bg-base-100 pr-10 text-xs focus:input-primary"
+              placeholder="Ask about payment plans, size, amenities, or viewings…"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              disabled={loading}
+            />
+            <button
+              type="submit"
+              className="btn btn-circle btn-primary btn-xs absolute right-2.5 top-1/2 -translate-y-1/2 shadow-sm disabled:opacity-40"
+              disabled={loading || !question.trim()}
+              aria-label="Send Question"
+            >
+              <FaPaperPlane className="text-[10px]" />
+            </button>
+          </form>
+        )}
       </div>
     </div>
   )
