@@ -52,8 +52,8 @@ export default async function AgentDashboard({ searchParams }: { searchParams: P
   const isAdmin = user.role === 'admin' || user.role === 'super_admin'
   const { today, tomorrow } = dashboardDay()
   const buckets = followUpBuckets(new Date(today))
-  const assigned = { assignedAgent: { equals: user.id } }
-  const agent = { agent: { equals: user.id } }
+  const assigned = user.role === 'agent' ? { assignedAgent: { equals: user.id } } : ({} as any)
+  const agent = user.role === 'agent' ? { agent: { equals: user.id } } : ({} as any)
   const viewingActive = { status: { in: ACTIVE_VIEWING_STATUSES } }
   const page = dashboardPage((await searchParams).page)
 
@@ -85,12 +85,10 @@ export default async function AgentDashboard({ searchParams }: { searchParams: P
   }
 
   const newLeads = leads.series.find((item) => item.label === 'new')?.value ?? 0
-  const uncontacted = newLeads
   const openLeads = leads.series.reduce((sum, item) => ['converted', 'lost'].includes(item.label) ? sum : sum + item.value, 0)
 
   const queue = [
     { label: t('agent.newLeads'), value: newLeads, href: lpath('/dashboard/agent/leads?status=new'), accent: newLeads > 0 ? 'warn' : undefined },
-    { label: t('agent.uncontactedLeads'), value: uncontacted, href: lpath('/dashboard/agent/leads?status=new') },
     { label: t('agent.openLeads'), value: openLeads, href: lpath('/dashboard/agent/leads') },
     { label: t('agent.todaysFollowUps'), value: todaysFollowUps.totalDocs, href: lpath('/dashboard/agent/follow-ups'), accent: 'info' },
     { label: t('agent.todaysViewings'), value: todaysViewings.totalDocs, href: lpath('/dashboard/agent/calendar'), accent: 'info' },

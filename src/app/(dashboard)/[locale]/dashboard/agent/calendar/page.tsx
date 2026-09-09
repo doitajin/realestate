@@ -27,12 +27,13 @@ export default async function AgentCalendarPage({ searchParams }: { searchParams
   const page = dashboardPage(params.page)
   const history = params.window === 'history'
   const { today } = dashboardDay()
+  const vwhere: any = {
+    requestedDate: history ? { less_than: today } : { greater_than_equal: today },
+  }
+  if (user.role === 'agent') vwhere.assignedAgent = { equals: user.id }
   const result = await payload.find({
       collection: 'viewing-requests',
-      where: {
-        assignedAgent: { equals: user.id },
-        requestedDate: history ? { less_than: today } : { greater_than_equal: today },
-      },
+      where: vwhere,
       sort: [history ? '-requestedDate' : 'requestedDate', 'id'],
       limit: 25,
       page,

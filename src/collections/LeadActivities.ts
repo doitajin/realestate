@@ -16,6 +16,16 @@ const agentScopedWrite = ({ req: { user } }: any) => {
   return false
 }
 
+/**
+ * Create access must be a boolean. `executeAccess` only rejects falsy results,
+ * so a WHERE query returned from a `create` access function is treated as
+ * "allowed" and never scopes the new row. Row ownership for new activities is
+ * enforced by the `/api/agent/activities` handler; `agent` is stamped by the
+ * beforeChange hook below.
+ */
+const agentScopedCreate = ({ req: { user } }: any) =>
+  !!user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')
+
 export const LeadActivities: CollectionConfig = {
   slug: 'lead-activities',
   labels: { singular: { en: labels["lead-activities"].labels.singular.en, ar: labels["lead-activities"].labels.singular.ar }, plural: { en: labels["lead-activities"].labels.plural.en, ar: labels["lead-activities"].labels.plural.ar } },
@@ -26,7 +36,7 @@ export const LeadActivities: CollectionConfig = {
   },
   access: {
     read: agentScopedRead,
-    create: agentScopedWrite,
+    create: agentScopedCreate,
     update: agentScopedWrite,
     delete: deleteSuperAdminOnly,
   },

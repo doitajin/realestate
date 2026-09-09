@@ -6,6 +6,7 @@ import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 import { notifyUser } from '@/lib/notify'
 import { localizedValue } from '@/lib/savedSearch'
+import { VIEWING_STATUS_TRANSITIONS } from '@/lib/dashboard'
 
 const notifyCustomer = async (
   payload: any,
@@ -62,12 +63,42 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'You can only manage your own viewings.' }, { status: 403 })
   }
 
+  // The route resolves the agent via the property when `assignedAgent` is unset,
+  // but the collection update rule matches on `assignedAgent` itself. Stamp it
+  // so access control and the UI agree on who owns this viewing.
+  if (user.role === 'agent' && !viewing.assignedAgent) {
+    await payload.update({
+      collection: 'viewing-requests',
+      id: viewingId,
+      data: { assignedAgent: user.id },
+      overrideAccess: true,
+      user,
+    }).catch(() => null)
+    ;(viewing as any).assignedAgent = user.id
+  }
+
   const allowedActions = ['confirm', 'reschedule', 'cancel', 'complete', 'no_show']
   if (!allowedActions.includes(action)) {
     return NextResponse.json({ error: 'Unknown action.' }, { status: 400 })
   }
 
   const customerId = viewing.customer ? Number((viewing.customer as any)?.id ?? viewing.customer) : null
+  const currentStatus = viewing.status as string
+  const statusMap: Record<string, string> = {
+    confirm: 'confirmed',
+    cancel: 'cancelled',
+    complete: 'completed',
+    no_show: 'no_show',
+    reschedule: 'rescheduled',
+  }
+  const targetStatus = statusMap[action]
+  if (currentStatus !== targetStatus && !VIEWING_STATUS_TRANSITIONS[currentStatus]?.includes(targetStatus)) {
+    return NextResponse.json(
+      { error: `Cannot move viewing from "${currentStatus}" to "${targetStatus}".` },
+      { status: 422 },
+    )
+  }
+
   let data: Record<string, any> = {}
   if (action === 'confirm') data.status = 'confirmed'
   else if (action === 'cancel') data.status = 'cancelled'
@@ -84,6 +115,34 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'Invalid date.' }, { status: 400 })
     if (requestedDate.getTime() <= Date.now())
       return NextResponse.json({ error: 'Viewing date must be in the future.' }, { status: 400 })
+    const propertyId = Number((viewing.property as any)?.id ?? viewing.property)
+    if (propertyId) {
+      const startOfDay = new Date(requestedDate)
+      startOfDay.setHours(0, 0, 0, 0)
+      const endOfDay = new Date(startOfDay)
+      endOfDay.setDate(endOfDay.getDate() + 1)
+      const existing = await payload.find({
+        collection: 'viewing-requests',
+        where: {
+          and: [
+            { property: { equals: propertyId } },
+            { id: { not_equals: viewingId } },
+            { requestedDate: { greater_than_equal: startOfDay.toISOString() } },
+            { requestedDate: { less_than: endOfDay.toISOString() } },
+            { status: { not_in: ['cancelled', 'completed', 'no_show'] } },
+          ],
+        },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      if (existing.totalDocs > 0) {
+        return NextResponse.json(
+          { error: 'Another viewing for this property is already booked on this date.' },
+          { status: 409 },
+        )
+      }
+    }
     data = { status: 'rescheduled', requestedDate: requestedDate.toISOString() }
   }
 
@@ -92,7 +151,7 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       collection: 'viewing-requests',
       id: viewingId,
       data,
-      overrideAccess: true,
+      overrideAccess: false,
       user,
     })
     const labels: Record<string, string> = {

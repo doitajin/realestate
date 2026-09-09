@@ -5,16 +5,14 @@ import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 
-const ENQUIRY_STATUSES = [
-  'new',
-  'contacted',
-  'qualified',
-  'viewing_requested',
-  'viewing_scheduled',
-  'negotiating',
-  'converted',
-  'lost',
-]
+/**
+ * NOTE: this endpoint intentionally does NOT accept `status`.
+ *
+ * Lead status changes must go through `PATCH /api/agent/leads/[id]`, which
+ * enforces the pipeline transition map (spec §79). Accepting status here
+ * allowed any agent to jump e.g. `new` -> `converted` in one request,
+ * bypassing that guard entirely.
+ */
 
 export const POST = async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const payload = await getPayload({ config: await config })
@@ -49,12 +47,6 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
   }
 
   const data: any = {}
-  if (body.status) {
-    if (!ENQUIRY_STATUSES.includes(body.status)) {
-      return NextResponse.json({ error: 'Unknown status.' }, { status: 400 })
-    }
-    data.status = body.status
-  }
   if (typeof body.internalNotes === 'string' && body.internalNotes.trim()) {
     const note = `[${new Date().toLocaleString()}] ${user.name}: ${body.internalNotes.trim()}`
     data.internalNotes = enquiry.internalNotes
@@ -66,6 +58,9 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
   }
 
   try {
+    // Ownership is verified above; `overrideAccess: true` is explicit here
+    // because the check uses the property's agent as a fallback while the
+    // collection rule only matches `enquiries.assignedAgent`.
     const updated = await payload.update({
       collection: 'enquiries',
       id: enquiryId,
@@ -73,7 +68,7 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       overrideAccess: true,
       user,
     })
-    return NextResponse.json({ id: updated.id, status: updated.status, internalNotes: updated.internalNotes ?? '' })
+    return NextResponse.json({ id: updated.id, internalNotes: updated.internalNotes ?? '' })
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message ?? 'Could not update lead.' },

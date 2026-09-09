@@ -14,6 +14,7 @@ import {
   resolvePropertyTitle,
   resolveUserName,
 } from '@/lib/notifyContext'
+import { setViewingReference } from '@/hooks/crm.hooks'
 
 // Notify the assigned agent when a brand-new viewing request is created.
 // Skips updates (previousDoc present) so agents aren't spammed on status changes.
@@ -127,6 +128,7 @@ export const ViewingRequests: CollectionConfig = {
         }
         return data
       },
+      setViewingReference,
     ],
     afterChange: [notifyAgentOnNewRequest, notifyCustomerOnCompletedViewing],
   },

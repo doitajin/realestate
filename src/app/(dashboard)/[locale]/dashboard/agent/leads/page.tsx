@@ -62,7 +62,8 @@ export default async function AgentLeadsPage({
   const sortParams = { ...spStr }
   delete sortParams.sort
 
-  const where: Record<string, any> = { assignedAgent: { equals: user.id } }
+  const where: Record<string, any> = {}
+  if (user.role === 'agent') where.assignedAgent = { equals: user.id }
   if (status) where.status = { equals: status }
   if (priority) where.priority = { equals: priority }
 

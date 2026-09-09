@@ -83,6 +83,10 @@ export const POST = async (request: Request) => {
     const policyVersion = await getPolicyVersion(payload)
     const now = new Date().toISOString()
 
+    // `overrideAccess: true` is intentional: the `customer` field has
+    // `create: fieldWriteAdminOrAgent`. Using `overrideAccess: false` would
+    // strip that field for authenticated customers and break the link between
+    // the enquiry and the logged-in user.
     const enquiry = await payload.create({
       collection: 'enquiries',
       data: {
@@ -108,6 +112,7 @@ export const POST = async (request: Request) => {
         },
       } as any,
       user,
+      overrideAccess: true,
     })
 
     // Append-only evidence in the consent register.

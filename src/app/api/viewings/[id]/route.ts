@@ -4,6 +4,7 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
+import { VIEWING_STATUS_TRANSITIONS } from '@/lib/dashboard'
 import { t } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
 import { localizedValue } from '@/lib/savedSearch'
@@ -110,7 +111,27 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
   const propertyId = Number((viewing.property as any)?.id ?? viewing.property)
   const customerId = viewing.customer ? Number((viewing.customer as any)?.id ?? viewing.customer) : null
 
+  const currentStatus = viewing.status as string
+  const statusMap: Record<string, string> = {
+    confirm: 'confirmed',
+    cancel: 'cancelled',
+    complete: 'completed',
+    no_show: 'no_show',
+    reschedule: 'rescheduled',
+  }
+  const targetStatus = statusMap[action]
+  if (currentStatus !== targetStatus && !VIEWING_STATUS_TRANSITIONS[currentStatus]?.includes(targetStatus)) {
+    return NextResponse.json(
+      { error: `Cannot move viewing from "${currentStatus}" to "${targetStatus}".` },
+      { status: 422 },
+    )
+  }
+
   let data: any = {}
+  // The route resolves the agent via the property when `assignedAgent` is unset,
+  // but the collection update rule matches on `assignedAgent` itself. Stamp it
+  // so access control and the UI agree on who owns this viewing.
+  if (user.role === 'agent' && !viewing.assignedAgent) data.assignedAgent = user.id
   if (action === 'confirm') {
     data.status = 'confirmed'
   } else if (action === 'cancel') {
@@ -163,7 +184,7 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       collection: 'viewing-requests',
       id: viewingId,
       data,
-      overrideAccess: true,
+      overrideAccess: false,
       user,
     })
 

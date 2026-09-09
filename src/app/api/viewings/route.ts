@@ -65,6 +65,10 @@ export const POST = async (request: Request) => {
       )
     }
 
+    // `overrideAccess: true` is intentional: the `customer` field has
+    // `create: fieldWriteAdminOrAgent`. Using `overrideAccess: false` would
+    // strip that field for authenticated customers and break the link between
+    // the request and the logged-in user.
     const viewing = await payload.create({
       collection: 'viewing-requests',
       data: {
@@ -75,6 +79,7 @@ export const POST = async (request: Request) => {
         customerNotes: customerNotes ?? undefined,
       } as any,
       user,
+      overrideAccess: true,
     })
     return NextResponse.json({ id: viewing.id, status: 'requested' }, { status: 201 })
   } catch (err: any) {

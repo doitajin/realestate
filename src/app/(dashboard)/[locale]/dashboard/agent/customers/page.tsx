@@ -49,10 +49,12 @@ export default async function AgentCustomersPage({
   delete sortParams.sort
 
   // Fetch this agent's leads (no pagination) to derive their distinct customers.
+  const leadsWhere: any = user.role === 'agent' ? { assignedAgent: { equals: user.id } } : {}
   const leadsRes = await payload
     .find({
       collection: 'enquiries',
-      where: { assignedAgent: { equals: user.id } },
+      where: leadsWhere,
+      sort: '-createdAt',
       limit: LEADS_SCAN_LIMIT,
       pagination: false,
       depth: 1,

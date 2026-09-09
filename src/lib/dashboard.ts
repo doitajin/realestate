@@ -2,6 +2,16 @@ import type { Payload, Where } from 'payload'
 
 export const ACTIVE_FOLLOW_UP_STATUSES = ['pending', 'in_progress', 'overdue']
 export const ACTIVE_VIEWING_STATUSES = ['requested', 'pending_confirmation', 'confirmed', 'rescheduled']
+
+export const VIEWING_STATUS_TRANSITIONS: Record<string, string[]> = {
+  requested: ['pending_confirmation', 'cancelled', 'confirmed'],
+  pending_confirmation: ['confirmed', 'cancelled'],
+  confirmed: ['cancelled', 'completed', 'no_show', 'rescheduled'],
+  rescheduled: ['confirmed', 'cancelled', 'completed', 'no_show'],
+  completed: [],
+  cancelled: [],
+  no_show: [],
+}
 export const PROPERTY_STATUSES = ['draft', 'pending_review', 'approved', 'published', 'reserved', 'sold', 'rented', 'leased', 'withdrawn', 'expired', 'rejected', 'archived']
 export const LEAD_STATUSES = ['new', 'contacted', 'qualified', 'viewing_requested', 'viewing_scheduled', 'negotiating', 'converted', 'lost']
 export const VIEWING_STATUSES = [...ACTIVE_VIEWING_STATUSES, 'cancelled', 'completed', 'no_show']

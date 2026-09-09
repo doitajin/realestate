@@ -42,6 +42,31 @@ export const POST = async (request: Request) => {
     return NextResponse.json({ error: 'Invalid activity type.' }, { status: 400 })
   }
 
+  // Agents may only log activities against leads assigned to them. This check is
+  // load-bearing: Payload's local API defaults to `overrideAccess: true`, and a
+  // `create` access function that returns a WHERE query is treated as truthy by
+  // executeAccess, so collection-level create access cannot scope by owner.
+  if (user.role === 'agent') {
+    const owned = await payload
+      .find({
+        collection: 'enquiries',
+        where: {
+          and: [{ id: { equals: Number(lead) } }, { assignedAgent: { equals: user.id } }],
+        },
+        limit: 1,
+        depth: 0,
+        user,
+        overrideAccess: false,
+      })
+      .catch(() => ({ totalDocs: 0 }))
+    if (!owned.totalDocs) {
+      return NextResponse.json(
+        { error: 'Lead not found or not assigned to you.' },
+        { status: 404 },
+      )
+    }
+  }
+
   try {
     const activity = await payload.create({
       collection: 'lead-activities',
@@ -55,6 +80,8 @@ export const POST = async (request: Request) => {
         nextAction: nextAction || undefined,
       },
       user,
+      overrideAccess: false,
+      depth: 0,
     } as any)
     return NextResponse.json({ id: activity.id }, { status: 201 })
   } catch (err: any) {

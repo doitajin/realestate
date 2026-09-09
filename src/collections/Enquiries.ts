@@ -10,6 +10,7 @@ import { collections as labels, t } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
 import { resolvePropertyTitle } from '@/lib/notifyContext'
 import { localizedValue } from '@/lib/savedSearch'
+import { setEnquiryReference } from '@/hooks/crm.hooks'
 
 // Notify the assigned agent when a brand-new lead/enquiry is created.
 // Skips updates (previousDoc present) so agents aren't spammed on status changes.
@@ -82,6 +83,7 @@ export const Enquiries: CollectionConfig = {
         }
         return data
       },
+      setEnquiryReference,
     ],
     afterChange: [notifyAgentOnNewLead],
   },
