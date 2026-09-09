@@ -1,4 +1,4 @@
-import { authenticate } from '@/lib/auth'
+import { authenticateFirstFactor } from '@/lib/auth'
 import React from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
@@ -47,7 +47,9 @@ export default async function DashboardLayout({ children, params }: Props) {
     getMessages(),
   ])
 
-  const { user } = await authenticate(payload, await headers())
+  // First factor only: MFA-enabled admins must still reach /dashboard/mfa to
+  // unlock the session. Each page enforces the full authenticate() check.
+  const { user } = await authenticateFirstFactor(payload, await headers())
   if (!user) redirect(getLocalizedPath(locale, '/login'))
 
   const themeStyle = themeToCssVars(settings?.theme)
