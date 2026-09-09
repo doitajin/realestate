@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { streamText } from 'ai'
+import { stepCountIs, streamText } from 'ai'
 import { getAISettings, isAIConfigured } from '@/lib/ai/config'
 import { createProviderModel } from '@/lib/ai/provider'
 import { AIError, aiErrorResponse } from '@/lib/ai/errors'
+import { buildBookingTools } from '@/lib/ai/tools'
 import { getSiteSettings } from '@/lib/siteSettings'
 import { searchProperties, isQdrantConfigured } from '@/lib/qdrant'
 import { authenticate } from '@/lib/auth'
@@ -33,6 +34,24 @@ const SYSTEM_PROMPT_BASE =
   'IMPORTANT: Whenever you mention a specific property by name, always include a clickable markdown link to it using the URL provided in the context. ' +
   'Format links as: [Property Name](/properties/slug). Always do this so users can navigate directly to listings.'
 
+/**
+ * Booking capability notice appended to the system prompt. The assistant can
+ * now write real records, so it must confirm details and consent before acting.
+ */
+const BOOKING_INSTRUCTIONS =
+  'You can also take action for the user: use the bookViewing tool to request a property viewing, ' +
+  'and the createEnquiry tool to send an enquiry to the property agent.\n' +
+  'Rules for taking action:\n' +
+  '- Only act when the user clearly asked you to (e.g. "book a viewing", "contact the agent"). ' +
+  'Never book or send anything speculatively.\n' +
+  '- Confirm the details first: which property and the date/time. If anything is ambiguous, ask.\n' +
+  '- Dates must be in the future. Convert relative dates ("tomorrow", "next Saturday") using the ' +
+  'current date given below, then pass YYYY-MM-DD (plus HH:MM) to the tool.\n' +
+  '- For enquiries you MUST obtain explicit agreement to the privacy policy before calling the tool; ' +
+  'ask once, plainly, and never set privacyAccepted unless the user clearly agreed.\n' +
+  '- After a tool runs, report the outcome in one short sentence including the reference number, ' +
+  'and note that a viewing is pending agent confirmation.'
+
 export async function POST(req: NextRequest) {
   // F1 (cost-abuse): only active, fully-authenticated users (incl. customers)
   // may spend provider credits. The proxy IP rate limit still applies on top.
@@ -44,6 +63,18 @@ export async function POST(req: NextRequest) {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, req.headers)
   if (!user) return unauthorized('Log in to chat with the AI assistant.')
+
+  // F1: per-user daily quota, on top of the login requirement and IP rate limit.
+  const quota = await consumeAiQuota(payload, {
+    id: (user as any).id,
+    role: (user as any)?.role,
+  })
+  if (!quota.allowed) {
+    return NextResponse.json(
+      { error: 'Daily AI limit reached. Please try again tomorrow.', code: 'AI_QUOTA_EXCEEDED' },
+      { status: 429 },
+    )
+  }
 
   // Central AI configuration: resolve through the single resolver so
   // this customer chatbot uses the exact same provider/key/model as every other
@@ -178,7 +209,19 @@ Answer questions specifically about this property using these facts.${propertyUr
       model: settings!.model,
     })
 
-    const systemPrompt = `${SYSTEM_PROMPT_BASE} The platform currency is ${currencyCode}.\n\n${contextBlock}`
+    // Booking tools are scoped to this request's authenticated user, so a tool
+    // can never create records on behalf of anyone else.
+    const tools = buildBookingTools({
+      payload,
+      user: { id: (user as any).id, email: (user as any)?.email, role: (user as any)?.role },
+      headers: req.headers,
+    })
+
+    // The model needs "today" to resolve relative dates ("tomorrow", "Saturday").
+    const today = new Date().toISOString().slice(0, 10)
+    const systemPrompt =
+      `${SYSTEM_PROMPT_BASE} The platform currency is ${currencyCode}.\n\n` +
+      `${BOOKING_INSTRUCTIONS}\n\nCurrent date (UTC): ${today}.\n\n${contextBlock}`
 
     // Multi-turn: use messages array, cap to last 4 turns to save tokens
     if (messages) {
@@ -187,7 +230,9 @@ Answer questions specifically about this property using these facts.${propertyUr
         model,
         system: systemPrompt,
         messages: recentMessages,
-        maxOutputTokens: 400,
+        tools,
+        stopWhen: stepCountIs(5),
+        maxOutputTokens: 800,
         temperature: 0.3,
       })
       return result.toTextStreamResponse()
@@ -198,7 +243,9 @@ Answer questions specifically about this property using these facts.${propertyUr
       model,
       system: systemPrompt,
       prompt: `Customer question: ${question}`,
-      maxOutputTokens: 400,
+      tools,
+      stopWhen: stepCountIs(5),
+      maxOutputTokens: 800,
       temperature: 0.3,
     })
     return result.toTextStreamResponse()
