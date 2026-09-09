@@ -1,0 +1,173 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+# Never cancel an in-flight deploy — a half-applied release is worse than a
+# queued one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Build two images from the same Dockerfile:
+  #   :<sha>            — the runtime image (Next.js standalone)
+  #   :<sha>-migrator   — one-shot image that runs `payload migrate`
+  # The migrator is required because the runtime image ships only the traced
+  # standalone output and therefore has no Payload CLI or migration files.
+  # ---------------------------------------------------------------------------
+  image:
+    name: Build & push image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Derive image tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,format=long,prefix=
+            type=ref,event=branch
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build & push runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runner
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=prod-image
+          cache-to: type=gha,mode=max,scope=prod-image
+
+      - name: Build & push migrator image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}-migrator
+          cache-from: type=gha,scope=prod-image
+          cache-to: type=gha,mode=max,scope=prod-image
+
+  # ---------------------------------------------------------------------------
+  # Ship it. Migrations run on the server (containers have DB access; the
+  # GitHub runner usually does not), then the app is rolled with `up -d`.
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy to VPS
+    needs: image
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+      APP_DIR: ${{ secrets.APP_DIR || '/opt/realestate' }}
+      GHCR_USER: ${{ github.actor }}
+      IMAGE: ghcr.io/${{ github.repository }}
+      SHA_TAG: ${{ github.sha }}
+      # Override if a reverse proxy fronts the app and loopback:3000 is not
+      # reachable from the deploy shell.
+      HEALTH_URL: ${{ vars.HEALTH_URL || 'http://127.0.0.1:3000/api/health' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Copy compose file to server
+        run: |
+          scp -P "$SSH_PORT" -o StrictHostKeyChecking=no \
+            docker-compose.prod.yml "$SSH_USER@$SSH_HOST:$APP_DIR/docker-compose.prod.yml"
+
+      - name: Pull image, migrate, roll out
+        run: |
+          ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" \
+            "APP_DIR='$APP_DIR' IMAGE='$IMAGE' SHA_TAG='$SHA_TAG' \
+             GHCR_USER='$GHCR_USER' GHCR_TOKEN='$GHCR_TOKEN' bash -s" <<'REMOTE'
+          set -euo pipefail
+
+          cd "$APP_DIR"
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+
+          export IMAGE_TAG="$SHA_TAG"
+          docker compose -f docker-compose.prod.yml --env-file .env.production pull
+
+          echo "--- Applying database migrations ---"
+          docker run --rm --env-file "$APP_DIR/.env.production" \
+            "$IMAGE:$SHA_TAG-migrator"
+
+          echo "--- Rolling out ---"
+          docker compose -f docker-compose.prod.yml --env-file .env.production \
+            up -d --remove-orphans
+
+          docker image prune -f --filter 'until=168h' >/dev/null 2>&1 || true
+          REMOTE
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+
+      # /api/health returns 200 only when Postgres answers SELECT 1, so this
+      # doubles as a database-connectivity check.
+      - name: Health check
+        run: |
+          ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" \
+            "APP_DIR='$APP_DIR' HEALTH_URL='$HEALTH_URL' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd "$APP_DIR"
+
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 5 "$HEALTH_URL"; then
+              echo ""
+              echo "Healthy after ${i} attempt(s)."
+              exit 0
+            fi
+            echo "Waiting for $HEALTH_URL (attempt $i/30)..."
+            sleep 5
+          done
+
+          echo "ERROR: health check failed after 30 attempts."
+          echo "The new container is up but unhealthy — redeploy the previous commit SHA to roll back."
+          docker compose -f docker-compose.prod.yml --env-file .env.production logs --tail=120 app
+          exit 1
+          REMOTE
+
+      - name: Summarise result
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "Deployed $IMAGE:$SHA_TAG to $SSH_HOST"
+          else
+            echo "::error::Deploy of $IMAGE:$SHA_TAG to $SSH_HOST failed. See the step above; the app container may be up but unhealthy."
+          fi

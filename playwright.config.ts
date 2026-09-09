@@ -34,8 +34,14 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev',
-    reuseExistingServer: true,
+    // `npm`, not `pnpm` — this repo ships package-lock.json and CI installs
+    // with `npm ci`. Reuse the local server off CI only.
+    command: 'npm run dev',
+    reuseExistingServer: !process.env.CI,
     url: 'http://localhost:3000',
+    // First boot compiles the whole Payload admin bundle; 60s is not enough.
+    timeout: 180_000,
+    stdout: 'pipe',
+    stderr: 'pipe',
   },
 })

@@ -99,6 +99,7 @@ export interface Config {
     'consent-logs': ConsentLog;
     'breach-logs': BreachLog;
     'data-subject-requests': DataSubjectRequest;
+    'ai-usage': AiUsage;
     'plugin-ai-instructions': PluginAiInstruction;
     'plugin-ai-ai-jobs': PluginAiAiJob;
     'payload-kv': PayloadKv;
@@ -140,6 +141,7 @@ export interface Config {
     'consent-logs': ConsentLogsSelect<false> | ConsentLogsSelect<true>;
     'breach-logs': BreachLogsSelect<false> | BreachLogsSelect<true>;
     'data-subject-requests': DataSubjectRequestsSelect<false> | DataSubjectRequestsSelect<true>;
+    'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
     'plugin-ai-instructions': PluginAiInstructionsSelect<false> | PluginAiInstructionsSelect<true>;
     'plugin-ai-ai-jobs': PluginAiAiJobsSelect<false> | PluginAiAiJobsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -2001,6 +2003,19 @@ export interface DataSubjectRequest {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage".
+ */
+export interface AiUsage {
+  id: number;
+  user: number | User;
+  /**
+   * UTC YYYY-MM-DD
+   */
+  day: string;
+  count: number;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "plugin-ai-instructions".
  */
 export interface PluginAiInstruction {
@@ -2283,6 +2298,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'data-subject-requests';
         value: number | DataSubjectRequest;
+      } | null)
+    | ({
+        relationTo: 'ai-usage';
+        value: number | AiUsage;
       } | null)
     | ({
         relationTo: 'plugin-ai-instructions';
@@ -3318,6 +3337,15 @@ export interface DataSubjectRequestsSelect<T extends boolean = true> {
   outcome?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage_select".
+ */
+export interface AiUsageSelect<T extends boolean = true> {
+  user?: T;
+  day?: T;
+  count?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

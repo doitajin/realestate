@@ -64,9 +64,9 @@ Enabled when any provider key is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GO
 - **Image generation** on upload fields (output saved to `media`).
 - The per-field model picker is disabled via `access.settings` — generation follows the **central Site Settings → AI model** (injected via `generationModels` in `src/lib/ai/pluginModel.ts`, resolved live per request, no restart needed), which also drives our own features below. The central model defaults to the free/low-cost catalog defaults (`gemini-2.5-flash`, `gpt-4.1-mini`, `claude-haiku-4-5`, …) when unset.
 
-A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages.
+A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages and the `GlobalChatWidget` site-wide.
 
-> Note: `/api/ai/assistant` is currently unauthenticated. Add a rate-limit or auth gate before public production exposure.
+> Note: `/api/ai/assistant` requires login (any active user) and enforces a per-user daily quota (`AI_DAILY_QUOTA`, default 50/day for customers, 500/day for staff). The proxy's IP rate limit applies on top.
 
 ### 3. MCP — read-only listing intelligence (`@payloadcms/plugin-mcp`)
 
@@ -83,3 +83,13 @@ No write/delete or experimental tools are enabled.
 1. Start the app and open Admin → create an API key in the auto-generated `api-keys` collection.
 2. Point your MCP client at `http://localhost:3000/api/mcp` using the Streamable HTTP transport with that key.
 3. The client can then read the collections/globals above and query the `market-snapshot` resource.
+
+## Local services, health & backups
+
+- `docker compose up -d` starts Postgres 16 (`localhost:5432`, user/pass/db `realestate`) and Qdrant (`localhost:6333`) for local development; the app itself runs with `npm run dev`.
+- `GET /api/health` returns `200 {ok:true}` when the app and database are up, `503` otherwise. The Dockerfile `HEALTHCHECK` probes it every 30s.
+- Database backup: `DATABASE_URL=postgres://... ./scripts/backup-db.sh` writes a compressed dump to `./backups/`. Without a local `pg_dump`, run it inside the postgres container instead (the script prints the exact command).
+
+## Migrations
+
+Schema changes are managed with hand-written, idempotent SQL migrations in `src/migrations` (pattern: `ADD COLUMN IF NOT EXISTS`, guarded enum/constraint creation). Apply with `npm run payload migrate`. Do not rely on `PAYLOAD_DB_PUSH` outside local dev — it leaves the migration history stale.

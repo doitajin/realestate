@@ -2,111 +2,222 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [master]
   pull_request:
-    branches: [main, master]
+    branches: [master]
+  workflow_dispatch:
 
+# A push to a PR branch triggers both `push` and `pull_request`; cancel the
+# superseded run so we don't burn minutes on stale commits.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22.22.2'
+  NEXT_TELEMETRY_DISABLED: '1'
+
 jobs:
-  lint-and-typecheck:
+  # ---------------------------------------------------------------------------
+  # 1. Static analysis — cheap, runs first, gates nothing else but fails fast.
+  # ---------------------------------------------------------------------------
+  static:
     name: Lint & Typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.22.2'
-          cache: 'npm'
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
       - name: Install dependencies
         run: npm ci
-      - name: Run lint
-        run: npm run lint
-      - name: Run typecheck
-        run: npx tsc --noEmit
 
-  test-integration:
-    name: Integration Tests
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint (0 errors allowed)
+        run: npm run lint
+
+  # ---------------------------------------------------------------------------
+  # 2. Unit tests — no services required (external deps are mocked).
+  # ---------------------------------------------------------------------------
+  unit:
+    name: Unit tests
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+  # ---------------------------------------------------------------------------
+  # 3. Integration tests — real Postgres + PostGIS.
+  #    Payload pushes the schema on boot (PAYLOAD_DB_PUSH=true, non-production).
+  # ---------------------------------------------------------------------------
+  integration:
+    name: Integration tests
+    runs-on: ubuntu-latest
+
     services:
       postgres:
-        image: postgres:16-alpine
+        # PostGIS, not plain Postgres: the property schema uses
+        # geography(Point, 4326) for coordinates.
+        image: postgis/postgis:16-3.4
         env:
-          POSTGRES_USER: payload
-          POSTGRES_PASSWORD: payload
-          POSTGRES_DB: payload_test
+          POSTGRES_USER: realestate
+          POSTGRES_PASSWORD: realestate
+          POSTGRES_DB: realestate
         ports:
           - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://realestate:realestate@127.0.0.1:5432/realestate
+      PAYLOAD_SECRET: ci-only-secret-at-least-32-characters-long
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      PAYLOAD_DB_PUSH: 'true'
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.22.2'
-          cache: 'npm'
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
       - name: Install dependencies
         run: npm ci
+
       - name: Run integration tests
         run: npm run test:int
-        env:
-          DATABASE_URI: postgresql://payload:payload@localhost:5432/payload_test
-          PAYLOAD_SECRET: ci-test-secret-32-chars-long-ok
-          NEXT_PUBLIC_SERVER_URL: http://localhost:3000
 
-  test-e2e:
-    name: E2E Tests
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: payload
-          POSTGRES_PASSWORD: payload
-          POSTGRES_DB: payload_e2e
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.22.2'
-          cache: 'npm'
-      - name: Install dependencies
-        run: npm ci
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-      - name: Run E2E tests
-        run: npm run test:e2e
-        env:
-          DATABASE_URI: postgresql://payload:payload@localhost:5432/payload_e2e
-          PAYLOAD_SECRET: ci-test-secret-32-chars-long-ok
-          NEXT_PUBLIC_SERVER_URL: http://localhost:3000
-
+  # ---------------------------------------------------------------------------
+  # 4. Production build — proves `next build` still compiles.
+  #    `output: 'standalone'` means this is also what ships in the image.
+  # ---------------------------------------------------------------------------
   build:
-    name: Production Build
+    name: Production build
     runs-on: ubuntu-latest
-    needs: [lint-and-typecheck]
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.22.2'
-          cache: 'npm'
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
       - name: Install dependencies
         run: npm ci
+
       - name: Build
         run: npm run build
         env:
-          PAYLOAD_SECRET: ci-build-secret-32-chars-long-ok
+          DATABASE_URL: postgres://realestate:realestate@127.0.0.1:5432/realestate
+          PAYLOAD_SECRET: ci-only-secret-at-least-32-characters-long
           NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+
+      - name: Assert standalone output exists
+        run: |
+          test -f .next/standalone/server.js || {
+            echo "::error::.next/standalone/server.js missing — the Docker image would not boot."
+            exit 1
+          }
+
+  # ---------------------------------------------------------------------------
+  # 5. E2E — Playwright drives `next dev` against a seeded database.
+  # ---------------------------------------------------------------------------
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: realestate
+          POSTGRES_PASSWORD: realestate
+          POSTGRES_DB: realestate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgres://realestate:realestate@127.0.0.1:5432/realestate
+      PAYLOAD_SECRET: ci-only-secret-at-least-32-characters-long
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      PAYLOAD_DB_PUSH: 'true'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # The E2E specs assert on real listing content ("Find Your Sanctuary…",
+      # "Properties For Sale"), so the database needs seed data first.
+      - name: Seed database
+        run: npm run seed
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report/
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # 6. Docker image build — catches Dockerfile breakage on PRs without pushing.
+  # ---------------------------------------------------------------------------
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # Explicit: guards against a new stage being appended and silently
+          # becoming the default target.
+          target: runner
+          push: false
+          load: false
+          cache-from: type=gha,scope=ci-image
+          cache-to: type=gha,mode=max,scope=ci-image

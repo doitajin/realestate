@@ -9,6 +9,7 @@ import { getSiteSettings } from '@/lib/siteSettings'
 import { searchProperties, isQdrantConfigured } from '@/lib/qdrant'
 import { authenticate } from '@/lib/auth'
 import { unauthorized } from '@/lib/routeGuard'
+import { consumeAiQuota } from '@/lib/ai/quota'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'

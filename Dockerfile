@@ -26,6 +26,9 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
+# .npmrc sets legacy-peer-deps=true; without it `npm ci` can fail on conflicts
+# that the lockfile would otherwise tolerate locally.
+COPY .npmrc ./
 COPY patches ./patches
 RUN npm ci
 
@@ -42,6 +45,19 @@ ENV NODE_ENV=production
 ENV PAYLOAD_SECRET=dummy-build-secret-32-chars-long
 
 RUN npm run build
+
+# ---------- Migrator ----------
+# One-shot image that applies Payload/Drizzle migrations. Built from `builder`
+# because the runner stage ships only the traced standalone output and has
+# neither the Payload CLI nor src/migrations.
+#
+#   docker run --rm --env-file .env.production <image>:<sha>-migrator
+#
+# Run BEFORE `docker compose up -d` — Payload never pushes the schema in
+# production (see `push:` in src/payload.config.ts).
+# Declared before `runner` so that `runner` remains the default build target.
+FROM builder AS migrator
+CMD ["npm", "run", "payload", "--", "migrate"]
 
 # ---------- Runner ----------
 FROM base AS runner
@@ -68,5 +84,9 @@ USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
+
+# Liveness: /api/health answers 200 only when the DB responds (SELECT 1).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
 
 CMD ["node", "server.js"]

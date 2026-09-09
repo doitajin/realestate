@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 import payloadConfig from '@/payload.config'
 import createIntlMiddleware from 'next-intl/middleware'
 import { routing, type AppLocale } from './i18n/routing'
+import { hitRateLimit } from './lib/rateLimit'
 
 // Proxy (Next 16 edge/node request interception).
 //
@@ -24,12 +25,10 @@ const ADMIN_ROLES = new Set(['admin', 'super_admin', 'agent'])
 
 const intl = createIntlMiddleware(routing)
 
-/* ---------- Rate limiting (in-memory, per instance) ---------- */
+/* ---------- Rate limiting ---------- */
+// Fixed-window limiter; counters live in Redis when REDIS_URL is set (shared
+// across instances) and in a per-process Map otherwise. See src/lib/rateLimit.ts.
 const RATE_LIMIT = 60 // requests per window
-const WINDOW_MS = 60_000
-
-type Bucket = { count: number; resetAt: number }
-const buckets = new Map<string, Bucket>()
 
 const PUBLIC_API_PREFIXES = [
   '/api/ai',
@@ -41,18 +40,8 @@ const PUBLIC_API_PREFIXES = [
   '/api/agent',
 ]
 
-function rateLimit(ip: string): { ok: boolean; retryAfter: number } {
-  const now = Date.now()
-  const rec = buckets.get(ip)
-  if (!rec || rec.resetAt <= now) {
-    buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS })
-    return { ok: true, retryAfter: 0 }
-  }
-  if (rec.count >= RATE_LIMIT) {
-    return { ok: false, retryAfter: Math.ceil((rec.resetAt - now) / 1000) }
-  }
-  rec.count += 1
-  return { ok: true, retryAfter: 0 }
+function rateLimit(ip: string): Promise<{ ok: boolean; retryAfter: number }> {
+  return hitRateLimit(ip, RATE_LIMIT)
 }
 
 function isStaticAsset(pathname: string): boolean {
@@ -96,7 +85,7 @@ export async function proxy(req: NextRequest) {
     // Rate-limit public API surface only.
     if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) {
       const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
-      const { ok, retryAfter } = rateLimit(ip)
+      const { ok, retryAfter } = await rateLimit(ip)
       if (!ok) {
         return new NextResponse(
           JSON.stringify({ error: 'Too many requests. Please slow down and try again.' }),

@@ -4,6 +4,8 @@ Verified gaps (scan of repo): no CI, no health endpoint, no env validation, no e
 
 ## Tasks (ordered)
 
+0. **DB schema sync (push missing fields into DB)** — the `users` config has columns absent from ALL migrations: preference fields `buy_rent_preference` (+ `enum_users_buy_rent_preference`), `budget_min`, `budget_max`, `preferred_locations` (localized hasMany → verify storage, likely jsonb on `users_locales`), plus older never-migrated `data_scope` (+ enum), `mfa_enabled`, `mfa_secret`, `email_verified`, `email_verification_token`, `email_verification_expires`. Write ONE hand-written idempotent migration `src/migrations/20260909_*.ts` following the `20260908_180000.ts` convention (`ADD COLUMN IF NOT EXISTS`, `DO $$` guard for enums/constraints) covering all of the above; regenerate `payload-generated-schema.ts` if the tooling allows, and run `npm run payload migrate` against the local dev `DATABASE_URL` (up only; `down` drops the preference columns). Do NOT use `payload migrate:create` (interactive enum prompts) or `PAYLOAD_DB_PUSH` (dev-only, leaves history stale). The `ai-usage` table from task 6 gets its own migration when implemented.
+
 1. **CI pipeline** — `.github/workflows/ci.yml`: on push/PR to `master`: `npm ci`, add `"typecheck": "tsc --noEmit"` script, run `npm run typecheck`, `npm run lint` (0 errors bar), `npm run test:unit` (vitest.unit.config.mts runs unit+int).
 2. **Env validation** — `src/lib/env.ts`: zod schema for fatal vars (`DATABASE_URL`, `PAYLOAD_SECRET` ≥32 chars); validate at top of `payload.config.ts`; throw in production, warn in dev. No other vars touched (all optional by design).
 3. **Health endpoint** — `src/app/api/health/route.ts`: GET → DB `SELECT 1` via payload db driver; 200 `{ok:true}` / 503 on failure. Add `HEALTHCHECK` to `Dockerfile` (`wget -qO- http://127.0.0.1:3000/api/health`).
@@ -22,6 +24,7 @@ Verified gaps (scan of repo): no CI, no health endpoint, no env validation, no e
 
 ## Validation
 - `npm run typecheck`, `npm run lint` (0 errors), `npm run test:unit` all green.
+- Migration task: `npm run payload migrate` succeeds on local DB; re-run is a no-op (idempotent); `\d users` in psql shows `buy_rent_preference`, `budget_min`, `budget_max`, `preferred_locations`; profile-preferences UI saves and reloads persisted values.
 - CI workflow green on push.
 - `docker compose up -d postgres qdrant` → `npm run dev` boots; `/api/health` 200; kill DB → 503.
 - With `REDIS_URL`: two app instances share the 60/min IP budget (manual curl loop).

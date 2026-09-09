@@ -20,6 +20,7 @@ import nodemailer from 'nodemailer'
 
 import { Users } from './collections/Users'
 import { isSuperAdmin } from './access'
+import { AiUsage } from './collections/AiUsage'
 import { Media } from './collections/Media'
 import { PropertyTypes } from './collections/PropertyTypes'
 import { PropertySubtypes } from './collections/PropertySubtypes'
@@ -54,9 +55,14 @@ import { NotificationTemplates } from './collections/NotificationTemplates'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 import { getServerUrl } from './lib/serverUrl'
+import { validateFatalEnv } from './lib/env'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Fail fast on missing/weak fatal env vars (throws in production, warns in dev).
+// Runs at module load so `next build` and `payload` CLI are covered too.
+validateFatalEnv()
 
 // Real SMTP transport only when configured; otherwise a console adapter so
 // Payload init never throws in local dev / CI (the .env.example reserves
@@ -336,6 +342,7 @@ export default buildConfigWithRbacTweaks({
     ConsentLogs,
     BreachLogs,
     DataSubjectRequests,
+    AiUsage,
   ],
   globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),
