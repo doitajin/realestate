@@ -33,6 +33,8 @@
     "priorityMedium": "Medium",
     "priorityHigh": "High",
     "followUpTitle": "Schedule follow-up",
+    "followUpLead": "Lead",
+    "followUpNoLead": "Select a lead…",
     "followUpDate": "Date",
     "followUpTime": "Time",
     "followUpNote": "Note",

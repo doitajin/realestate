@@ -9,6 +9,7 @@ import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
 import { AddActivityForm } from '@/components/agent/AddActivityForm'
+import { FollowUpForm } from '@/components/agent/FollowUpForm'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
@@ -192,7 +193,10 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
       <section className="card dash-panel">
         <div className="card-body gap-4">
-          <h2 className="dash-section-title">Follow-ups</h2>
+          <div className="dash-section-head">
+            <h2 className="dash-section-title">Follow-ups</h2>
+            <FollowUpForm leadId={lead.id} />
+          </div>
           {followUps.docs.length === 0 ? (
             <p className="text-base-content/70">None.</p>
           ) : (

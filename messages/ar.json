@@ -33,6 +33,8 @@
     "priorityMedium": "متوسطة",
     "priorityHigh": "عالية",
     "followUpTitle": "جدولة متابعة",
+    "followUpLead": "العميل المحتمل",
+    "followUpNoLead": "اختر عميلًا محتملًا…",
     "followUpDate": "التاريخ",
     "followUpTime": "الوقت",
     "followUpNote": "ملاحظة",

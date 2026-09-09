@@ -12,6 +12,9 @@ export const FollowUpItem = ({
   status,
   priority,
   leadId,
+  leadLabel,
+  customerName,
+  customerPhone,
 }: {
   id: number
   title: string
@@ -20,6 +23,9 @@ export const FollowUpItem = ({
   status: string
   priority: string
   leadId?: number | null
+  leadLabel?: string | null
+  customerName?: string | null
+  customerPhone?: string | null
 }) => {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -59,6 +65,13 @@ export const FollowUpItem = ({
         <div className="font-semibold">
           {leadId ? <a href={`/dashboard/agent/leads/${leadId}`}>{title}</a> : title}
         </div>
+        {customerName && (
+          <div className="text-sm">
+            {customerName}
+            {customerPhone ? <span className="text-base-content/70"> · {customerPhone}</span> : null}
+            {leadLabel ? <span className="text-base-content/70"> · {leadLabel}</span> : null}
+          </div>
+        )}
         <div className="text-sm text-base-content/70">
           {dateStr}
           {dueTime ? ` · ${dueTime}` : ''} · <span className="badge badge-sm badge-ghost">{priority}</span>

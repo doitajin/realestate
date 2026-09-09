@@ -5,11 +5,29 @@ import { useState } from 'react'
 import { FormGrid } from '@/components/FormGrid'
 import { useTranslations } from 'next-intl'
 
-export const FollowUpForm = () => {
+export type FollowUpLeadOption = {
+  id: number
+  label: string
+}
+
+/**
+ * `leadId` (fixed) takes precedence over the picker: when rendered on a lead
+ * detail page the follow-up is always attached to that lead. Without it the
+ * agent must pick a lead, otherwise the created follow-up is orphaned from the
+ * customer and cannot be actioned.
+ */
+export const FollowUpForm = ({
+  leads = [],
+  leadId: fixedLeadId,
+}: {
+  leads?: FollowUpLeadOption[]
+  leadId?: number
+}) => {
   const router = useRouter()
   const t = useTranslations('agentLead')
   const tCommon = useTranslations('common')
-  const [leadId, setLeadId] = useState('')
+  const initialLeadId = fixedLeadId ? String(fixedLeadId) : ''
+  const [leadId, setLeadId] = useState(initialLeadId)
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState('normal')
   const [dueDate, setDueDate] = useState('')
@@ -42,7 +60,7 @@ export const FollowUpForm = () => {
         return
       }
       setTitle('')
-      setLeadId('')
+      setLeadId(initialLeadId)
       setPriority('normal')
       setDueDate('')
       setDueTime('')
@@ -66,6 +84,24 @@ export const FollowUpForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm p-4 flex flex-col gap-3 max-w-3xl">
+      {!fixedLeadId && leads.length > 0 && (
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">{t('followUpLead')}</legend>
+          <select
+            className="select select-bordered w-full"
+            value={leadId}
+            onChange={(e) => setLeadId(e.target.value)}
+            required
+          >
+            <option value="">{t('followUpNoLead')}</option>
+            {leads.map((l) => (
+              <option key={l.id} value={String(l.id)}>
+                {l.label}
+              </option>
+            ))}
+          </select>
+        </fieldset>
+      )}
       <fieldset className="fieldset">
         <legend className="fieldset-legend font-semibold">Title</legend>
         <input

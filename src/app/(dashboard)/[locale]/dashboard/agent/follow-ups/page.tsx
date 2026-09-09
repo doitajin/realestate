@@ -26,6 +26,30 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
 
   const params = await searchParams
   const buckets = followUpBuckets()
+
+  // Leads the agent can attach a follow-up to. Without this the form cannot set
+  // `lead`, so every follow-up would be orphaned from its customer.
+  const leadsWhere: any =
+    user.role === 'agent' ? { assignedAgent: { equals: user.id } } : {}
+  const leadOptions = await payload
+    .find({
+      collection: 'enquiries',
+      where: leadsWhere,
+      sort: '-createdAt',
+      limit: 100,
+      depth: 1,
+      user,
+      overrideAccess: false,
+      locale: locale as any,
+    })
+    .catch(() => ({ docs: [] as any[] }))
+    .then((r: any) =>
+      r.docs.map((l: any) => ({
+        id: Number(l.id),
+        label: `${l.reference ?? `Lead #${l.id}`} — ${l.customer?.name ?? l.guestName ?? 'Unknown'}`,
+      })),
+    )
+
   const sections = [
     { key: 'overdue', title: t('agent.overdueTitle') },
     { key: 'today', title: t('agent.todaysFollowUps') },
@@ -39,7 +63,8 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
       sort: [key === 'done' ? '-dueDate' : 'dueDate', 'id'],
       limit: 20,
       page: Number(pages[key]),
-      depth: 1,
+      // depth 2 so `lead.customer` resolves and the row can show who to contact.
+      depth: 2,
       user,
       overrideAccess: false,
       locale: locale as any,
@@ -67,6 +92,17 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
             status={f.status}
             priority={f.priority}
             leadId={f.lead?.id ?? null}
+            leadLabel={f.lead ? (f.lead.reference ?? `Lead #${f.lead.id}`) : null}
+            customerName={
+              (f.lead && typeof f.lead === 'object'
+                ? f.lead.customer?.name ?? f.lead.guestName
+                : null) ?? null
+            }
+            customerPhone={
+              (f.lead && typeof f.lead === 'object'
+                ? f.lead.customer?.phone ?? f.lead.guestPhone
+                : null) ?? null
+            }
           />
         ))}
       </ul>
@@ -76,7 +112,7 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
     <div className="dash-content">
       <div className="dash-page-head">
         <h1 className="dash-page-title">{t('agent.followUpsTitle')}</h1>
-        <FollowUpForm />
+        <FollowUpForm leads={leadOptions} />
       </div>
 
       {sections.map(({ key, title }, index) => {
