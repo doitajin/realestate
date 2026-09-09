@@ -12,6 +12,7 @@ import { getSiteSettings, getSiteBrand, themeToCssVars } from '@/lib/siteSetting
 import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
+import { PublicEnvScript } from '@/components/PublicEnvScript'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { notFound } from 'next/navigation'
@@ -86,6 +87,7 @@ export default async function DashboardLayout({ children, params }: Props) {
   return (
     <html lang={appLocale} dir={dir} suppressHydrationWarning>
       <head>
+        <PublicEnvScript />
         <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
         {brand.faviconUrl && <link rel="icon" href={brand.faviconUrl} />}

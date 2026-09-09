@@ -13,6 +13,7 @@ import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from
 import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
+import { PublicEnvScript } from '@/components/PublicEnvScript'
 import { ThemeInitRunner } from '@/components/ThemeInitRunner'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 import { PWAInstallBanner } from '@/components/pwa/PWAInstallBanner'
@@ -115,6 +116,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={appLocale} dir={dir} suppressHydrationWarning>
       <head>
+        <PublicEnvScript />
         <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
         {brand.faviconUrl && (

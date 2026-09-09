@@ -90,7 +90,9 @@ describe('installed Drizzle schema generator', () => {
     const { reversePatch } = require('patch-package/dist/patch/reverse.js')
     const { executeEffects } = require('patch-package/dist/patch/apply.js')
     const patchName = '@payloadcms+drizzle+3.88.0.patch'
-    const patch = readFileSync(new URL(`../../patches/${patchName}`, import.meta.url), 'utf8')
+    // Resolve from the repo root: `import.meta.url` is rewritten by some
+    // sandboxed/transformed runners and can point outside the project.
+    const patch = readFileSync(path.resolve(process.cwd(), 'patches', patchName), 'utf8')
     const effects = parsePatchFile(patch)
     const files = [
       'dist/utilities/createSchemaGenerator.js',
@@ -102,7 +104,7 @@ describe('installed Drizzle schema generator', () => {
       const packageRoot = path.join(directory, 'node_modules/@payloadcms/drizzle')
       const expected = new Map<string, string>()
       for (const file of [...files, 'package.json']) {
-        const installed = new URL(`../../node_modules/@payloadcms/drizzle/${file}`, import.meta.url)
+        const installed = path.resolve(process.cwd(), 'node_modules/@payloadcms/drizzle', file)
         const destination = path.join(packageRoot, file)
         await mkdir(path.dirname(destination), { recursive: true })
         await copyFile(installed, destination)

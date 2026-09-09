@@ -26,7 +26,9 @@ export async function authenticateFirstFactor(payload: Payload, input: Headers |
   const fullUser = await payload.findByID({
     collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true,
   })
-  const sid = user._sid
+  // Payload attaches `_sid` when `auth.useSessions` is enabled, but it is not on
+  // the public `User` type returned by `JWTAuthentication`.
+  const sid = (user as { _sid?: string })._sid
   const session = fullUser.sessions?.find((session) => session.id === sid)
   if (!isActiveUser(fullUser) || !sid || !session || Date.parse(session.expiresAt) <= Date.now()) return { user: null }
   return { user: { ...fullUser, collection: 'users', _sid: sid, _strategy: 'local-jwt' } }

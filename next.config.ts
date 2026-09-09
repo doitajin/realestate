@@ -55,9 +55,13 @@ const nextConfig: NextConfig = {
         },
       ]
 
-      if (process.env.NEXT_PUBLIC_SERVER_URL) {
+      // `SERVER_URL` is the runtime knob (see src/lib/runtimeEnv.ts); accept it
+      // as well so a deployment built without NEXT_PUBLIC_SERVER_URL still
+      // allows its own host for next/image.
+      const serverUrlRaw = process.env.NEXT_PUBLIC_SERVER_URL || process.env.SERVER_URL
+      if (serverUrlRaw) {
         try {
-          const serverUrl = new URL(process.env.NEXT_PUBLIC_SERVER_URL)
+          const serverUrl = new URL(serverUrlRaw)
           patterns.push({
             protocol: (serverUrl.protocol.replace(':', '') as 'http' | 'https') || 'http',
             hostname: serverUrl.hostname,
@@ -65,6 +69,28 @@ const nextConfig: NextConfig = {
           })
         } catch {
           /* ignore malformed URL */
+        }
+      }
+
+      // Extra external media hosts (CDN / legacy absolute URLs) that next/image
+      // must be allowed to optimize. Comma-separated, e.g.
+      //   MEDIA_HOSTS="cdn.example.com,media.example.com:8443"
+      // Media uploaded through Payload is served same-origin (`/api/media/file/**`,
+      // already covered by localPatterns), so this is only needed when an admin
+      // points storage at an external CDN host.
+      for (const raw of (process.env.MEDIA_HOSTS || '')
+        .split(',')
+        .map((h) => h.trim())
+        .filter(Boolean)) {
+        try {
+          const host = new URL(raw.includes('://') ? raw : `https://${raw}`)
+          patterns.push({
+            protocol: (host.protocol.replace(':', '') as 'http' | 'https') || 'https',
+            hostname: host.hostname,
+            ...(host.port ? { port: host.port } : {}),
+          })
+        } catch {
+          /* ignore malformed host */
         }
       }
 

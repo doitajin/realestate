@@ -8,12 +8,11 @@ import {
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
 import { sessionAuthStrategy } from '@/lib/auth'
+import { getServerUrl } from '@/lib/serverUrl'
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
 import { t, tReplace } from '@/i18n'
-
-const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -31,7 +30,9 @@ export const Users: CollectionConfig = {
     },
     forgotPassword: {
       generateEmailHTML: ({ token, user }: any) => {
-        const url = `${SERVER_URL}/reset-password?token=${token}`
+        // Resolved per request so Docker can override the URL at runtime
+        // (`NEXT_PUBLIC_SERVER_URL` is frozen into the bundle at build time).
+        const url = `${getServerUrl()}/reset-password?token=${token}`
         const lang = user?.preferredLanguage === 'ar' ? 'ar' : 'en'
         const m = {
           en: {

@@ -2,6 +2,8 @@
 // original upload. Works for both S3 (absolute URLs) and local disk (relative
 // /media/... URLs or localhost URLs) because the plugin populates `sizes.*.url` on upload.
 
+import { getRuntimeServerUrl } from '@/lib/runtimeEnv'
+
 export type MediaSize = 'thumbnail' | 'card' | 'medium' | 'large'
 
 type MediaLike = {
@@ -14,8 +16,9 @@ function normalizeUrl(url: string | null | undefined): string | undefined {
   try {
     if (url.startsWith('http://') || url.startsWith('https://')) {
       const parsed = new URL(url)
-      const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL
-      const serverHost = serverUrl ? new URL(serverUrl).host : null
+      // Runtime-resolved: `NEXT_PUBLIC_SERVER_URL` alone would stay frozen at
+      // its build-time value inside the client bundle.
+      const serverHost = new URL(getRuntimeServerUrl()).host
 
       // If pointing to localhost, 127.0.0.1, or the local app host, convert to root-relative path
       if (
