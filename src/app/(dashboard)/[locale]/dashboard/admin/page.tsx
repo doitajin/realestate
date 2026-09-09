@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers, cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import Link from 'next/link'
 import { UserStatusToggle } from '@/components/UserStatusToggle'
@@ -16,6 +16,10 @@ import { avatarInitials, avatarUrlFromMedia, type AvatarValue } from '@/lib/avat
 import { DataTable } from '@/components/DataTable'
 import { Pagination } from '@/components/Pagination'
 import { type ColumnDef, toExportColumns, toExportRows } from '@/lib/dataTable'
+import { TrendChart } from '@/components/charts/TrendChart'
+import { BreakdownChart } from '@/components/charts/BreakdownChart'
+import { BarChartCard } from '@/components/charts/BarChartCard'
+import { lastMonths, ymKey, groupCount } from '@/lib/chartData'
 
 export const dynamic = 'force-dynamic'
 
@@ -86,6 +90,7 @@ export default async function SuperAdminDashboard({
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   const locale = await getLocale()
+  const t = await getTranslations({ locale, namespace: 'dashboard' })
   const lpath = (p: string) => getLocalizedPath(locale, p)
   if (!user) redirect(lpath('/login'))
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect(lpath('/dashboard'))
@@ -203,6 +208,26 @@ export default async function SuperAdminDashboard({
   const { companyName } = await getSiteBrand()
   const brand = companyName || 'RealEstate.om'
 
+  // ---- Chart datasets (aggregated server-side) ----
+  const [chartUsers, chartProps, chartLeads, chartViews] = await Promise.all([
+    payload.find({ collection: 'users', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
+    payload.find({ collection: 'properties', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
+    payload.find({ collection: 'enquiries', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
+    payload.find({ collection: 'viewing-requests', limit: 2000, depth: 0, overrideAccess: true, locale: locale as any }).catch(() => ({ docs: [] as any[] })),
+  ])
+
+  const months = lastMonths(6, locale)
+  const signupCounts = new Array(months.length).fill(0)
+  for (const u of chartUsers.docs) {
+    const idx = months.findIndex((m) => m.key === ymKey(u.createdAt))
+    if (idx >= 0) signupCounts[idx]++
+  }
+  const signupTrend = months.map((m, i) => ({ label: m.label, value: signupCounts[i] }))
+
+  const propertyStatus = groupCount(chartProps.docs, 'status')
+  const leadStatus = groupCount(chartLeads.docs, 'status')
+  const viewingStatus = groupCount(chartViews.docs, 'status')
+
   return (
     <>
       <PageHeader
@@ -241,6 +266,16 @@ export default async function SuperAdminDashboard({
               </Link>
             ))}
           </div>
+        </div>
+      </DashboardSection>
+
+      {/* Insights & Analytics */}
+      <DashboardSection title={t('admin.insightsTitle')}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <TrendChart title={t('admin.userSignups')} subtitle={t('admin.last6Months')} data={signupTrend} valueLabel="Signups" />
+          <BreakdownChart title={t('admin.propertiesByStatus')} data={propertyStatus} />
+          <BarChartCard title={t('admin.leadPipeline')} data={leadStatus} valueLabel="Leads" />
+          <BreakdownChart title={t('admin.viewingRequestsByStatus')} data={viewingStatus} />
         </div>
       </DashboardSection>
 

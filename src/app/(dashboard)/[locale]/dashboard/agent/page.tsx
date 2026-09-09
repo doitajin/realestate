@@ -12,6 +12,9 @@ import { StatCard, StatGrid } from '@/components/StatCard'
 import { DashboardSection } from '@/components/DashboardSection'
 import { EmptyState } from '@/components/EmptyState'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
+import { BreakdownChart } from '@/components/charts/BreakdownChart'
+import { BarChartCard } from '@/components/charts/BarChartCard'
+import { groupCount } from '@/lib/chartData'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,17 +57,17 @@ export default async function AgentDashboard() {
 
   const [properties, leads, viewings, followUps, pending] = await Promise.all([
     payload
-      .find({ collection: 'properties', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 20, user, locale: locale as any })
+      .find({ collection: 'properties', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 200, user, locale: locale as any })
       .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
     payload
-      .find({ collection: 'enquiries', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 50, user, locale: locale as any })
+      .find({ collection: 'enquiries', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 200, user, locale: locale as any })
       .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
     payload
       .find({
         collection: 'viewing-requests',
         where: { assignedAgent: { equals: user.id } },
         depth: 1,
-        limit: 50,
+        limit: 200,
         user,
         locale: locale as any,
       })
@@ -112,6 +115,10 @@ export default async function AgentDashboard() {
     { label: t('agent.assignedProperties'), value: properties.totalDocs, href: lpath('/dashboard/agent/properties') },
   ]
 
+  const propertyStatus = groupCount(properties.docs, 'status')
+  const leadStatus = groupCount(leads.docs, 'status')
+  const viewingStatus = groupCount(viewings.docs, 'status')
+
   const title = isAdmin ? t('agent.adminTitle') : t('agent.agentTitle')
 
   return (
@@ -123,6 +130,14 @@ export default async function AgentDashboard() {
           <StatCard key={q.label} label={q.label} value={q.value} href={q.href} accent={q.accent as any} />
         ))}
       </StatGrid>
+
+      <DashboardSection title={t('agent.performanceInsights')}>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <BreakdownChart title={t('agent.listingsByStatus')} data={propertyStatus} />
+          <BarChartCard title={t('agent.leadsByStage')} data={leadStatus} valueLabel="Leads" />
+          <BreakdownChart title={t('agent.viewingsByStatus')} data={viewingStatus} />
+        </div>
+      </DashboardSection>
 
       {isAdmin && (
         <DashboardSection title={t('agent.propertyApproval', { count: pending.totalDocs })}>
