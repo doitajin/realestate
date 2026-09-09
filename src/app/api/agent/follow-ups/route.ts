@@ -30,6 +30,20 @@ export const POST = async (request: Request) => {
   }
 
   try {
+    if (lead) {
+      const result = await payload.find({
+        collection: 'enquiries',
+        where: { and: [
+          { id: { equals: Number(lead) } },
+          ...(user.role === 'agent' ? [{ assignedAgent: { equals: user.id } }] : []),
+        ] },
+        limit: 1,
+        depth: 0,
+        user,
+        overrideAccess: false,
+      })
+      if (!result.docs.length) return forbidden()
+    }
     const fu = await payload.create({
       collection: 'follow-ups',
       data: {
@@ -41,6 +55,8 @@ export const POST = async (request: Request) => {
         notes: notes || undefined,
       },
       user,
+      overrideAccess: false,
+      depth: 0,
     } as any)
     return NextResponse.json({ id: fu.id }, { status: 201 })
   } catch (err: any) {
@@ -77,6 +93,8 @@ export const PATCH = async (request: Request) => {
       id,
       data: { status },
       user,
+      overrideAccess: false,
+      depth: 0,
     })
     return NextResponse.json({ id: updated.id, status: updated.status })
   } catch (err: any) {

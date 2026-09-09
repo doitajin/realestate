@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { sendEmail, buildVerificationEmail } from '@/lib/email'
+import { getServerUrl } from '@/lib/serverUrl'
 
 /**
  * Custom email-verification flow (spec §2 email verification) built on top of
@@ -38,7 +39,7 @@ export async function issueVerificationToken(email: string): Promise<string> {
 
 export async function sendVerificationToEmail(email: string, name?: string): Promise<void> {
   const token = await issueVerificationToken(email)
-  const base = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+  const base = getServerUrl()
   const url = `${base}/verify-email?token=${token}`
   const { html, text } = buildVerificationEmail(url)
   await sendEmail({

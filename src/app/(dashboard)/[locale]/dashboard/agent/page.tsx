@@ -14,7 +14,8 @@ import { EmptyState } from '@/components/EmptyState'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 import { BreakdownChart } from '@/components/charts/BreakdownChart'
 import { BarChartCard } from '@/components/charts/BarChartCard'
-import { groupCount } from '@/lib/chartData'
+import { Pagination } from '@/components/Pagination'
+import { ACTIVE_VIEWING_STATUSES, dashboardDay, dashboardPage, dashboardStatusCounts, followUpBuckets, LEAD_STATUSES, PROPERTY_STATUSES, VIEWING_STATUSES, type DashboardSearchParams } from '@/lib/dashboard'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,17 +30,12 @@ const STATUS_BADGE: Record<string, string> = {
   converted: 'text-success',
   lost: 'text-error',
   pending_review: 'text-warning',
+  approved: 'text-success',
   rejected: 'text-error',
   published: 'text-success',
 }
 
-function startOfToday() {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
-}
-
-export default async function AgentDashboard() {
+export default async function AgentDashboard({ searchParams }: { searchParams: Promise<DashboardSearchParams> }) {
   const locale = await getLocale()
   const [payload, t] = await Promise.all([
     getPayload({ config: await config }),
@@ -53,71 +49,58 @@ export default async function AgentDashboard() {
   }
 
   const isAdmin = user.role === 'admin' || user.role === 'super_admin'
-  const today = startOfToday()
+  const { today, tomorrow } = dashboardDay()
+  const buckets = followUpBuckets(new Date(today))
+  const assigned = { assignedAgent: { equals: user.id } }
+  const agent = { agent: { equals: user.id } }
+  const viewingActive = { status: { in: ACTIVE_VIEWING_STATUSES } }
+  const page = dashboardPage((await searchParams).page)
 
-  const [properties, leads, viewings, followUps, pending] = await Promise.all([
-    payload
-      .find({ collection: 'properties', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 200, user, locale: locale as any })
-      .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
-    payload
-      .find({ collection: 'enquiries', where: { assignedAgent: { equals: user.id } }, depth: 1, limit: 200, user, locale: locale as any })
-      .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
-    payload
-      .find({
-        collection: 'viewing-requests',
-        where: { assignedAgent: { equals: user.id } },
-        depth: 1,
-        limit: 200,
-        user,
-        locale: locale as any,
-      })
-      .catch(() => ({ docs: [] as any[], totalDocs: 0 })),
-    payload
-      .find({ collection: 'follow-ups', where: { agent: { equals: user.id } }, depth: 0, limit: 200, user, locale: locale as any })
-      .catch(() => ({ docs: [] as any[] })),
+  const [properties, leads, viewings, todaysFollowUps, todaysViewings, upcomingViewings, overdueFollowUps, pending] = await Promise.all([
+    dashboardStatusCounts(payload, 'properties', assigned, PROPERTY_STATUSES, user),
+    dashboardStatusCounts(payload, 'enquiries', assigned, LEAD_STATUSES, user),
+    dashboardStatusCounts(payload, 'viewing-requests', assigned, VIEWING_STATUSES, user),
+    payload.find({ collection: 'follow-ups', where: { and: [agent, buckets.today] }, depth: 0, limit: 8, sort: ['dueDate', 'id'], user, overrideAccess: false, locale: locale as any }),
+    payload.find({ collection: 'viewing-requests', where: { and: [assigned, viewingActive, { requestedDate: { greater_than_equal: today, less_than: tomorrow } }] }, depth: 1, limit: 8, sort: ['requestedDate', 'id'], user, overrideAccess: false, locale: locale as any }),
+    payload.count({ collection: 'viewing-requests', where: { and: [assigned, viewingActive, { requestedDate: { greater_than_equal: tomorrow } }] }, user, overrideAccess: false }),
+    payload.count({ collection: 'follow-ups', where: { and: [agent, buckets.overdue] }, user, overrideAccess: false }),
     isAdmin
       ? payload.find({
         collection: 'properties',
-        where: { status: { in: ['pending_review', 'rejected'] } },
+        where: { status: { in: ['pending_review', 'approved', 'rejected'] } },
         depth: 1,
         limit: 20,
+        page,
+        sort: ['createdAt', 'id'],
+        user,
+        overrideAccess: false,
         locale: locale as any,
       })
-      : Promise.resolve({ docs: [] as any[], totalDocs: 0 }),
+      : Promise.resolve({ docs: [] as any[], totalDocs: 0, totalPages: 1 }),
   ])
 
-  const allLeads = leads.docs
-  const newLeads = allLeads.filter((l: any) => l.status === 'new').length
-  const uncontacted = allLeads.filter((l: any) => l.status === 'new').length
-  const openLeads = allLeads.filter((l: any) => !['converted', 'lost'].includes(l.status)).length
+  if (isAdmin && page > Math.max(1, pending.totalPages)) {
+    redirect(lpath(`/dashboard/agent?page=${Math.max(1, pending.totalPages)}`))
+  }
 
-  const todaysFollowUps = followUps.docs.filter(
-    (f: any) => f.dueDate && new Date(f.dueDate).getTime() >= today && new Date(f.dueDate).getTime() < today + 86400000,
-  )
-  const todaysViewings = viewings.docs.filter(
-    (v: any) => v.requestedDate && new Date(v.requestedDate).getTime() >= today && new Date(v.requestedDate).getTime() < today + 86400000,
-  )
-  const upcomingViewings = viewings.docs.filter(
-    (v: any) => v.requestedDate && new Date(v.requestedDate).getTime() >= today + 86400000,
-  )
-  const overdueFollowUps = followUps.docs.filter(
-    (f: any) => f.status === 'pending' && f.dueDate && new Date(f.dueDate).getTime() < today,
-  )
+  const newLeads = leads.series.find((item) => item.label === 'new')?.value ?? 0
+  const uncontacted = newLeads
+  const openLeads = leads.series.reduce((sum, item) => ['converted', 'lost'].includes(item.label) ? sum : sum + item.value, 0)
 
   const queue = [
     { label: t('agent.newLeads'), value: newLeads, href: lpath('/dashboard/agent/leads?status=new'), accent: newLeads > 0 ? 'warn' : undefined },
     { label: t('agent.uncontactedLeads'), value: uncontacted, href: lpath('/dashboard/agent/leads?status=new') },
     { label: t('agent.openLeads'), value: openLeads, href: lpath('/dashboard/agent/leads') },
-    { label: t('agent.todaysFollowUps'), value: todaysFollowUps.length, href: lpath('/dashboard/agent/follow-ups'), accent: 'info' },
-    { label: t('agent.todaysViewings'), value: todaysViewings.length, href: lpath('/dashboard/agent/calendar'), accent: 'info' },
-    { label: t('agent.upcomingViewings'), value: upcomingViewings.length, href: lpath('/dashboard/agent/calendar') },
-    { label: t('agent.overdueFollowUps'), value: overdueFollowUps.length, href: lpath('/dashboard/agent/follow-ups'), accent: overdueFollowUps.length > 0 ? 'alert' : undefined },
+    { label: t('agent.todaysFollowUps'), value: todaysFollowUps.totalDocs, href: lpath('/dashboard/agent/follow-ups'), accent: 'info' },
+    { label: t('agent.todaysViewings'), value: todaysViewings.totalDocs, href: lpath('/dashboard/agent/calendar'), accent: 'info' },
+    { label: t('agent.upcomingViewings'), value: upcomingViewings.totalDocs, href: lpath('/dashboard/agent/calendar') },
+    { label: t('agent.overdueFollowUps'), value: overdueFollowUps.totalDocs, href: lpath('/dashboard/agent/follow-ups'), accent: overdueFollowUps.totalDocs > 0 ? 'alert' : undefined },
     { label: t('agent.assignedProperties'), value: properties.totalDocs, href: lpath('/dashboard/agent/properties') },
   ]
 
-  const propertyStatus = groupCount(properties.docs, 'status')
-  const leadStatus = groupCount(leads.docs, 'status')
-  const viewingStatus = groupCount(viewings.docs, 'status')
+  const propertyStatus = properties.series
+  const leadStatus = leads.series
+  const viewingStatus = viewings.series
 
   const title = isAdmin ? t('agent.adminTitle') : t('agent.agentTitle')
 
@@ -160,27 +143,28 @@ export default async function AgentDashboard() {
                       <div className="dash-list-meta">{t('agent.reason')}: {p.rejectionReason}</div>
                     )}
                   </div>
-                  <ReviewProperty id={p.id} />
+                  <ReviewProperty id={p.id} status={p.status} />
                 </li>
               ))}
             </ul>
           )}
+          <Pagination page={page} totalPages={pending.totalPages} basePath={lpath('/dashboard/agent')} params={{}} />
         </DashboardSection>
       )}
 
       <DashboardSection
-        title={t('agent.todaysFollowUpsTitle', { count: todaysFollowUps.length })}
+        title={t('agent.todaysFollowUpsTitle', { count: todaysFollowUps.totalDocs })}
         actions={
           <Link href={lpath('/dashboard/agent/follow-ups')} className="btn btn-ghost btn-sm">
             {t('common.viewAll')}
           </Link>
         }
       >
-        {todaysFollowUps.length === 0 ? (
+        {todaysFollowUps.totalDocs === 0 ? (
           <EmptyState title={t('agent.nothingDueToday')} description={t('agent.nothingDueTodayDesc')} />
         ) : (
           <ul className="dash-list">
-            {todaysFollowUps.slice(0, 8).map((f: any) => (
+            {todaysFollowUps.docs.map((f: any) => (
               <li key={f.id}>
                 <span className="dash-list-title">{f.title}</span>
                 <span className="dash-list-meta">
@@ -194,18 +178,18 @@ export default async function AgentDashboard() {
       </DashboardSection>
 
       <DashboardSection
-        title={t('agent.todaysViewingsTitle', { count: todaysViewings.length })}
+        title={t('agent.todaysViewingsTitle', { count: todaysViewings.totalDocs })}
         actions={
           <Link href={lpath('/dashboard/agent/calendar')} className="btn btn-ghost btn-sm">
             {t('common.viewAll')}
           </Link>
         }
       >
-        {todaysViewings.length === 0 ? (
+        {todaysViewings.totalDocs === 0 ? (
           <EmptyState title={t('agent.noViewingsToday')} description={t('agent.noViewingsTodayDesc')} />
         ) : (
           <ul className="dash-list">
-            {todaysViewings.slice(0, 8).map((v: any) => (
+            {todaysViewings.docs.map((v: any) => (
               <li key={v.id}>
                 <span className="dash-list-title">
                   {pickLocalized(v.property?.title, locale) || t('agent.defaultProperty')}{' '}

@@ -4,6 +4,7 @@ import {
   deleteSuperAdminOnly,
   fieldInternalOnly,
   fieldWriteAdminOrAgent,
+  fieldAdminOnly,
 } from '@/access'
 import { collections as labels, t } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
@@ -75,8 +76,10 @@ export const Enquiries: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      ({ req, data }) => {
-        if (req.user && !data.customer) data.customer = req.user.id
+      ({ req, data, operation }) => {
+        if (operation === 'create' && req.user && data.customer === undefined) {
+          data.customer = req.user.id
+        }
         return data
       },
     ],
@@ -185,8 +188,8 @@ export const Enquiries: CollectionConfig = {
                 {
                   type: 'row',
                   fields: [
-                    { name: 'customer', type: 'relationship', relationTo: 'users', admin: { readOnly: true }, label: labels['enquiries'].fields.customer },
-                    { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, label: labels['enquiries'].fields.assignedAgent },
+                    { name: 'customer', type: 'relationship', relationTo: 'users', access: { create: fieldWriteAdminOrAgent, update: fieldAdminOnly }, admin: { readOnly: true }, label: labels['enquiries'].fields.customer },
+                    { name: 'assignedAgent', type: 'relationship', relationTo: 'users', access: { update: fieldWriteAdminOrAgent }, index: true, filterOptions: { role: { equals: 'agent' } }, label: labels['enquiries'].fields.assignedAgent },
                   ],
                 },
               ],
@@ -328,7 +331,6 @@ export const Enquiries: CollectionConfig = {
     },
   ],
 }
-
 
 
 

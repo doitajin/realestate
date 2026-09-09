@@ -1,7 +1,8 @@
-import { authenticate } from '@/lib/auth'
+import { authenticate, authenticateFirstFactor } from '@/lib/auth'
+import { isMfaVerified } from '@/lib/mfaSession'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { headers, cookies } from 'next/headers'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
@@ -30,10 +31,7 @@ type Status = 'pending' | 'active' | 'suspended' | 'disabled'
 async function toggleUserStatus(id: number, next: 'active' | 'suspended') {
   'use server'
   const payload = await getPayload({ config: await config })
-  const token = (await cookies()).get('payload-token')?.value
-  const authHeaders = new Headers()
-  if (token) authHeaders.set('Cookie', `payload-token=${token}`)
-  const { user } = await authenticate(payload, authHeaders as any)
+  const { user } = await authenticate(payload, await headers())
   const locale = await getLocale()
   const lpath = (p: string) => getLocalizedPath(locale, p)
   if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
@@ -88,15 +86,14 @@ export default async function SuperAdminDashboard({
   searchParams: Promise<{ page?: string; sort?: string }>
 }) {
   const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
+  const { user } = await authenticateFirstFactor(payload, await headers())
   const locale = await getLocale()
   const t = await getTranslations({ locale, namespace: 'dashboard' })
   const lpath = (p: string) => getLocalizedPath(locale, p)
   if (!user) redirect(lpath('/login'))
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect(lpath('/dashboard'))
 
-  const mfaCookie = (await headers()).get('cookie')?.match(/mfa_verified=([^;]+)/)?.[1]
-  if (user.mfaEnabled && mfaCookie !== String(user.id)) {
+  if (user.mfaEnabled && !isMfaVerified(user, await headers(), payload.secret)) {
     redirect(lpath('/dashboard/mfa'))
   }
 

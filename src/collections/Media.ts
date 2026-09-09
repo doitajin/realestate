@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { isAuthenticated, mediaRead, uploadedByWrite, deleteSuperAdminOnly } from '@/access'
+import { isAuthenticated, mediaRead, uploadedByWrite, deleteSuperAdminOnly, fieldInternalOnly } from '@/access'
 import { collections as labels } from '@/i18n'
 
 export const Media: CollectionConfig = {
@@ -39,6 +39,7 @@ export const Media: CollectionConfig = {
       name: 'uploadedBy',
       type: 'relationship',
       relationTo: 'users',
+      access: { read: fieldInternalOnly },
       admin: { readOnly: true, description: { en: 'User who uploaded this file.', ar: 'المستخدم الذي رفع هذا الملف.' } },
       index: true,
       label: labels['media'].fields.uploadedBy,

@@ -53,6 +53,7 @@ import { FeatureFlags } from './collections/FeatureFlags'
 import { NotificationTemplates } from './collections/NotificationTemplates'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
+import { getServerUrl } from './lib/serverUrl'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -268,7 +269,7 @@ export default buildConfigWithRbacTweaks({
   // from this environment and the fetch has no timeout, which blocks every
   // getPayload() call (~55s per request) and makes the whole site hang.
   telemetry: false,
-  serverURL: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+  serverURL: getServerUrl(),
   email: emailAdapter,
   admin: {
     user: Users.slug,

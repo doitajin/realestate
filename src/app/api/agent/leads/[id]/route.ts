@@ -45,10 +45,14 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
   const lead = await payload
     .find({
       collection: 'enquiries',
-      where: { and: [{ id: { equals: leadId } }] },
+      where: { and: [
+        { id: { equals: leadId } },
+        ...(user.role === 'agent' ? [{ assignedAgent: { equals: user.id } }] : []),
+      ] },
       limit: 1,
       depth: 0,
       user,
+      overrideAccess: false,
     })
     .then((r: any) => r.docs[0] ?? null)
     .catch(() => null)
@@ -71,6 +75,8 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
       id: leadId,
       data: { status: newStatus },
       user,
+      overrideAccess: false,
+      depth: 0,
     })
 
     // Log a status-change activity tied to this lead.
@@ -83,6 +89,8 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
           summary: `Status changed to ${newStatus}`,
         },
         user,
+        overrideAccess: false,
+        depth: 0,
       } as any)
       .catch(() => null)
 

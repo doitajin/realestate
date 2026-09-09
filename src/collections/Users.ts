@@ -7,6 +7,7 @@ import {
   canAssignRole,
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
+import { sessionAuthStrategy } from '@/lib/auth'
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
@@ -21,6 +22,8 @@ export const Users: CollectionConfig = {
     plural: { en: labels['users'].labels.plural.en, ar: labels['users'].labels.plural.ar },
   },
   auth: {
+    useSessions: true,
+    strategies: [sessionAuthStrategy],
     tokenExpiration: 60 * 60 * 24 * 7, // 7 days
     cookies: {
       secure: process.env.NODE_ENV === 'production',
@@ -233,17 +236,19 @@ export const Users: CollectionConfig = {
                   type: 'checkbox',
                   defaultValue: false,
                   label: labels['users'].fields.mfaEnabled,
+                  access: { create: () => false, update: () => false },
                   admin: { condition: (data) => data?.role === 'admin' || data?.role === 'super_admin' },
                 },
                 {
                   name: 'mfaSecret',
                   type: 'text',
                   label: labels['users'].fields.mfaSecret,
+                  hidden: true,
                   admin: {
                     condition: (data) => data?.role === 'admin' || data?.role === 'super_admin',
                     description: { en: 'Base32 TOTP secret. Keep confidential.', ar: 'سر Base32 TOTP. حافظ على سريته.' },
                   },
-                  access: { read: fieldAdminOnly, update: fieldAdminOnly },
+                  access: { read: () => false, create: () => false, update: () => false },
                 },
               ],
             },
@@ -334,6 +339,20 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        if ((data.status ?? originalDoc?.status) !== 'active') data.sessions = []
+        return data
+      },
+    ],
+    afterLogin: [
+      ({ user, req }) => {
+        // GraphQL mutations share req: login must not authorize a following
+        // privileged mutation before this newly created session completes MFA.
+        if (user.mfaEnabled) req.user = null
+        return user
+      },
+    ],
     beforeLogin: [
       ({ user }) => {
         if (
@@ -411,7 +430,6 @@ export const Users: CollectionConfig = {
     ],
   },
 }
-
 
 
 

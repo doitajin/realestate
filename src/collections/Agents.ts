@@ -24,7 +24,7 @@ export const Agents: CollectionConfig = {
       async ({ data, req, operation }) => {
         if (operation !== 'create' && operation !== 'update') return data
         if (!data.user) return data
-        const user = await req.payload.findByID({ collection: 'users', id: String(data.user) })
+        const user = await req.payload.findByID({ collection: 'users', id: String(data.user), req })
         if (!user || (user as any).role !== 'agent') {
           const lang = (req.user as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
           throw new Error(t('auth.agentRoleRequired', lang))
@@ -76,5 +76,4 @@ export const Agents: CollectionConfig = {
     { name: 'bio', type: 'textarea', localized: true, label: labels['agents'].fields.bio },
   ],
 }
-
 

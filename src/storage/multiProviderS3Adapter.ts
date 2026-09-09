@@ -5,16 +5,21 @@
  * - The adapter is bound on `media` ALWAYS, but `disableLocalStorage` is kept
  *   FALSE by the plugin. Payload therefore writes the file to disk AND passes
  *   `file.buffer` into `handleUpload`.
- * - Inside each call we resolve the active provider from `site-settings`:
- *     • provider configured  → PutObject (main + sizes), return S3 url(s)
- *     • provider NOT configured → return undefined ⇒ Payload keeps the LOCAL url
- *   This is the "no S3 → local storage" fallback, with no restart and no data loss.
+ * - Uploads resolve the active provider from `site-settings`. When configured,
+ *   bytes are also written to S3; otherwise Payload owns the local upload.
+ * - Both providers use same-origin URLs with Payload download access checks.
  *
  * Implements the `@payloadcms/plugin-cloud-storage` `Adapter` contract.
  */
 
-import type { Adapter, GeneratedAdapter, HandleDelete, HandleUpload, StaticHandler, GenerateURL } from '@payloadcms/plugin-cloud-storage/types'
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
+import type {
+  Adapter,
+  GeneratedAdapter,
+  HandleDelete,
+  HandleUpload,
+  StaticHandler,
+  GenerateURL,
+} from '@payloadcms/plugin-cloud-storage/types'
 import { GetObjectCommand, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3'
 import { getActiveStorageConfig } from '@/lib/storageConfig'
 import { getS3Client } from '@/storage/s3Client'
@@ -37,6 +42,39 @@ const LOCAL_MIME: Record<string, string> = {
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
   '.mp3': 'audio/mpeg',
+}
+
+function fileResponse(bytes: Buffer, contentType: string, range?: string | null): Response {
+  const headers = new Headers({
+    'Content-Type': contentType,
+    'Cache-Control': 'private, no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Accept-Ranges': 'bytes',
+  })
+  if (contentType === 'image/svg+xml')
+    headers.set('Content-Security-Policy', "script-src 'none'; sandbox")
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+    const size = bytes.length
+    const start = match?.[1] ? Number(match[1]) : Math.max(0, size - Number(match?.[2]))
+    const end = match?.[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1
+    if (
+      !match ||
+      (!match[1] && !match[2]) ||
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start > end ||
+      start >= size
+    ) {
+      headers.set('Content-Range', `bytes */${size}`)
+      return new Response(null, { status: 416, headers })
+    }
+    headers.set('Content-Range', `bytes ${start}-${end}/${size}`)
+    headers.set('Content-Length', String(end - start + 1))
+    return new Response(bytes.subarray(start, end + 1), { status: 206, headers })
+  }
+  headers.set('Content-Length', String(bytes.length))
+  return new Response(bytes, { status: 200, headers })
 }
 
 // All media is stored flat under `media/<filename>` (the cloud-storage plugin
@@ -66,25 +104,11 @@ async function readUploadBuffer(file: any): Promise<Buffer> {
   return Buffer.alloc(0)
 }
 
-/** Build the public URL for a stored object. */
-function publicUrl(cfg: NonNullable<Awaited<ReturnType<typeof getActiveStorageConfig>>>, key: string): string {
-  if (cfg.publicBaseUrl) return `${cfg.publicBaseUrl.replace(/\/+$/, '')}/${key}`
-  if (cfg.endpoint) return `${cfg.endpoint.replace(/\/+$/, '')}/${cfg.bucket}/${key}`
-  // AWS virtual-hosted default
-  return `https://${cfg.bucket}.s3.${cfg.region}.amazonaws.com/${key}`
-}
-
-// Shared URL builder used both by the adapter's `generateURL` (S3 fallback path)
-// and by the plugin's `generateFileURL` option, which overrides the *persisted*
-// `url` at read time so legacy docs (uploaded before the `/media/...` scheme)
-// also resolve to the folder-style URL.
+// Keep URLs same-origin so CMS provider changes need no image-host rebuild and
+// every download passes through Payload's media access checks.
 export const buildMediaUrl = async (filename: string, prefix?: string): Promise<string> => {
-  const cfg = await getActiveStorageConfig()
-  if (!cfg) {
-    const sub = (prefix || '').replace(/^media\/?/, '')
-    return sub ? `/media/${sub}/${filename}` : `/media/${filename}`
-  }
-  return publicUrl(cfg, fileKey(prefix, filename))
+  const url = `/api/media/file/${encodeURIComponent(filename)}`
+  return prefix ? `${url}?prefix=${encodeURIComponent(prefix)}` : url
 }
 
 export const multiProviderS3Adapter: Adapter = () => {
@@ -110,7 +134,8 @@ export const multiProviderS3Adapter: Adapter = () => {
           Key: fileKey(docPrefix, name),
           Body: body,
           ContentType: contentType,
-          ACL: cfg.acl === 'private' ? undefined : 'public-read',
+          // Bucket policy must also prohibit public reads for restricted files.
+          // Do not publish an object before it is attached to a document.
         }),
       )
 
@@ -124,8 +149,7 @@ export const multiProviderS3Adapter: Adapter = () => {
     // Resized sizes (if present on this upload request)
     const sizes = (req.payloadUploadSizes as Record<string, Buffer> | undefined) ?? {}
     const sizeFilenames = (data as any)?.sizes as
-      | Record<string, { filename?: string; mimeType?: string }>
-      | undefined
+      Record<string, { filename?: string; mimeType?: string }> | undefined
     if (sizeFilenames && typeof sizeFilenames === 'object') {
       await Promise.all(
         Object.entries(sizeFilenames).map(async ([sizeName, sizeData]) => {
@@ -139,13 +163,12 @@ export const multiProviderS3Adapter: Adapter = () => {
 
     req.payload.logger.info?.(`[storage] uploaded ${key} to ${cfg.provider} bucket ${cfg.bucket}`)
 
-    // Return url metadata so afterChange persists absolute urls.
-    const url = publicUrl(cfg, key)
+    const url = await buildMediaUrl(file.filename, docPrefix)
     const sizeUrls: Record<string, { url: string }> = {}
     if (sizeFilenames && typeof sizeFilenames === 'object') {
       for (const [sizeName, sizeData] of Object.entries(sizeFilenames)) {
         if (sizeData?.filename) {
-          sizeUrls[sizeName] = { url: publicUrl(cfg, fileKey(docPrefix, sizeData.filename)) }
+          sizeUrls[sizeName] = { url: await buildMediaUrl(sizeData.filename, docPrefix) }
         }
       }
     }
@@ -177,7 +200,9 @@ export const multiProviderS3Adapter: Adapter = () => {
     const client = getS3Client(cfg)
     const docPrefix = (doc as any)?.prefix as string | undefined
     try {
-      await client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: fileKey(docPrefix, filename) }))
+      await client.send(
+        new DeleteObjectCommand({ Bucket: cfg.bucket, Key: fileKey(docPrefix, filename) }),
+      )
       // Also delete resized sizes if present on the doc.
       const sizes = (doc as any)?.sizes as Record<string, { filename?: string }> | undefined
       if (sizes && typeof sizes === 'object') {
@@ -185,7 +210,12 @@ export const multiProviderS3Adapter: Adapter = () => {
           Object.values(sizes)
             .filter((s) => s?.filename)
             .map((s) =>
-              client.send(new DeleteObjectCommand({ Bucket: cfg.bucket, Key: fileKey(docPrefix, s.filename!) })),
+              client.send(
+                new DeleteObjectCommand({
+                  Bucket: cfg.bucket,
+                  Key: fileKey(docPrefix, s.filename!),
+                }),
+              ),
             ),
         )
       }
@@ -195,39 +225,46 @@ export const multiProviderS3Adapter: Adapter = () => {
     }
   }
 
-  // Shared URL builder used both by the adapter's `generateURL` (S3 fallback
-  // path) and by the plugin's `generateFileURL` option, which overrides the
-  // *persisted* `url` at read time so legacy docs (uploaded before the
-  // `/media/...` scheme) also resolve to the folder-style URL.
+  // The plugin also applies this URL to previously uploaded media on read.
   const generateURL: GenerateURL = async ({ filename, prefix }) => {
     return buildMediaUrl(filename, prefix)
   }
 
   const staticHandler: StaticHandler = async (req, { params }) => {
+    const filename = params.filename || ''
+    const prefix = params.prefix || ''
+    if (
+      !filename ||
+      /[/\\]/.test(filename) ||
+      /[:\x00-\x1f]/.test(filename) ||
+      filename === '.' ||
+      filename === '..' ||
+      /[:\x00-\x1f]/.test(prefix) ||
+      prefix.split(/[/\\]/).some((part) => part === '..')
+    ) {
+      return new Response('Not found', { status: 404 })
+    }
     const cfg = await getActiveStorageConfig()
 
     // No S3 provider configured → serve the local file from disk.
     // Files live in type-based subfolders (`media/<sub>/<file>`); older files
     // may still be flat in `media/`, so we try the subfolder first then flat.
     if (!cfg) {
-      const filename = (params.filename || '').replace(/^(\.\.[/\\])+/, '')
-      if (!filename) return new Response('Not found', { status: 404 })
       const base = path.join(process.cwd(), COLLECTION_PREFIX)
       const sub = (params.prefix || '').replace(/^media\/?/, '')
       const candidates: string[] = []
       if (sub) candidates.push(path.join(base, sub, filename))
       candidates.push(path.join(base, filename))
       for (const filePath of candidates) {
+        if (!filePath.startsWith(base + path.sep)) continue
         try {
           const buf = await fs.readFile(filePath)
           const ext = path.extname(filename).toLowerCase()
-          return new Response(buf, {
-            status: 200,
-            headers: {
-              'Content-Type': LOCAL_MIME[ext] ?? 'application/octet-stream',
-              'Cache-Control': 'public, max-age=31536000, immutable',
-            },
-          })
+          return fileResponse(
+            buf,
+            LOCAL_MIME[ext] ?? 'application/octet-stream',
+            req.headers?.get('range'),
+          )
         } catch {
           /* try next candidate */
         }
@@ -238,22 +275,14 @@ export const multiProviderS3Adapter: Adapter = () => {
     const client = getS3Client(cfg)
     const key = fileKey(params.prefix, params.filename)
     try {
-      if (cfg.acl === 'private') {
-        const url = await getSignedUrl(client, new GetObjectCommand({ Bucket: cfg.bucket, Key: key }), {
-          expiresIn: 600,
-        })
-        return Response.redirect(url, 302)
-      }
       const obj = await client.send(new GetObjectCommand({ Bucket: cfg.bucket, Key: key }))
       const bytes = await obj.Body?.transformToByteArray()
       if (!bytes) return new Response('Not found', { status: 404 })
-      return new Response(Buffer.from(bytes), {
-        status: 200,
-        headers: {
-          'Content-Type': obj.ContentType ?? 'application/octet-stream',
-          'Cache-Control': 'public, max-age=31536000, immutable',
-        },
-      })
+      return fileResponse(
+        Buffer.from(bytes),
+        obj.ContentType ?? 'application/octet-stream',
+        req.headers?.get('range'),
+      )
     } catch {
       return new Response('Not found', { status: 404 })
     }

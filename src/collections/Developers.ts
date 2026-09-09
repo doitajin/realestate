@@ -23,8 +23,10 @@ export const Developers: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      ({ req, data }) => {
-        if (req.user && !data.assignedAgent) data.assignedAgent = req.user.id
+      ({ req, data, operation }) => {
+        if (operation === 'create' && req.user && data.assignedAgent === undefined) {
+          data.assignedAgent = req.user.id
+        }
         return data
       },
     ],
@@ -109,4 +111,3 @@ export const Developers: CollectionConfig = {
     },
   ],
 }
-

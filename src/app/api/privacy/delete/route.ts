@@ -52,6 +52,7 @@ export const POST = async () => {
       overrideAccess: true,
       data: {
         status: 'disabled',
+        sessions: [],
         deletionRequestedAt: now.toISOString(),
       } as any,
     })
@@ -72,7 +73,7 @@ export const POST = async () => {
       } as any,
     })
 
-    return NextResponse.json(
+    const res = NextResponse.json(
       {
         ok: true,
         reference: request.reference,
@@ -81,6 +82,10 @@ export const POST = async () => {
       },
       { status: 200 },
     )
+    res.cookies.delete('payload-token')
+    res.cookies.delete('mfa_verified')
+    res.cookies.delete('mfa_enrollment')
+    return res
   } catch (err: any) {
     return NextResponse.json(
       { error: err?.message ?? 'Could not process the deletion request.' },

@@ -4,7 +4,7 @@
 # Production Dockerfile — Next.js standalone output
 # -----------------------------------------------
 # Requirements at runtime (inject via env):
-#   DATABASE_URI, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
+#   DATABASE_URL, PAYLOAD_SECRET, SERVER_URL
 #   Optional: SMTP_*, S3_*, QDRANT_URL, etc.
 #
 # When S3 is NOT configured, mount a volume at /app/media
@@ -33,7 +33,6 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 ENV PAYLOAD_SECRET=dummy-build-secret-32-chars-long
-ENV NEXT_PUBLIC_SERVER_URL=http://localhost:3000
 
 RUN npm run build
 

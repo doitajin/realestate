@@ -26,13 +26,11 @@ import {
 export default function MfaClient({
   userEmail,
   mfaEnabled: initialMfaEnabled,
-  hasSecret: initialHasSecret,
   initialSecret,
   isSessionVerified,
 }: {
   userEmail: string
   mfaEnabled: boolean
-  hasSecret: boolean
   initialSecret: string
   isSessionVerified: boolean
 }) {
@@ -111,7 +109,7 @@ export default function MfaClient({
     setFeedback(null)
     start(async () => {
       try {
-        const res = await fetch('/dashboard/admin/mfa/enable', { method: 'POST' })
+        const res = await fetch(lpath('/dashboard/admin/mfa/enable'), { method: 'POST' })
         const data = await res.json().catch(() => ({}))
         if (res.ok && data.secret) {
           setActiveSecret(data.secret)
@@ -138,21 +136,22 @@ export default function MfaClient({
     setFeedback(null)
     start(async () => {
       try {
-        const res = await fetch('/dashboard/mfa/verify', {
+        const res = await fetch(lpath('/dashboard/mfa/verify'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: parsed.data }),
+          body: JSON.stringify({ token: parsed.data, enrollment: isSettingUp }),
         })
         const data = await res.json().catch(() => ({}))
         if (res.ok && data.ok) {
           setMfaEnabled(true)
+          setActiveSecret('')
           setIsSettingUp(false)
           setFeedback({
             type: 'success',
             text: 'Two-Factor Authentication verified successfully! Redirecting to Control Center...',
           })
           setTimeout(() => {
-            window.location.href = '/dashboard/admin'
+            window.location.href = lpath('/dashboard/admin')
           }, 1200)
         } else {
           if (data.field) setFieldError(data.field, data.error ?? 'Invalid verification code')
@@ -172,7 +171,7 @@ export default function MfaClient({
     setFeedback(null)
     start(async () => {
       try {
-        const res = await fetch('/dashboard/admin/mfa/reset', { method: 'POST' })
+        const res = await fetch(lpath('/dashboard/admin/mfa/reset'), { method: 'POST' })
         const data = await res.json().catch(() => ({}))
         if (res.ok && data.ok) {
           setMfaEnabled(false)

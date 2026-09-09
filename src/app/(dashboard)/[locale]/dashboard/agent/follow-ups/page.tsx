@@ -6,46 +6,50 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { FollowUpItem } from '@/components/agent/FollowUpItem'
 import { FollowUpForm } from '@/components/agent/FollowUpForm'
+import Link from 'next/link'
+import { dashboardPage, followUpBuckets, type DashboardSearchParams } from '@/lib/dashboard'
 
 export const dynamic = 'force-dynamic'
 
-function startOfToday() {
-  const d = new Date()
-  d.setHours(0, 0, 0, 0)
-  return d.getTime()
-}
-
-export default async function AgentFollowUpsPage() {
+export default async function AgentFollowUpsPage({ searchParams }: { searchParams: Promise<DashboardSearchParams> }) {
   const locale = await getLocale()
-  const [payload, t] = await Promise.all([
+  const [payload, t, tCommon] = await Promise.all([
     getPayload({ config: await config }),
     getTranslations({ locale, namespace: 'dashboard' }),
+    getTranslations({ locale, namespace: 'common' }),
   ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
   const { user } = await payload.auth({ headers: await headers() })
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
 
-  const result = await payload
-    .find({
+  const params = await searchParams
+  const buckets = followUpBuckets()
+  const sections = [
+    { key: 'overdue', title: t('agent.overdueTitle') },
+    { key: 'today', title: t('agent.todaysFollowUps') },
+    { key: 'upcoming', title: t('agent.upcomingFollowUps') },
+    { key: 'done', title: t('agent.completedCancelled') },
+  ] as const
+  const pages = Object.fromEntries(sections.map(({ key }) => [key, String(dashboardPage(params[key]))]))
+  const results = await Promise.all(sections.map(({ key }) => payload.find({
       collection: 'follow-ups',
-      where: { agent: { equals: user.id } },
-      sort: 'dueDate',
-      limit: 200,
+      where: { and: [{ agent: { equals: user.id } }, buckets[key]] },
+      sort: [key === 'done' ? '-dueDate' : 'dueDate', 'id'],
+      limit: 20,
+      page: Number(pages[key]),
       depth: 1,
       user,
+      overrideAccess: false,
       locale: locale as any,
-    })
-    .catch(() => ({ docs: [] as any[] }))
-
-  const today = startOfToday()
-  const isToday = (d?: string) => d && new Date(d).getTime() >= today && new Date(d).getTime() < today + 86400000
-  const isOverdue = (d?: string, s?: string) => d && new Date(d).getTime() < today && s === 'pending'
-
-  const todayItems = result.docs.filter((f: any) => isToday(f.dueDate))
-  const upcoming = result.docs.filter((f: any) => f.dueDate && new Date(f.dueDate).getTime() >= today + 86400000)
-  const overdue = result.docs.filter((f: any) => isOverdue(f.dueDate, f.status))
-  const done = result.docs.filter((f: any) => f.status === 'completed' || f.status === 'cancelled')
+    })))
+  const pageLink = (key: string, page: number) =>
+    `${lpath('/dashboard/agent/follow-ups')}?${new URLSearchParams({ ...pages, [key]: String(page) })}#${key}`
+  for (const [index, { key }] of sections.entries()) {
+    if (Number(pages[key]) > Math.max(1, results[index].totalPages)) {
+      redirect(pageLink(key, Math.max(1, results[index].totalPages)))
+    }
+  }
 
   const renderList = (items: any[]) =>
     items.length === 0 ? (
@@ -74,33 +78,25 @@ export default async function AgentFollowUpsPage() {
         <FollowUpForm />
       </div>
 
-      <section className="card dash-panel">
-        <div className="card-body gap-3">
-          <h2 className="dash-section-title">{t('agent.overdueTitle', { defaultValue: 'Overdue' })} ({overdue.length})</h2>
-          {renderList(overdue)}
-        </div>
-      </section>
-
-      <section className="card dash-panel">
-        <div className="card-body gap-3">
-          <h2 className="dash-section-title">{t('agent.todaysFollowUps', { defaultValue: 'Today' })} ({todayItems.length})</h2>
-          {renderList(todayItems)}
-        </div>
-      </section>
-
-      <section className="card dash-panel">
-        <div className="card-body gap-3">
-          <h2 className="dash-section-title">{t('agent.upcomingFollowUps', { defaultValue: 'Upcoming' })} ({upcoming.length})</h2>
-          {renderList(upcoming)}
-        </div>
-      </section>
-
-      <section className="card dash-panel">
-        <div className="card-body gap-3">
-          <h2 className="dash-section-title">{t('agent.completedCancelled', { defaultValue: 'Completed / Cancelled' })} ({done.length})</h2>
-          {renderList(done)}
-        </div>
-      </section>
+      {sections.map(({ key, title }, index) => {
+        const result = results[index]
+        const page = Number(pages[key])
+        return (
+          <section key={key} id={key} className="card dash-panel">
+            <div className="card-body gap-3">
+              <h2 className="dash-section-title">{title} ({result.totalDocs})</h2>
+              {renderList(result.docs)}
+              {(result.totalPages > 1 || page > 1) && (
+                <nav className="join" aria-label={`${title}: ${tCommon('ariaPagination')}`}>
+                  {page > 1 && <Link className="join-item btn btn-outline btn-sm" href={pageLink(key, page - 1)}>{tCommon('prev')}</Link>}
+                  <span className="join-item btn btn-sm btn-disabled">{tCommon('pageOf', { page, total: result.totalPages })}</span>
+                  {page < result.totalPages && <Link className="join-item btn btn-outline btn-sm" href={pageLink(key, page + 1)}>{tCommon('next')}</Link>}
+                </nav>
+              )}
+            </div>
+          </section>
+        )
+      })}
     </div>
   )
 }

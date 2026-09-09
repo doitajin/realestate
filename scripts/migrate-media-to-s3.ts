@@ -88,7 +88,6 @@ async function main() {
             Key: keyFor(doc.filename),
             Body: originalBuf,
             ContentType: doc.mimeType,
-            ACL: cfg.acl === 'private' ? undefined : 'public-read',
           }),
         )
 
@@ -106,7 +105,6 @@ async function main() {
               Key: keyFor(sizeData.filename),
               Body: sizeBuf,
               ContentType: sizeData.mimeType ?? doc.mimeType,
-              ACL: cfg.acl === 'private' ? undefined : 'public-read',
             }),
           )
           const base = cfg.publicBaseUrl

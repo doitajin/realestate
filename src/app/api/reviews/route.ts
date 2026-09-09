@@ -4,6 +4,7 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { unauthorized } from '@/lib/routeGuard'
+import { toPublicReview } from '@/lib/publicDto'
 
 const TARGET_TYPES = ['property', 'agent', 'project'] as const
 const PAGE_SIZE = 8
@@ -35,9 +36,10 @@ export const GET = async (request: Request) => {
       page,
       sort: '-createdAt',
       depth: 1,
+      overrideAccess: false,
     })
     return NextResponse.json({
-      docs: result.docs,
+      docs: result.docs.map(toPublicReview),
       page: result.page,
       totalPages: result.totalPages,
       totalDocs: result.totalDocs,
@@ -83,6 +85,8 @@ export const POST = async (request: Request) => {
       collection: 'reviews',
       data,
       user,
+      overrideAccess: false,
+      depth: 0,
     })
     return NextResponse.json({ id: review.id, status: review.status }, { status: 201 })
   } catch (err: any) {

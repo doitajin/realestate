@@ -21,15 +21,8 @@ import { ListingDisclaimer } from '@/components/property/ListingDisclaimer'
 import { ReviewSection } from '@/components/reviews/ReviewSection'
 import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
 import type { MapSettings } from '@/lib/map/settings'
-
-const ACCESS_RANK: Record<string, number> = {
-  public: 0,
-  customer: 1,
-  agent: 2,
-  manager: 3,
-  admin: 4,
-  super_admin: 5,
-}
+import { canReadDocument } from '@/lib/documentAccess'
+import { toListingAssistantContext, type toPublicProperty } from '@/lib/publicDto'
 
 export function PropertyDetail({
   property,
@@ -37,7 +30,7 @@ export function PropertyDetail({
   mapSettings,
   slug,
 }: {
-  property: any
+  property: ReturnType<typeof toPublicProperty>
   user?: { role?: string } | null
   mapSettings: MapSettings
   slug: string
@@ -128,13 +121,11 @@ export function PropertyDetail({
   const videos = Array.isArray(p.videos) ? p.videos : []
   const virtualTours = Array.isArray(p.virtualTours) ? p.virtualTours : []
 
-  const viewerRank = user?.role ? ACCESS_RANK[user.role] ?? 0 : 0
   const propertyDocuments: PropertyDocument[] = Array.isArray(p.propertyDocuments)
     ? p.propertyDocuments
       .filter((doc: any) => {
         if (!doc?.file?.url) return false
-        const required = doc.accessLevel || 'public'
-        return viewerRank >= (ACCESS_RANK[required] ?? 0)
+        return canReadDocument(doc.accessLevel, user?.role)
       })
       .map((doc: any) => ({
         id: doc.id,
@@ -323,7 +314,7 @@ export function PropertyDetail({
 
           {propertyDocuments.length > 0 && <PropertyDocumentList documents={propertyDocuments} />}
 
-          <ListingAssistant property={p} propertyTitle={title} />
+          <ListingAssistant propertyContext={toListingAssistantContext(p, title)} />
 
           <ShareBox url={shareUrl} title={title} />
         </aside>

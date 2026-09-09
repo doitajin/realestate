@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
+import type { ListingAssistantContext } from '@/lib/publicDto'
 import {
   FaWandMagicSparkles,
   FaPaperPlane,
@@ -85,45 +86,15 @@ function renderMarkdown(content: string) {
 }
 
 export function ListingAssistant({
-  property,
-  propertyTitle,
+  propertyContext,
 }: {
-  property?: any
-  propertyTitle?: string
+  propertyContext: ListingAssistantContext
 }) {
   const [messages, setMessages] = useState<Message[]>([])
   const [question, setQuestion] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
-
-  const title = property?.title || propertyTitle || 'this property'
-
-  // Extract structured facts for AI context
-  const propertyContext = property
-    ? {
-        title: property.title,
-        slug: property.slug,
-        purpose: property.purpose,
-        price: property.price,
-        currency: property.currency || 'OMR',
-        location:
-          typeof property.location === 'string'
-            ? property.location
-            : property.location?.name?.en || property.location?.name || 'Oman',
-        type: property.type?.title || property.type || 'Residential',
-        bedrooms: property.bedrooms,
-        bathrooms: property.bathrooms,
-        area: property.builtUpArea || property.plotArea,
-        features: Array.isArray(property.features)
-          ? property.features.map((f: any) => (typeof f === 'string' ? f : f.title || f.name))
-          : [],
-        amenities: Array.isArray(property.amenities)
-          ? property.amenities.map((a: any) => (typeof a === 'string' ? a : a.title || a.name))
-          : [],
-        description: property.description || '',
-      }
-    : { title }
 
   const sampleQuestions = [
     'What are the payment terms & schedule?',

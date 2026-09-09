@@ -3,13 +3,14 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
+import { toPrivacyRecord } from '@/lib/privacyDto'
 
 /**
  * Data subject portability / access request (Oman PDPL Art. — right of access
  * and portability).
  *
- * Returns every personal record we hold for the authenticated user as a single
- * JSON document. Also logs the request in `data-subject-requests` so the
+ * Returns the authenticated subject's exportable personal fields as a single
+ * JSON document, excluding staff notes and third-party profiles. Also logs the request so the
  * 45-day SLA is tracked for self-service requests too.
  */
 const OWNED: Array<{ key: string; collection: any; where?: (id: number) => any }> = [
@@ -39,11 +40,14 @@ const OWNED: Array<{ key: string; collection: any; where?: (id: number) => any }
   },
 ]
 
-async function collect(payload: any, collection: string, where: any) {
-  const { docs } = await payload
-    .find({ collection, where, limit: 1000, depth: 1, overrideAccess: true, pagination: false })
-    .catch(() => ({ docs: [] as any[] }))
-  return docs
+async function collect(payload: any, collection: string, where: any, user: any) {
+  const { docs } = await payload.find({
+    collection, where, depth: 0, pagination: false, limit: 0, user,
+    // The consent register is staff-only. This narrow portability exception
+    // is subject-scoped by the server and serialized through its own allowlist.
+    overrideAccess: collection === 'consent-logs',
+  })
+  return docs.map((doc: any) => toPrivacyRecord(collection, doc))
 }
 
 export const GET = async () => {
@@ -58,13 +62,14 @@ export const GET = async () => {
   const profile = await payload.findByID({
     collection: 'users',
     id,
-    depth: 1,
-    overrideAccess: true,
+    depth: 0,
+    user,
+    overrideAccess: false,
   })
 
   const bundles: Record<string, unknown> = {}
   for (const entry of OWNED) {
-    bundles[entry.key] = await collect(payload, entry.collection, entry.where?.(id) ?? {})
+    bundles[entry.key] = await collect(payload, entry.collection, entry.where?.(id) ?? {}, user)
   }
 
   const agentProfile = await payload
@@ -72,33 +77,16 @@ export const GET = async () => {
       collection: 'agents',
       where: { user: { equals: id } },
       limit: 1,
-      depth: 1,
-      overrideAccess: true,
+      depth: 0,
+      user,
+      overrideAccess: false,
     })
     .catch(() => ({ docs: [] as any[] }))
 
   const exportDoc = {
     generatedAt: new Date().toISOString(),
-    subject: {
-      id: profile.id,
-      name: (profile as any).name,
-      email: (profile as any).email,
-      phone: (profile as any).phone,
-      role: (profile as any).role,
-      status: (profile as any).status,
-      preferredLanguage: (profile as any).preferredLanguage,
-      timezone: (profile as any).timezone,
-      buyRentPreference: (profile as any).buyRentPreference,
-      budgetMin: (profile as any).budgetMin,
-      budgetMax: (profile as any).budgetMax,
-      preferredLocations: (profile as any).preferredLocations,
-      consent: (profile as any).consent ?? null,
-      deletionRequestedAt: (profile as any).deletionRequestedAt ?? null,
-      createdAt: (profile as any).createdAt,
-      updatedAt: (profile as any).updatedAt,
-      lastLoginAt: (profile as any).lastLoginAt ?? null,
-    },
-    agentProfile: agentProfile.docs?.[0] ?? null,
+    subject: toPrivacyRecord('users', profile),
+    agentProfile: agentProfile.docs?.[0] ? toPrivacyRecord('agents', agentProfile.docs[0]) : null,
     ...bundles,
   }
 

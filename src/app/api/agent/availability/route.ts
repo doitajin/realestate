@@ -47,7 +47,7 @@ export const POST = async (request: Request) => {
   }
 
   try {
-    const row = await payload.create({ collection: 'agent-availability', data, user } as any)
+    const row = await payload.create({ collection: 'agent-availability', data, user, overrideAccess: false, depth: 0 } as any)
     return NextResponse.json({ id: row.id }, { status: 201 })
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? 'Could not save availability.' }, { status: 500 })
@@ -59,12 +59,14 @@ export const DELETE = async (request: Request) => {
   const { user } = await authenticate(payload, await headers())
   if (!user) return unauthorized()
   if (!requireRole(user, ['agent', 'admin', 'super_admin'])) return forbidden()
+  // Keep the collection's deletion policy; ownership does not grant deletion.
+  if (user.role !== 'super_admin') return forbidden()
 
   const id = Number(new URL(request.url).searchParams.get('id'))
   if (!id) return NextResponse.json({ error: 'id is required.' }, { status: 400 })
 
   try {
-    await payload.delete({ collection: 'agent-availability', id, user })
+    await payload.delete({ collection: 'agent-availability', id, user, overrideAccess: false, depth: 0 })
     return NextResponse.json({ ok: true })
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? 'Could not delete availability.' }, { status: 500 })

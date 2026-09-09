@@ -5,11 +5,7 @@ const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 
 export function generateBase32Secret(length = 20): string {
   const bytes = new Uint8Array(length)
-  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
-    crypto.getRandomValues(bytes)
-  } else {
-    for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256)
-  }
+  crypto.getRandomValues(bytes)
   let bits = ''
   for (let i = 0; i < bytes.length; i++) {
     bits += bytes[i].toString(2).padStart(8, '0')
@@ -67,9 +63,10 @@ export async function generateTOTP(secret: string, digits = 6, period = 30, time
 }
 
 /** Accept the code if it matches the current or previous window (clock skew). */
-export async function verifyTOTP(secret: string, token: string, digits = 6, period = 30): Promise<boolean> {
+export async function verifyTOTP(secret: string, token: unknown, digits = 6, period = 30): Promise<boolean> {
+  if (typeof token !== 'string') return false
   const clean = token.replace(/\s/g, '')
-  if (!/^\d+$/.test(clean)) return false
+  if (!new RegExp(`^\\d{${digits}}$`).test(clean)) return false
   const now = Date.now()
   for (const drift of [0, -period * 1000, period * 1000]) {
     const expected = await generateTOTP(secret, digits, period, now + drift)

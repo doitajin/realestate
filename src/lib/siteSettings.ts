@@ -11,6 +11,7 @@
 import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { getServerUrl } from '@/lib/serverUrl'
 import type { Metadata } from 'next'
 import { DEFAULT_THEME, DARK_THEME_DEFAULTS, type ThemeValues } from '@/lib/themeValidation'
 
@@ -298,9 +299,7 @@ export async function buildPageMetadata(input: {
   const description = input.description || pageSeo?.description || fallbackDesc
   const image = input.image || pageSeo?.image || fallbackImage
 
-  const metadataBase = new URL(
-    process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
-  )
+  const metadataBase = new URL(getServerUrl())
 
   return {
     // When a page supplies its own title (leaf page), return it as a string so

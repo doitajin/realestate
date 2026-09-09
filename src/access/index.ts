@@ -1,4 +1,5 @@
 import type { Access, FieldAccess } from 'payload'
+import { canReadDocument, relationshipId } from '@/lib/documentAccess'
 
 export type Role = 'customer' | 'agent' | 'admin' | 'super_admin'
 
@@ -280,17 +281,39 @@ export const uploadedByWrite: Access = ({ req: { user } }) => {
   return false
 }
 
-/**
- * Media read: anonymous (public frontend) and staff see everything; an agent
- * in the admin panel only sees media they uploaded. Keeps the public image
- * API working while scoping the admin Media list to the uploader.
- */
-export const mediaRead: Access = ({ req: { user } }) => {
-  if (!user) return true
-  if (user.role === 'super_admin' || user.role === 'admin') return true
-  if (user.role === 'agent') return { uploadedBy: { equals: user.id } } as any
-  if (user.role === 'customer') return true
-  return false
+/** Enforce legal-document restrictions for REST, populated uploads and downloads. */
+export const mediaRead: Access = async ({ req }) => {
+  const { user } = req
+  // This internal policy lookup must see private listings too. Never populate
+  // uploads here: doing so would recursively invoke Media access.
+  const { docs } = await req.payload.find({
+    collection: 'properties',
+    where: { 'propertyDocuments.file': { exists: true } },
+    select: { propertyDocuments: true, status: true, visibility: true, assignedAgent: true },
+    depth: 0,
+    pagination: false,
+    limit: 0,
+    overrideAccess: true,
+    req,
+  })
+  const denied = new Set<string | number>()
+  for (const property of docs) {
+    const visible = (property.status === 'published' && property.visibility === 'public') ||
+      user?.role === 'admin' || user?.role === 'super_admin' ||
+      (user?.role === 'agent' && String(relationshipId(property.assignedAgent)) === String(user.id))
+    for (const document of property.propertyDocuments ?? []) {
+      const id = relationshipId(document.file)
+      if (id !== null && (!visible || !canReadDocument(document.accessLevel, user?.role))) denied.add(id)
+    }
+  }
+  // A reused file keeps the strictest restriction across all references.
+  // Always return a query so Payload requires a matching Media record before
+  // invoking the storage handler (even when no document is restricted).
+  const restriction = denied.size ? { id: { not_in: [...denied] } } : { id: { exists: true } }
+  if (user?.role === 'agent') {
+    return { and: [{ uploadedBy: { equals: user.id } }, restriction] }
+  }
+  return restriction
 }
 
 /**

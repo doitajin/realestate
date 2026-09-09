@@ -18,9 +18,7 @@ export const multiProviderS3Plugin = cloudStoragePlugin({
       adapter: multiProviderS3Adapter,
       disableLocalStorage: false,
       prefix: 'media',
-      // Override the `url` field at read time so every media doc (including
-      // legacy ones that persisted `/api/media/file/...` URLs) resolves to the
-      // folder-style `/media/<file>` URL.
+      // Use access-controlled same-origin URLs for both local and cloud files.
       generateFileURL: async ({ filename, prefix }) => buildMediaUrl(filename, prefix),
     },
   },

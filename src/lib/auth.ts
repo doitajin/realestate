@@ -1,36 +1,65 @@
-import type { Payload } from 'payload'
+import { JWTAuthentication, type AuthStrategy, type Payload } from 'payload'
+import { isMfaVerified, readCookie } from './mfaSession'
 
-/**
- * Authenticate the current request against Payload.
- *
- * IMPORTANT: In this Payload runtime, `payload.auth({ headers })` does NOT
- * reliably extract the session token from the `payload-token` *cookie* when
- * only a `Headers` object is supplied — it only reads the `Authorization`
- * header. All dashboard pages/proxy/routes pass `headers()`/`req.headers`,
- * which carry the cookie, so `payload.auth` was resolving no user (universal
- * 401/403). To fix this robustly we extract the token from the cookie (or the
- * existing Authorization header) and re-present it as `Authorization: JWT ***
- * which Payload verifies correctly.
- */
-export async function authenticate(
-  payload: Payload,
-  headers: Headers | Record<string, any> | any,
-): Promise<{ user: any }> {
-  // Accept either a Headers instance or a plain object with a get() method.
-  const get = (name: string): string | null => {
-    if (headers && typeof headers.get === 'function') return headers.get(name)
-    if (headers && typeof headers[name] === 'string') return headers[name]
-    return null
+export function authHeaders(input: Headers | Record<string, any>): Headers {
+  const headers = new Headers(input)
+  // Preserve Origin / Fetch Metadata and MFA cookies. Never accept cross-site
+  // cookie authentication merely because it was promoted to a JWT header.
+  const token = readCookie(headers, 'payload-token')
+  if (!headers.has('authorization') && token && headers.get('sec-fetch-site') !== 'cross-site') {
+    headers.set('authorization', `JWT ${token}`)
   }
+  headers.set('DisableAutologin', 'true')
+  return headers
+}
 
-  const cookie = get('cookie') || ''
-  const fromCookie = cookie.match(/payload-token=([^;]+)/)?.[1]
-  const authHeader = get('authorization') || ''
-  const fromAuth = authHeader.startsWith('JWT ') ? authHeader.slice(4) : authHeader
-  const token = fromCookie || fromAuth
+export function isActiveUser(user: { status?: string } | null | undefined) {
+  return user?.status === 'active'
+}
 
-  const authHeaders = new Headers()
-  if (token) authHeaders.set('Authorization', `JWT ${token}`)
+/** Only for the MFA challenge / settings and login redirects, never data access. */
+export async function authenticateFirstFactor(payload: Payload, input: Headers | Record<string, any>): Promise<{ user: any }> {
+  const headers = authHeaders(input)
+  const { user } = await JWTAuthentication({ payload, headers })
+  if (!user || user.collection !== 'users' || !isActiveUser(user)) return { user: null }
+  // Hidden MFA material is fetched only after Payload has validated JWT + sid.
+  const fullUser = await payload.findByID({
+    collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true,
+  })
+  const sid = user._sid
+  const session = fullUser.sessions?.find((session) => session.id === sid)
+  if (!isActiveUser(fullUser) || !sid || !session || Date.parse(session.expiresAt) <= Date.now()) return { user: null }
+  return { user: { ...fullUser, collection: 'users', _sid: sid, _strategy: 'local-jwt' } }
+}
 
-  return payload.auth({ headers: authHeaders as any })
+/** Full authentication for all custom endpoints and server actions. */
+export async function authenticate(payload: Payload, input: Headers | Record<string, any>): Promise<{ user: any }> {
+  const headers = authHeaders(input)
+  const { user } = await authenticateFirstFactor(payload, headers)
+  if (!user || (user.mfaEnabled && !isMfaVerified(user, headers, payload.secret))) return { user: null }
+  const { mfaSecret: _secret, ...safeUser } = user
+  return { user: safeUser }
+}
+
+/** Payload invokes custom strategies before its built-in JWT fallback. */
+export const sessionAuthStrategy: AuthStrategy = {
+  name: 'active-mfa-session',
+  async authenticate({ payload, headers }) {
+    let result: { user: any } = { user: null }
+    try {
+      result = await authenticate(payload, headers)
+    } finally {
+      if (!result.user) {
+        // A null strategy result otherwise falls through to local-jwt, undoing
+        // the MFA/status decision. Remove credentials only on this rejected
+        // request; public reads, login and password recovery remain available.
+        headers.delete('authorization')
+        const cookies = headers.get('cookie')?.split(';').filter((part) => !part.trim().startsWith('payload-token='))
+        if (cookies?.length) headers.set('cookie', cookies.join(';'))
+        else headers.delete('cookie')
+        headers.set('DisableAutologin', 'true')
+      }
+    }
+    return result
+  },
 }

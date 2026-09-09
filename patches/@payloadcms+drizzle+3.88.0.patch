@@ -1,0 +1,88 @@
+diff --git a/node_modules/@payloadcms/drizzle/dist/utilities/createSchemaGenerator.js b/node_modules/@payloadcms/drizzle/dist/utilities/createSchemaGenerator.js
+--- a/node_modules/@payloadcms/drizzle/dist/utilities/createSchemaGenerator.js
++++ b/node_modules/@payloadcms/drizzle/dist/utilities/createSchemaGenerator.js
+@@ -16 +16 @@
+-    return `'${key}'`;
++    return JSON.stringify(key);
+@@ -24 +24 @@
+-    if (sanitized.startsWith("'")) {
++    if (sanitized.startsWith('"')) {
+@@ -45 +45 @@
+-            schemaDeclaration = `export const db_schema = ${schemaImport}('${this.schemaName}')`;
++            schemaDeclaration = `export const db_schema = ${schemaImport}(${JSON.stringify(this.schemaName)})`;
+@@ -54 +54 @@
+-            enumDeclarations.push(`export const ${name} = ${enumFn}('${name}', [${options.map((option)=>`'${option}'`).join(', ')}])`);
++            enumDeclarations.push(`export const ${name} = ${enumFn}(${JSON.stringify(name)}, ${JSON.stringify(options)})`);
+@@ -108 +108 @@
+-                    let indexDeclaration = `${index.unique ? 'uniqueIndex' : 'index'}('${index.name}')`;
++                    let indexDeclaration = `${index.unique ? 'uniqueIndex' : 'index'}(${JSON.stringify(index.name)})`;
+@@ -117 +117 @@
+-      columns: [${foreignKey.columns.map((col)=>`columns['${col}']`).join(', ')}],
++      columns: [${foreignKey.columns.map((col)=>accessProperty('columns', col)).join(', ')}],
+@@ -119 +119 @@
+-      name: '${foreignKey.name}'
++      name: ${JSON.stringify(foreignKey.name)}
+@@ -122 +122 @@
+-                        foreignKeyDeclaration += `.onDelete('${foreignKey.onDelete}')`;
++                        foreignKeyDeclaration += `.onDelete(${JSON.stringify(foreignKey.onDelete)})`;
+@@ -125 +125 @@
+-                        foreignKeyDeclaration += `.onUpdate('${foreignKey.onDelete}')`;
++                        foreignKeyDeclaration += `.onUpdate(${JSON.stringify(foreignKey.onDelete)})`;
+@@ -132 +132 @@
+-export const ${tableName} = ${tableFn}('${tableName}', {
++export const ${tableName} = ${tableFn}(${JSON.stringify(tableName)}, {
+@@ -160 +160 @@
+-    ${relation.relationName ? `relationName: '${relation.relationName}',` : ''}
++    ${relation.relationName ? `relationName: ${JSON.stringify(relation.relationName)},` : ''}
+@@ -164 +164 @@
+-            ${relation.relationName ? `relationName: '${relation.relationName}',` : ''}
++            ${relation.relationName ? `relationName: ${JSON.stringify(relation.relationName)},` : ''}
+@@ -189 +189 @@
+-            importDeclarationsSanitized.push(`import { ${Array.from(moduleImports).join(', ')} } from '${moduleName}'`);
++            importDeclarationsSanitized.push(`import { ${Array.from(moduleImports).join(', ')} } from ${JSON.stringify(moduleName)}`);
+@@ -202 +202 @@
+-declare module '${this.packageName}' {
++declare module ${JSON.stringify(this.packageName)} {
+@@ -217 +217 @@
+-        const importTypes = `import type {} from '${this.packageName}'`;
++        const importTypes = `import type {} from ${JSON.stringify(this.packageName)}`;
+diff --git a/node_modules/@payloadcms/drizzle/dist/postgres/columnToCodeConverter.js b/node_modules/@payloadcms/drizzle/dist/postgres/columnToCodeConverter.js
+--- a/node_modules/@payloadcms/drizzle/dist/postgres/columnToCodeConverter.js
++++ b/node_modules/@payloadcms/drizzle/dist/postgres/columnToCodeConverter.js
+@@ -35 +35 @@
+-                columnBuilderArgsArray.push(`mode: '${column.mode}'`);
++                columnBuilderArgsArray.push(`mode: ${JSON.stringify(column.mode)}`);
+@@ -49 +49 @@
+-    let code = `${columnBuilderFn}('${column.name}'${columnBuilderArgs})`;
++    let code = `${columnBuilderFn}(${JSON.stringify(column.name)}${columnBuilderArgs})`;
+@@ -69 +69 @@
+-            sanitizedDefault = `sql\`${column.default}\``;
++            sanitizedDefault = `sql.raw(${JSON.stringify(column.default)})`;
+@@ -71 +71,2 @@
+-            sanitizedDefault = `sql\`'${JSON.stringify(column.default)}'::jsonb\``;
++            // Escape SQL quotes first, then encode the SQL as a JavaScript string.
++            sanitizedDefault = `sql.raw(${JSON.stringify(`'${JSON.stringify(column.default).replace(/'/g, "''")}'::jsonb`)})`;
+@@ -85 +86 @@
+-        callback = `${callback} => ${column.reference.table}.${column.reference.name}`;
++        callback = `${callback} => ${column.reference.table}[${JSON.stringify(column.reference.name)}]`;
+@@ -87 +88 @@
+-      ${column.reference.onDelete ? `onDelete: '${column.reference.onDelete}'` : ''}
++      ${column.reference.onDelete ? `onDelete: ${JSON.stringify(column.reference.onDelete)}` : ''}
+diff --git a/node_modules/@payloadcms/drizzle/dist/sqlite/columnToCodeConverter.js b/node_modules/@payloadcms/drizzle/dist/sqlite/columnToCodeConverter.js
+--- a/node_modules/@payloadcms/drizzle/dist/sqlite/columnToCodeConverter.js
++++ b/node_modules/@payloadcms/drizzle/dist/sqlite/columnToCodeConverter.js
+@@ -24 +24 @@
+-                columnBuilderArgsArray.push(`enum: [${options.map((locale)=>`'${locale}'`).join(', ')}]`);
++                columnBuilderArgsArray.push(`enum: ${JSON.stringify(options)}`);
+@@ -78 +78 @@
+-    let code = `${columnBuilderFn}('${column.name}'${columnBuilderArgs})`;
++    let code = `${columnBuilderFn}(${JSON.stringify(column.name)}${columnBuilderArgs})`;
+@@ -94 +94 @@
+-            sanitizedDefault = `'${JSON.stringify(column.default)}'`;
++            sanitizedDefault = JSON.stringify(JSON.stringify(column.default));
+@@ -108 +108 @@
+-        callback = `${callback} => ${column.reference.table}.${column.reference.name}`;
++        callback = `${callback} => ${column.reference.table}[${JSON.stringify(column.reference.name)}]`;
+@@ -110 +110 @@
+-      ${column.reference.onDelete ? `onDelete: '${column.reference.onDelete}'` : ''}
++      ${column.reference.onDelete ? `onDelete: ${JSON.stringify(column.reference.onDelete)}` : ''}

@@ -5,7 +5,7 @@
  * - Images/fonts: stale-while-revalidate.
  * - Navigations: network-first, generic offline fallback when unreachable.
  */
-const VERSION = 'v1'
+const VERSION = 'v2'
 const STATIC_CACHE = `static-${VERSION}`
 const RUNTIME_CACHE = `runtime-${VERSION}`
 
@@ -33,6 +33,7 @@ function isBypassed(url) {
   return (
     url.pathname.startsWith('/admin') ||
     url.pathname.startsWith('/api') ||
+    url.pathname.startsWith('/media/') ||
     url.pathname.startsWith('/_next/webpack-hmr') ||
     url.pathname.includes('__nextjs')
   )

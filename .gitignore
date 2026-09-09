@@ -53,8 +53,8 @@ node_modules/
 *.zip
 
 # Generated artifacts
-# Broken output: its generator emits unescaped quotes inside font-stack pgEnums.
-# Regenerable and already excluded in tsconfig.json + eslint.config.mjs.
+# Local, regenerable schema; generator escaping is patched and regression-tested.
+# Remains excluded in tsconfig.json + eslint.config.mjs.
 src/payload-generated-schema.ts
 
 # Curl / scraping scratch output

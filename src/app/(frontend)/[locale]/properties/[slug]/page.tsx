@@ -11,6 +11,8 @@ import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { PropertyDetail } from '@/components/property/PropertyDetail'
 import { getLocale } from 'next-intl/server'
+import { toPublicAgent, toPublicProperty } from '@/lib/publicDto'
+import { canReadDocument, relationshipId } from '@/lib/documentAccess'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,12 +20,57 @@ const getProperty = cache(async (slug: string, locale: string) => {
   const payload = await getPayload({ config: await config })
   const { docs } = await payload.find({
     collection: 'properties',
-    where: { slug: { equals: slug } },
+    where: { and: [
+      { slug: { equals: slug } },
+      { status: { equals: 'published' } },
+      { visibility: { equals: 'public' } },
+    ] },
     limit: 1,
     depth: 2,
     locale: locale as any,
+    overrideAccess: false,
   })
-  return docs[0] ?? null
+  const property = docs[0]
+  if (!property) return null
+  const { user } = await authenticate(payload, await headers())
+  // Keep the listing lookup anonymous even for staff. Only document downloads
+  // get the viewer's privileges, never the rest of the public listing/metadata.
+  if (user) {
+    const documentIds = (property.propertyDocuments ?? [])
+      .filter((document) => canReadDocument(document.accessLevel, user.role))
+      .map((document) => relationshipId(document.file))
+      .filter((id): id is string | number => id !== null)
+    if (documentIds.length) {
+      const files = await payload.find({
+        collection: 'media',
+        where: { id: { in: documentIds } },
+        depth: 0,
+        pagination: false,
+        limit: 0,
+        user,
+        overrideAccess: false,
+      })
+      const byId = new Map(files.docs.map((file) => [String(file.id), file]))
+      property.propertyDocuments = property.propertyDocuments?.map((document) => ({
+        ...document,
+        file: byId.get(String(relationshipId(document.file))) ?? document.file,
+      }))
+    }
+  }
+  const dto = toPublicProperty(property, user?.role)
+  const agentId = relationshipId(property.assignedAgent)
+  if (agentId !== null) {
+    const agents = await payload.find({
+      collection: 'agents',
+      where: { user: { equals: agentId } },
+      limit: 1,
+      depth: 1,
+      locale: locale as any,
+      overrideAccess: false,
+    })
+    dto.assignedAgent = toPublicAgent(agents.docs[0])
+  }
+  return dto
 })
 
 export async function generateMetadata({

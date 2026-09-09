@@ -4,6 +4,8 @@ import {
   isAuthenticated,
   deleteSuperAdminOnly,
   fieldInternalOnly,
+  fieldAdminOnly,
+  fieldWriteAdminOrAgent,
 } from '@/access'
 import { collections as labels, t } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
@@ -119,8 +121,10 @@ export const ViewingRequests: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      ({ req, data }) => {
-        if (req.user && !data.customer) data.customer = req.user.id
+      ({ req, data, operation }) => {
+        if (operation === 'create' && req.user && data.customer === undefined) {
+          data.customer = req.user.id
+        }
         return data
       },
     ],
@@ -133,7 +137,7 @@ export const ViewingRequests: CollectionConfig = {
         {
           label: { en: 'Request', ar: 'الطلب' },
           fields: [
-            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true }, label: labels['viewing-requests'].fields.customer },
+            { name: 'customer', type: 'relationship', relationTo: 'users', required: true, access: { create: fieldWriteAdminOrAgent, update: fieldAdminOnly }, admin: { readOnly: true }, label: labels['viewing-requests'].fields.customer },
             {
               type: 'row',
               fields: [
@@ -146,7 +150,7 @@ export const ViewingRequests: CollectionConfig = {
                     return true
                   }
                 },
-                { name: 'assignedAgent', type: 'relationship', relationTo: 'users', index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['viewing-requests'].fields.assignedAgent },
+                { name: 'assignedAgent', type: 'relationship', relationTo: 'users', access: { update: fieldWriteAdminOrAgent }, index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['viewing-requests'].fields.assignedAgent },
               ],
             },
             {
@@ -205,7 +209,6 @@ export const ViewingRequests: CollectionConfig = {
     },
   ],
 }
-
 
 
 

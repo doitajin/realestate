@@ -36,6 +36,8 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
       id,
       data,
       user,
+      overrideAccess: false,
+      depth: 0,
     })
     return NextResponse.json({ id: review.id, status: review.status }, { status: 200 })
   } catch (err: any) {
@@ -57,6 +59,8 @@ export const DELETE = async (_request: Request, { params }: { params: Promise<{ 
       collection: 'reviews',
       id,
       user,
+      overrideAccess: false,
+      depth: 0,
     })
     return NextResponse.json({ state: 'removed' }, { status: 200 })
   } catch (err: any) {

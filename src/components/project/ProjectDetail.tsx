@@ -1,5 +1,5 @@
 import React from 'react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/format'
 import { locText } from '@/lib/i18n-text'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
@@ -41,7 +41,7 @@ export async function ProjectDetail({
   slug: string
   payload: any
 }) {
-  const t = await getTranslations('projects')
+  const [t, locale] = await Promise.all([getTranslations('projects'), getLocale()])
   const p = project
 
   const name = locText(p.name) || 'Exclusive Development'
@@ -67,8 +67,8 @@ export async function ProjectDetail({
   const { docs: properties } = await searchProperties(
     payload,
     { project: p.id, sort: 'newest', limit: 12 },
-    'en',
-  ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 12 }))
+    locale,
+  )
 
   const propertyDocs = (properties as PublicPropertyDTO[]) ?? []
 

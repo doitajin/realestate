@@ -15,7 +15,8 @@ export const generatePropertySlug = async ({ data, originalDoc }: any) => {
  * agent-created listings always start in a valid draft state. Admins/super admins
  * who can write these fields keep whatever value they supplied.
  */
-export const applyPropertyDefaults = async ({ data }: any) => {
+export const applyPropertyDefaults = async ({ data, operation }: any) => {
+  if (operation !== 'create') return data
   if (!data.status) data.status = 'draft'
   if (!data.publicationStatus) data.publicationStatus = 'draft'
   if (!data.verificationStatus) data.verificationStatus = 'unverified'

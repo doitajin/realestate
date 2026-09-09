@@ -92,7 +92,9 @@ export const FilterPanel = ({
   return (
     <>
       <button
-        className="flex mb-4 w-full btn btn-sm bg-base-100 justify-between shadow-sm lg:!hidden md:!hidden"
+        type="button"
+        aria-expanded={open}
+        className="flex mb-4 w-full btn btn-sm bg-base-100 justify-between shadow-sm lg:!hidden"
         onClick={() => setOpen(!open)}
       >
         <span className="flex items-center gap-2">
@@ -137,7 +139,8 @@ export const FilterPanel = ({
             )}
             <button
               type="button"
-              className="md:!hidden btn btn-ghost btn-circle btn-sm"
+              className="lg:!hidden btn btn-ghost btn-circle btn-sm"
+              aria-label={tCommon('close')}
               onClick={() => setOpen(false)}
             >
               ✕

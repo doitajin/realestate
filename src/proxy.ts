@@ -1,4 +1,5 @@
-import { authenticate } from './lib/auth'
+import { authenticateFirstFactor, authHeaders } from './lib/auth'
+import { isMfaVerified } from './lib/mfaSession'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getPayload } from 'payload'
 import payloadConfig from '@/payload.config'
@@ -89,8 +90,7 @@ export async function proxy(req: NextRequest) {
   const token = req.cookies.get('payload-token')?.value
   const locale = detectLocale(pathname)
 
-  const headers = new Headers(req.headers)
-  if (token) headers.set('Authorization', `JWT ${token}`)
+  const headers = authHeaders(req.headers)
 
   if (pathname.startsWith('/api')) {
     // Rate-limit public API surface only.
@@ -125,12 +125,11 @@ export async function proxy(req: NextRequest) {
     }
     try {
       const payload = await getPayload({ config: payloadConfig })
-      const { user } = await authenticate(payload, headers as any)
+      const { user } = await authenticateFirstFactor(payload, headers)
       const role = (user as any)?.role
 
       if (role && ADMIN_ROLES.has(role)) {
-        const mfaCookie = req.cookies.get('mfa_verified')?.value
-        if ((user as any).mfaEnabled && mfaCookie !== String((user as any).id)) {
+        if (user.mfaEnabled && !isMfaVerified(user, headers, payload.secret)) {
           const url = req.nextUrl.clone()
           url.pathname = localize(locale, '/dashboard/mfa')
           const res = NextResponse.redirect(url)
@@ -158,8 +157,10 @@ export async function proxy(req: NextRequest) {
     }
   }
 
+  // next-intl copies request headers into its rewrite/next response overrides.
+  // Never put the session token in an ordinary outgoing response header.
+  headers.forEach((value, name) => req.headers.set(name, value))
   const intlResponse = intl(req)
-  if (token) intlResponse.headers.set('Authorization', `JWT ${token}`)
   applySecurityHeaders(intlResponse)
   return intlResponse
 }
