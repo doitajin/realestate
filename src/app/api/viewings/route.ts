@@ -65,6 +65,24 @@ export const POST = async (request: Request) => {
       )
     }
 
+    // Try to link the viewing to an existing lead for this customer+property.
+    let leadId: number | undefined
+    if (user.id) {
+      const leadRes = await payload.find({
+        collection: 'enquiries',
+        where: {
+          and: [
+            { customer: { equals: user.id } },
+            { property: { equals: propertyId } },
+          ],
+        },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      }).catch(() => ({ docs: [] as any[] }))
+      if (leadRes.docs[0]) leadId = Number(leadRes.docs[0].id)
+    }
+
     // `overrideAccess: true` is intentional: the `customer` field has
     // `create: fieldWriteAdminOrAgent`. Using `overrideAccess: false` would
     // strip that field for authenticated customers and break the link between
@@ -73,6 +91,7 @@ export const POST = async (request: Request) => {
       collection: 'viewing-requests',
       data: {
         customer: user.id,
+        lead: leadId,
         property: propertyId,
         requestedDate: requestedDate.toISOString(),
         assignedAgent: prop.assignedAgent ? Number(prop.assignedAgent) : undefined,

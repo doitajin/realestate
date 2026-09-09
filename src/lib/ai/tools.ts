@@ -294,10 +294,29 @@ export function buildBookingTools(ctx: BookingToolContext) {
           )
         }
 
+        // Link to an existing lead for this customer+property when available.
+        let leadId: number | undefined
+        const leadRes = await ctx.payload
+          .find({
+            collection: 'enquiries',
+            where: {
+              and: [
+                { customer: { equals: ctx.user.id } },
+                { property: { equals: resolved.id } },
+              ],
+            },
+            limit: 1,
+            depth: 0,
+            overrideAccess: true,
+          })
+          .catch(() => ({ docs: [] as any[] }))
+        if (leadRes.docs[0]) leadId = Number(leadRes.docs[0].id)
+
         const viewing = await ctx.payload.create({
           collection: 'viewing-requests',
           data: {
             customer: ctx.user.id,
+            lead: leadId,
             property: resolved.id,
             requestedDate: requestedDate.toISOString(),
             assignedAgent: (prop as any).assignedAgent ? Number((prop as any).assignedAgent) : undefined,

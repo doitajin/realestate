@@ -1614,6 +1614,7 @@ export interface Review {
 export interface ViewingRequest {
   id: number;
   customer: number | User;
+  lead?: (number | null) | Enquiry;
   property: number | Property;
   assignedAgent?: (number | null) | User;
   requestedDate: string;
@@ -2993,6 +2994,7 @@ export interface EnquiriesSelect<T extends boolean = true> {
  */
 export interface ViewingRequestsSelect<T extends boolean = true> {
   customer?: T;
+  lead?: T;
   property?: T;
   assignedAgent?: T;
   requestedDate?: T;

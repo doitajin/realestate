@@ -153,6 +153,7 @@
   "collections.viewing-requests.labels.plural": "Viewing Requests",
   "collections.viewing-requests.group": "CRM & Leads",
   "collections.viewing-requests.fields.customer": "Customer",
+  "collections.viewing-requests.fields.lead": "Lead / Enquiry",
   "collections.viewing-requests.fields.property": "Property",
   "collections.viewing-requests.fields.assignedAgent": "Assigned agent",
   "collections.viewing-requests.fields.requestedDate": "Requested date",

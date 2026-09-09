@@ -65,9 +65,14 @@ export default async function AgentCustomersPage({
   const leads = leadsRes.docs
 
   const customerIds = new Set<number>()
+  const guestLeads: any[] = []
   for (const l of leads) {
     const cid = l.customer?.id ?? (typeof l.customer === 'number' ? l.customer : null)
-    if (cid) customerIds.add(Number(cid))
+    if (cid) {
+      customerIds.add(Number(cid))
+    } else if (l.guestEmail || l.guestName) {
+      guestLeads.push(l)
+    }
   }
 
   const customers = await Promise.all(
@@ -78,16 +83,46 @@ export default async function AgentCustomersPage({
     ),
   ).then((arr) => arr.filter(Boolean)) as any[]
 
-  const enrichedAll = customers.map((c: any) => {
-    const myLeads = leads.filter((l: any) => Number(l.customer?.id ?? l.customer) === Number(c.id))
-    const props = new Set(myLeads.map((l: any) => l.property?.id ?? l.property).filter(Boolean))
-    return {
-      ...c,
-      _leads: myLeads.length,
-      _props: props.size,
-      _lastMsg: myLeads[0]?.message ?? '',
+  // Build virtual guest customers keyed by normalized email.
+  const guestMap = new Map<string, any>()
+  for (const l of guestLeads) {
+    const key = (l.guestEmail ?? `guest-${l.id}`).toLowerCase().trim()
+    if (!guestMap.has(key)) {
+      guestMap.set(key, {
+        id: `guest-${l.id}`,
+        name: l.guestName ?? t('forms.guest', { defaultValue: 'Guest' }),
+        email: l.guestEmail ?? '',
+        phone: l.guestPhone ?? '',
+        _isGuest: true,
+        _leads: [],
+        _props: new Set(),
+      })
     }
-  })
+    const g = guestMap.get(key)
+    g._leads.push(l)
+    if (l.property?.id ?? l.property) g._props.add(l.property?.id ?? l.property)
+  }
+
+  const guestCustomers = Array.from(guestMap.values()).map((g) => ({
+    ...g,
+    _leads: g._leads.length,
+    _props: g._props.size,
+    _lastMsg: g._leads[0]?.message ?? '',
+  }))
+
+  const enrichedAll = [
+    ...customers.map((c: any) => {
+      const myLeads = leads.filter((l: any) => Number(l.customer?.id ?? l.customer) === Number(c.id))
+      const props = new Set(myLeads.map((l: any) => l.property?.id ?? l.property).filter(Boolean))
+      return {
+        ...c,
+        _leads: myLeads.length,
+        _props: props.size,
+        _lastMsg: myLeads[0]?.message ?? '',
+      }
+    }),
+    ...guestCustomers,
+  ]
 
   // Sort the derived customer list in-memory (data is not a single Payload collection).
   const dir = sortParam.startsWith('-') ? 'desc' : 'asc'
@@ -113,8 +148,9 @@ export default async function AgentCustomersPage({
       header: t('forms.customerName', { defaultValue: 'Customer name' }),
       sortKey: 'name',
       cell: (c) => (
-        <div className="font-semibold text-base-content">
+        <div className="font-semibold text-base-content flex items-center gap-2">
           {c.name || t('forms.anonymousCustomer', { defaultValue: 'Anonymous customer' })}
+          {c._isGuest && <span className="badge badge-sm badge-ghost">{t('forms.guest', { defaultValue: 'Guest' })}</span>}
         </div>
       ),
       accessor: (c) => c.name || t('forms.anonymousCustomer', { defaultValue: 'Anonymous customer' }),

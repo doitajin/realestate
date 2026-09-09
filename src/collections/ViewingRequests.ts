@@ -143,6 +143,7 @@ export const ViewingRequests: CollectionConfig = {
             {
               type: 'row',
               fields: [
+                { name: 'lead', type: 'relationship', relationTo: 'enquiries', index: true, admin: { width: '50%' }, label: labels['viewing-requests'].fields.lead },
                 { name: 'property', type: 'relationship', relationTo: 'properties', required: true, index: true, admin: { width: '50%' }, label: labels['viewing-requests'].fields.property,
                   filterOptions: ({ req }) => {
                     const user = req.user
@@ -152,13 +153,18 @@ export const ViewingRequests: CollectionConfig = {
                     return true
                   }
                 },
-                { name: 'assignedAgent', type: 'relationship', relationTo: 'users', access: { update: fieldWriteAdminOrAgent }, index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['viewing-requests'].fields.assignedAgent },
               ],
             },
             {
               type: 'row',
               fields: [
+                { name: 'assignedAgent', type: 'relationship', relationTo: 'users', access: { update: fieldWriteAdminOrAgent }, index: true, filterOptions: { role: { equals: 'agent' } }, admin: { width: '50%' }, label: labels['viewing-requests'].fields.assignedAgent },
                 { name: 'requestedDate', type: 'date', required: true, index: true, admin: { width: '50%' }, label: labels['viewing-requests'].fields.requestedDate },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
                 { name: 'status', type: 'select',
                   label: labels['viewing-requests'].fields.status,
                   options: [

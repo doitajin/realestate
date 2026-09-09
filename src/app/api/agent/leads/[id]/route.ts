@@ -36,10 +36,7 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
   }
 
   const newStatus = body?.status
-  const allowed = ['new', 'contacted', 'qualified', 'viewing_requested', 'viewing_scheduled', 'negotiating', 'converted', 'lost']
-  if (!newStatus || !allowed.includes(newStatus)) {
-    return NextResponse.json({ error: 'Invalid status.' }, { status: 400 })
-  }
+  const newAssignedAgent = body?.assignedAgent
 
   // Load the lead (access-respecting: agents only see their assigned leads).
   const lead = await payload
@@ -58,43 +55,91 @@ export const PATCH = async (request: Request, { params }: { params: Promise<{ id
     .catch(() => null)
   if (!lead) return NextResponse.json({ error: 'Lead not found or not assigned to you.' }, { status: 404 })
 
-  const current = lead.status
-  if (current !== newStatus) {
-    const permitted = TRANSITIONS[current] ?? []
-    if (!permitted.includes(newStatus)) {
-      return NextResponse.json(
-        { error: `Cannot move status from "${current}" to "${newStatus}".` },
-        { status: 422 },
-      )
+  const data: any = {}
+
+  if (newStatus) {
+    const allowed = ['new', 'contacted', 'qualified', 'viewing_requested', 'viewing_scheduled', 'negotiating', 'converted', 'lost']
+    if (!allowed.includes(newStatus)) {
+      return NextResponse.json({ error: 'Invalid status.' }, { status: 400 })
     }
+    const current = lead.status
+    if (current !== newStatus) {
+      const permitted = TRANSITIONS[current] ?? []
+      if (!permitted.includes(newStatus)) {
+        return NextResponse.json(
+          { error: `Cannot move status from "${current}" to "${newStatus}".` },
+          { status: 422 },
+        )
+      }
+      data.status = newStatus
+    }
+  }
+
+  if (newAssignedAgent !== undefined) {
+    // Only admins may assign/reassign leads.
+    if (user.role !== 'admin' && user.role !== 'super_admin') {
+      return NextResponse.json({ error: 'Only admins can assign leads.' }, { status: 403 })
+    }
+    const agentId = Number(newAssignedAgent)
+    if (!agentId) {
+      return NextResponse.json({ error: 'Invalid agent id.' }, { status: 400 })
+    }
+    const agent = await payload
+      .findByID({ collection: 'users', id: agentId, depth: 0, overrideAccess: true })
+      .catch(() => null)
+    if (!agent || (agent as any).role !== 'agent') {
+      return NextResponse.json({ error: 'Target user is not an agent.' }, { status: 400 })
+    }
+    data.assignedAgent = agentId
+  }
+
+  if (Object.keys(data).length === 0) {
+    return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 })
   }
 
   try {
     const updated = await payload.update({
       collection: 'enquiries',
       id: leadId,
-      data: { status: newStatus },
+      data,
       user,
       overrideAccess: false,
       depth: 0,
     })
 
-    // Log a status-change activity tied to this lead.
-    await payload
-      .create({
-        collection: 'lead-activities',
-        data: {
-          lead: leadId,
-          type: 'status_change',
-          summary: `Status changed to ${newStatus}`,
-        },
-        user,
-        overrideAccess: false,
-        depth: 0,
-      } as any)
-      .catch(() => null)
+    // Log activity tied to this lead.
+    if (data.status) {
+      await payload
+        .create({
+          collection: 'lead-activities',
+          data: {
+            lead: leadId,
+            type: 'status_change',
+            summary: `Status changed to ${data.status}`,
+          },
+          user,
+          overrideAccess: false,
+          depth: 0,
+        } as any)
+        .catch(() => null)
+    }
+    if (data.assignedAgent) {
+      await payload
+        .create({
+          collection: 'lead-activities',
+          data: {
+            lead: leadId,
+            type: 'assignment',
+            summary: `Assigned to agent #${data.assignedAgent}`,
+          },
+          user,
+          overrideAccess: false,
+          depth: 0,
+        } as any)
+        .catch(() => null)
+    }
 
-    return NextResponse.json({ id: updated.id, status: updated.status })
+    return NextResponse.json({ id: updated.id, status: updated.status, assignedAgent: updated.assignedAgent })
   } catch (err: any) {
     return NextResponse.json({ error: err?.message ?? 'Could not update lead.' }, { status: 500 })
   }

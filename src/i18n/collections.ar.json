@@ -153,6 +153,7 @@
   "collections.viewing-requests.labels.plural": "طلبات المعاينة",
   "collections.viewing-requests.group": "إدارة العملاء",
   "collections.viewing-requests.fields.customer": "العميل",
+  "collections.viewing-requests.fields.lead": "العميل المحتمل / الاستفسار",
   "collections.viewing-requests.fields.property": "العقار",
   "collections.viewing-requests.fields.assignedAgent": "الوكيل المعين",
   "collections.viewing-requests.fields.requestedDate": "التاريخ المطلوب",

@@ -8,6 +8,7 @@ import { authenticate } from '@/lib/auth'
 import { pickLocalized } from '@/i18n/localized'
 import Link from 'next/link'
 import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
+import { LeadAssignSelect } from '@/components/agent/LeadAssignSelect'
 import { AddActivityForm } from '@/components/agent/AddActivityForm'
 import { FollowUpForm } from '@/components/agent/FollowUpForm'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
@@ -75,6 +76,26 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     )
   }
 
+  const isAdmin = user.role === 'admin' || user.role === 'super_admin'
+
+  // Admins need the agent list to assign leads.
+  const agents = isAdmin
+    ? await payload
+        .find({
+          collection: 'users',
+          where: { role: { equals: 'agent' } },
+          sort: 'name',
+          limit: 200,
+          depth: 0,
+          overrideAccess: false,
+          user,
+        })
+        .then((r: any) =>
+          r.docs.map((a: any) => ({ id: Number(a.id), name: a.name ?? `Agent #${a.id}` })),
+        )
+        .catch(() => [])
+    : []
+
   const [activities, followUps, viewings] = await Promise.all([
     payload
       .find({
@@ -103,7 +124,9 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     payload
       .find({
         collection: 'viewing-requests',
-        where: { property: { equals: Number(lead.property?.id ?? lead.property) } },
+        // Query by lead so only this customer's viewings appear. Using property
+        // alone leaked other customers' viewings for the same property.
+        where: { lead: { equals: leadId } },
         sort: '-requestedDate',
         limit: 50,
         depth: 1,
@@ -138,6 +161,18 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               Priority: <span className="badge badge-sm badge-ghost">{lead.priority}</span>
             </div>
           </div>
+          {isAdmin && (
+            <div>
+              <h2 className="dash-section-title">Assigned agent</h2>
+              <div className="mt-2">
+                <LeadAssignSelect
+                  leadId={lead.id}
+                  currentAgentId={lead.assignedAgent?.id ?? lead.assignedAgent}
+                  agents={agents}
+                />
+              </div>
+            </div>
+          )}
 
           <h2 className="dash-section-title">Customer</h2>
           <p>
