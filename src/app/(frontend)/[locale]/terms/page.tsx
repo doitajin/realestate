@@ -3,8 +3,13 @@ import { buildPageMetadata } from '@/lib/siteSettings'
 import { ContentPage } from '@/components/ContentPage'
 import { getTranslations } from 'next-intl/server'
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'terms' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'terms', path: '/terms', locale })
 }
 
 export default async function TermsPage() {

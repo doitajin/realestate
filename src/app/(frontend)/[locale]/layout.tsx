@@ -10,6 +10,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from '@/lib/siteSettings'
+import { buildSiteJsonLd } from '@/lib/siteJsonLd'
 import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
 import { ThemeInitScript } from '@/components/ThemeInitScript'
@@ -113,6 +114,9 @@ export default async function LocaleLayout({ children, params }: Props) {
       }
     : user ?? null
 
+  // Site-wide Organization + WebSite schema, from the Site Settings global.
+  const siteJsonLd = buildSiteJsonLd(settings)
+
   return (
     <html lang={appLocale} dir={dir} suppressHydrationWarning>
       <head>
@@ -121,6 +125,12 @@ export default async function LocaleLayout({ children, params }: Props) {
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
         {brand.faviconUrl && (
           <link rel="icon" href={brand.faviconUrl} />
+        )}
+        {siteJsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
+          />
         )}
       </head>
       <body className={`grain ${dir === 'rtl' ? 'font-arabic' : ''}`}>

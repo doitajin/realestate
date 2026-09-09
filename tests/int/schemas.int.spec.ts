@@ -5,6 +5,7 @@ import {
   forgotPasswordSchema,
   resetPasswordSchema,
   profileSchema,
+  propertyPreferencesSchema,
   makeEnquirySchema,
   viewingSchema,
   saveSearchSchema,
@@ -80,29 +81,33 @@ describe('resetPasswordSchema', () => {
   })
 })
 
-describe('profileSchema', () => {
+describe('propertyPreferencesSchema', () => {
   it('rejects min > max budget', () => {
-    const r = parseForm(profileSchema, {
-      name: 'Jane',
-      phone: '',
-      preferredLanguage: 'en',
+    const r = parseForm(propertyPreferencesSchema, {
       buyRentPreference: 'buy',
       budgetMin: 500,
       budgetMax: 100,
       preferredLocations: [],
-      password: '',
     })
     expect(fieldError(r.errors, 'budgetMax')).toMatch(/cannot exceed/)
   })
-  it('accepts equal budgets and optional password empty', () => {
-    const r = parseForm(profileSchema, {
-      name: 'Jane',
-      phone: '',
-      preferredLanguage: 'ar',
+  it('accepts equal budgets', () => {
+    const r = parseForm(propertyPreferencesSchema, {
       buyRentPreference: 'either',
       budgetMin: 100,
       budgetMax: 100,
       preferredLocations: ['Muscat'],
+    })
+    expect(r.errors).toBeNull()
+  })
+})
+
+describe('profileSchema', () => {
+  it('accepts optional password empty', () => {
+    const r = parseForm(profileSchema, {
+      name: 'Jane',
+      phone: '',
+      preferredLanguage: 'ar',
       password: '',
     })
     expect(r.errors).toBeNull()
@@ -112,10 +117,6 @@ describe('profileSchema', () => {
       name: 'Jane',
       phone: '',
       preferredLanguage: 'en',
-      buyRentPreference: 'rent',
-      budgetMin: null,
-      budgetMax: null,
-      preferredLocations: [],
       password: 'short',
     })
     expect(fieldError(r.errors, 'password')).toMatch(/8 characters/)

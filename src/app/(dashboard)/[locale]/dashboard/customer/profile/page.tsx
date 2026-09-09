@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { ProfileForm } from '@/components/ProfileForm'
+import { PropertyPreferencesForm } from '@/components/PropertyPreferencesForm'
 import { loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
@@ -25,6 +26,7 @@ export default async function ProfilePage() {
     .catch(() => null)
 
   const currency = await loadCurrencyConfig()
+  const tp = await getTranslations({ locale, namespace: 'profile' })
 
   return (
     <div className="dash-content">
@@ -33,20 +35,29 @@ export default async function ProfilePage() {
       </div>
       <div className="card dash-panel max-w-md">
         <div className="card-body">
+          <h2 className="dash-section-title">{tp('profileTitle')}</h2>
           <ProfileForm
-            showPropertyPreferences={true}
-            currencyCode={currency.code}
             initial={{
               name: full?.name ?? user.name ?? '',
               email: full?.email ?? '',
               phone: full?.phone ?? '',
               preferredLanguage: full?.preferredLanguage ?? 'en',
               emailVerified: Boolean(full?.emailVerified),
+              avatarUrl: typeof full?.avatar === 'object' && full?.avatar?.url ? full.avatar.url : null,
+            }}
+          />
+        </div>
+      </div>
+      <div className="card dash-panel max-w-md">
+        <div className="card-body">
+          <h2 className="dash-section-title">{tp('propertyPreferences')}</h2>
+          <PropertyPreferencesForm
+            currencyCode={currency.code}
+            initial={{
               buyRentPreference: full?.buyRentPreference ?? 'buy',
               budgetMin: full?.budgetMin ?? null,
               budgetMax: full?.budgetMax ?? null,
               preferredLocations: full?.preferredLocations ?? [],
-              avatarUrl: typeof full?.avatar === 'object' && full?.avatar?.url ? full.avatar.url : null,
             }}
           />
         </div>

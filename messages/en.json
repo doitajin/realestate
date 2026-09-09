@@ -428,6 +428,13 @@
       "myFavorites": "My favorites",
       "noSavedProperties": "No saved properties yet",
       "noSavedPropertiesDesc": "Tap the heart on any property to save it for later.",
+      "prefMatchesTitle": "Matches your preferences",
+      "prefMatchesSubtitle": "Published listings matching your budget, intent and locations.",
+      "noPreferencesTitle": "No property preferences yet",
+      "noPreferencesDesc": "Set your budget and preferred locations to see matching properties here.",
+      "noMatchesTitle": "No matching properties right now",
+      "noMatchesDesc": "Try widening your budget or adding more preferred locations.",
+      "editPreferences": "Edit preferences",
       "myEnquiries": "My enquiries",
       "myViewings": "My viewings",
       "savedSearches": "Saved searches",
@@ -962,6 +969,7 @@
     "noImageDesc": "Photos will appear here once uploaded by the agent."
   },
   "profile": {
+    "profileTitle": "Profile",
     "name": "Name",
     "email": "Email",
     "phone": "Phone",

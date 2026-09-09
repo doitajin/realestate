@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/en-pages-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/en-properties-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/en-projects-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/en-developers-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/en-locations-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/ar-pages-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/ar-properties-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/ar-projects-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/ar-developers-0.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>http://localhost:3000/sitemap/ar-locations-0.xml</loc>
+  </sitemap>
+</sitemapindex>

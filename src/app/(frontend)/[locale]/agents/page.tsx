@@ -16,8 +16,13 @@ export const dynamic = 'force-dynamic'
 
 const PAGE_SIZE = 12
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'agents' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'agents', path: '/agents', locale })
 }
 
 export default async function AgentsPage({

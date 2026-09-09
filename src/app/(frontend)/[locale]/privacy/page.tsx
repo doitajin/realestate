@@ -3,8 +3,13 @@ import { buildPageMetadata, getSiteSettings } from '@/lib/siteSettings'
 import { ContentPage, type ContentSection } from '@/components/ContentPage'
 import { getTranslations, getLocale } from 'next-intl/server'
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'privacy' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'privacy', path: '/privacy', locale })
 }
 
 const UNSET = '—'

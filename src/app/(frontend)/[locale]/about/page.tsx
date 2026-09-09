@@ -7,8 +7,13 @@ import { getTranslations } from 'next-intl/server'
 
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'about' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'about', path: '/about', locale })
 }
 
 export default async function AboutPage() {

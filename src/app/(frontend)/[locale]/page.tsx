@@ -16,8 +16,13 @@ import { pickLocalized } from '@/i18n/localized'
 
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'home' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'home', path: '/', locale })
 }
 
 const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }

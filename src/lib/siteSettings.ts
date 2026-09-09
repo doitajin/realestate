@@ -14,6 +14,7 @@ import config from '@/payload.config'
 import { getServerUrl } from '@/lib/serverUrl'
 import type { Metadata } from 'next'
 import { DEFAULT_THEME, DARK_THEME_DEFAULTS, type ThemeValues } from '@/lib/themeValidation'
+import { SITE_LOCALES, localizePath } from '@/lib/seoPath'
 
 export type SiteSettingsTheme = ThemeValues
 
@@ -50,6 +51,11 @@ export const getPageSeo = cache(async (key?: string): Promise<{
     image: mediaUrlFrom(row.ogImage),
   }
 })
+
+export { SITE_LOCALES, localizePath } from '@/lib/seoPath'
+
+/** `og:locale` needs the `language_TERRITORY` form. */
+const OG_LOCALES: Record<string, string> = { en: 'en_US', ar: 'ar_OM' }
 
 export interface SiteBrand {
   companyName: string
@@ -273,6 +279,7 @@ export async function buildPageMetadata(input: {
   image?: string | null
   path?: string
   key?: string
+  locale?: string
 } = {}): Promise<Metadata> {
   const [seo, brand, pageSeo] = await Promise.all([
     getSeo().catch(() => null),
@@ -299,28 +306,49 @@ export async function buildPageMetadata(input: {
   const description = input.description || pageSeo?.description || fallbackDesc
   const image = input.image || pageSeo?.image || fallbackImage
 
+  // Canonical is locale-prefixed so it points at the real page instead of a
+  // redirect. `x-default` + one entry per locale give crawlers the full
+  // bilingual set (hreflang), which nothing in the app emitted before.
+  const locale = input.locale || 'en'
+  const canonicalPath = localizePath(input.path, locale)
+  const languages = canonicalPath
+    ? {
+        ...Object.fromEntries(
+          SITE_LOCALES.map((l) => [l, localizePath(canonicalPath, l) as string]),
+        ),
+        'x-default': localizePath(canonicalPath, 'en') as string,
+      }
+    : undefined
+
   const metadataBase = new URL(getServerUrl())
 
   return {
-    // When a page supplies its own title (leaf page), return it as a string so
-    // the root layout's `template` appends the site name once. When no title is
-    // given (the root layout itself), establish the default + template so child
-    // pages that set nothing still get branded titles.
-    title: input.title
-      ? title
-      : {
-          default: fallbackTitle,
-          template: `%s — ${siteName}`,
-        },
+    // A resolved title (explicit arg OR a CMS "Page SEO" row) is returned as a
+    // string so the root layout's `template` appends the site name once.
+    // Previously the CMS row was resolved into `title` but discarded here, so
+    // <title> kept the global default while og:title used the override.
+    // Only the root layout — which sets no title at all — establishes the
+    // default + template for children that set nothing.
+    title:
+      input.title || pageSeo?.title
+        ? title
+        : {
+            default: fallbackTitle,
+            template: `%s — ${siteName}`,
+          },
     description,
     robots,
     metadataBase,
-    alternates: input.path ? { canonical: input.path } : undefined,
+    alternates: {
+      canonical: canonicalPath,
+      languages,
+    },
     openGraph: {
       title,
       description,
-      url: input.path,
+      url: canonicalPath,
       siteName,
+      locale: OG_LOCALES[locale] || 'en_US',
       type: 'website',
       images: [{ url: image }],
     },

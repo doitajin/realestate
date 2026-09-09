@@ -5,8 +5,13 @@ import { BecomeAgentForm } from '@/components/BecomeAgentForm'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { getTranslations } from 'next-intl/server'
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'become-agent' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'become-agent', path: '/become-an-agent', locale })
 }
 
 export default async function BecomeAnAgentPage() {

@@ -43,20 +43,24 @@ export const resetPasswordSchema = z
   })
 
 // ---------- 5. Profile ----------
-export const profileSchema = z
+export const profileSchema = z.object({
+  name: nameSchema,
+  phone: phoneSchema,
+  preferredLanguage: z.enum(['en', 'ar']),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters.')
+    .optional()
+    .or(z.literal('')),
+})
+
+// ---------- 5b. Property preferences (customer-only, saved separately) ----------
+export const propertyPreferencesSchema = z
   .object({
-    name: nameSchema,
-    phone: phoneSchema,
-    preferredLanguage: z.enum(['en', 'ar']),
     buyRentPreference: z.enum(['buy', 'rent', 'either']),
     budgetMin: optionalMoney,
     budgetMax: optionalMoney,
     preferredLocations: z.array(z.string()).optional(),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .optional()
-      .or(z.literal('')),
   })
   .refine(
     (v) =>

@@ -428,6 +428,13 @@
       "myFavorites": "المفضلة",
       "noSavedProperties": "لا توجد عقارات محفوظة بعد",
       "noSavedPropertiesDesc": "اضغط على القلب في أي عقار لحفظه لاحقاً.",
+      "prefMatchesTitle": "يطابق تفضيلاتك",
+      "prefMatchesSubtitle": "عقارات منشورة تطابق ميزانيتك وهدفك ومواقعك المفضلة.",
+      "noPreferencesTitle": "لا توجد تفضيلات عقارات بعد",
+      "noPreferencesDesc": "حدد ميزانيتك ومواقعك المفضلة لرؤية العقارات المطابقة هنا.",
+      "noMatchesTitle": "لا توجد عقارات مطابقة حالياً",
+      "noMatchesDesc": "جرّب توسيع ميزانيتك أو إضافة المزيد من المواقع المفضلة.",
+      "editPreferences": "تعديل التفضيلات",
       "myEnquiries": "استفساراتي",
       "myViewings": "معايناتي",
       "savedSearches": "عمليات البحث المحفوظة",
@@ -968,6 +975,7 @@
     "noImageDesc": "ستظهر الصور هنا بمجرد رفعها من قبل الوكيل."
   },
   "profile": {
+    "profileTitle": "الملف الشخصي",
     "name": "الاسم",
     "email": "البريد الإلكتروني",
     "phone": "الهاتف",

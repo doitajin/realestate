@@ -53,6 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: description || undefined,
     image: seo.image,
     path: `/locations/${slug}`,
+    locale,
   })
 }
 

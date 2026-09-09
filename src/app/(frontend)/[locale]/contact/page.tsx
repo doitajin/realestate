@@ -8,8 +8,13 @@ import ContactForm from './ContactForm'
 
 export const dynamic = 'force-dynamic'
 
-export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata({ key: 'contact' })
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>
+}): Promise<Metadata> {
+  const { locale } = await params
+  return buildPageMetadata({ key: 'contact', path: '/contact', locale })
 }
 
 export default async function ContactPage() {

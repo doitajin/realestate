@@ -91,6 +91,7 @@ export async function generateMetadata({
     description: description || undefined,
     image: seo.image,
     path: `/properties/${slug}`,
+    locale,
   })
 }
 

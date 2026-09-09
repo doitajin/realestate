@@ -1,13 +1,11 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
-import { FormGrid } from '@/components/FormGrid'
-import { PropertyPreferencesFieldset } from '@/components/PropertyPreferencesFieldset'
 import { useTranslations } from 'next-intl'
 import { avatarInitials } from '@/lib/avatar'
 
@@ -17,28 +15,15 @@ type Initial = {
   phone: string
   preferredLanguage: string
   emailVerified: boolean
-  buyRentPreference: string
-  budgetMin: number | null
-  budgetMax: number | null
-  preferredLocations: string[]
-  currencyCode?: string
   avatarUrl?: string | null
 }
 
 export const ProfileForm = ({
   initial,
-  currencyCode = 'OMR',
-  showPropertyPreferences,
 }: {
   initial: Initial
-  currencyCode?: string
-  /** Only meaningful for customers (house-hunting prefs). Hidden on agent profiles. */
-  showPropertyPreferences?: boolean
 }) => {
   const t = useTranslations('profile')
-  const tAuth = useTranslations('auth')
-  const tCommon = useTranslations('common')
-  const showPrefs = showPropertyPreferences !== false
   const router = useRouter()
   // API routes live at the ROOT `/api/...`, not under the locale prefix.
   // `/${locale}/api/...` resolves to no route (404/500) — see proxy.ts, which
@@ -47,12 +32,6 @@ export const ProfileForm = ({
   const [name, setName] = useState(initial.name)
   const [phone, setPhone] = useState(initial.phone)
   const [preferredLanguage, setPreferredLanguage] = useState(initial.preferredLanguage)
-  const [buyRentPreference, setBuyRentPreference] = useState(initial.buyRentPreference)
-  const [budgetMin, setBudgetMin] = useState(initial.budgetMin?.toString() ?? '')
-  const [budgetMax, setBudgetMax] = useState(initial.budgetMax?.toString() ?? '')
-  const [preferredLocations, setPreferredLocations] = useState(
-    (initial.preferredLocations ?? []).join(', '),
-  )
   const [password, setPassword] = useState('')
   const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -63,22 +42,8 @@ export const ProfileForm = ({
   const [avatarMediaId, setAvatarMediaId] = useState<number | null>(null)
   const [avatarError, setAvatarError] = useState('')
   const [avatarLoading, setAvatarLoading] = useState(false)
-  const [touched, setTouched] = useState<Record<string, boolean>>({})
 
-  const getValues = () => {
-    const base = { name, phone, preferredLanguage, password }
-    if (!showPrefs) return base
-    return {
-      ...base,
-      buyRentPreference,
-      budgetMin: budgetMin === '' ? null : budgetMin,
-      budgetMax: budgetMax === '' ? null : budgetMax,
-      preferredLocations: preferredLocations
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    }
-  }
+  const getValues = () => ({ name, phone, preferredLanguage, password })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
     profileSchema,
     getValues,
@@ -131,11 +96,7 @@ export const ProfileForm = ({
     if (parsed.errors) return
     setLoading(true)
 
-    const body: any = {
-      ...parsed.data,
-      budgetMin: parsed.data.budgetMin ?? null,
-      budgetMax: parsed.data.budgetMax ?? null,
-    }
+    const body: any = { ...parsed.data }
     if (avatarMediaId !== null) {
       body.avatar = avatarMediaId
     } else if (avatarPreview === null && initial.avatarUrl) {
@@ -269,35 +230,6 @@ export const ProfileForm = ({
           <option value="ar">{t('arabic')}</option>
         </select>
       </FormField>
-
-      {showPrefs && (
-        <PropertyPreferencesFieldset
-          buyRentPreference={buyRentPreference}
-          budgetMin={budgetMin}
-          budgetMax={budgetMax}
-          preferredLocations={preferredLocations}
-          currencyCode={currencyCode}
-          onChange={(field, value) => {
-            if (field === 'buyRentPreference') setBuyRentPreference(value)
-            else if (field === 'budgetMin') setBudgetMin(value)
-            else if (field === 'budgetMax') setBudgetMax(value)
-            else if (field === 'preferredLocations') setPreferredLocations(value)
-          }}
-          onBlur={(field) => {
-            setTouched((prev) => ({ ...prev, [field]: true }))
-            revalidate(field)
-          }}
-          errors={{
-            budgetMin: err('budgetMin'),
-            budgetMax: err('budgetMax'),
-          }}
-          touched={{
-            budgetMin: touched.budgetMin,
-            budgetMax: touched.budgetMax,
-          }}
-        />
-      )}
-
 
       <FormField label={t('newPasswordOptional')} error={err('password')}>
         <input

@@ -54,6 +54,54 @@ export default async function CustomerDashboard() {
     payload.find({ collection: 'favorites', where: { customer: { equals: user.id } }, depth: 2, limit: 20, locale: locale as any }),
   ])
 
+  // ---- Property preference matching ----
+  // Free-text locations are matched against both the catalogued `locations`
+  // names and the free-text `address.city`, since customers type either.
+  const prefs = profile as any
+  const prefLocations: string[] = Array.isArray(prefs?.preferredLocations)
+    ? prefs.preferredLocations.filter((l: unknown) => typeof l === 'string' && l.trim())
+    : []
+  const hasPrefs =
+    !!prefs?.buyRentPreference ||
+    prefs?.budgetMin != null ||
+    prefs?.budgetMax != null ||
+    prefLocations.length > 0
+
+  let matches: { docs: any[]; totalDocs: number } | null = null
+  if (hasPrefs) {
+    const and: any[] = [{ status: { equals: 'published' } }]
+    if (prefs.buyRentPreference === 'buy') and.push({ purpose: { equals: 'sale' } })
+    else if (prefs.buyRentPreference === 'rent') and.push({ purpose: { in: ['rent', 'lease'] } })
+    if (prefs.budgetMin != null) and.push({ price: { greater_than_equal: Number(prefs.budgetMin) } })
+    if (prefs.budgetMax != null) and.push({ price: { less_than_equal: Number(prefs.budgetMax) } })
+    if (prefLocations.length) {
+      const locs = await payload
+        .find({
+          collection: 'locations',
+          where: { or: prefLocations.map((l) => ({ name: { like: l.trim() } })) },
+          limit: 50,
+          depth: 0,
+          locale: locale as any,
+        })
+        .catch(() => ({ docs: [] as any[] }))
+      const locationConditions: any[] = [
+        ...locs.docs.map((l: any) => ({ location: { equals: l.id } })),
+        ...prefLocations.map((l) => ({ 'address.city': { like: l.trim() } })),
+      ]
+      if (locationConditions.length) and.push({ or: locationConditions })
+    }
+    matches = await payload
+      .find({
+        collection: 'properties',
+        where: { and },
+        limit: 4,
+        depth: 1,
+        sort: '-createdAt',
+        locale: locale as any,
+      })
+      .catch(() => null)
+  }
+
   const favDocs: any[] = Array.from(
     new Map((favorites.docs as any[]).map((f) => [f.property.id, f.property])).values(),
   ).filter(Boolean)
@@ -73,6 +121,41 @@ export default async function CustomerDashboard() {
         <StatCard label={t('customer.enquiries')} value={enquiries.totalDocs} href={lpath('/dashboard/customer/enquiries')} />
         <StatCard label={t('customer.viewings')} value={viewings.totalDocs} href={lpath('/dashboard/customer/viewings')} />
       </StatGrid>
+
+      <DashboardSection
+        title={t('customer.prefMatchesTitle')}
+        description={t('customer.prefMatchesSubtitle')}
+        actions={
+          <Link href={lpath('/dashboard/customer/profile')} className="btn btn-ghost btn-sm">
+            {t('customer.editPreferences')}
+          </Link>
+        }
+      >
+        {!hasPrefs ? (
+          <EmptyState
+            title={t('customer.noPreferencesTitle')}
+            description={t('customer.noPreferencesDesc')}
+            action={{ href: lpath('/dashboard/customer/profile'), label: t('customer.editPreferences') }}
+          />
+        ) : !matches || matches.totalDocs === 0 ? (
+          <EmptyState
+            title={t('customer.noMatchesTitle')}
+            description={t('customer.noMatchesDesc')}
+            action={{ href: lpath('/properties'), label: t('customer.browseProperties') }}
+          />
+        ) : (
+          <ul className="dash-list">
+            {matches.docs.map((p: any) => (
+              <li key={p.id}>
+                <Link href={lpath(`/properties/${p.slug}`)} className="dash-list-title link link-hover">
+                  {pickLocalized(p.title, locale)}
+                </Link>
+                <span className="dash-list-meta">{formatPrice(p.price, p.currency)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </DashboardSection>
 
       <DashboardSection title={t('customer.myFavorites')} actions={viewAll(lpath('/favorites'))}>
         {favDocs.length === 0 ? (
