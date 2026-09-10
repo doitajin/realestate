@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "email": "smoke.test@example.com",
+    "license_number": "",
+    "experience_years": null,
+    "photo_id": null,
+    "agree_to_terms": true,
+    "status": "pending",
+    "submitted_by_id": null,
+    "updated_at": "2026-08-18T16:19:58.710Z",
+    "created_at": "2026-08-18T16:19:58.706Z"
+  },
+  {
+    "id": 2,
+    "email": "promote.me@example.com",
+    "license_number": "",
+    "experience_years": null,
+    "photo_id": null,
+    "agree_to_terms": true,
+    "status": "pending",
+    "submitted_by_id": null,
+    "updated_at": "2026-08-18T16:20:27.766Z",
+    "created_at": "2026-08-18T16:20:27.766Z"
+  },
+  {
+    "id": 3,
+    "email": "clean.test@example.com",
+    "license_number": "",
+    "experience_years": null,
+    "photo_id": null,
+    "agree_to_terms": true,
+    "status": "pending",
+    "submitted_by_id": null,
+    "updated_at": "2026-08-18T16:26:10.251Z",
+    "created_at": "2026-08-18T16:26:10.250Z"
+  },
+  {
+    "id": 4,
+    "email": "fix.test@example.com",
+    "license_number": "",
+    "experience_years": null,
+    "photo_id": null,
+    "agree_to_terms": true,
+    "status": "pending",
+    "submitted_by_id": null,
+    "updated_at": "2026-08-18T16:30:21.789Z",
+    "created_at": "2026-08-18T16:30:21.789Z"
+  },
+  {
+    "id": 5,
+    "email": "iso.test@example.com",
+    "license_number": "",
+    "experience_years": null,
+    "photo_id": null,
+    "agree_to_terms": true,
+    "status": "pending",
+    "submitted_by_id": null,
+    "updated_at": "2026-08-18T16:35:01.836Z",
+    "created_at": "2026-08-18T16:35:01.835Z"
+  },
+  {
+    "id": 6,
+    "email": "doitajin@gmail.com",
+    "license_number": "Tamil Nadu",
+    "experience_years": null,
+    "photo_id": null,
+    "agree_to_terms": true,
+    "status": "approved",
+    "submitted_by_id": null,
+    "updated_at": "2026-08-24T11:11:59.445Z",
+    "created_at": "2026-08-24T11:10:51.100Z"
+  }
+]

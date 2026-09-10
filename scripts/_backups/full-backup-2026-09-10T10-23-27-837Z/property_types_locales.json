@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Apartment",
+    "description": null,
+    "id": 1,
+    "_locale": "en",
+    "_parent_id": 6
+  },
+  {
+    "name": "Villa",
+    "description": null,
+    "id": 2,
+    "_locale": "en",
+    "_parent_id": 7
+  },
+  {
+    "name": "Townhouse",
+    "description": null,
+    "id": 3,
+    "_locale": "en",
+    "_parent_id": 8
+  },
+  {
+    "name": "Office",
+    "description": null,
+    "id": 4,
+    "_locale": "en",
+    "_parent_id": 9
+  },
+  {
+    "name": "Land",
+    "description": null,
+    "id": 5,
+    "_locale": "en",
+    "_parent_id": 10
+  },
+  {
+    "name": "Test Type 1787135989836",
+    "description": null,
+    "id": 14,
+    "_locale": "en",
+    "_parent_id": 19
+  },
+  {
+    "name": "Luxury Villa",
+    "description": null,
+    "id": 74,
+    "_locale": "en",
+    "_parent_id": 79
+  },
+  {
+    "name": "Penthouse",
+    "description": null,
+    "id": 75,
+    "_locale": "en",
+    "_parent_id": 80
+  },
+  {
+    "name": "Commercial Office",
+    "description": null,
+    "id": 76,
+    "_locale": "en",
+    "_parent_id": 81
+  },
+  {
+    "name": "VT 1787137872691",
+    "description": null,
+    "id": 21,
+    "_locale": "en",
+    "_parent_id": 26
+  },
+  {
+    "name": "VT 1787137887004",
+    "description": null,
+    "id": 22,
+    "_locale": "en",
+    "_parent_id": 27
+  },
+  {
+    "name": "Test Type 1787138132969",
+    "description": null,
+    "id": 27,
+    "_locale": "en",
+    "_parent_id": 32
+  },
+  {
+    "name": "Residential Land",
+    "description": null,
+    "id": 160,
+    "_locale": "en",
+    "_parent_id": 82
+  },
+  {
+    "name": "Test Type 1787526024727",
+    "description": null,
+    "id": 59,
+    "_locale": "en",
+    "_parent_id": 64
+  }
+]

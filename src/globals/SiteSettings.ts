@@ -11,6 +11,13 @@ import { collections as labels } from '@/i18n'
 import { SOCIAL_ICON_KEYS } from '@/lib/icons/registry'
 import { currencies } from '@/data/currencies'
 
+// `currencies` is a per-country list, so the same code / name / symbol recurs
+// many times (e.g. `EUR` and "Euro" for ~40 countries). Postgres ENUMs reject
+// duplicate labels, which made every schema push fail. De-duplicate each option
+// list by the value that actually gets stored.
+const dedupe = <T,>(arr: T[], key: (t: T) => string): T[] =>
+  Array.from(new Map(arr.map((x) => [key(x), x])).values())
+
 // Field-level: only super_admin (and admin) may read the storage credentials.
 const storageSecretRead: FieldAccess = ({ req: { user } }) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin')
@@ -406,7 +413,7 @@ export const SiteSettings: GlobalConfig = {
                   defaultValue: 'OMR',
                   required: true,
                   label: labels['site-settings'].fields['currency.defaultCurrencyCode'],
-                  options: currencies.map((c) => ({
+                  options: dedupe(currencies, (c) => c.code).map((c) => ({
                     label: `${c.code} — ${c.name}`,
                     value: c.code,
                   })),
@@ -425,7 +432,7 @@ export const SiteSettings: GlobalConfig = {
                       Field: '@/components/admin/CurrencyCountrySelect#default',
                     },
                   },
-                  options: currencies.map((c) => ({
+                  options: dedupe(currencies, (c) => c.country).map((c) => ({
                     label: c.country,
                     value: c.country,
                   })),
@@ -435,7 +442,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'Omani Rial',
                   label: labels['site-settings'].fields['currency.defaultCurrencyName'],
-                  options: currencies.map((c) => ({
+                  options: dedupe(currencies, (c) => c.name).map((c) => ({
                     label: c.name,
                     value: c.name,
                   })),
@@ -445,7 +452,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   defaultValue: 'ر.ع.',
                   label: labels['site-settings'].fields['currency.defaultCurrencySymbol'],
-                  options: currencies.map((c) => ({
+                  options: dedupe(currencies, (c) => c.symbol).map((c) => ({
                     label: `${c.symbol} — ${c.code}`,
                     value: c.symbol,
                   })),

@@ -1,0 +1,58 @@
+[
+  {
+    "_order": 1,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd676c",
+    "title": "400-Berth Marina",
+    "icon": "water",
+    "description": "World-class marina yacht club at your doorstep"
+  },
+  {
+    "_order": 2,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd676d",
+    "title": "Championship Golf",
+    "icon": "tree",
+    "description": "Greg Norman designed 18-hole golf course"
+  },
+  {
+    "_order": 3,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd676e",
+    "title": "Private Beachfront",
+    "icon": "water",
+    "description": "Kilometers of pristine private coastline"
+  },
+  {
+    "_order": 4,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd676f",
+    "title": "24/7 Gated Security",
+    "icon": "shield",
+    "description": "Manned access gates and concierge services"
+  },
+  {
+    "_order": 1,
+    "_parent_id": 3,
+    "id": "6a8baf01c3725d2cf0cd6770",
+    "title": "Golf Course Fairway Views",
+    "icon": "tree",
+    "description": "Unobstructed green views across the golf course"
+  },
+  {
+    "_order": 2,
+    "_parent_id": 3,
+    "id": "6a8baf01c3725d2cf0cd6771",
+    "title": "Smart Home Automation",
+    "icon": "layer",
+    "description": "Integrated climate, lighting, and access control"
+  },
+  {
+    "_order": 3,
+    "_parent_id": 3,
+    "id": "6a8baf01c3725d2cf0cd6772",
+    "title": "Infinity Lap Pool",
+    "icon": "water",
+    "description": "Temperature controlled resort pool with sun deck"
+  }
+]

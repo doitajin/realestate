@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Al Mouj Residences",
+    "description": null,
+    "meta_title": null,
+    "meta_description": null,
+    "id": 1,
+    "_locale": "en",
+    "_parent_id": 1,
+    "short_description": null,
+    "address_line": null
+  },
+  {
+    "name": "Al Mouj Waterfront Residences",
+    "description": "Al Mouj Waterfront Residences offers an extraordinary lifestyle in the heart of Muscat. Featuring direct private beach access, a 400-berth marina, retail boulevards, and fine dining. Each residence is crafted with floor-to-ceiling glass, Italian finishes, and expansive sea-facing terraces.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 2,
+    "_locale": "en",
+    "_parent_id": 2,
+    "short_description": "Exclusive marina and beachfront residences in Oman premier luxury destination.",
+    "address_line": "Al Mouj Marina Boulevard, Seeb, Muscat, Oman"
+  },
+  {
+    "name": "The Links at Muscat Hills",
+    "description": "The Links represents the pinnacle of modern golf community living in Muscat. Surrounded by green parklands and dramatic mountain backdrops, residents enjoy infinity pools, tennis courts, and smart home enabled residences.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 3,
+    "_locale": "en",
+    "_parent_id": 3,
+    "short_description": "Contemporary golf course apartments and townhomes adjacent to the green fairways.",
+    "address_line": "Muscat Hills Golf Course Avenue, Airport Corridor, Muscat"
+  }
+]

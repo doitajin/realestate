@@ -1,0 +1,32 @@
+[
+  {
+    "_order": 1,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd6769",
+    "phase": null,
+    "title": "Groundbreaking & Marine Works",
+    "status": "completed",
+    "timeframe": "Q1 2023",
+    "description": "Deep water piling and marina basin expansion"
+  },
+  {
+    "_order": 2,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd676a",
+    "phase": null,
+    "title": "Structural Superstructure",
+    "status": "completed",
+    "timeframe": "Q4 2024",
+    "description": "Full concrete framework and panoramic glass installation"
+  },
+  {
+    "_order": 3,
+    "_parent_id": 2,
+    "id": "6a8baf01c3725d2cf0cd676b",
+    "phase": null,
+    "title": "Interior Finishing & Handover",
+    "status": "completed",
+    "timeframe": "Q1 2025",
+    "description": "Final luxury snagging, testing and title deed handover"
+  }
+]

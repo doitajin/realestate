@@ -1,0 +1,26 @@
+[
+  {
+    "id": 26,
+    "order": 1,
+    "parent_id": 8,
+    "path": "preferredLocations",
+    "text": "muscat",
+    "locale": "en"
+  },
+  {
+    "id": 33,
+    "order": 1,
+    "parent_id": 107,
+    "path": "preferredLocations",
+    "text": "Muscat",
+    "locale": "en"
+  },
+  {
+    "id": 34,
+    "order": 2,
+    "parent_id": 107,
+    "path": "preferredLocations",
+    "text": "Seeb",
+    "locale": "en"
+  }
+]

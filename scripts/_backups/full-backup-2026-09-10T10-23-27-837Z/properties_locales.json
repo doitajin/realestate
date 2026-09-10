@@ -1,0 +1,390 @@
+[
+  {
+    "title": "Prime Residential Villa Plot in Qurum Heights",
+    "short_description": "Rare elevated residential plot with panoramic sea views, approved for a 3-storey luxury private villa.",
+    "description": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "children": [
+              {
+                "mode": "normal",
+                "text": "A remarkable building opportunity on the Qurum Heights ridge. Enjoy unobstructed sea vistas and refreshing breezes. Complete with all municipal approvals, road access, three-phase power, and water connections ready for immediate construction.",
+                "type": "text",
+                "style": "",
+                "detail": 0,
+                "format": 0,
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "textStyle": "",
+            "textFormat": 0
+          }
+        ],
+        "direction": "ltr"
+      }
+    },
+    "meta_title": "Real Estate | Prime Residential Villa Plot in Qurum Heights",
+    "meta_description": "A remarkable building opportunity on the Qurum Heights ridge. Enjoy unobstructed sea vistas and refreshing breezes. ",
+    "id": 253,
+    "_locale": "en",
+    "_parent_id": 137,
+    "short_title": null,
+    "address_address_line": "Plot 284, Qurum Heights Elevated Ridge, Muscat",
+    "furnishing_description": null
+  },
+  {
+    "title": "Published Prop",
+    "short_description": null,
+    "description": null,
+    "meta_title": null,
+    "meta_description": null,
+    "id": 29,
+    "_locale": "en",
+    "_parent_id": 41,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Ultra-Luxury 5-Bedroom Beachfront Villa in Al Mouj",
+    "short_description": "Magnificent 5-bedroom private beachfront villa boasting uninterrupted ocean panoramas, private infinity pool, and direct beach access.",
+    "description": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "children": [
+              {
+                "mode": "normal",
+                "text": "An architectural tour de force in Oman most prestigious residential address. This signature villa is designed for grand entertaining and effortless coastal living. Featuring double-height ceilings, floor-to-ceiling Schuco glass, a private elevator, and bespoke marble finishes throughout. Step directly from your manicured lawn onto the golden sands of Al Mouj beach.",
+                "type": "text",
+                "style": "",
+                "detail": 0,
+                "format": 0,
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "textStyle": "",
+            "textFormat": 0
+          }
+        ],
+        "direction": "ltr"
+      }
+    },
+    "meta_title": null,
+    "meta_description": null,
+    "id": 207,
+    "_locale": "en",
+    "_parent_id": 132,
+    "short_title": null,
+    "address_address_line": "Villa 14, Beachfront Promenade, Al Mouj, Muscat",
+    "furnishing_description": "Designer Italian furniture package, Poliform wardrobes, and Miele integrated kitchen."
+  },
+  {
+    "title": "Published Prop",
+    "short_description": null,
+    "description": null,
+    "meta_title": null,
+    "meta_description": null,
+    "id": 98,
+    "_locale": "en",
+    "_parent_id": 110,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Published Prop",
+    "short_description": null,
+    "description": null,
+    "meta_title": null,
+    "meta_description": null,
+    "id": 49,
+    "_locale": "en",
+    "_parent_id": 61,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Draft Prop",
+    "short_description": null,
+    "description": null,
+    "meta_title": null,
+    "meta_description": null,
+    "id": 50,
+    "_locale": "en",
+    "_parent_id": 62,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Residential Plot in Al Mouj",
+    "short_description": "Residential Plot in Al Mouj located in Al Mouj.",
+    "description": "Residential Plot in Al Mouj offering comfortable living in Al Mouj, Muscat. Contact our agent for details.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 219,
+    "_locale": "en",
+    "_parent_id": 13,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Prime Office Space",
+    "short_description": "Prime Office Space located in Al Khuwair.",
+    "description": "Prime Office Space offering comfortable living in Al Khuwair, Muscat. Contact our agent for details.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 220,
+    "_locale": "en",
+    "_parent_id": 12,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Spacious Townhouse",
+    "short_description": "Spacious Townhouse located in Qurum.",
+    "description": "Spacious Townhouse offering comfortable living in Qurum, Muscat. Contact our agent for details.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 221,
+    "_locale": "en",
+    "_parent_id": 11,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Cozy Studio Apartment for Rent",
+    "short_description": "Cozy Studio Apartment for Rent located in Shati Al Qurum.",
+    "description": "Cozy Studio Apartment for Rent offering comfortable living in Shati Al Qurum, Muscat. Contact our agent for details.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 222,
+    "_locale": "en",
+    "_parent_id": 10,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Sea View Villa in Al Mouj",
+    "short_description": "Sea View Villa in Al Mouj located in Al Mouj.",
+    "description": "Sea View Villa in Al Mouj offering comfortable living in Al Mouj, Muscat. Contact our agent for details.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 223,
+    "_locale": "en",
+    "_parent_id": 9,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Modern 2 Bedroom Apartment",
+    "short_description": "Modern 2 Bedroom Apartment located in Al Khuwair.",
+    "description": "Modern 2 Bedroom Apartment offering comfortable living in Al Khuwair, Muscat. Contact our agent for details.",
+    "meta_title": null,
+    "meta_description": null,
+    "id": 226,
+    "_locale": "en",
+    "_parent_id": 8,
+    "short_title": null,
+    "address_address_line": null,
+    "furnishing_description": null
+  },
+  {
+    "title": "Golf Course View Penthouse at Muscat Hills",
+    "short_description": "Spectacular top-floor penthouse with a sprawling wrap-around terrace overlooking the 18-hole championship golf course.",
+    "description": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "children": [
+              {
+                "mode": "normal",
+                "text": "Experience refined elevated living at Muscat Hills. This top-floor penthouse features private key-card elevator access, floor-to-ceiling glass wrapping around the living salon, and a vast rooftop entertaining deck equipped with an outdoor barbecue and lounge.",
+                "type": "text",
+                "style": "",
+                "detail": 0,
+                "format": 0,
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "textStyle": "",
+            "textFormat": 0
+          }
+        ],
+        "direction": "ltr"
+      }
+    },
+    "meta_title": null,
+    "meta_description": null,
+    "id": 208,
+    "_locale": "en",
+    "_parent_id": 133,
+    "short_title": null,
+    "address_address_line": "Penthouse 501, Fairway Tower A, Muscat Hills",
+    "furnishing_description": null
+  },
+  {
+    "title": "Modern 2-Bedroom Marina View Apartment",
+    "short_description": "Chic fully furnished 2-bedroom apartment with balcony overlooking the marina yacht basin.",
+    "description": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "children": [
+              {
+                "mode": "normal",
+                "text": "Turn-key waterfront luxury living. This 2-bedroom residence comes fully furnished with bespoke contemporary furniture, fully fitted kitchen with Bosch appliances, and smart climate controls. Steps away from fine dining, cafes, and supermarkets on the marina promenade.",
+                "type": "text",
+                "style": "",
+                "detail": 0,
+                "format": 0,
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "textStyle": "",
+            "textFormat": 0
+          }
+        ],
+        "direction": "ltr"
+      }
+    },
+    "meta_title": null,
+    "meta_description": null,
+    "id": 209,
+    "_locale": "en",
+    "_parent_id": 134,
+    "short_title": null,
+    "address_address_line": "Apt 308, Marsa Gardens 2, Al Mouj Marina",
+    "furnishing_description": null
+  },
+  {
+    "title": "Executive 4-Bedroom Townhouse in Shatti Al Qurum",
+    "short_description": "Contemporary 4-bedroom family townhouse within walking distance of Shatti Beach and the Royal Opera House.",
+    "description": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "children": [
+              {
+                "mode": "normal",
+                "text": "Located in the prime diplomatic district of Shatti Al Qurum, this elegant townhouse offers generous proportions across three levels. Features include a private garden patio, rooftop sunset terrace, and high-spec Italian porcelain flooring.",
+                "type": "text",
+                "style": "",
+                "detail": 0,
+                "format": 0,
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "textStyle": "",
+            "textFormat": 0
+          }
+        ],
+        "direction": "ltr"
+      }
+    },
+    "meta_title": null,
+    "meta_description": null,
+    "id": 210,
+    "_locale": "en",
+    "_parent_id": 135,
+    "short_title": null,
+    "address_address_line": "Shatti Al Qurum Beach Road, Muscat",
+    "furnishing_description": null
+  },
+  {
+    "title": "Grade-A Fitted Commercial Office in Al Khuwair",
+    "short_description": "Turn-key Grade-A fitted office space with meeting rooms, executive cabins, and high-speed fiber connectivity.",
+    "description": {
+      "root": {
+        "type": "root",
+        "format": "",
+        "indent": 0,
+        "version": 1,
+        "children": [
+          {
+            "type": "paragraph",
+            "format": "",
+            "indent": 0,
+            "version": 1,
+            "children": [
+              {
+                "mode": "normal",
+                "text": "Ideal corporate headquarters in the business heart of Al Khuwair. Includes reception area, 12-seat boardroom with video conferencing, 4 private executive cabins, open-plan workstation floor, and dedicated server room with backup power.",
+                "type": "text",
+                "style": "",
+                "detail": 0,
+                "format": 0,
+                "version": 1
+              }
+            ],
+            "direction": "ltr",
+            "textStyle": "",
+            "textFormat": 0
+          }
+        ],
+        "direction": "ltr"
+      }
+    },
+    "meta_title": null,
+    "meta_description": null,
+    "id": 211,
+    "_locale": "en",
+    "_parent_id": 136,
+    "short_title": null,
+    "address_address_line": "Office 402, Sultan Qaboos Street, Al Khuwair",
+    "furnishing_description": null
+  }
+]

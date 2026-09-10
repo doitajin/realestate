@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "reference": "DSR-20260908-8EFJ6",
+    "subject_id": 8,
+    "email": "ajinmscct@gmail.com",
+    "type": "portability",
+    "status": "completed",
+    "channel": "self_service",
+    "due_at": "2026-10-23T08:42:39.158Z",
+    "details": "Self-service data export from the customer dashboard.",
+    "handled_by_id": null,
+    "completed_at": "2026-09-08T08:42:39.155Z",
+    "outcome": "JSON export delivered to the data subject immediately.",
+    "updated_at": "2026-09-08T08:42:39.161Z",
+    "created_at": "2026-09-08T08:42:39.161Z"
+  }
+]

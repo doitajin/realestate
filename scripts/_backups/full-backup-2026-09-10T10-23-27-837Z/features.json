@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "slug": "italian-marble-flooring",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.523Z",
+    "created_at": "2026-08-24T02:40:01.523Z"
+  },
+  {
+    "id": 2,
+    "slug": "floor-to-ceiling-panoramic-windows",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.536Z",
+    "created_at": "2026-08-24T02:40:01.536Z"
+  },
+  {
+    "id": 3,
+    "slug": "private-plunge-pool",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.542Z",
+    "created_at": "2026-08-24T02:40:01.542Z"
+  },
+  {
+    "id": 4,
+    "slug": "maid-room-with-en-suite",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.548Z",
+    "created_at": "2026-08-24T02:40:01.548Z"
+  },
+  {
+    "id": 5,
+    "slug": "german-fitted-kitchen-appliances",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.555Z",
+    "created_at": "2026-08-24T02:40:01.555Z"
+  },
+  {
+    "id": 6,
+    "slug": "sea-marina-view-balcony",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.562Z",
+    "created_at": "2026-08-24T02:40:01.562Z"
+  },
+  {
+    "id": 7,
+    "slug": "walk-in-dressing-suites",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.570Z",
+    "created_at": "2026-08-24T02:40:01.570Z"
+  },
+  {
+    "id": 8,
+    "slug": "ducted-central-air-conditioning",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.577Z",
+    "created_at": "2026-08-24T02:40:01.577Z"
+  },
+  {
+    "id": 9,
+    "slug": "rooftop-entertaining-terrace",
+    "category_id": null,
+    "icon": null,
+    "is_active": true,
+    "sort_order": "0",
+    "updated_at": "2026-08-24T02:40:01.584Z",
+    "created_at": "2026-08-24T02:40:01.584Z"
+  }
+]

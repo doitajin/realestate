@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Italian Marble Flooring",
+    "id": 1,
+    "_locale": "en",
+    "_parent_id": 1
+  },
+  {
+    "name": "Floor-to-Ceiling Panoramic Windows",
+    "id": 2,
+    "_locale": "en",
+    "_parent_id": 2
+  },
+  {
+    "name": "Private Plunge Pool",
+    "id": 3,
+    "_locale": "en",
+    "_parent_id": 3
+  },
+  {
+    "name": "Maid Room with En-Suite",
+    "id": 4,
+    "_locale": "en",
+    "_parent_id": 4
+  },
+  {
+    "name": "German Fitted Kitchen Appliances",
+    "id": 5,
+    "_locale": "en",
+    "_parent_id": 5
+  },
+  {
+    "name": "Sea & Marina View Balcony",
+    "id": 6,
+    "_locale": "en",
+    "_parent_id": 6
+  },
+  {
+    "name": "Walk-in Dressing Suites",
+    "id": 7,
+    "_locale": "en",
+    "_parent_id": 7
+  },
+  {
+    "name": "Ducted Central Air Conditioning",
+    "id": 8,
+    "_locale": "en",
+    "_parent_id": 8
+  },
+  {
+    "name": "Rooftop Entertaining Terrace",
+    "id": 9,
+    "_locale": "en",
+    "_parent_id": 9
+  }
+]

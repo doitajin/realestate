@@ -1,0 +1,128 @@
+[
+  {
+    "name": "Swimming Pool",
+    "id": 1,
+    "_locale": "en",
+    "_parent_id": 1
+  },
+  {
+    "name": "Gym",
+    "id": 2,
+    "_locale": "en",
+    "_parent_id": 2
+  },
+  {
+    "name": "Parking",
+    "id": 3,
+    "_locale": "en",
+    "_parent_id": 3
+  },
+  {
+    "name": "Security",
+    "id": 4,
+    "_locale": "en",
+    "_parent_id": 4
+  },
+  {
+    "name": "Balcony",
+    "id": 5,
+    "_locale": "en",
+    "_parent_id": 5
+  },
+  {
+    "name": "Garden",
+    "id": 6,
+    "_locale": "en",
+    "_parent_id": 6
+  },
+  {
+    "name": "Elevator",
+    "id": 7,
+    "_locale": "en",
+    "_parent_id": 7
+  },
+  {
+    "name": "Sea View",
+    "id": 8,
+    "_locale": "en",
+    "_parent_id": 8
+  },
+  {
+    "name": "Private Beach Access",
+    "id": 10,
+    "_locale": "en",
+    "_parent_id": 10
+  },
+  {
+    "name": "Infinity Swimming Pool",
+    "id": 11,
+    "_locale": "en",
+    "_parent_id": 11
+  },
+  {
+    "name": "Fully Equipped Gym",
+    "id": 12,
+    "_locale": "en",
+    "_parent_id": 12
+  },
+  {
+    "name": "24/7 Security & Concierge",
+    "id": 13,
+    "_locale": "en",
+    "_parent_id": 13
+  },
+  {
+    "name": "Marina Berth Available",
+    "id": 14,
+    "_locale": "en",
+    "_parent_id": 14
+  },
+  {
+    "name": "Children Play Area",
+    "id": 15,
+    "_locale": "en",
+    "_parent_id": 15
+  },
+  {
+    "name": "Landscaped Private Garden",
+    "id": 16,
+    "_locale": "en",
+    "_parent_id": 16
+  },
+  {
+    "name": "Smart Home System",
+    "id": 17,
+    "_locale": "en",
+    "_parent_id": 17
+  },
+  {
+    "name": "Covered Basement Parking",
+    "id": 18,
+    "_locale": "en",
+    "_parent_id": 18
+  },
+  {
+    "name": "Sauna & Steam Room",
+    "id": 19,
+    "_locale": "en",
+    "_parent_id": 19
+  },
+  {
+    "name": "High-Speed Elevators",
+    "id": 20,
+    "_locale": "en",
+    "_parent_id": 20
+  },
+  {
+    "name": "Barbecue Terrace",
+    "id": 21,
+    "_locale": "en",
+    "_parent_id": 21
+  },
+  {
+    "name": "test",
+    "id": 22,
+    "_locale": "en",
+    "_parent_id": 22
+  }
+]

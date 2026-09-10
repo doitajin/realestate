@@ -1,0 +1,142 @@
+[
+  {
+    "id": 64,
+    "slug": "test-type-1787526024727",
+    "updated_at": "2026-08-23T23:00:26.992Z",
+    "created_at": "2026-08-23T23:00:26.970Z",
+    "category": null,
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 6,
+    "slug": "apartment",
+    "updated_at": "2026-08-17T14:47:31.099Z",
+    "created_at": "2026-08-17T14:47:31.099Z",
+    "category": "residential",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 7,
+    "slug": "villa",
+    "updated_at": "2026-08-17T14:47:31.113Z",
+    "created_at": "2026-08-17T14:47:31.113Z",
+    "category": "residential",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "1"
+  },
+  {
+    "id": 8,
+    "slug": "townhouse",
+    "updated_at": "2026-08-17T14:47:31.122Z",
+    "created_at": "2026-08-17T14:47:31.122Z",
+    "category": "residential",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "2"
+  },
+  {
+    "id": 9,
+    "slug": "office",
+    "updated_at": "2026-08-17T14:47:31.129Z",
+    "created_at": "2026-08-17T14:47:31.129Z",
+    "category": "commercial",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "3"
+  },
+  {
+    "id": 10,
+    "slug": "land",
+    "updated_at": "2026-08-17T14:47:31.136Z",
+    "created_at": "2026-08-17T14:47:31.136Z",
+    "category": "land",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "4"
+  },
+  {
+    "id": 19,
+    "slug": "test-type-1787135989836",
+    "updated_at": "2026-08-19T10:39:50.084Z",
+    "created_at": "2026-08-19T10:39:50.073Z",
+    "category": null,
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 79,
+    "slug": "luxury-villa",
+    "updated_at": "2026-08-24T02:40:01.385Z",
+    "created_at": "2026-08-24T02:40:01.384Z",
+    "category": "residential",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 80,
+    "slug": "penthouse",
+    "updated_at": "2026-08-24T02:40:01.410Z",
+    "created_at": "2026-08-24T02:40:01.410Z",
+    "category": "residential",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 26,
+    "slug": "vt-1787137872691",
+    "updated_at": "2026-08-19T11:11:12.693Z",
+    "created_at": "2026-08-19T11:11:12.693Z",
+    "category": null,
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 27,
+    "slug": "vt-1787137887004",
+    "updated_at": "2026-08-19T11:11:27.007Z",
+    "created_at": "2026-08-19T11:11:27.007Z",
+    "category": null,
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 81,
+    "slug": "commercial-office",
+    "updated_at": "2026-08-24T02:40:01.419Z",
+    "created_at": "2026-08-24T02:40:01.419Z",
+    "category": "commercial",
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 32,
+    "slug": "test-type-1787138132969",
+    "updated_at": "2026-08-19T11:15:33.070Z",
+    "created_at": "2026-08-19T11:15:33.065Z",
+    "category": null,
+    "icon": null,
+    "enabled": true,
+    "sort_order": "0"
+  },
+  {
+    "id": 82,
+    "slug": "residential-land",
+    "updated_at": "2026-09-06T15:03:23.196Z",
+    "created_at": "2026-08-24T02:40:01.425Z",
+    "category": "land",
+    "icon": "house-chimney",
+    "enabled": true,
+    "sort_order": "0"
+  }
+]

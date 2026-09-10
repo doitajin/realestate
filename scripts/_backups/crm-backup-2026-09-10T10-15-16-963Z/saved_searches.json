@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "customer_id": 8,
+    "purpose": null,
+    "min_price": null,
+    "max_price": null,
+    "bedrooms": null,
+    "bathrooms": null,
+    "min_area": null,
+    "furnishing": null,
+    "alerts_enabled": false,
+    "updated_at": "2026-08-24T11:06:52.118Z",
+    "created_at": "2026-08-24T11:06:52.118Z"
+  },
+  {
+    "id": 2,
+    "customer_id": 8,
+    "purpose": null,
+    "min_price": null,
+    "max_price": null,
+    "bedrooms": null,
+    "bathrooms": null,
+    "min_area": null,
+    "furnishing": null,
+    "alerts_enabled": true,
+    "updated_at": "2026-09-08T10:02:00.914Z",
+    "created_at": "2026-09-08T10:02:00.911Z"
+  },
+  {
+    "id": 3,
+    "customer_id": 8,
+    "purpose": null,
+    "min_price": null,
+    "max_price": null,
+    "bedrooms": null,
+    "bathrooms": null,
+    "min_area": null,
+    "furnishing": null,
+    "alerts_enabled": true,
+    "updated_at": "2026-09-08T19:59:35.023Z",
+    "created_at": "2026-09-08T19:59:35.023Z"
+  }
+]

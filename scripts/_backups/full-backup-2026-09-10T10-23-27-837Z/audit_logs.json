@@ -1,0 +1,7286 @@
+[
+  {
+    "id": 1,
+    "actor_id": 4,
+    "action": "user_suspended",
+    "resource": "users",
+    "resource_id": "9",
+    "old_value": {
+      "status": "active"
+    },
+    "new_value": {
+      "status": "suspended"
+    },
+    "ip": "::1",
+    "user_agent": "node",
+    "updated_at": "2026-08-18T22:45:00.795Z",
+    "created_at": "2026-08-18T22:45:00.795Z"
+  },
+  {
+    "id": 2,
+    "actor_id": 4,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "16",
+    "old_value": null,
+    "new_value": {
+      "id": 16,
+      "role": "customer",
+      "email": "deny1787093114868@test.com"
+    },
+    "ip": "::1",
+    "user_agent": "node",
+    "updated_at": "2026-08-18T22:45:15.038Z",
+    "created_at": "2026-08-18T22:45:15.038Z"
+  },
+  {
+    "id": 3,
+    "actor_id": 4,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "17",
+    "old_value": null,
+    "new_value": {
+      "id": 17,
+      "role": "agent",
+      "email": "agent1787094578651@test.com"
+    },
+    "ip": "::1",
+    "user_agent": "node",
+    "updated_at": "2026-08-18T23:09:38.853Z",
+    "created_at": "2026-08-18T23:09:38.853Z"
+  },
+  {
+    "id": 4,
+    "actor_id": 4,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "17",
+    "old_value": {
+      "id": 17,
+      "email": "agent1787094578651@test.com"
+    },
+    "new_value": null,
+    "ip": "::1",
+    "user_agent": "node",
+    "updated_at": "2026-08-18T23:09:41.427Z",
+    "created_at": "2026-08-18T23:09:41.426Z"
+  },
+  {
+    "id": 5,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "18",
+    "old_value": null,
+    "new_value": {
+      "id": 18,
+      "role": "customer",
+      "email": "verify-test-1787135893750@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:38:15.529Z",
+    "created_at": "2026-08-19T10:38:15.528Z"
+  },
+  {
+    "id": 6,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "18",
+    "old_value": {
+      "id": 18,
+      "email": "verify-test-1787135893750@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:38:16.602Z",
+    "created_at": "2026-08-19T10:38:16.601Z"
+  },
+  {
+    "id": 8,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "20",
+    "old_value": null,
+    "new_value": {
+      "id": 20,
+      "role": "customer",
+      "email": "verify-test-1787136036227@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:40:38.518Z",
+    "created_at": "2026-08-19T10:40:38.518Z"
+  },
+  {
+    "id": 9,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "20",
+    "old_value": {
+      "id": 20,
+      "email": "verify-test-1787136036227@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:40:38.848Z",
+    "created_at": "2026-08-19T10:40:38.848Z"
+  },
+  {
+    "id": 10,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "21",
+    "old_value": null,
+    "new_value": {
+      "id": 21,
+      "role": "customer",
+      "email": "verify-test-1787136064898@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:41:06.179Z",
+    "created_at": "2026-08-19T10:41:06.178Z"
+  },
+  {
+    "id": 11,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "21",
+    "old_value": {
+      "id": 21,
+      "email": "verify-test-1787136064898@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:41:06.551Z",
+    "created_at": "2026-08-19T10:41:06.551Z"
+  },
+  {
+    "id": 12,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "22",
+    "old_value": null,
+    "new_value": {
+      "id": 22,
+      "role": "customer",
+      "email": "verify-test-1787136164155@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:42:44.719Z",
+    "created_at": "2026-08-19T10:42:44.719Z"
+  },
+  {
+    "id": 13,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "22",
+    "old_value": {
+      "id": 22,
+      "email": "verify-test-1787136164155@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T10:42:45.680Z",
+    "created_at": "2026-08-19T10:42:45.680Z"
+  },
+  {
+    "id": 14,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "23",
+    "old_value": null,
+    "new_value": {
+      "id": 23,
+      "role": "customer",
+      "email": "verify-test-1787137593932@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:06:34.563Z",
+    "created_at": "2026-08-19T11:06:34.563Z"
+  },
+  {
+    "id": 15,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "23",
+    "old_value": {
+      "id": 23,
+      "email": "verify-test-1787137593932@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:06:35.727Z",
+    "created_at": "2026-08-19T11:06:35.727Z"
+  },
+  {
+    "id": 16,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "25",
+    "old_value": null,
+    "new_value": {
+      "id": 25,
+      "role": "customer",
+      "email": "verify-test-1787137719763@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:08:41.632Z",
+    "created_at": "2026-08-19T11:08:41.631Z"
+  },
+  {
+    "id": 17,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "25",
+    "old_value": {
+      "id": 25,
+      "email": "verify-test-1787137719763@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:08:41.918Z",
+    "created_at": "2026-08-19T11:08:41.918Z"
+  },
+  {
+    "id": 18,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "24",
+    "old_value": null,
+    "new_value": {
+      "id": 24,
+      "role": "customer",
+      "email": "cust-view-1787137719759@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:08:42.923Z",
+    "created_at": "2026-08-19T11:08:42.922Z"
+  },
+  {
+    "id": 19,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "24",
+    "old_value": {
+      "id": 24,
+      "email": "cust-view-1787137719759@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:08:43.091Z",
+    "created_at": "2026-08-19T11:08:43.091Z"
+  },
+  {
+    "id": 21,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "27",
+    "old_value": null,
+    "new_value": {
+      "id": 27,
+      "role": "customer",
+      "email": "verify-test-1787137776900@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:09:37.270Z",
+    "created_at": "2026-08-19T11:09:37.270Z"
+  },
+  {
+    "id": 22,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "27",
+    "old_value": {
+      "id": 27,
+      "email": "verify-test-1787137776900@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:09:37.798Z",
+    "created_at": "2026-08-19T11:09:37.798Z"
+  },
+  {
+    "id": 23,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "28",
+    "old_value": null,
+    "new_value": {
+      "id": 28,
+      "role": "customer",
+      "email": "cust-view-1787137787419@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:09:47.790Z",
+    "created_at": "2026-08-19T11:09:47.790Z"
+  },
+  {
+    "id": 24,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "28",
+    "old_value": {
+      "id": 28,
+      "email": "cust-view-1787137787419@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:09:48.251Z",
+    "created_at": "2026-08-19T11:09:48.250Z"
+  },
+  {
+    "id": 25,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "29",
+    "old_value": null,
+    "new_value": {
+      "id": 29,
+      "role": "customer",
+      "email": "cust-view-1787137808251@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:10:08.696Z",
+    "created_at": "2026-08-19T11:10:08.696Z"
+  },
+  {
+    "id": 26,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "29",
+    "old_value": {
+      "id": 29,
+      "email": "cust-view-1787137808251@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:10:09.150Z",
+    "created_at": "2026-08-19T11:10:09.150Z"
+  },
+  {
+    "id": 27,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "30",
+    "old_value": null,
+    "new_value": {
+      "id": 30,
+      "role": "customer",
+      "email": "cust-view-1787137872323@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:11:12.672Z",
+    "created_at": "2026-08-19T11:11:12.672Z"
+  },
+  {
+    "id": 28,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "30",
+    "old_value": {
+      "id": 30,
+      "email": "cust-view-1787137872323@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:11:13.275Z",
+    "created_at": "2026-08-19T11:11:13.275Z"
+  },
+  {
+    "id": 29,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "31",
+    "old_value": null,
+    "new_value": {
+      "id": 31,
+      "role": "customer",
+      "email": "cust-view-1787137886608@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:11:26.986Z",
+    "created_at": "2026-08-19T11:11:26.986Z"
+  },
+  {
+    "id": 30,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "31",
+    "old_value": {
+      "id": 31,
+      "email": "cust-view-1787137886608@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:11:27.566Z",
+    "created_at": "2026-08-19T11:11:27.566Z"
+  },
+  {
+    "id": 31,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "32",
+    "old_value": null,
+    "new_value": {
+      "id": 32,
+      "role": "customer",
+      "email": "a-1787137931213@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:11.570Z",
+    "created_at": "2026-08-19T11:12:11.570Z"
+  },
+  {
+    "id": 32,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "33",
+    "old_value": null,
+    "new_value": {
+      "id": 33,
+      "role": "customer",
+      "email": "b-1787137931213@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:12.013Z",
+    "created_at": "2026-08-19T11:12:12.013Z"
+  },
+  {
+    "id": 33,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "32",
+    "old_value": {
+      "id": 32,
+      "email": "a-1787137931213@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:12.293Z",
+    "created_at": "2026-08-19T11:12:12.293Z"
+  },
+  {
+    "id": 34,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "33",
+    "old_value": {
+      "id": 33,
+      "email": "b-1787137931213@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:12.322Z",
+    "created_at": "2026-08-19T11:12:12.322Z"
+  },
+  {
+    "id": 35,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "34",
+    "old_value": null,
+    "new_value": {
+      "id": 34,
+      "role": "customer",
+      "email": "a-1787137949543@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:29.950Z",
+    "created_at": "2026-08-19T11:12:29.949Z"
+  },
+  {
+    "id": 36,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "35",
+    "old_value": null,
+    "new_value": {
+      "id": 35,
+      "role": "customer",
+      "email": "b-1787137949543@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:30.129Z",
+    "created_at": "2026-08-19T11:12:30.128Z"
+  },
+  {
+    "id": 37,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "34",
+    "old_value": {
+      "id": 34,
+      "email": "a-1787137949543@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:30.797Z",
+    "created_at": "2026-08-19T11:12:30.797Z"
+  },
+  {
+    "id": 38,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "35",
+    "old_value": {
+      "id": 35,
+      "email": "b-1787137949543@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:12:30.833Z",
+    "created_at": "2026-08-19T11:12:30.832Z"
+  },
+  {
+    "id": 39,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "36",
+    "old_value": null,
+    "new_value": {
+      "id": 36,
+      "role": "customer",
+      "email": "a-1787138031992@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:13:52.336Z",
+    "created_at": "2026-08-19T11:13:52.336Z"
+  },
+  {
+    "id": 40,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "37",
+    "old_value": null,
+    "new_value": {
+      "id": 37,
+      "role": "customer",
+      "email": "b-1787138031992@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:13:52.857Z",
+    "created_at": "2026-08-19T11:13:52.857Z"
+  },
+  {
+    "id": 41,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "36",
+    "old_value": {
+      "id": 36,
+      "email": "a-1787138031992@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:13:53.119Z",
+    "created_at": "2026-08-19T11:13:53.119Z"
+  },
+  {
+    "id": 42,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "37",
+    "old_value": {
+      "id": 37,
+      "email": "b-1787138031992@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:13:53.150Z",
+    "created_at": "2026-08-19T11:13:53.149Z"
+  },
+  {
+    "id": 43,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "38",
+    "old_value": null,
+    "new_value": {
+      "id": 38,
+      "role": "customer",
+      "email": "verify-test-1787138037632@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:13:57.992Z",
+    "created_at": "2026-08-19T11:13:57.991Z"
+  },
+  {
+    "id": 44,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "38",
+    "old_value": {
+      "id": 38,
+      "email": "verify-test-1787138037632@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:13:58.514Z",
+    "created_at": "2026-08-19T11:13:58.514Z"
+  },
+  {
+    "id": 46,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "40",
+    "old_value": null,
+    "new_value": {
+      "id": 40,
+      "role": "customer",
+      "email": "verify-test-1787138138156@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:15:39.164Z",
+    "created_at": "2026-08-19T11:15:39.164Z"
+  },
+  {
+    "id": 47,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "40",
+    "old_value": {
+      "id": 40,
+      "email": "verify-test-1787138138156@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:15:39.395Z",
+    "created_at": "2026-08-19T11:15:39.395Z"
+  },
+  {
+    "id": 48,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "41",
+    "old_value": null,
+    "new_value": {
+      "id": 41,
+      "role": "customer",
+      "email": "a-1787138160662@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:01.032Z",
+    "created_at": "2026-08-19T11:16:01.032Z"
+  },
+  {
+    "id": 49,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "42",
+    "old_value": null,
+    "new_value": {
+      "id": 42,
+      "role": "customer",
+      "email": "b-1787138160662@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:01.477Z",
+    "created_at": "2026-08-19T11:16:01.477Z"
+  },
+  {
+    "id": 50,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "41",
+    "old_value": {
+      "id": 41,
+      "email": "a-1787138160662@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:01.746Z",
+    "created_at": "2026-08-19T11:16:01.746Z"
+  },
+  {
+    "id": 51,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "42",
+    "old_value": {
+      "id": 42,
+      "email": "b-1787138160662@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:01.776Z",
+    "created_at": "2026-08-19T11:16:01.775Z"
+  },
+  {
+    "id": 52,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "43",
+    "old_value": null,
+    "new_value": {
+      "id": 43,
+      "role": "customer",
+      "email": "verify-test-1787138166088@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:06.452Z",
+    "created_at": "2026-08-19T11:16:06.452Z"
+  },
+  {
+    "id": 53,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "43",
+    "old_value": {
+      "id": 43,
+      "email": "verify-test-1787138166088@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:06.826Z",
+    "created_at": "2026-08-19T11:16:06.826Z"
+  },
+  {
+    "id": 54,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "44",
+    "old_value": null,
+    "new_value": {
+      "id": 44,
+      "role": "customer",
+      "email": "a-1787138213293@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:53.820Z",
+    "created_at": "2026-08-19T11:16:53.819Z"
+  },
+  {
+    "id": 55,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "45",
+    "old_value": null,
+    "new_value": {
+      "id": 45,
+      "role": "customer",
+      "email": "b-1787138213293@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:54.282Z",
+    "created_at": "2026-08-19T11:16:54.282Z"
+  },
+  {
+    "id": 56,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "44",
+    "old_value": {
+      "id": 44,
+      "email": "a-1787138213293@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:54.610Z",
+    "created_at": "2026-08-19T11:16:54.609Z"
+  },
+  {
+    "id": 57,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "45",
+    "old_value": {
+      "id": 45,
+      "email": "b-1787138213293@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:16:54.656Z",
+    "created_at": "2026-08-19T11:16:54.656Z"
+  },
+  {
+    "id": 58,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "46",
+    "old_value": null,
+    "new_value": {
+      "id": 46,
+      "role": "customer",
+      "email": "verify-test-1787138221376@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:17:01.822Z",
+    "created_at": "2026-08-19T11:17:01.821Z"
+  },
+  {
+    "id": 59,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "46",
+    "old_value": {
+      "id": 46,
+      "email": "verify-test-1787138221376@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:17:02.362Z",
+    "created_at": "2026-08-19T11:17:02.362Z"
+  },
+  {
+    "id": 60,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "47",
+    "old_value": null,
+    "new_value": {
+      "id": 47,
+      "role": "customer",
+      "email": "a-1787138285320@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:18:05.954Z",
+    "created_at": "2026-08-19T11:18:05.953Z"
+  },
+  {
+    "id": 61,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "48",
+    "old_value": null,
+    "new_value": {
+      "id": 48,
+      "role": "customer",
+      "email": "b-1787138285320@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:18:06.730Z",
+    "created_at": "2026-08-19T11:18:06.730Z"
+  },
+  {
+    "id": 62,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "47",
+    "old_value": {
+      "id": 47,
+      "email": "a-1787138285320@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:18:07.226Z",
+    "created_at": "2026-08-19T11:18:07.226Z"
+  },
+  {
+    "id": 63,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "48",
+    "old_value": {
+      "id": 48,
+      "email": "b-1787138285320@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:18:07.269Z",
+    "created_at": "2026-08-19T11:18:07.269Z"
+  },
+  {
+    "id": 64,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "49",
+    "old_value": null,
+    "new_value": {
+      "id": 49,
+      "role": "customer",
+      "email": "verify-test-1787138295557@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:18:16.772Z",
+    "created_at": "2026-08-19T11:18:16.772Z"
+  },
+  {
+    "id": 65,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "49",
+    "old_value": {
+      "id": 49,
+      "email": "verify-test-1787138295557@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T11:18:17.101Z",
+    "created_at": "2026-08-19T11:18:17.101Z"
+  },
+  {
+    "id": 66,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "50",
+    "old_value": null,
+    "new_value": {
+      "id": 50,
+      "role": "customer",
+      "email": "a-1787144535009@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T13:02:16.452Z",
+    "created_at": "2026-08-19T13:02:16.452Z"
+  },
+  {
+    "id": 67,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "51",
+    "old_value": null,
+    "new_value": {
+      "id": 51,
+      "role": "customer",
+      "email": "b-1787144535009@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T13:02:16.793Z",
+    "created_at": "2026-08-19T13:02:16.793Z"
+  },
+  {
+    "id": 68,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "50",
+    "old_value": {
+      "id": 50,
+      "email": "a-1787144535009@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T13:02:17.527Z",
+    "created_at": "2026-08-19T13:02:17.526Z"
+  },
+  {
+    "id": 69,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "51",
+    "old_value": {
+      "id": 51,
+      "email": "b-1787144535009@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T13:02:17.580Z",
+    "created_at": "2026-08-19T13:02:17.580Z"
+  },
+  {
+    "id": 70,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "52",
+    "old_value": null,
+    "new_value": {
+      "id": 52,
+      "role": "customer",
+      "email": "verify-test-1787144551420@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T13:02:32.096Z",
+    "created_at": "2026-08-19T13:02:32.095Z"
+  },
+  {
+    "id": 71,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "52",
+    "old_value": {
+      "id": 52,
+      "email": "verify-test-1787144551420@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T13:02:32.874Z",
+    "created_at": "2026-08-19T13:02:32.874Z"
+  },
+  {
+    "id": 72,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "53",
+    "old_value": null,
+    "new_value": {
+      "id": 53,
+      "role": "customer",
+      "email": "verify-test-1787160312866@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T17:25:13.770Z",
+    "created_at": "2026-08-19T17:25:13.770Z"
+  },
+  {
+    "id": 73,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "53",
+    "old_value": {
+      "id": 53,
+      "email": "verify-test-1787160312866@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T17:25:16.289Z",
+    "created_at": "2026-08-19T17:25:16.289Z"
+  },
+  {
+    "id": 74,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "54",
+    "old_value": null,
+    "new_value": {
+      "id": 54,
+      "role": "customer",
+      "email": "a-1787160346651@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T17:25:48.069Z",
+    "created_at": "2026-08-19T17:25:48.069Z"
+  },
+  {
+    "id": 75,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "55",
+    "old_value": null,
+    "new_value": {
+      "id": 55,
+      "role": "customer",
+      "email": "b-1787160346651@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T17:25:48.531Z",
+    "created_at": "2026-08-19T17:25:48.531Z"
+  },
+  {
+    "id": 76,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "54",
+    "old_value": {
+      "id": 54,
+      "email": "a-1787160346651@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T17:25:49.477Z",
+    "created_at": "2026-08-19T17:25:49.477Z"
+  },
+  {
+    "id": 77,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "55",
+    "old_value": {
+      "id": 55,
+      "email": "b-1787160346651@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T17:25:49.534Z",
+    "created_at": "2026-08-19T17:25:49.534Z"
+  },
+  {
+    "id": 78,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "56",
+    "old_value": null,
+    "new_value": {
+      "id": 56,
+      "role": "customer",
+      "email": "verify-test-1787178317293@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:25:18.399Z",
+    "created_at": "2026-08-19T22:25:18.399Z"
+  },
+  {
+    "id": 79,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "56",
+    "old_value": {
+      "id": 56,
+      "email": "verify-test-1787178317293@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:25:18.897Z",
+    "created_at": "2026-08-19T22:25:18.896Z"
+  },
+  {
+    "id": 80,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "57",
+    "old_value": null,
+    "new_value": {
+      "id": 57,
+      "role": "customer",
+      "email": "a-1787178335482@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:25:36.379Z",
+    "created_at": "2026-08-19T22:25:36.379Z"
+  },
+  {
+    "id": 81,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "58",
+    "old_value": null,
+    "new_value": {
+      "id": 58,
+      "role": "customer",
+      "email": "b-1787178335482@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:25:37.171Z",
+    "created_at": "2026-08-19T22:25:37.171Z"
+  },
+  {
+    "id": 82,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "57",
+    "old_value": {
+      "id": 57,
+      "email": "a-1787178335482@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:25:38.264Z",
+    "created_at": "2026-08-19T22:25:38.264Z"
+  },
+  {
+    "id": 83,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "58",
+    "old_value": {
+      "id": 58,
+      "email": "b-1787178335482@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:25:38.327Z",
+    "created_at": "2026-08-19T22:25:38.327Z"
+  },
+  {
+    "id": 84,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "59",
+    "old_value": null,
+    "new_value": {
+      "id": 59,
+      "role": "customer",
+      "email": "a-1787178419303@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:26:59.993Z",
+    "created_at": "2026-08-19T22:26:59.993Z"
+  },
+  {
+    "id": 85,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "60",
+    "old_value": null,
+    "new_value": {
+      "id": 60,
+      "role": "customer",
+      "email": "b-1787178419303@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:27:00.316Z",
+    "created_at": "2026-08-19T22:27:00.316Z"
+  },
+  {
+    "id": 86,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "59",
+    "old_value": {
+      "id": 59,
+      "email": "a-1787178419303@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:27:01.783Z",
+    "created_at": "2026-08-19T22:27:01.783Z"
+  },
+  {
+    "id": 87,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "60",
+    "old_value": {
+      "id": 60,
+      "email": "b-1787178419303@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:27:01.830Z",
+    "created_at": "2026-08-19T22:27:01.830Z"
+  },
+  {
+    "id": 88,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "61",
+    "old_value": null,
+    "new_value": {
+      "id": 61,
+      "role": "customer",
+      "email": "verify-test-1787178439664@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:27:20.189Z",
+    "created_at": "2026-08-19T22:27:20.189Z"
+  },
+  {
+    "id": 89,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "61",
+    "old_value": {
+      "id": 61,
+      "email": "verify-test-1787178439664@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-19T22:27:21.282Z",
+    "created_at": "2026-08-19T22:27:21.282Z"
+  },
+  {
+    "id": 90,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "62",
+    "old_value": null,
+    "new_value": {
+      "id": 62,
+      "role": "customer",
+      "email": "verify-test-1787226612669@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T11:50:13.032Z",
+    "created_at": "2026-08-20T11:50:13.032Z"
+  },
+  {
+    "id": 91,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "62",
+    "old_value": {
+      "id": 62,
+      "email": "verify-test-1787226612669@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T11:50:13.660Z",
+    "created_at": "2026-08-20T11:50:13.660Z"
+  },
+  {
+    "id": 92,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "63",
+    "old_value": null,
+    "new_value": {
+      "id": 63,
+      "role": "customer",
+      "email": "a-1787226621820@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T11:50:22.319Z",
+    "created_at": "2026-08-20T11:50:22.319Z"
+  },
+  {
+    "id": 93,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "64",
+    "old_value": null,
+    "new_value": {
+      "id": 64,
+      "role": "customer",
+      "email": "b-1787226621820@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T11:50:22.746Z",
+    "created_at": "2026-08-20T11:50:22.746Z"
+  },
+  {
+    "id": 94,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "63",
+    "old_value": {
+      "id": 63,
+      "email": "a-1787226621820@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T11:50:23.256Z",
+    "created_at": "2026-08-20T11:50:23.256Z"
+  },
+  {
+    "id": 95,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "64",
+    "old_value": {
+      "id": 64,
+      "email": "b-1787226621820@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T11:50:23.291Z",
+    "created_at": "2026-08-20T11:50:23.291Z"
+  },
+  {
+    "id": 96,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "65",
+    "old_value": null,
+    "new_value": {
+      "id": 65,
+      "role": "customer",
+      "email": "a-1787227754333@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T12:09:15.375Z",
+    "created_at": "2026-08-20T12:09:15.375Z"
+  },
+  {
+    "id": 97,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "66",
+    "old_value": null,
+    "new_value": {
+      "id": 66,
+      "role": "customer",
+      "email": "b-1787227754333@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T12:09:15.636Z",
+    "created_at": "2026-08-20T12:09:15.636Z"
+  },
+  {
+    "id": 98,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "65",
+    "old_value": {
+      "id": 65,
+      "email": "a-1787227754333@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T12:09:16.181Z",
+    "created_at": "2026-08-20T12:09:16.181Z"
+  },
+  {
+    "id": 99,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "66",
+    "old_value": {
+      "id": 66,
+      "email": "b-1787227754333@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T12:09:16.223Z",
+    "created_at": "2026-08-20T12:09:16.222Z"
+  },
+  {
+    "id": 100,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "67",
+    "old_value": null,
+    "new_value": {
+      "id": 67,
+      "role": "customer",
+      "email": "verify-test-1787227764156@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T12:09:24.601Z",
+    "created_at": "2026-08-20T12:09:24.601Z"
+  },
+  {
+    "id": 101,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "67",
+    "old_value": {
+      "id": 67,
+      "email": "verify-test-1787227764156@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-20T12:09:25.031Z",
+    "created_at": "2026-08-20T12:09:25.031Z"
+  },
+  {
+    "id": 102,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "68",
+    "old_value": null,
+    "new_value": {
+      "id": 68,
+      "role": "customer",
+      "email": "a-1787497226144@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:00:28.428Z",
+    "created_at": "2026-08-23T15:00:28.428Z"
+  },
+  {
+    "id": 103,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "69",
+    "old_value": null,
+    "new_value": {
+      "id": 69,
+      "role": "customer",
+      "email": "b-1787497226144@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:00:29.088Z",
+    "created_at": "2026-08-23T15:00:29.088Z"
+  },
+  {
+    "id": 104,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "68",
+    "old_value": {
+      "id": 68,
+      "email": "a-1787497226144@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:00:30.334Z",
+    "created_at": "2026-08-23T15:00:30.334Z"
+  },
+  {
+    "id": 105,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "69",
+    "old_value": {
+      "id": 69,
+      "email": "b-1787497226144@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:00:30.401Z",
+    "created_at": "2026-08-23T15:00:30.401Z"
+  },
+  {
+    "id": 106,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "70",
+    "old_value": null,
+    "new_value": {
+      "id": 70,
+      "role": "customer",
+      "email": "verify-test-1787497244604@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:00:46.151Z",
+    "created_at": "2026-08-23T15:00:46.151Z"
+  },
+  {
+    "id": 107,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "70",
+    "old_value": {
+      "id": 70,
+      "email": "verify-test-1787497244604@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:00:46.544Z",
+    "created_at": "2026-08-23T15:00:46.544Z"
+  },
+  {
+    "id": 108,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "71",
+    "old_value": null,
+    "new_value": {
+      "id": 71,
+      "role": "customer",
+      "email": "a-1787497552314@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:05:55.466Z",
+    "created_at": "2026-08-23T15:05:55.465Z"
+  },
+  {
+    "id": 109,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "72",
+    "old_value": null,
+    "new_value": {
+      "id": 72,
+      "role": "customer",
+      "email": "b-1787497552314@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:05:55.985Z",
+    "created_at": "2026-08-23T15:05:55.985Z"
+  },
+  {
+    "id": 110,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "71",
+    "old_value": {
+      "id": 71,
+      "email": "a-1787497552314@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:05:57.880Z",
+    "created_at": "2026-08-23T15:05:57.880Z"
+  },
+  {
+    "id": 111,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "72",
+    "old_value": {
+      "id": 72,
+      "email": "b-1787497552314@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:05:57.997Z",
+    "created_at": "2026-08-23T15:05:57.996Z"
+  },
+  {
+    "id": 112,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "73",
+    "old_value": null,
+    "new_value": {
+      "id": 73,
+      "role": "customer",
+      "email": "verify-test-1787497586222@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:06:27.757Z",
+    "created_at": "2026-08-23T15:06:27.756Z"
+  },
+  {
+    "id": 113,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "73",
+    "old_value": {
+      "id": 73,
+      "email": "verify-test-1787497586222@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T15:06:28.547Z",
+    "created_at": "2026-08-23T15:06:28.547Z"
+  },
+  {
+    "id": 114,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "74",
+    "old_value": null,
+    "new_value": {
+      "id": 74,
+      "role": "customer",
+      "email": "a-1787525288088@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:48:08.938Z",
+    "created_at": "2026-08-23T22:48:08.938Z"
+  },
+  {
+    "id": 115,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "75",
+    "old_value": null,
+    "new_value": {
+      "id": 75,
+      "role": "customer",
+      "email": "b-1787525288088@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:48:09.154Z",
+    "created_at": "2026-08-23T22:48:09.154Z"
+  },
+  {
+    "id": 116,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "74",
+    "old_value": {
+      "id": 74,
+      "email": "a-1787525288088@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:48:09.636Z",
+    "created_at": "2026-08-23T22:48:09.635Z"
+  },
+  {
+    "id": 117,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "75",
+    "old_value": {
+      "id": 75,
+      "email": "b-1787525288088@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:48:09.667Z",
+    "created_at": "2026-08-23T22:48:09.667Z"
+  },
+  {
+    "id": 118,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "76",
+    "old_value": null,
+    "new_value": {
+      "id": 76,
+      "role": "customer",
+      "email": "verify-test-1787525294620@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:48:15.529Z",
+    "created_at": "2026-08-23T22:48:15.529Z"
+  },
+  {
+    "id": 119,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "76",
+    "old_value": {
+      "id": 76,
+      "email": "verify-test-1787525294620@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:48:15.767Z",
+    "created_at": "2026-08-23T22:48:15.767Z"
+  },
+  {
+    "id": 120,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "77",
+    "old_value": null,
+    "new_value": {
+      "id": 77,
+      "role": "customer",
+      "email": "a-1787525354999@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:49:16.530Z",
+    "created_at": "2026-08-23T22:49:16.529Z"
+  },
+  {
+    "id": 121,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "78",
+    "old_value": null,
+    "new_value": {
+      "id": 78,
+      "role": "customer",
+      "email": "b-1787525354999@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:49:16.974Z",
+    "created_at": "2026-08-23T22:49:16.974Z"
+  },
+  {
+    "id": 122,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "77",
+    "old_value": {
+      "id": 77,
+      "email": "a-1787525354999@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:49:17.951Z",
+    "created_at": "2026-08-23T22:49:17.951Z"
+  },
+  {
+    "id": 123,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "78",
+    "old_value": {
+      "id": 78,
+      "email": "b-1787525354999@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:49:18.006Z",
+    "created_at": "2026-08-23T22:49:18.006Z"
+  },
+  {
+    "id": 124,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "79",
+    "old_value": null,
+    "new_value": {
+      "id": 79,
+      "role": "customer",
+      "email": "verify-test-1787525364888@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:49:25.915Z",
+    "created_at": "2026-08-23T22:49:25.915Z"
+  },
+  {
+    "id": 125,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "79",
+    "old_value": {
+      "id": 79,
+      "email": "verify-test-1787525364888@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:49:26.134Z",
+    "created_at": "2026-08-23T22:49:26.134Z"
+  },
+  {
+    "id": 126,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "80",
+    "old_value": null,
+    "new_value": {
+      "id": 80,
+      "role": "customer",
+      "email": "a-1787525879857@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:58:00.651Z",
+    "created_at": "2026-08-23T22:58:00.651Z"
+  },
+  {
+    "id": 127,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "81",
+    "old_value": null,
+    "new_value": {
+      "id": 81,
+      "role": "customer",
+      "email": "b-1787525879857@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:58:00.890Z",
+    "created_at": "2026-08-23T22:58:00.890Z"
+  },
+  {
+    "id": 128,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "80",
+    "old_value": {
+      "id": 80,
+      "email": "a-1787525879857@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:58:01.448Z",
+    "created_at": "2026-08-23T22:58:01.448Z"
+  },
+  {
+    "id": 129,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "81",
+    "old_value": {
+      "id": 81,
+      "email": "b-1787525879857@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:58:01.486Z",
+    "created_at": "2026-08-23T22:58:01.486Z"
+  },
+  {
+    "id": 130,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "82",
+    "old_value": null,
+    "new_value": {
+      "id": 82,
+      "role": "customer",
+      "email": "verify-test-1787525886944@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:58:07.569Z",
+    "created_at": "2026-08-23T22:58:07.569Z"
+  },
+  {
+    "id": 131,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "82",
+    "old_value": {
+      "id": 82,
+      "email": "verify-test-1787525886944@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:58:07.758Z",
+    "created_at": "2026-08-23T22:58:07.758Z"
+  },
+  {
+    "id": 132,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "83",
+    "old_value": null,
+    "new_value": {
+      "id": 83,
+      "role": "customer",
+      "email": "a-1787525961899@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:59:22.317Z",
+    "created_at": "2026-08-23T22:59:22.317Z"
+  },
+  {
+    "id": 133,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "84",
+    "old_value": null,
+    "new_value": {
+      "id": 84,
+      "role": "customer",
+      "email": "b-1787525961899@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:59:22.865Z",
+    "created_at": "2026-08-23T22:59:22.865Z"
+  },
+  {
+    "id": 134,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "83",
+    "old_value": {
+      "id": 83,
+      "email": "a-1787525961899@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:59:23.288Z",
+    "created_at": "2026-08-23T22:59:23.288Z"
+  },
+  {
+    "id": 135,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "84",
+    "old_value": {
+      "id": 84,
+      "email": "b-1787525961899@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:59:23.317Z",
+    "created_at": "2026-08-23T22:59:23.317Z"
+  },
+  {
+    "id": 136,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "85",
+    "old_value": null,
+    "new_value": {
+      "id": 85,
+      "role": "customer",
+      "email": "verify-test-1787525967556@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:59:27.982Z",
+    "created_at": "2026-08-23T22:59:27.982Z"
+  },
+  {
+    "id": 137,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "85",
+    "old_value": {
+      "id": 85,
+      "email": "verify-test-1787525967556@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T22:59:28.649Z",
+    "created_at": "2026-08-23T22:59:28.649Z"
+  },
+  {
+    "id": 138,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "86",
+    "old_value": null,
+    "new_value": {
+      "id": 86,
+      "role": "customer",
+      "email": "a-1787526043950@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:00:45.135Z",
+    "created_at": "2026-08-23T23:00:45.135Z"
+  },
+  {
+    "id": 139,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "87",
+    "old_value": null,
+    "new_value": {
+      "id": 87,
+      "role": "customer",
+      "email": "b-1787526043950@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:00:45.453Z",
+    "created_at": "2026-08-23T23:00:45.453Z"
+  },
+  {
+    "id": 140,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "86",
+    "old_value": {
+      "id": 86,
+      "email": "a-1787526043950@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:00:46.100Z",
+    "created_at": "2026-08-23T23:00:46.099Z"
+  },
+  {
+    "id": 141,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "87",
+    "old_value": {
+      "id": 87,
+      "email": "b-1787526043950@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:00:46.138Z",
+    "created_at": "2026-08-23T23:00:46.138Z"
+  },
+  {
+    "id": 142,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "88",
+    "old_value": null,
+    "new_value": {
+      "id": 88,
+      "role": "customer",
+      "email": "verify-test-1787526051705@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:00:52.362Z",
+    "created_at": "2026-08-23T23:00:52.362Z"
+  },
+  {
+    "id": 143,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "88",
+    "old_value": {
+      "id": 88,
+      "email": "verify-test-1787526051705@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:00:52.549Z",
+    "created_at": "2026-08-23T23:00:52.549Z"
+  },
+  {
+    "id": 144,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "89",
+    "old_value": null,
+    "new_value": {
+      "id": 89,
+      "role": "customer",
+      "email": "a-1787526198662@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:03:19.467Z",
+    "created_at": "2026-08-23T23:03:19.467Z"
+  },
+  {
+    "id": 145,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "90",
+    "old_value": null,
+    "new_value": {
+      "id": 90,
+      "role": "customer",
+      "email": "b-1787526198662@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:03:19.631Z",
+    "created_at": "2026-08-23T23:03:19.631Z"
+  },
+  {
+    "id": 146,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "89",
+    "old_value": {
+      "id": 89,
+      "email": "a-1787526198662@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:03:20.017Z",
+    "created_at": "2026-08-23T23:03:20.017Z"
+  },
+  {
+    "id": 147,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "90",
+    "old_value": {
+      "id": 90,
+      "email": "b-1787526198662@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:03:20.044Z",
+    "created_at": "2026-08-23T23:03:20.044Z"
+  },
+  {
+    "id": 148,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "91",
+    "old_value": null,
+    "new_value": {
+      "id": 91,
+      "role": "customer",
+      "email": "verify-test-1787526204492@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:03:25.101Z",
+    "created_at": "2026-08-23T23:03:25.101Z"
+  },
+  {
+    "id": 149,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "91",
+    "old_value": {
+      "id": 91,
+      "email": "verify-test-1787526204492@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:03:25.280Z",
+    "created_at": "2026-08-23T23:03:25.280Z"
+  },
+  {
+    "id": 150,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "92",
+    "old_value": null,
+    "new_value": {
+      "id": 92,
+      "role": "customer",
+      "email": "a-1787526391262@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:06:31.722Z",
+    "created_at": "2026-08-23T23:06:31.722Z"
+  },
+  {
+    "id": 151,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "93",
+    "old_value": null,
+    "new_value": {
+      "id": 93,
+      "role": "customer",
+      "email": "b-1787526391262@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:06:32.178Z",
+    "created_at": "2026-08-23T23:06:32.178Z"
+  },
+  {
+    "id": 152,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "92",
+    "old_value": {
+      "id": 92,
+      "email": "a-1787526391262@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:06:32.705Z",
+    "created_at": "2026-08-23T23:06:32.705Z"
+  },
+  {
+    "id": 153,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "93",
+    "old_value": {
+      "id": 93,
+      "email": "b-1787526391262@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:06:32.749Z",
+    "created_at": "2026-08-23T23:06:32.749Z"
+  },
+  {
+    "id": 154,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "94",
+    "old_value": null,
+    "new_value": {
+      "id": 94,
+      "role": "customer",
+      "email": "verify-test-1787526397937@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:06:38.767Z",
+    "created_at": "2026-08-23T23:06:38.767Z"
+  },
+  {
+    "id": 155,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "94",
+    "old_value": {
+      "id": 94,
+      "email": "verify-test-1787526397937@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:06:38.950Z",
+    "created_at": "2026-08-23T23:06:38.950Z"
+  },
+  {
+    "id": 156,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "95",
+    "old_value": null,
+    "new_value": {
+      "id": 95,
+      "role": "customer",
+      "email": "a-1787526597538@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:09:59.886Z",
+    "created_at": "2026-08-23T23:09:59.885Z"
+  },
+  {
+    "id": 157,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "96",
+    "old_value": null,
+    "new_value": {
+      "id": 96,
+      "role": "customer",
+      "email": "b-1787526597538@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:10:00.314Z",
+    "created_at": "2026-08-23T23:10:00.314Z"
+  },
+  {
+    "id": 158,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "95",
+    "old_value": {
+      "id": 95,
+      "email": "a-1787526597538@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:10:01.140Z",
+    "created_at": "2026-08-23T23:10:01.140Z"
+  },
+  {
+    "id": 159,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "96",
+    "old_value": {
+      "id": 96,
+      "email": "b-1787526597538@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:10:01.194Z",
+    "created_at": "2026-08-23T23:10:01.194Z"
+  },
+  {
+    "id": 160,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "97",
+    "old_value": null,
+    "new_value": {
+      "id": 97,
+      "role": "customer",
+      "email": "verify-test-1787526628149@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:10:30.104Z",
+    "created_at": "2026-08-23T23:10:30.104Z"
+  },
+  {
+    "id": 161,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "97",
+    "old_value": {
+      "id": 97,
+      "email": "verify-test-1787526628149@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:10:30.496Z",
+    "created_at": "2026-08-23T23:10:30.496Z"
+  },
+  {
+    "id": 162,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "98",
+    "old_value": null,
+    "new_value": {
+      "id": 98,
+      "role": "customer",
+      "email": "a-1787527765728@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:29:27.033Z",
+    "created_at": "2026-08-23T23:29:27.033Z"
+  },
+  {
+    "id": 163,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "99",
+    "old_value": null,
+    "new_value": {
+      "id": 99,
+      "role": "customer",
+      "email": "b-1787527765728@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:29:27.440Z",
+    "created_at": "2026-08-23T23:29:27.440Z"
+  },
+  {
+    "id": 164,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "98",
+    "old_value": {
+      "id": 98,
+      "email": "a-1787527765728@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:29:28.310Z",
+    "created_at": "2026-08-23T23:29:28.309Z"
+  },
+  {
+    "id": 165,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "99",
+    "old_value": {
+      "id": 99,
+      "email": "b-1787527765728@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:29:28.369Z",
+    "created_at": "2026-08-23T23:29:28.369Z"
+  },
+  {
+    "id": 166,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "100",
+    "old_value": null,
+    "new_value": {
+      "id": 100,
+      "role": "customer",
+      "email": "verify-test-1787527778551@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:29:40.553Z",
+    "created_at": "2026-08-23T23:29:40.552Z"
+  },
+  {
+    "id": 167,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "100",
+    "old_value": {
+      "id": 100,
+      "email": "verify-test-1787527778551@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:29:41.209Z",
+    "created_at": "2026-08-23T23:29:41.209Z"
+  },
+  {
+    "id": 168,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "101",
+    "old_value": null,
+    "new_value": {
+      "id": 101,
+      "role": "customer",
+      "email": "verify-test-1787528157689@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:35:59.006Z",
+    "created_at": "2026-08-23T23:35:59.005Z"
+  },
+  {
+    "id": 169,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "101",
+    "old_value": {
+      "id": 101,
+      "email": "verify-test-1787528157689@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:35:59.277Z",
+    "created_at": "2026-08-23T23:35:59.277Z"
+  },
+  {
+    "id": 170,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "102",
+    "old_value": null,
+    "new_value": {
+      "id": 102,
+      "role": "customer",
+      "email": "a-1787528169853@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:36:11.047Z",
+    "created_at": "2026-08-23T23:36:11.046Z"
+  },
+  {
+    "id": 171,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "103",
+    "old_value": null,
+    "new_value": {
+      "id": 103,
+      "role": "customer",
+      "email": "b-1787528169853@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:36:11.610Z",
+    "created_at": "2026-08-23T23:36:11.609Z"
+  },
+  {
+    "id": 172,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "102",
+    "old_value": {
+      "id": 102,
+      "email": "a-1787528169853@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:36:13.073Z",
+    "created_at": "2026-08-23T23:36:13.073Z"
+  },
+  {
+    "id": 173,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "103",
+    "old_value": {
+      "id": 103,
+      "email": "b-1787528169853@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-23T23:36:13.138Z",
+    "created_at": "2026-08-23T23:36:13.138Z"
+  },
+  {
+    "id": 174,
+    "actor_id": null,
+    "action": "user_reactivated",
+    "resource": "users",
+    "resource_id": "9",
+    "old_value": {
+      "status": "suspended"
+    },
+    "new_value": {
+      "status": "active"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T01:24:07.579Z",
+    "created_at": "2026-08-24T01:24:07.579Z"
+  },
+  {
+    "id": 175,
+    "actor_id": null,
+    "action": "user_reactivated",
+    "resource": "users",
+    "resource_id": "13",
+    "old_value": {
+      "status": "suspended"
+    },
+    "new_value": {
+      "status": "active"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T01:24:11.811Z",
+    "created_at": "2026-08-24T01:24:11.811Z"
+  },
+  {
+    "id": 176,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "104",
+    "old_value": null,
+    "new_value": {
+      "id": 104,
+      "role": "customer",
+      "email": "a-1787537816468@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:16:56.741Z",
+    "created_at": "2026-08-24T02:16:56.741Z"
+  },
+  {
+    "id": 177,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "105",
+    "old_value": null,
+    "new_value": {
+      "id": 105,
+      "role": "customer",
+      "email": "b-1787537816468@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:16:56.835Z",
+    "created_at": "2026-08-24T02:16:56.835Z"
+  },
+  {
+    "id": 178,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "104",
+    "old_value": {
+      "id": 104,
+      "email": "a-1787537816468@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:16:57.165Z",
+    "created_at": "2026-08-24T02:16:57.165Z"
+  },
+  {
+    "id": 179,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "105",
+    "old_value": {
+      "id": 105,
+      "email": "b-1787537816468@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:16:57.185Z",
+    "created_at": "2026-08-24T02:16:57.185Z"
+  },
+  {
+    "id": 180,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "106",
+    "old_value": null,
+    "new_value": {
+      "id": 106,
+      "role": "customer",
+      "email": "verify-test-1787537823051@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:17:03.308Z",
+    "created_at": "2026-08-24T02:17:03.308Z"
+  },
+  {
+    "id": 181,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "106",
+    "old_value": {
+      "id": 106,
+      "email": "verify-test-1787537823051@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:17:03.451Z",
+    "created_at": "2026-08-24T02:17:03.451Z"
+  },
+  {
+    "id": 182,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "107",
+    "old_value": null,
+    "new_value": {
+      "id": 107,
+      "role": "super_admin",
+      "email": "admin@realestate.om"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:39:59.384Z",
+    "created_at": "2026-08-24T02:39:59.384Z"
+  },
+  {
+    "id": 183,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "108",
+    "old_value": null,
+    "new_value": {
+      "id": 108,
+      "role": "agent",
+      "email": "ahmed.balushi@realestate.om"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:39:59.723Z",
+    "created_at": "2026-08-24T02:39:59.723Z"
+  },
+  {
+    "id": 184,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "109",
+    "old_value": null,
+    "new_value": {
+      "id": 109,
+      "role": "agent",
+      "email": "fatma.harthi@realestate.om"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:39:59.952Z",
+    "created_at": "2026-08-24T02:39:59.952Z"
+  },
+  {
+    "id": 185,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "110",
+    "old_value": null,
+    "new_value": {
+      "id": 110,
+      "role": "agent",
+      "email": "khalid.rawahi@realestate.om"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:40:00.224Z",
+    "created_at": "2026-08-24T02:40:00.223Z"
+  },
+  {
+    "id": 186,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "111",
+    "old_value": null,
+    "new_value": {
+      "id": 111,
+      "role": "customer",
+      "email": "customer@realestate.om"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T02:40:00.446Z",
+    "created_at": "2026-08-24T02:40:00.446Z"
+  },
+  {
+    "id": 187,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "112",
+    "old_value": null,
+    "new_value": {
+      "id": 112,
+      "role": "customer",
+      "email": "a-1787567881439@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:38:01.733Z",
+    "created_at": "2026-08-24T10:38:01.733Z"
+  },
+  {
+    "id": 188,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "113",
+    "old_value": null,
+    "new_value": {
+      "id": 113,
+      "role": "customer",
+      "email": "b-1787567881439@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:38:01.878Z",
+    "created_at": "2026-08-24T10:38:01.878Z"
+  },
+  {
+    "id": 189,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "112",
+    "old_value": {
+      "id": 112,
+      "email": "a-1787567881439@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:38:02.332Z",
+    "created_at": "2026-08-24T10:38:02.331Z"
+  },
+  {
+    "id": 190,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "113",
+    "old_value": {
+      "id": 113,
+      "email": "b-1787567881439@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:38:02.352Z",
+    "created_at": "2026-08-24T10:38:02.352Z"
+  },
+  {
+    "id": 191,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "114",
+    "old_value": null,
+    "new_value": {
+      "id": 114,
+      "role": "customer",
+      "email": "verify-test-1787567893912@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:38:14.202Z",
+    "created_at": "2026-08-24T10:38:14.202Z"
+  },
+  {
+    "id": 192,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "114",
+    "old_value": {
+      "id": 114,
+      "email": "verify-test-1787567893912@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:38:14.472Z",
+    "created_at": "2026-08-24T10:38:14.472Z"
+  },
+  {
+    "id": 193,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "115",
+    "old_value": null,
+    "new_value": {
+      "id": 115,
+      "role": "customer",
+      "email": "verify-test-1787568098318@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:41:38.793Z",
+    "created_at": "2026-08-24T10:41:38.792Z"
+  },
+  {
+    "id": 194,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "115",
+    "old_value": {
+      "id": 115,
+      "email": "verify-test-1787568098318@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:41:39.343Z",
+    "created_at": "2026-08-24T10:41:39.343Z"
+  },
+  {
+    "id": 195,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "116",
+    "old_value": null,
+    "new_value": {
+      "id": 116,
+      "role": "customer",
+      "email": "a-1787568106239@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:41:46.624Z",
+    "created_at": "2026-08-24T10:41:46.624Z"
+  },
+  {
+    "id": 196,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "117",
+    "old_value": null,
+    "new_value": {
+      "id": 117,
+      "role": "customer",
+      "email": "b-1787568106239@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:41:46.853Z",
+    "created_at": "2026-08-24T10:41:46.853Z"
+  },
+  {
+    "id": 197,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "116",
+    "old_value": {
+      "id": 116,
+      "email": "a-1787568106239@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:41:47.266Z",
+    "created_at": "2026-08-24T10:41:47.266Z"
+  },
+  {
+    "id": 198,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "117",
+    "old_value": {
+      "id": 117,
+      "email": "b-1787568106239@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:41:47.292Z",
+    "created_at": "2026-08-24T10:41:47.292Z"
+  },
+  {
+    "id": 199,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "118",
+    "old_value": null,
+    "new_value": {
+      "id": 118,
+      "role": "customer",
+      "email": "verify-test-1787569120546@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:58:41.341Z",
+    "created_at": "2026-08-24T10:58:41.341Z"
+  },
+  {
+    "id": 200,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "118",
+    "old_value": {
+      "id": 118,
+      "email": "verify-test-1787569120546@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:58:41.713Z",
+    "created_at": "2026-08-24T10:58:41.713Z"
+  },
+  {
+    "id": 201,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "119",
+    "old_value": null,
+    "new_value": {
+      "id": 119,
+      "role": "customer",
+      "email": "a-1787569131178@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:58:51.549Z",
+    "created_at": "2026-08-24T10:58:51.549Z"
+  },
+  {
+    "id": 202,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "120",
+    "old_value": null,
+    "new_value": {
+      "id": 120,
+      "role": "customer",
+      "email": "b-1787569131178@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:58:51.746Z",
+    "created_at": "2026-08-24T10:58:51.745Z"
+  },
+  {
+    "id": 203,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "119",
+    "old_value": {
+      "id": 119,
+      "email": "a-1787569131178@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:58:52.204Z",
+    "created_at": "2026-08-24T10:58:52.203Z"
+  },
+  {
+    "id": 204,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "120",
+    "old_value": {
+      "id": 120,
+      "email": "b-1787569131178@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T10:58:52.232Z",
+    "created_at": "2026-08-24T10:58:52.231Z"
+  },
+  {
+    "id": 205,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "121",
+    "old_value": null,
+    "new_value": {
+      "id": 121,
+      "role": "customer",
+      "email": "verify-test-1787569241574@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:00:42.545Z",
+    "created_at": "2026-08-24T11:00:42.545Z"
+  },
+  {
+    "id": 206,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "121",
+    "old_value": {
+      "id": 121,
+      "email": "verify-test-1787569241574@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:00:42.834Z",
+    "created_at": "2026-08-24T11:00:42.834Z"
+  },
+  {
+    "id": 207,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "122",
+    "old_value": null,
+    "new_value": {
+      "id": 122,
+      "role": "customer",
+      "email": "a-1787569267903@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:01:08.424Z",
+    "created_at": "2026-08-24T11:01:08.424Z"
+  },
+  {
+    "id": 208,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "123",
+    "old_value": null,
+    "new_value": {
+      "id": 123,
+      "role": "customer",
+      "email": "b-1787569267903@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:01:08.742Z",
+    "created_at": "2026-08-24T11:01:08.742Z"
+  },
+  {
+    "id": 209,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "122",
+    "old_value": {
+      "id": 122,
+      "email": "a-1787569267903@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:01:09.405Z",
+    "created_at": "2026-08-24T11:01:09.405Z"
+  },
+  {
+    "id": 210,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "123",
+    "old_value": {
+      "id": 123,
+      "email": "b-1787569267903@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:01:09.452Z",
+    "created_at": "2026-08-24T11:01:09.451Z"
+  },
+  {
+    "id": 211,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "124",
+    "old_value": null,
+    "new_value": {
+      "id": 124,
+      "role": "customer",
+      "email": "verify-test-1787569320501@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:02:01.524Z",
+    "created_at": "2026-08-24T11:02:01.524Z"
+  },
+  {
+    "id": 212,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "124",
+    "old_value": {
+      "id": 124,
+      "email": "verify-test-1787569320501@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:02:01.929Z",
+    "created_at": "2026-08-24T11:02:01.929Z"
+  },
+  {
+    "id": 213,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "125",
+    "old_value": null,
+    "new_value": {
+      "id": 125,
+      "role": "customer",
+      "email": "a-1787569339136@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:02:20.851Z",
+    "created_at": "2026-08-24T11:02:20.832Z"
+  },
+  {
+    "id": 214,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "126",
+    "old_value": null,
+    "new_value": {
+      "id": 126,
+      "role": "customer",
+      "email": "b-1787569339136@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:02:21.290Z",
+    "created_at": "2026-08-24T11:02:21.290Z"
+  },
+  {
+    "id": 215,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "125",
+    "old_value": {
+      "id": 125,
+      "email": "a-1787569339136@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:02:22.261Z",
+    "created_at": "2026-08-24T11:02:22.261Z"
+  },
+  {
+    "id": 216,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "126",
+    "old_value": {
+      "id": 126,
+      "email": "b-1787569339136@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:02:22.304Z",
+    "created_at": "2026-08-24T11:02:22.304Z"
+  },
+  {
+    "id": 217,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "127",
+    "old_value": null,
+    "new_value": {
+      "id": 127,
+      "role": "super_admin",
+      "email": "dev@payloadcms.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:11:10.264Z",
+    "created_at": "2026-08-24T11:11:10.264Z"
+  },
+  {
+    "id": 218,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "127",
+    "old_value": {
+      "id": 127,
+      "email": "dev@payloadcms.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:11:37.288Z",
+    "created_at": "2026-08-24T11:11:37.288Z"
+  },
+  {
+    "id": 219,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "128",
+    "old_value": null,
+    "new_value": {
+      "id": 128,
+      "role": "agent",
+      "email": "doitajin@gmail.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:11:59.681Z",
+    "created_at": "2026-08-24T11:11:59.681Z"
+  },
+  {
+    "id": 220,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "129",
+    "old_value": null,
+    "new_value": {
+      "id": 129,
+      "role": "super_admin",
+      "email": "dev@payloadcms.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:21:55.180Z",
+    "created_at": "2026-08-24T11:21:55.180Z"
+  },
+  {
+    "id": 221,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "129",
+    "old_value": {
+      "id": 129,
+      "email": "dev@payloadcms.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:22:05.054Z",
+    "created_at": "2026-08-24T11:22:05.054Z"
+  },
+  {
+    "id": 222,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "130",
+    "old_value": null,
+    "new_value": {
+      "id": 130,
+      "role": "super_admin",
+      "email": "dev@payloadcms.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:24:40.981Z",
+    "created_at": "2026-08-24T11:24:40.981Z"
+  },
+  {
+    "id": 223,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "130",
+    "old_value": {
+      "id": 130,
+      "email": "dev@payloadcms.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:24:44.274Z",
+    "created_at": "2026-08-24T11:24:44.274Z"
+  },
+  {
+    "id": 224,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "131",
+    "old_value": null,
+    "new_value": {
+      "id": 131,
+      "role": "customer",
+      "email": "a-1787571632391@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:40:32.814Z",
+    "created_at": "2026-08-24T11:40:32.814Z"
+  },
+  {
+    "id": 225,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "132",
+    "old_value": null,
+    "new_value": {
+      "id": 132,
+      "role": "customer",
+      "email": "b-1787571632391@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:40:33.108Z",
+    "created_at": "2026-08-24T11:40:33.108Z"
+  },
+  {
+    "id": 226,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "131",
+    "old_value": {
+      "id": 131,
+      "email": "a-1787571632391@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:40:33.558Z",
+    "created_at": "2026-08-24T11:40:33.558Z"
+  },
+  {
+    "id": 227,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "132",
+    "old_value": {
+      "id": 132,
+      "email": "b-1787571632391@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:40:33.591Z",
+    "created_at": "2026-08-24T11:40:33.591Z"
+  },
+  {
+    "id": 228,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "133",
+    "old_value": null,
+    "new_value": {
+      "id": 133,
+      "role": "customer",
+      "email": "verify-test-1787571649284@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:40:49.623Z",
+    "created_at": "2026-08-24T11:40:49.623Z"
+  },
+  {
+    "id": 229,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "133",
+    "old_value": {
+      "id": 133,
+      "email": "verify-test-1787571649284@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:40:49.887Z",
+    "created_at": "2026-08-24T11:40:49.887Z"
+  },
+  {
+    "id": 230,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "134",
+    "old_value": null,
+    "new_value": {
+      "id": 134,
+      "role": "customer",
+      "email": "a-1787572178297@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:49:38.597Z",
+    "created_at": "2026-08-24T11:49:38.597Z"
+  },
+  {
+    "id": 231,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "135",
+    "old_value": null,
+    "new_value": {
+      "id": 135,
+      "role": "customer",
+      "email": "b-1787572178297@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:49:38.945Z",
+    "created_at": "2026-08-24T11:49:38.945Z"
+  },
+  {
+    "id": 232,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "134",
+    "old_value": {
+      "id": 134,
+      "email": "a-1787572178297@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:49:39.255Z",
+    "created_at": "2026-08-24T11:49:39.255Z"
+  },
+  {
+    "id": 233,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "135",
+    "old_value": {
+      "id": 135,
+      "email": "b-1787572178297@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:49:39.275Z",
+    "created_at": "2026-08-24T11:49:39.275Z"
+  },
+  {
+    "id": 234,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "136",
+    "old_value": null,
+    "new_value": {
+      "id": 136,
+      "role": "customer",
+      "email": "verify-test-1787572184481@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:49:44.783Z",
+    "created_at": "2026-08-24T11:49:44.783Z"
+  },
+  {
+    "id": 235,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "136",
+    "old_value": {
+      "id": 136,
+      "email": "verify-test-1787572184481@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:49:45.043Z",
+    "created_at": "2026-08-24T11:49:45.043Z"
+  },
+  {
+    "id": 236,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "137",
+    "old_value": null,
+    "new_value": {
+      "id": 137,
+      "role": "customer",
+      "email": "a-1787572258471@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:50:58.783Z",
+    "created_at": "2026-08-24T11:50:58.782Z"
+  },
+  {
+    "id": 237,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "138",
+    "old_value": null,
+    "new_value": {
+      "id": 138,
+      "role": "customer",
+      "email": "b-1787572258471@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:50:58.924Z",
+    "created_at": "2026-08-24T11:50:58.924Z"
+  },
+  {
+    "id": 238,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "137",
+    "old_value": {
+      "id": 137,
+      "email": "a-1787572258471@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:50:59.369Z",
+    "created_at": "2026-08-24T11:50:59.369Z"
+  },
+  {
+    "id": 239,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "138",
+    "old_value": {
+      "id": 138,
+      "email": "b-1787572258471@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:50:59.389Z",
+    "created_at": "2026-08-24T11:50:59.389Z"
+  },
+  {
+    "id": 240,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "139",
+    "old_value": null,
+    "new_value": {
+      "id": 139,
+      "role": "customer",
+      "email": "verify-test-1787572270728@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:51:11.114Z",
+    "created_at": "2026-08-24T11:51:11.114Z"
+  },
+  {
+    "id": 241,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "139",
+    "old_value": {
+      "id": 139,
+      "email": "verify-test-1787572270728@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:51:11.519Z",
+    "created_at": "2026-08-24T11:51:11.519Z"
+  },
+  {
+    "id": 242,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "140",
+    "old_value": null,
+    "new_value": {
+      "id": 140,
+      "role": "customer",
+      "email": "verify-test-1787572512414@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:55:12.625Z",
+    "created_at": "2026-08-24T11:55:12.625Z"
+  },
+  {
+    "id": 243,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "140",
+    "old_value": {
+      "id": 140,
+      "email": "verify-test-1787572512414@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:55:12.731Z",
+    "created_at": "2026-08-24T11:55:12.731Z"
+  },
+  {
+    "id": 244,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "141",
+    "old_value": null,
+    "new_value": {
+      "id": 141,
+      "role": "customer",
+      "email": "a-1787572516749@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:55:16.984Z",
+    "created_at": "2026-08-24T11:55:16.984Z"
+  },
+  {
+    "id": 245,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "142",
+    "old_value": null,
+    "new_value": {
+      "id": 142,
+      "role": "customer",
+      "email": "b-1787572516749@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:55:17.106Z",
+    "created_at": "2026-08-24T11:55:17.106Z"
+  },
+  {
+    "id": 246,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "141",
+    "old_value": {
+      "id": 141,
+      "email": "a-1787572516749@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:55:17.406Z",
+    "created_at": "2026-08-24T11:55:17.406Z"
+  },
+  {
+    "id": 247,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "142",
+    "old_value": {
+      "id": 142,
+      "email": "b-1787572516749@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T11:55:17.425Z",
+    "created_at": "2026-08-24T11:55:17.425Z"
+  },
+  {
+    "id": 248,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "143",
+    "old_value": null,
+    "new_value": {
+      "id": 143,
+      "role": "customer",
+      "email": "a-1787573208929@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:06:49.339Z",
+    "created_at": "2026-08-24T12:06:49.339Z"
+  },
+  {
+    "id": 249,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "144",
+    "old_value": null,
+    "new_value": {
+      "id": 144,
+      "role": "customer",
+      "email": "b-1787573208929@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:06:49.626Z",
+    "created_at": "2026-08-24T12:06:49.626Z"
+  },
+  {
+    "id": 250,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "143",
+    "old_value": {
+      "id": 143,
+      "email": "a-1787573208929@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:06:50.116Z",
+    "created_at": "2026-08-24T12:06:50.116Z"
+  },
+  {
+    "id": 251,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "144",
+    "old_value": {
+      "id": 144,
+      "email": "b-1787573208929@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:06:50.156Z",
+    "created_at": "2026-08-24T12:06:50.156Z"
+  },
+  {
+    "id": 252,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "145",
+    "old_value": null,
+    "new_value": {
+      "id": 145,
+      "role": "customer",
+      "email": "verify-test-1787573215831@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:06:56.252Z",
+    "created_at": "2026-08-24T12:06:56.252Z"
+  },
+  {
+    "id": 253,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "145",
+    "old_value": {
+      "id": 145,
+      "email": "verify-test-1787573215831@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:06:56.626Z",
+    "created_at": "2026-08-24T12:06:56.626Z"
+  },
+  {
+    "id": 254,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "146",
+    "old_value": null,
+    "new_value": {
+      "id": 146,
+      "role": "customer",
+      "email": "a-1787574181964@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:23:02.482Z",
+    "created_at": "2026-08-24T12:23:02.481Z"
+  },
+  {
+    "id": 255,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "147",
+    "old_value": null,
+    "new_value": {
+      "id": 147,
+      "role": "customer",
+      "email": "b-1787574181964@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:23:02.835Z",
+    "created_at": "2026-08-24T12:23:02.834Z"
+  },
+  {
+    "id": 256,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "146",
+    "old_value": {
+      "id": 146,
+      "email": "a-1787574181964@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:23:03.390Z",
+    "created_at": "2026-08-24T12:23:03.390Z"
+  },
+  {
+    "id": 257,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "147",
+    "old_value": {
+      "id": 147,
+      "email": "b-1787574181964@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:23:03.427Z",
+    "created_at": "2026-08-24T12:23:03.427Z"
+  },
+  {
+    "id": 258,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "148",
+    "old_value": null,
+    "new_value": {
+      "id": 148,
+      "role": "customer",
+      "email": "verify-test-1787574202395@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:23:22.879Z",
+    "created_at": "2026-08-24T12:23:22.879Z"
+  },
+  {
+    "id": 259,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "148",
+    "old_value": {
+      "id": 148,
+      "email": "verify-test-1787574202395@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:23:23.276Z",
+    "created_at": "2026-08-24T12:23:23.276Z"
+  },
+  {
+    "id": 260,
+    "actor_id": null,
+    "action": "user_suspended",
+    "resource": "users",
+    "resource_id": "111",
+    "old_value": {
+      "status": "active"
+    },
+    "new_value": {
+      "status": "suspended"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T12:43:58.694Z",
+    "created_at": "2026-08-24T12:43:58.694Z"
+  },
+  {
+    "id": 261,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "149",
+    "old_value": null,
+    "new_value": {
+      "id": 149,
+      "role": "agent",
+      "email": "agent-1787597860197@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:57:40.602Z",
+    "created_at": "2026-08-24T18:57:40.601Z"
+  },
+  {
+    "id": 262,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "150",
+    "old_value": null,
+    "new_value": {
+      "id": 150,
+      "role": "agent",
+      "email": "agenta-1787597860796@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:57:41.201Z",
+    "created_at": "2026-08-24T18:57:41.200Z"
+  },
+  {
+    "id": 263,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "151",
+    "old_value": null,
+    "new_value": {
+      "id": 151,
+      "role": "agent",
+      "email": "agentb-1787597860796@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:57:41.585Z",
+    "created_at": "2026-08-24T18:57:41.585Z"
+  },
+  {
+    "id": 264,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "149",
+    "old_value": {
+      "id": 149,
+      "email": "agent-1787597860197@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:57:42.370Z",
+    "created_at": "2026-08-24T18:57:42.370Z"
+  },
+  {
+    "id": 265,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "150",
+    "old_value": {
+      "id": 150,
+      "email": "agenta-1787597860796@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:57:42.423Z",
+    "created_at": "2026-08-24T18:57:42.423Z"
+  },
+  {
+    "id": 266,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "151",
+    "old_value": {
+      "id": 151,
+      "email": "agentb-1787597860796@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:57:42.471Z",
+    "created_at": "2026-08-24T18:57:42.471Z"
+  },
+  {
+    "id": 267,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "152",
+    "old_value": null,
+    "new_value": {
+      "id": 152,
+      "role": "agent",
+      "email": "agent-1787597958322@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:59:18.517Z",
+    "created_at": "2026-08-24T18:59:18.517Z"
+  },
+  {
+    "id": 268,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "153",
+    "old_value": null,
+    "new_value": {
+      "id": 153,
+      "role": "agent",
+      "email": "agenta-1787597958600@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:59:18.769Z",
+    "created_at": "2026-08-24T18:59:18.769Z"
+  },
+  {
+    "id": 269,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "154",
+    "old_value": null,
+    "new_value": {
+      "id": 154,
+      "role": "agent",
+      "email": "agentb-1787597958600@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:59:18.926Z",
+    "created_at": "2026-08-24T18:59:18.926Z"
+  },
+  {
+    "id": 270,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "152",
+    "old_value": {
+      "id": 152,
+      "email": "agent-1787597958322@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:59:19.392Z",
+    "created_at": "2026-08-24T18:59:19.391Z"
+  },
+  {
+    "id": 271,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "153",
+    "old_value": {
+      "id": 153,
+      "email": "agenta-1787597958600@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:59:19.424Z",
+    "created_at": "2026-08-24T18:59:19.424Z"
+  },
+  {
+    "id": 272,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "154",
+    "old_value": {
+      "id": 154,
+      "email": "agentb-1787597958600@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T18:59:19.449Z",
+    "created_at": "2026-08-24T18:59:19.449Z"
+  },
+  {
+    "id": 273,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "155",
+    "old_value": null,
+    "new_value": {
+      "id": 155,
+      "role": "agent",
+      "email": "agent-1787598122091@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:02.241Z",
+    "created_at": "2026-08-24T19:02:02.241Z"
+  },
+  {
+    "id": 274,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "156",
+    "old_value": null,
+    "new_value": {
+      "id": 156,
+      "role": "agent",
+      "email": "agenta-1787598122334@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:02.469Z",
+    "created_at": "2026-08-24T19:02:02.469Z"
+  },
+  {
+    "id": 275,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "157",
+    "old_value": null,
+    "new_value": {
+      "id": 157,
+      "role": "agent",
+      "email": "agentb-1787598122334@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:02.605Z",
+    "created_at": "2026-08-24T19:02:02.604Z"
+  },
+  {
+    "id": 276,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "155",
+    "old_value": {
+      "id": 155,
+      "email": "agent-1787598122091@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:02.979Z",
+    "created_at": "2026-08-24T19:02:02.979Z"
+  },
+  {
+    "id": 277,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "156",
+    "old_value": {
+      "id": 156,
+      "email": "agenta-1787598122334@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:03.008Z",
+    "created_at": "2026-08-24T19:02:03.008Z"
+  },
+  {
+    "id": 278,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "157",
+    "old_value": {
+      "id": 157,
+      "email": "agentb-1787598122334@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:03.043Z",
+    "created_at": "2026-08-24T19:02:03.043Z"
+  },
+  {
+    "id": 279,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "158",
+    "old_value": null,
+    "new_value": {
+      "id": 158,
+      "role": "agent",
+      "email": "agent-1787598151389@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:31.535Z",
+    "created_at": "2026-08-24T19:02:31.535Z"
+  },
+  {
+    "id": 280,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "159",
+    "old_value": null,
+    "new_value": {
+      "id": 159,
+      "role": "agent",
+      "email": "agenta-1787598151634@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:31.766Z",
+    "created_at": "2026-08-24T19:02:31.766Z"
+  },
+  {
+    "id": 281,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "160",
+    "old_value": null,
+    "new_value": {
+      "id": 160,
+      "role": "agent",
+      "email": "agentb-1787598151634@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:31.900Z",
+    "created_at": "2026-08-24T19:02:31.900Z"
+  },
+  {
+    "id": 282,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "158",
+    "old_value": {
+      "id": 158,
+      "email": "agent-1787598151389@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:32.307Z",
+    "created_at": "2026-08-24T19:02:32.307Z"
+  },
+  {
+    "id": 283,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "159",
+    "old_value": {
+      "id": 159,
+      "email": "agenta-1787598151634@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:32.335Z",
+    "created_at": "2026-08-24T19:02:32.335Z"
+  },
+  {
+    "id": 284,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "160",
+    "old_value": {
+      "id": 160,
+      "email": "agentb-1787598151634@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:02:32.357Z",
+    "created_at": "2026-08-24T19:02:32.357Z"
+  },
+  {
+    "id": 285,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "161",
+    "old_value": null,
+    "new_value": {
+      "id": 161,
+      "role": "agent",
+      "email": "agent-1787599630370@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:27:10.588Z",
+    "created_at": "2026-08-24T19:27:10.588Z"
+  },
+  {
+    "id": 286,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "162",
+    "old_value": null,
+    "new_value": {
+      "id": 162,
+      "role": "agent",
+      "email": "agenta-1787599630724@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:27:11.014Z",
+    "created_at": "2026-08-24T19:27:11.014Z"
+  },
+  {
+    "id": 287,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "163",
+    "old_value": null,
+    "new_value": {
+      "id": 163,
+      "role": "agent",
+      "email": "agentb-1787599630724@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:27:11.238Z",
+    "created_at": "2026-08-24T19:27:11.238Z"
+  },
+  {
+    "id": 288,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "161",
+    "old_value": {
+      "id": 161,
+      "email": "agent-1787599630370@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:27:11.642Z",
+    "created_at": "2026-08-24T19:27:11.642Z"
+  },
+  {
+    "id": 289,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "162",
+    "old_value": {
+      "id": 162,
+      "email": "agenta-1787599630724@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:27:11.668Z",
+    "created_at": "2026-08-24T19:27:11.668Z"
+  },
+  {
+    "id": 290,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "163",
+    "old_value": {
+      "id": 163,
+      "email": "agentb-1787599630724@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:27:11.689Z",
+    "created_at": "2026-08-24T19:27:11.689Z"
+  },
+  {
+    "id": 291,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "164",
+    "old_value": null,
+    "new_value": {
+      "id": 164,
+      "role": "agent",
+      "email": "agent-1787599957873@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:32:38.273Z",
+    "created_at": "2026-08-24T19:32:38.273Z"
+  },
+  {
+    "id": 292,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "165",
+    "old_value": null,
+    "new_value": {
+      "id": 165,
+      "role": "agent",
+      "email": "agenta-1787599958393@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:32:38.539Z",
+    "created_at": "2026-08-24T19:32:38.539Z"
+  },
+  {
+    "id": 293,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "166",
+    "old_value": null,
+    "new_value": {
+      "id": 166,
+      "role": "agent",
+      "email": "agentb-1787599958393@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:32:38.694Z",
+    "created_at": "2026-08-24T19:32:38.694Z"
+  },
+  {
+    "id": 294,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "164",
+    "old_value": {
+      "id": 164,
+      "email": "agent-1787599957873@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:32:39.088Z",
+    "created_at": "2026-08-24T19:32:39.088Z"
+  },
+  {
+    "id": 295,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "165",
+    "old_value": {
+      "id": 165,
+      "email": "agenta-1787599958393@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:32:39.113Z",
+    "created_at": "2026-08-24T19:32:39.113Z"
+  },
+  {
+    "id": 296,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "166",
+    "old_value": {
+      "id": 166,
+      "email": "agentb-1787599958393@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-24T19:32:39.141Z",
+    "created_at": "2026-08-24T19:32:39.141Z"
+  },
+  {
+    "id": 297,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "167",
+    "old_value": null,
+    "new_value": {
+      "id": 167,
+      "role": "agent",
+      "email": "agent-1787748240551@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:44:01.106Z",
+    "created_at": "2026-08-26T12:44:01.106Z"
+  },
+  {
+    "id": 298,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "168",
+    "old_value": null,
+    "new_value": {
+      "id": 168,
+      "role": "agent",
+      "email": "agenta-1787748241298@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:44:01.533Z",
+    "created_at": "2026-08-26T12:44:01.533Z"
+  },
+  {
+    "id": 299,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "169",
+    "old_value": null,
+    "new_value": {
+      "id": 169,
+      "role": "agent",
+      "email": "agentb-1787748241298@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:44:01.747Z",
+    "created_at": "2026-08-26T12:44:01.746Z"
+  },
+  {
+    "id": 300,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "167",
+    "old_value": {
+      "id": 167,
+      "email": "agent-1787748240551@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:44:02.210Z",
+    "created_at": "2026-08-26T12:44:02.210Z"
+  },
+  {
+    "id": 301,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "168",
+    "old_value": {
+      "id": 168,
+      "email": "agenta-1787748241298@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:44:02.240Z",
+    "created_at": "2026-08-26T12:44:02.240Z"
+  },
+  {
+    "id": 302,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "169",
+    "old_value": {
+      "id": 169,
+      "email": "agentb-1787748241298@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:44:02.282Z",
+    "created_at": "2026-08-26T12:44:02.282Z"
+  },
+  {
+    "id": 303,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "170",
+    "old_value": null,
+    "new_value": {
+      "id": 170,
+      "role": "customer",
+      "email": "verify-test-1787748334140@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:45:34.517Z",
+    "created_at": "2026-08-26T12:45:34.517Z"
+  },
+  {
+    "id": 304,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "170",
+    "old_value": {
+      "id": 170,
+      "email": "verify-test-1787748334140@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:45:34.687Z",
+    "created_at": "2026-08-26T12:45:34.687Z"
+  },
+  {
+    "id": 305,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "171",
+    "old_value": null,
+    "new_value": {
+      "id": 171,
+      "role": "customer",
+      "email": "a-1787748343793@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:45:44.717Z",
+    "created_at": "2026-08-26T12:45:44.716Z"
+  },
+  {
+    "id": 306,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "172",
+    "old_value": null,
+    "new_value": {
+      "id": 172,
+      "role": "customer",
+      "email": "b-1787748343793@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:45:44.979Z",
+    "created_at": "2026-08-26T12:45:44.979Z"
+  },
+  {
+    "id": 307,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "171",
+    "old_value": {
+      "id": 171,
+      "email": "a-1787748343793@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:45:45.582Z",
+    "created_at": "2026-08-26T12:45:45.582Z"
+  },
+  {
+    "id": 308,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "172",
+    "old_value": {
+      "id": 172,
+      "email": "b-1787748343793@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:45:45.613Z",
+    "created_at": "2026-08-26T12:45:45.612Z"
+  },
+  {
+    "id": 309,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "173",
+    "old_value": null,
+    "new_value": {
+      "id": 173,
+      "role": "agent",
+      "email": "agent-1787748367967@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:46:08.176Z",
+    "created_at": "2026-08-26T12:46:08.176Z"
+  },
+  {
+    "id": 310,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "174",
+    "old_value": null,
+    "new_value": {
+      "id": 174,
+      "role": "agent",
+      "email": "agenta-1787748368284@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:46:08.469Z",
+    "created_at": "2026-08-26T12:46:08.469Z"
+  },
+  {
+    "id": 311,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "175",
+    "old_value": null,
+    "new_value": {
+      "id": 175,
+      "role": "agent",
+      "email": "agentb-1787748368284@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:46:08.662Z",
+    "created_at": "2026-08-26T12:46:08.662Z"
+  },
+  {
+    "id": 312,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "173",
+    "old_value": {
+      "id": 173,
+      "email": "agent-1787748367967@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:46:09.095Z",
+    "created_at": "2026-08-26T12:46:09.095Z"
+  },
+  {
+    "id": 313,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "174",
+    "old_value": {
+      "id": 174,
+      "email": "agenta-1787748368284@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:46:09.119Z",
+    "created_at": "2026-08-26T12:46:09.119Z"
+  },
+  {
+    "id": 314,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "175",
+    "old_value": {
+      "id": 175,
+      "email": "agentb-1787748368284@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T12:46:09.146Z",
+    "created_at": "2026-08-26T12:46:09.146Z"
+  },
+  {
+    "id": 315,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "176",
+    "old_value": null,
+    "new_value": {
+      "id": 176,
+      "role": "customer",
+      "email": "a-1787751004409@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:04.812Z",
+    "created_at": "2026-08-26T13:30:04.812Z"
+  },
+  {
+    "id": 316,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "177",
+    "old_value": null,
+    "new_value": {
+      "id": 177,
+      "role": "customer",
+      "email": "b-1787751004409@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:04.993Z",
+    "created_at": "2026-08-26T13:30:04.993Z"
+  },
+  {
+    "id": 317,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "176",
+    "old_value": {
+      "id": 176,
+      "email": "a-1787751004409@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:05.534Z",
+    "created_at": "2026-08-26T13:30:05.534Z"
+  },
+  {
+    "id": 318,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "177",
+    "old_value": {
+      "id": 177,
+      "email": "b-1787751004409@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:05.578Z",
+    "created_at": "2026-08-26T13:30:05.578Z"
+  },
+  {
+    "id": 319,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "178",
+    "old_value": null,
+    "new_value": {
+      "id": 178,
+      "role": "agent",
+      "email": "agent-1787751013136@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:13.393Z",
+    "created_at": "2026-08-26T13:30:13.393Z"
+  },
+  {
+    "id": 320,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "179",
+    "old_value": null,
+    "new_value": {
+      "id": 179,
+      "role": "agent",
+      "email": "agenta-1787751013504@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:13.726Z",
+    "created_at": "2026-08-26T13:30:13.726Z"
+  },
+  {
+    "id": 321,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "180",
+    "old_value": null,
+    "new_value": {
+      "id": 180,
+      "role": "agent",
+      "email": "agentb-1787751013504@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:13.944Z",
+    "created_at": "2026-08-26T13:30:13.944Z"
+  },
+  {
+    "id": 322,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "178",
+    "old_value": {
+      "id": 178,
+      "email": "agent-1787751013136@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:14.361Z",
+    "created_at": "2026-08-26T13:30:14.361Z"
+  },
+  {
+    "id": 323,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "179",
+    "old_value": {
+      "id": 179,
+      "email": "agenta-1787751013504@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:14.388Z",
+    "created_at": "2026-08-26T13:30:14.388Z"
+  },
+  {
+    "id": 324,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "180",
+    "old_value": {
+      "id": 180,
+      "email": "agentb-1787751013504@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:14.411Z",
+    "created_at": "2026-08-26T13:30:14.411Z"
+  },
+  {
+    "id": 325,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "181",
+    "old_value": null,
+    "new_value": {
+      "id": 181,
+      "role": "customer",
+      "email": "verify-test-1787751030449@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:30.826Z",
+    "created_at": "2026-08-26T13:30:30.826Z"
+  },
+  {
+    "id": 326,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "181",
+    "old_value": {
+      "id": 181,
+      "email": "verify-test-1787751030449@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:30:31.143Z",
+    "created_at": "2026-08-26T13:30:31.143Z"
+  },
+  {
+    "id": 327,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "182",
+    "old_value": null,
+    "new_value": {
+      "id": 182,
+      "role": "agent",
+      "email": "agent-1787752401078@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:21.267Z",
+    "created_at": "2026-08-26T13:53:21.267Z"
+  },
+  {
+    "id": 328,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "183",
+    "old_value": null,
+    "new_value": {
+      "id": 183,
+      "role": "agent",
+      "email": "agenta-1787752401379@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:21.556Z",
+    "created_at": "2026-08-26T13:53:21.556Z"
+  },
+  {
+    "id": 329,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "184",
+    "old_value": null,
+    "new_value": {
+      "id": 184,
+      "role": "agent",
+      "email": "agentb-1787752401379@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:21.718Z",
+    "created_at": "2026-08-26T13:53:21.718Z"
+  },
+  {
+    "id": 330,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "182",
+    "old_value": {
+      "id": 182,
+      "email": "agent-1787752401078@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:22.110Z",
+    "created_at": "2026-08-26T13:53:22.110Z"
+  },
+  {
+    "id": 331,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "183",
+    "old_value": {
+      "id": 183,
+      "email": "agenta-1787752401379@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:22.135Z",
+    "created_at": "2026-08-26T13:53:22.135Z"
+  },
+  {
+    "id": 332,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "184",
+    "old_value": {
+      "id": 184,
+      "email": "agentb-1787752401379@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:22.161Z",
+    "created_at": "2026-08-26T13:53:22.161Z"
+  },
+  {
+    "id": 333,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "185",
+    "old_value": null,
+    "new_value": {
+      "id": 185,
+      "role": "customer",
+      "email": "a-1787752410655@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:31.039Z",
+    "created_at": "2026-08-26T13:53:31.039Z"
+  },
+  {
+    "id": 334,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "186",
+    "old_value": null,
+    "new_value": {
+      "id": 186,
+      "role": "customer",
+      "email": "b-1787752410655@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:31.353Z",
+    "created_at": "2026-08-26T13:53:31.353Z"
+  },
+  {
+    "id": 335,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "185",
+    "old_value": {
+      "id": 185,
+      "email": "a-1787752410655@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:31.804Z",
+    "created_at": "2026-08-26T13:53:31.803Z"
+  },
+  {
+    "id": 336,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "186",
+    "old_value": {
+      "id": 186,
+      "email": "b-1787752410655@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:31.826Z",
+    "created_at": "2026-08-26T13:53:31.826Z"
+  },
+  {
+    "id": 337,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "187",
+    "old_value": null,
+    "new_value": {
+      "id": 187,
+      "role": "customer",
+      "email": "verify-test-1787752419188@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:39.574Z",
+    "created_at": "2026-08-26T13:53:39.574Z"
+  },
+  {
+    "id": 338,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "187",
+    "old_value": {
+      "id": 187,
+      "email": "verify-test-1787752419188@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:53:40.091Z",
+    "created_at": "2026-08-26T13:53:40.091Z"
+  },
+  {
+    "id": 339,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "188",
+    "old_value": null,
+    "new_value": {
+      "id": 188,
+      "role": "agent",
+      "email": "agent-1787752558322@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:55:58.506Z",
+    "created_at": "2026-08-26T13:55:58.505Z"
+  },
+  {
+    "id": 340,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "189",
+    "old_value": null,
+    "new_value": {
+      "id": 189,
+      "role": "agent",
+      "email": "agenta-1787752558609@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:55:58.792Z",
+    "created_at": "2026-08-26T13:55:58.792Z"
+  },
+  {
+    "id": 341,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "190",
+    "old_value": null,
+    "new_value": {
+      "id": 190,
+      "role": "agent",
+      "email": "agentb-1787752558609@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:55:58.976Z",
+    "created_at": "2026-08-26T13:55:58.976Z"
+  },
+  {
+    "id": 342,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "188",
+    "old_value": {
+      "id": 188,
+      "email": "agent-1787752558322@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:55:59.414Z",
+    "created_at": "2026-08-26T13:55:59.414Z"
+  },
+  {
+    "id": 343,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "189",
+    "old_value": {
+      "id": 189,
+      "email": "agenta-1787752558609@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:55:59.435Z",
+    "created_at": "2026-08-26T13:55:59.435Z"
+  },
+  {
+    "id": 344,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "190",
+    "old_value": {
+      "id": 190,
+      "email": "agentb-1787752558609@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:55:59.458Z",
+    "created_at": "2026-08-26T13:55:59.458Z"
+  },
+  {
+    "id": 345,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "191",
+    "old_value": null,
+    "new_value": {
+      "id": 191,
+      "role": "customer",
+      "email": "a-1787752566857@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:56:07.275Z",
+    "created_at": "2026-08-26T13:56:07.275Z"
+  },
+  {
+    "id": 346,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "192",
+    "old_value": null,
+    "new_value": {
+      "id": 192,
+      "role": "customer",
+      "email": "b-1787752566857@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:56:07.572Z",
+    "created_at": "2026-08-26T13:56:07.572Z"
+  },
+  {
+    "id": 347,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "191",
+    "old_value": {
+      "id": 191,
+      "email": "a-1787752566857@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:56:08.087Z",
+    "created_at": "2026-08-26T13:56:08.087Z"
+  },
+  {
+    "id": 348,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "192",
+    "old_value": {
+      "id": 192,
+      "email": "b-1787752566857@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:56:08.112Z",
+    "created_at": "2026-08-26T13:56:08.112Z"
+  },
+  {
+    "id": 349,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "193",
+    "old_value": null,
+    "new_value": {
+      "id": 193,
+      "role": "customer",
+      "email": "verify-test-1787752574520@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:56:14.931Z",
+    "created_at": "2026-08-26T13:56:14.931Z"
+  },
+  {
+    "id": 350,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "193",
+    "old_value": {
+      "id": 193,
+      "email": "verify-test-1787752574520@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:56:15.453Z",
+    "created_at": "2026-08-26T13:56:15.453Z"
+  },
+  {
+    "id": 351,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "194",
+    "old_value": null,
+    "new_value": {
+      "id": 194,
+      "role": "agent",
+      "email": "agent-1787752685696@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:05.857Z",
+    "created_at": "2026-08-26T13:58:05.857Z"
+  },
+  {
+    "id": 352,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "195",
+    "old_value": null,
+    "new_value": {
+      "id": 195,
+      "role": "agent",
+      "email": "agenta-1787752685945@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:06.112Z",
+    "created_at": "2026-08-26T13:58:06.112Z"
+  },
+  {
+    "id": 353,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "196",
+    "old_value": null,
+    "new_value": {
+      "id": 196,
+      "role": "agent",
+      "email": "agentb-1787752685945@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:06.255Z",
+    "created_at": "2026-08-26T13:58:06.255Z"
+  },
+  {
+    "id": 354,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "194",
+    "old_value": {
+      "id": 194,
+      "email": "agent-1787752685696@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:06.596Z",
+    "created_at": "2026-08-26T13:58:06.596Z"
+  },
+  {
+    "id": 355,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "195",
+    "old_value": {
+      "id": 195,
+      "email": "agenta-1787752685945@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:06.618Z",
+    "created_at": "2026-08-26T13:58:06.617Z"
+  },
+  {
+    "id": 356,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "196",
+    "old_value": {
+      "id": 196,
+      "email": "agentb-1787752685945@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:06.638Z",
+    "created_at": "2026-08-26T13:58:06.638Z"
+  },
+  {
+    "id": 357,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "197",
+    "old_value": null,
+    "new_value": {
+      "id": 197,
+      "role": "customer",
+      "email": "a-1787752693306@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:13.758Z",
+    "created_at": "2026-08-26T13:58:13.757Z"
+  },
+  {
+    "id": 358,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "198",
+    "old_value": null,
+    "new_value": {
+      "id": 198,
+      "role": "customer",
+      "email": "b-1787752693306@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:14.170Z",
+    "created_at": "2026-08-26T13:58:14.170Z"
+  },
+  {
+    "id": 359,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "197",
+    "old_value": {
+      "id": 197,
+      "email": "a-1787752693306@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:14.718Z",
+    "created_at": "2026-08-26T13:58:14.718Z"
+  },
+  {
+    "id": 360,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "198",
+    "old_value": {
+      "id": 198,
+      "email": "b-1787752693306@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:14.745Z",
+    "created_at": "2026-08-26T13:58:14.745Z"
+  },
+  {
+    "id": 361,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "199",
+    "old_value": null,
+    "new_value": {
+      "id": 199,
+      "role": "customer",
+      "email": "verify-test-1787752701535@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:21.873Z",
+    "created_at": "2026-08-26T13:58:21.872Z"
+  },
+  {
+    "id": 362,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "199",
+    "old_value": {
+      "id": 199,
+      "email": "verify-test-1787752701535@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-26T13:58:22.269Z",
+    "created_at": "2026-08-26T13:58:22.269Z"
+  },
+  {
+    "id": 363,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "200",
+    "old_value": null,
+    "new_value": {
+      "id": 200,
+      "role": "agent",
+      "email": "agent-1788119591336@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:11.887Z",
+    "created_at": "2026-08-30T19:53:11.887Z"
+  },
+  {
+    "id": 364,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "201",
+    "old_value": null,
+    "new_value": {
+      "id": 201,
+      "role": "agent",
+      "email": "agenta-1788119592237@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:12.816Z",
+    "created_at": "2026-08-30T19:53:12.815Z"
+  },
+  {
+    "id": 365,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "202",
+    "old_value": null,
+    "new_value": {
+      "id": 202,
+      "role": "agent",
+      "email": "agentb-1788119592237@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:13.341Z",
+    "created_at": "2026-08-30T19:53:13.341Z"
+  },
+  {
+    "id": 366,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "200",
+    "old_value": {
+      "id": 200,
+      "email": "agent-1788119591336@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:14.435Z",
+    "created_at": "2026-08-30T19:53:14.435Z"
+  },
+  {
+    "id": 367,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "201",
+    "old_value": {
+      "id": 201,
+      "email": "agenta-1788119592237@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:14.471Z",
+    "created_at": "2026-08-30T19:53:14.471Z"
+  },
+  {
+    "id": 368,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "202",
+    "old_value": {
+      "id": 202,
+      "email": "agentb-1788119592237@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:14.512Z",
+    "created_at": "2026-08-30T19:53:14.512Z"
+  },
+  {
+    "id": 369,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "203",
+    "old_value": null,
+    "new_value": {
+      "id": 203,
+      "role": "customer",
+      "email": "a-1788119604172@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:24.650Z",
+    "created_at": "2026-08-30T19:53:24.650Z"
+  },
+  {
+    "id": 370,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "204",
+    "old_value": null,
+    "new_value": {
+      "id": 204,
+      "role": "customer",
+      "email": "b-1788119604172@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:24.964Z",
+    "created_at": "2026-08-30T19:53:24.964Z"
+  },
+  {
+    "id": 371,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "203",
+    "old_value": {
+      "id": 203,
+      "email": "a-1788119604172@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:25.556Z",
+    "created_at": "2026-08-30T19:53:25.556Z"
+  },
+  {
+    "id": 372,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "204",
+    "old_value": {
+      "id": 204,
+      "email": "b-1788119604172@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:25.581Z",
+    "created_at": "2026-08-30T19:53:25.581Z"
+  },
+  {
+    "id": 373,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "205",
+    "old_value": null,
+    "new_value": {
+      "id": 205,
+      "role": "customer",
+      "email": "verify-test-1788119612999@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:33.352Z",
+    "created_at": "2026-08-30T19:53:33.351Z"
+  },
+  {
+    "id": 374,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "205",
+    "old_value": {
+      "id": 205,
+      "email": "verify-test-1788119612999@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:53:33.541Z",
+    "created_at": "2026-08-30T19:53:33.541Z"
+  },
+  {
+    "id": 375,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "206",
+    "old_value": null,
+    "new_value": {
+      "id": 206,
+      "role": "agent",
+      "email": "agent-1788119741375@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:55:41.671Z",
+    "created_at": "2026-08-30T19:55:41.671Z"
+  },
+  {
+    "id": 376,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "207",
+    "old_value": null,
+    "new_value": {
+      "id": 207,
+      "role": "agent",
+      "email": "agenta-1788119741851@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:55:41.991Z",
+    "created_at": "2026-08-30T19:55:41.991Z"
+  },
+  {
+    "id": 377,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "208",
+    "old_value": null,
+    "new_value": {
+      "id": 208,
+      "role": "agent",
+      "email": "agentb-1788119741851@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:55:42.156Z",
+    "created_at": "2026-08-30T19:55:42.156Z"
+  },
+  {
+    "id": 378,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "206",
+    "old_value": {
+      "id": 206,
+      "email": "agent-1788119741375@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:55:42.555Z",
+    "created_at": "2026-08-30T19:55:42.555Z"
+  },
+  {
+    "id": 379,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "207",
+    "old_value": {
+      "id": 207,
+      "email": "agenta-1788119741851@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:55:42.578Z",
+    "created_at": "2026-08-30T19:55:42.578Z"
+  },
+  {
+    "id": 380,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "208",
+    "old_value": {
+      "id": 208,
+      "email": "agentb-1788119741851@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T19:55:42.603Z",
+    "created_at": "2026-08-30T19:55:42.603Z"
+  },
+  {
+    "id": 381,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "209",
+    "old_value": null,
+    "new_value": {
+      "id": 209,
+      "role": "agent",
+      "email": "agent-1788120866062@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:26.531Z",
+    "created_at": "2026-08-30T20:14:26.530Z"
+  },
+  {
+    "id": 382,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "210",
+    "old_value": null,
+    "new_value": {
+      "id": 210,
+      "role": "agent",
+      "email": "agenta-1788120866766@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:27.204Z",
+    "created_at": "2026-08-30T20:14:27.203Z"
+  },
+  {
+    "id": 383,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "211",
+    "old_value": null,
+    "new_value": {
+      "id": 211,
+      "role": "agent",
+      "email": "agentb-1788120866766@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:27.604Z",
+    "created_at": "2026-08-30T20:14:27.604Z"
+  },
+  {
+    "id": 384,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "209",
+    "old_value": {
+      "id": 209,
+      "email": "agent-1788120866062@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:28.314Z",
+    "created_at": "2026-08-30T20:14:28.313Z"
+  },
+  {
+    "id": 385,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "210",
+    "old_value": {
+      "id": 210,
+      "email": "agenta-1788120866766@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:28.357Z",
+    "created_at": "2026-08-30T20:14:28.357Z"
+  },
+  {
+    "id": 386,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "211",
+    "old_value": {
+      "id": 211,
+      "email": "agentb-1788120866766@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:28.402Z",
+    "created_at": "2026-08-30T20:14:28.402Z"
+  },
+  {
+    "id": 387,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "212",
+    "old_value": null,
+    "new_value": {
+      "id": 212,
+      "role": "customer",
+      "email": "a-1788120882216@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:43.115Z",
+    "created_at": "2026-08-30T20:14:43.115Z"
+  },
+  {
+    "id": 388,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "213",
+    "old_value": null,
+    "new_value": {
+      "id": 213,
+      "role": "customer",
+      "email": "b-1788120882216@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:43.532Z",
+    "created_at": "2026-08-30T20:14:43.532Z"
+  },
+  {
+    "id": 389,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "212",
+    "old_value": {
+      "id": 212,
+      "email": "a-1788120882216@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:44.581Z",
+    "created_at": "2026-08-30T20:14:44.580Z"
+  },
+  {
+    "id": 390,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "213",
+    "old_value": {
+      "id": 213,
+      "email": "b-1788120882216@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:44.630Z",
+    "created_at": "2026-08-30T20:14:44.630Z"
+  },
+  {
+    "id": 391,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "214",
+    "old_value": null,
+    "new_value": {
+      "id": 214,
+      "role": "customer",
+      "email": "verify-test-1788120894287@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:55.375Z",
+    "created_at": "2026-08-30T20:14:55.375Z"
+  },
+  {
+    "id": 392,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "214",
+    "old_value": {
+      "id": 214,
+      "email": "verify-test-1788120894287@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-08-30T20:14:55.580Z",
+    "created_at": "2026-08-30T20:14:55.580Z"
+  },
+  {
+    "id": 393,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "215",
+    "old_value": null,
+    "new_value": {
+      "id": 215,
+      "role": "agent",
+      "email": "agent-1788264951824@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:52.007Z",
+    "created_at": "2026-09-01T12:15:52.007Z"
+  },
+  {
+    "id": 394,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "216",
+    "old_value": null,
+    "new_value": {
+      "id": 216,
+      "role": "agent",
+      "email": "agenta-1788264952108@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:52.278Z",
+    "created_at": "2026-09-01T12:15:52.278Z"
+  },
+  {
+    "id": 395,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "217",
+    "old_value": null,
+    "new_value": {
+      "id": 217,
+      "role": "agent",
+      "email": "agentb-1788264952108@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:52.441Z",
+    "created_at": "2026-09-01T12:15:52.441Z"
+  },
+  {
+    "id": 396,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "215",
+    "old_value": {
+      "id": 215,
+      "email": "agent-1788264951824@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:52.805Z",
+    "created_at": "2026-09-01T12:15:52.805Z"
+  },
+  {
+    "id": 397,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "216",
+    "old_value": {
+      "id": 216,
+      "email": "agenta-1788264952108@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:52.827Z",
+    "created_at": "2026-09-01T12:15:52.827Z"
+  },
+  {
+    "id": 398,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "217",
+    "old_value": {
+      "id": 217,
+      "email": "agentb-1788264952108@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:52.852Z",
+    "created_at": "2026-09-01T12:15:52.852Z"
+  },
+  {
+    "id": 399,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "218",
+    "old_value": null,
+    "new_value": {
+      "id": 218,
+      "role": "customer",
+      "email": "a-1788264957269@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:57.668Z",
+    "created_at": "2026-09-01T12:15:57.668Z"
+  },
+  {
+    "id": 400,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "219",
+    "old_value": null,
+    "new_value": {
+      "id": 219,
+      "role": "customer",
+      "email": "b-1788264957269@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:57.868Z",
+    "created_at": "2026-09-01T12:15:57.868Z"
+  },
+  {
+    "id": 401,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "218",
+    "old_value": {
+      "id": 218,
+      "email": "a-1788264957269@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:58.267Z",
+    "created_at": "2026-09-01T12:15:58.267Z"
+  },
+  {
+    "id": 402,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "219",
+    "old_value": {
+      "id": 219,
+      "email": "b-1788264957269@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:15:58.287Z",
+    "created_at": "2026-09-01T12:15:58.287Z"
+  },
+  {
+    "id": 403,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "220",
+    "old_value": null,
+    "new_value": {
+      "id": 220,
+      "role": "customer",
+      "email": "verify-test-1788264962820@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:16:03.211Z",
+    "created_at": "2026-09-01T12:16:03.211Z"
+  },
+  {
+    "id": 404,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "220",
+    "old_value": {
+      "id": 220,
+      "email": "verify-test-1788264962820@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-01T12:16:03.366Z",
+    "created_at": "2026-09-01T12:16:03.366Z"
+  },
+  {
+    "id": 405,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "221",
+    "old_value": null,
+    "new_value": {
+      "id": 221,
+      "role": "agent",
+      "email": "agent-1788384389137@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:29.416Z",
+    "created_at": "2026-09-02T21:26:29.416Z"
+  },
+  {
+    "id": 406,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "222",
+    "old_value": null,
+    "new_value": {
+      "id": 222,
+      "role": "agent",
+      "email": "agenta-1788384389574@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:29.834Z",
+    "created_at": "2026-09-02T21:26:29.833Z"
+  },
+  {
+    "id": 407,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "223",
+    "old_value": null,
+    "new_value": {
+      "id": 223,
+      "role": "agent",
+      "email": "agentb-1788384389574@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:30.184Z",
+    "created_at": "2026-09-02T21:26:30.184Z"
+  },
+  {
+    "id": 408,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "221",
+    "old_value": {
+      "id": 221,
+      "email": "agent-1788384389137@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:30.695Z",
+    "created_at": "2026-09-02T21:26:30.695Z"
+  },
+  {
+    "id": 409,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "222",
+    "old_value": {
+      "id": 222,
+      "email": "agenta-1788384389574@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:30.742Z",
+    "created_at": "2026-09-02T21:26:30.742Z"
+  },
+  {
+    "id": 410,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "223",
+    "old_value": {
+      "id": 223,
+      "email": "agentb-1788384389574@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:30.777Z",
+    "created_at": "2026-09-02T21:26:30.777Z"
+  },
+  {
+    "id": 411,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "224",
+    "old_value": null,
+    "new_value": {
+      "id": 224,
+      "role": "customer",
+      "email": "a-1788384402445@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:43.137Z",
+    "created_at": "2026-09-02T21:26:43.136Z"
+  },
+  {
+    "id": 412,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "225",
+    "old_value": null,
+    "new_value": {
+      "id": 225,
+      "role": "customer",
+      "email": "b-1788384402445@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:43.448Z",
+    "created_at": "2026-09-02T21:26:43.448Z"
+  },
+  {
+    "id": 413,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "224",
+    "old_value": {
+      "id": 224,
+      "email": "a-1788384402445@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:43.911Z",
+    "created_at": "2026-09-02T21:26:43.911Z"
+  },
+  {
+    "id": 414,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "225",
+    "old_value": {
+      "id": 225,
+      "email": "b-1788384402445@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:43.957Z",
+    "created_at": "2026-09-02T21:26:43.957Z"
+  },
+  {
+    "id": 415,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "226",
+    "old_value": null,
+    "new_value": {
+      "id": 226,
+      "role": "customer",
+      "email": "verify-test-1788384413608@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:53.983Z",
+    "created_at": "2026-09-02T21:26:53.983Z"
+  },
+  {
+    "id": 416,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "226",
+    "old_value": {
+      "id": 226,
+      "email": "verify-test-1788384413608@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-02T21:26:54.173Z",
+    "created_at": "2026-09-02T21:26:54.173Z"
+  },
+  {
+    "id": 417,
+    "actor_id": null,
+    "action": "user_suspended",
+    "resource": "users",
+    "resource_id": "128",
+    "old_value": {
+      "status": "active"
+    },
+    "new_value": {
+      "status": "suspended"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-03T14:32:17.242Z",
+    "created_at": "2026-09-03T14:32:17.242Z"
+  },
+  {
+    "id": 418,
+    "actor_id": null,
+    "action": "user_suspended",
+    "resource": "users",
+    "resource_id": "110",
+    "old_value": {
+      "status": "active"
+    },
+    "new_value": {
+      "status": "suspended"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-03T14:32:24.842Z",
+    "created_at": "2026-09-03T14:32:24.842Z"
+  },
+  {
+    "id": 419,
+    "actor_id": null,
+    "action": "user_reactivated",
+    "resource": "users",
+    "resource_id": "128",
+    "old_value": {
+      "status": "suspended"
+    },
+    "new_value": {
+      "status": "active"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-03T14:33:01.847Z",
+    "created_at": "2026-09-03T14:33:01.847Z"
+  },
+  {
+    "id": 420,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "227",
+    "old_value": null,
+    "new_value": {
+      "id": 227,
+      "role": "agent",
+      "email": "agent-1788782724180@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:24.382Z",
+    "created_at": "2026-09-07T12:05:24.381Z"
+  },
+  {
+    "id": 421,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "228",
+    "old_value": null,
+    "new_value": {
+      "id": 228,
+      "role": "agent",
+      "email": "agenta-1788782724482@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:24.654Z",
+    "created_at": "2026-09-07T12:05:24.654Z"
+  },
+  {
+    "id": 422,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "229",
+    "old_value": null,
+    "new_value": {
+      "id": 229,
+      "role": "agent",
+      "email": "agentb-1788782724482@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:24.803Z",
+    "created_at": "2026-09-07T12:05:24.803Z"
+  },
+  {
+    "id": 423,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "227",
+    "old_value": {
+      "id": 227,
+      "email": "agent-1788782724180@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:25.185Z",
+    "created_at": "2026-09-07T12:05:25.185Z"
+  },
+  {
+    "id": 424,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "228",
+    "old_value": {
+      "id": 228,
+      "email": "agenta-1788782724482@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:25.209Z",
+    "created_at": "2026-09-07T12:05:25.209Z"
+  },
+  {
+    "id": 425,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "229",
+    "old_value": {
+      "id": 229,
+      "email": "agentb-1788782724482@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:25.236Z",
+    "created_at": "2026-09-07T12:05:25.236Z"
+  },
+  {
+    "id": 426,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "230",
+    "old_value": null,
+    "new_value": {
+      "id": 230,
+      "role": "customer",
+      "email": "a-1788782732141@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:32.483Z",
+    "created_at": "2026-09-07T12:05:32.483Z"
+  },
+  {
+    "id": 427,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "231",
+    "old_value": null,
+    "new_value": {
+      "id": 231,
+      "role": "customer",
+      "email": "b-1788782732141@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:32.655Z",
+    "created_at": "2026-09-07T12:05:32.655Z"
+  },
+  {
+    "id": 428,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "230",
+    "old_value": {
+      "id": 230,
+      "email": "a-1788782732141@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:33.131Z",
+    "created_at": "2026-09-07T12:05:33.131Z"
+  },
+  {
+    "id": 429,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "231",
+    "old_value": {
+      "id": 231,
+      "email": "b-1788782732141@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:33.157Z",
+    "created_at": "2026-09-07T12:05:33.157Z"
+  },
+  {
+    "id": 430,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "232",
+    "old_value": null,
+    "new_value": {
+      "id": 232,
+      "role": "customer",
+      "email": "verify-test-1788782739697@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:40.119Z",
+    "created_at": "2026-09-07T12:05:40.119Z"
+  },
+  {
+    "id": 431,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "232",
+    "old_value": {
+      "id": 232,
+      "email": "verify-test-1788782739697@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:05:40.407Z",
+    "created_at": "2026-09-07T12:05:40.407Z"
+  },
+  {
+    "id": 432,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "233",
+    "old_value": null,
+    "new_value": {
+      "id": 233,
+      "role": "agent",
+      "email": "agent-1788783461313@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:41.490Z",
+    "created_at": "2026-09-07T12:17:41.490Z"
+  },
+  {
+    "id": 433,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "234",
+    "old_value": null,
+    "new_value": {
+      "id": 234,
+      "role": "agent",
+      "email": "agenta-1788783461597@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:41.759Z",
+    "created_at": "2026-09-07T12:17:41.759Z"
+  },
+  {
+    "id": 434,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "235",
+    "old_value": null,
+    "new_value": {
+      "id": 235,
+      "role": "agent",
+      "email": "agentb-1788783461597@test.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:41.917Z",
+    "created_at": "2026-09-07T12:17:41.917Z"
+  },
+  {
+    "id": 435,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "233",
+    "old_value": {
+      "id": 233,
+      "email": "agent-1788783461313@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:42.285Z",
+    "created_at": "2026-09-07T12:17:42.285Z"
+  },
+  {
+    "id": 436,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "234",
+    "old_value": {
+      "id": 234,
+      "email": "agenta-1788783461597@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:42.310Z",
+    "created_at": "2026-09-07T12:17:42.310Z"
+  },
+  {
+    "id": 437,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "235",
+    "old_value": {
+      "id": 235,
+      "email": "agentb-1788783461597@test.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:42.333Z",
+    "created_at": "2026-09-07T12:17:42.333Z"
+  },
+  {
+    "id": 438,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "236",
+    "old_value": null,
+    "new_value": {
+      "id": 236,
+      "role": "customer",
+      "email": "a-1788783469154@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:49.447Z",
+    "created_at": "2026-09-07T12:17:49.447Z"
+  },
+  {
+    "id": 439,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "237",
+    "old_value": null,
+    "new_value": {
+      "id": 237,
+      "role": "customer",
+      "email": "b-1788783469154@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:49.581Z",
+    "created_at": "2026-09-07T12:17:49.581Z"
+  },
+  {
+    "id": 440,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "236",
+    "old_value": {
+      "id": 236,
+      "email": "a-1788783469154@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:50.039Z",
+    "created_at": "2026-09-07T12:17:50.039Z"
+  },
+  {
+    "id": 441,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "237",
+    "old_value": {
+      "id": 237,
+      "email": "b-1788783469154@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:50.065Z",
+    "created_at": "2026-09-07T12:17:50.064Z"
+  },
+  {
+    "id": 442,
+    "actor_id": null,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "238",
+    "old_value": null,
+    "new_value": {
+      "id": 238,
+      "role": "customer",
+      "email": "verify-test-1788783475369@example.com"
+    },
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:55.645Z",
+    "created_at": "2026-09-07T12:17:55.645Z"
+  },
+  {
+    "id": 443,
+    "actor_id": null,
+    "action": "user_deleted",
+    "resource": "users",
+    "resource_id": "238",
+    "old_value": {
+      "id": 238,
+      "email": "verify-test-1788783475369@example.com"
+    },
+    "new_value": null,
+    "ip": null,
+    "user_agent": null,
+    "updated_at": "2026-09-07T12:17:55.790Z",
+    "created_at": "2026-09-07T12:17:55.790Z"
+  },
+  {
+    "id": 444,
+    "actor_id": 107,
+    "action": "user_created",
+    "resource": "users",
+    "resource_id": "239",
+    "old_value": null,
+    "new_value": {
+      "id": 239,
+      "role": "customer",
+      "email": "ztest_customer_tmp@realestate.om"
+    },
+    "ip": "::1",
+    "user_agent": "curl/8.21.0",
+    "updated_at": "2026-09-08T19:54:46.824Z",
+    "created_at": "2026-09-08T19:54:46.824Z"
+  }
+]

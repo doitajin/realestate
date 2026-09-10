@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "lead_id": 4,
+    "agent_id": 6,
+    "type": "call",
+    "outcome": "interested",
+    "duration_minutes": null,
+    "updated_at": "2026-08-19T19:22:21.416Z",
+    "created_at": "2026-08-19T19:22:21.416Z"
+  },
+  {
+    "id": 2,
+    "lead_id": 4,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-08-19T19:22:31.708Z",
+    "created_at": "2026-08-19T19:22:31.708Z"
+  },
+  {
+    "id": 3,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "call",
+    "outcome": "answered",
+    "duration_minutes": "4",
+    "updated_at": "2026-09-07T18:04:16.130Z",
+    "created_at": "2026-09-07T18:04:16.130Z"
+  },
+  {
+    "id": 4,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-07T18:18:31.663Z",
+    "created_at": "2026-09-07T18:18:31.663Z"
+  },
+  {
+    "id": 5,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-07T18:18:37.125Z",
+    "created_at": "2026-09-07T18:18:37.124Z"
+  },
+  {
+    "id": 6,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-07T18:18:39.106Z",
+    "created_at": "2026-09-07T18:18:39.106Z"
+  },
+  {
+    "id": 7,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-07T18:18:40.869Z",
+    "created_at": "2026-09-07T18:18:40.869Z"
+  },
+  {
+    "id": 8,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-07T18:18:42.674Z",
+    "created_at": "2026-09-07T18:18:42.673Z"
+  },
+  {
+    "id": 9,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "status_change",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-07T18:18:44.403Z",
+    "created_at": "2026-09-07T18:18:44.403Z"
+  },
+  {
+    "id": 10,
+    "lead_id": 9,
+    "agent_id": 6,
+    "type": "follow_up",
+    "outcome": null,
+    "duration_minutes": null,
+    "updated_at": "2026-09-10T09:51:53.409Z",
+    "created_at": "2026-09-07T18:18:49.362Z"
+  }
+]
