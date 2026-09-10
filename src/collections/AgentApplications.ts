@@ -147,6 +147,14 @@ export const AgentApplications: CollectionConfig = {
     useAsTitle: 'fullName',
     group: labels['agent-applications'].group,
     defaultColumns: ['fullName', 'email', 'status', 'createdAt'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: permRead('agent-applications'),

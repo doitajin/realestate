@@ -45,6 +45,10 @@
   --radius-card: var(--radius-box, 0.875rem);
   --radius-field: var(--radius-field, 0.5rem);
   --radius-pill: 9999px;
+  --max-w-8xl: 96rem;
+  /* 1536px */
+  --max-w-9xl: 112rem;
+  /* 1792px */
 }
 
 /* daisyUI theme tokens -- required keys, single teal accent + cool neutrals */

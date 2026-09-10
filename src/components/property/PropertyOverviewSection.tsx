@@ -10,7 +10,7 @@ export function PropertyOverviewSection({
 }) {
   if (!shortDescription && !description) return null
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-4 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
         <Eyebrow>Overview</Eyebrow>
         <h2>About This Residence</h2>

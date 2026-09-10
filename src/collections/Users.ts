@@ -70,6 +70,14 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: labels['users'].group,
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'role' },
+        },
+      ],
+    },
   },
   access: {
     admin: ({ req: { user } }) =>

@@ -21,6 +21,14 @@ export const Projects: CollectionConfig = {
     useAsTitle: 'name',
     group: labels['projects'].group,
     defaultColumns: ['name', 'developer', 'assignedAgent', 'location', 'status', 'completionStatus', 'startingPrice'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: agentOwnedRead('assignedAgent'),

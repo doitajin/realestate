@@ -31,6 +31,14 @@ export const Reviews: CollectionConfig = {
     group: L.group,
     defaultColumns: ['title', 'targetType', 'overall', 'status', 'customer', 'createdAt'],
     description: L.descriptions.collection,
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: ({ req: { user } }) => {

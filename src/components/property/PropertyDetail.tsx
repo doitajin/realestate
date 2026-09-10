@@ -251,7 +251,7 @@ export async function PropertyDetail({
         purposeName={purposeName}
       />
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-10 lg:col-span-8">
           <PropertyOverviewSection shortDescription={shortDescription} description={description} />
 

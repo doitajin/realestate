@@ -24,6 +24,14 @@ export const Properties: CollectionConfig = {
     useAsTitle: 'title',
     group: labels['properties'].group,
     defaultColumns: ['title', 'status', 'purpose', 'price', 'location', 'assignedAgent'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: ({ req: { user } }) => {

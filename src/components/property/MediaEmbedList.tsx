@@ -20,7 +20,7 @@ export function MediaEmbedList({
 }) {
   if (virtualTours.length === 0 && videos.length === 0) return null
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
         <Eyebrow>{eyebrow}</Eyebrow>
         <h2>{heading}</h2>

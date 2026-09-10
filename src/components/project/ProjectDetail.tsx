@@ -209,7 +209,7 @@ export async function ProjectDetail({
         />
       )}
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-12 lg:col-span-8">
           <ProjectOverviewSection shortDescription={shortDescription} description={description} />
 

@@ -1,4 +1,5 @@
 import { RbacFieldsNote as RbacFieldsNote_9185b5bd58b23dda95f0973d11d6ebcb } from '@/components/admin/RbacFieldsNote'
+import { CollectionStatusChart as CollectionStatusChart_8d8421ba9ffec40c9ac4fa23a4c12335 } from '@/components/admin/CollectionStatusChart'
 import { IconPicker as IconPicker_bd0ae5956302eca83f799992f4a1fc25 } from '@/components/admin/IconPicker'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -36,14 +37,17 @@ import { default as default_4793d42c9490b6c6f269c065d0447def } from '@/component
 import { default as default_818c03bd2d1805855e4e5373b5a37a82 } from '@/components/admin/ColorPicker'
 import { default as default_974795bbe99b2492afc1233c21e29671 } from '@/components/admin/AIModelSelect'
 import { default as default_5106e47ff5783b87fdc590d9b1665665 } from '@/components/admin/AIStatusPanel'
+import { AdminInsightsLink as AdminInsightsLink_7f5ddb82926aac54c9d39ae982ab1bb7 } from '@/components/payload/AdminInsightsLink'
 import { AdminLogoutLink as AdminLogoutLink_484521f769799b9b0ae3abbde546c3f9 } from '@/components/payload/AdminLogoutLink'
 import { LocaleLanguageSynchronizer as LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30 } from '@/components/payload/LocaleLanguageSynchronizer'
 import { InstructionsProvider as InstructionsProvider_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
+import { InsightsView as InsightsView_80e722d434b64b29a0f5a03404afc0cf } from '@/components/admin/InsightsView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/admin/RbacFieldsNote#RbacFieldsNote": RbacFieldsNote_9185b5bd58b23dda95f0973d11d6ebcb,
+  "@/components/admin/CollectionStatusChart#CollectionStatusChart": CollectionStatusChart_8d8421ba9ffec40c9ac4fa23a4c12335,
   "@/components/admin/IconPicker#IconPicker": IconPicker_bd0ae5956302eca83f799992f4a1fc25,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -81,8 +85,10 @@ export const importMap = {
   "@/components/admin/ColorPicker#default": default_818c03bd2d1805855e4e5373b5a37a82,
   "@/components/admin/AIModelSelect#default": default_974795bbe99b2492afc1233c21e29671,
   "@/components/admin/AIStatusPanel#default": default_5106e47ff5783b87fdc590d9b1665665,
+  "@/components/payload/AdminInsightsLink#AdminInsightsLink": AdminInsightsLink_7f5ddb82926aac54c9d39ae982ab1bb7,
   "@/components/payload/AdminLogoutLink#AdminLogoutLink": AdminLogoutLink_484521f769799b9b0ae3abbde546c3f9,
   "@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer": LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30,
   "@ai-stack/payloadcms/client#InstructionsProvider": InstructionsProvider_4490b89d4413c1ffaecdacfe72efaf73,
+  "@/components/admin/InsightsView#InsightsView": InsightsView_80e722d434b64b29a0f5a03404afc0cf,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

@@ -293,7 +293,18 @@ export default buildConfigWithRbacTweaks({
     },
     components: {
       providers: ['@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer'],
-      afterNavLinks: ['@/components/payload/AdminLogoutLink#AdminLogoutLink'],
+      afterNavLinks: [
+        '@/components/payload/AdminInsightsLink#AdminInsightsLink',
+        '@/components/payload/AdminLogoutLink#AdminLogoutLink',
+      ],
+      views: {
+        // Custom root view rendered at /admin/insights (server component).
+        insights: {
+          Component: '@/components/admin/InsightsView#InsightsView',
+          path: '/insights',
+          exact: true,
+        },
+      },
     },
   },
   i18n: {

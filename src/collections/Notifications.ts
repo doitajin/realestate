@@ -15,6 +15,14 @@ export const Notifications: CollectionConfig = {
     useAsTitle: 'title',
     group: labels['notifications'].group,
     defaultColumns: ['title', 'type', 'user', 'readAt'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'type', title: 'Notification type distribution' },
+        },
+      ],
+    },
   },
   access: {
     read: ownOrAdmin,

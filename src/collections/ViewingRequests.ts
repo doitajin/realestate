@@ -101,6 +101,14 @@ export const ViewingRequests: CollectionConfig = {
     useAsTitle: 'id',
     group: labels['viewing-requests'].group,
     defaultColumns: ['customer', 'property', 'requestedDate', 'status', 'assignedAgent'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: ({ req: { user } }) => {

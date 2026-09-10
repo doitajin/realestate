@@ -42,7 +42,7 @@ export function PropertyLocationSection({
   zoom?: number
 }) {
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1">
           <Eyebrow>{eyebrow}</Eyebrow>

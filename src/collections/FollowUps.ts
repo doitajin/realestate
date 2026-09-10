@@ -33,6 +33,14 @@ export const FollowUps: CollectionConfig = {
     useAsTitle: 'title',
     group: labels['follow-ups'].group,
     defaultColumns: ['lead', 'agent', 'dueDate', 'status', 'priority'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: agentScopedRead,

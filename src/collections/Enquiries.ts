@@ -56,6 +56,14 @@ export const Enquiries: CollectionConfig = {
     useAsTitle: 'id',
     group: labels['enquiries'].group,
     defaultColumns: ['customer', 'property', 'status', 'assignedAgent', 'createdAt'],
+    components: {
+      afterList: [
+        {
+          path: '@/components/admin/CollectionStatusChart#CollectionStatusChart',
+          clientProps: { fieldName: 'status' },
+        },
+      ],
+    },
   },
   access: {
     read: ({ req: { user } }) => {
