@@ -18,7 +18,7 @@ export function ChartCard({
   className?: string
 }) {
   return (
-    <div className={`dash-panel flex flex-col ${className}`}>
+    <div className={`dash-panel flex flex-col p-3 ${className}`}>
       <div className="dash-section-head mb-3">
         <div>
           <h3 className="dash-section-title">{title}</h3>

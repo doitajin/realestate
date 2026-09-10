@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { LocaleSwitcher } from '@/components/LocaleSwitcher'
 import { getLocalizedPath } from '@/i18n/path'
 import { avatarInitials } from '@/lib/avatar'
+import Image from 'next/image'
 
 type HeaderUser = { id: number | string; name?: string; role?: string; email?: string; avatarUrl?: string | null } | null
 
@@ -285,7 +286,14 @@ export const Header = ({
                 <div tabIndex={0} role="button" className="btn btn-xs btn-circle avatar" suppressHydrationWarning>
                   <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-primary text-primary-content">
                     {user?.avatarUrl ? (
-                      <img src={user.avatarUrl} alt={user.name ?? 'User'} className="h-full w-full object-cover" />
+                      <Image
+                        src={user.avatarUrl}
+                        alt={user.name ?? 'User'}
+                        width={32}
+                        height={32}
+                        className="h-full w-full object-cover"
+                        unoptimized
+                      />
                     ) : (
                       <span className="text-xs font-semibold">{userInitials}</span>
                     )}
