@@ -23,8 +23,9 @@ import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
 import type { MapSettings } from '@/lib/map/settings'
 import { canReadDocument } from '@/lib/documentAccess'
 import { toListingAssistantContext, type toPublicProperty } from '@/lib/publicDto'
+import { getAISettings, isAIConfigured } from '@/lib/ai/config'
 
-export function PropertyDetail({
+export async function PropertyDetail({
   property,
   user,
   mapSettings,
@@ -38,6 +39,8 @@ export function PropertyDetail({
   const p = property
 
   const title = locText(p.title) || 'Exclusive Listing'
+  const aiSettings = await getAISettings()
+  const aiAvailable = isAIConfigured(aiSettings)
   const description = locText(p.description)
   const shortDescription = locText(p.shortDescription)
   const locationName = locText(p.location?.name) || 'Oman'
@@ -317,11 +320,13 @@ export function PropertyDetail({
 
           {propertyDocuments.length > 0 && <PropertyDocumentList documents={propertyDocuments} />}
 
-          <ListingAssistant
-            propertyContext={toListingAssistantContext(p, title)}
-            propertyId={String(p.id)}
-            authenticated={Boolean(user)}
-          />
+          {aiAvailable && (
+            <ListingAssistant
+              propertyContext={toListingAssistantContext(p, title)}
+              propertyId={String(p.id)}
+              authenticated={Boolean(user)}
+            />
+          )}
 
           <ShareBox url={shareUrl} title={title} />
         </aside>
