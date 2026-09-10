@@ -10,7 +10,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { getSiteSettings, getSiteBrand, themeToCssVars, buildPageMetadata } from '@/lib/siteSettings'
-import { getAISettings, isAIConfigured } from '@/lib/ai/config'
+import { getAISettings, isAIConfigured, isAIPluginConfigured } from '@/lib/ai/config'
 import { buildSiteJsonLd } from '@/lib/siteJsonLd'
 import { loadCurrencyConfig, getResolvedCurrencySync } from '@/lib/format'
 import { CurrencyProvider } from '@/components/CurrencyProvider'
@@ -79,8 +79,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   ])
 
   const { user } = await authenticate(payload, await headers())
-  const aiSettings = await getAISettings(payload)
-  const aiAvailable = isAIConfigured(aiSettings)
+  const aiAvailable = isAIPluginConfigured()
   const themeStyle = themeToCssVars(settings?.theme)
 
   await loadCurrencyConfig(settings)

@@ -23,7 +23,7 @@ import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
 import type { MapSettings } from '@/lib/map/settings'
 import { canReadDocument } from '@/lib/documentAccess'
 import { toListingAssistantContext, type toPublicProperty } from '@/lib/publicDto'
-import { getAISettings, isAIConfigured } from '@/lib/ai/config'
+import { getAISettings, isAIConfigured, isAIPluginConfigured } from '@/lib/ai/config'
 
 export async function PropertyDetail({
   property,
@@ -39,8 +39,7 @@ export async function PropertyDetail({
   const p = property
 
   const title = locText(p.title) || 'Exclusive Listing'
-  const aiSettings = await getAISettings()
-  const aiAvailable = isAIConfigured(aiSettings)
+  const aiAvailable = isAIPluginConfigured()
   const description = locText(p.description)
   const shortDescription = locText(p.shortDescription)
   const locationName = locText(p.location?.name) || 'Oman'

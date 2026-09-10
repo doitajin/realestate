@@ -198,6 +198,20 @@ export function isAIConfigured(settings: AISettings | null): boolean {
   return !!settings && settings.enabled && settings.apiKey.length > 0
 }
 
+export function isAIPluginConfigured(): boolean {
+  return (
+    process.env.AI_PLUGIN_ENABLED === 'true' &&
+    Boolean(
+      process.env.AI_API_KEY ||
+        process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+        process.env.OPENAI_API_KEY ||
+        process.env.ANTHROPIC_API_KEY ||
+        process.env.MISTRAL_API_KEY ||
+        process.env.OPENROUTER_API_KEY,
+    )
+  )
+}
+
 export type AIStatus =
   | 'connected'
   | 'disabled'
