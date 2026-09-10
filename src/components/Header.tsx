@@ -69,7 +69,7 @@ function useNavItems() {
 const dashboardHref = (locale: string, role?: string) => {
   const base =
     role === 'super_admin' || role === 'admin'
-      ? '/admin'
+      ? '/dashboard/admin'
       : role === 'agent'
         ? '/dashboard/agent'
         : '/dashboard/customer'
@@ -202,9 +202,9 @@ export const Header = ({
     ...(isAdmin
       ? []
       : [
-          { href: localize('/dashboard/profile'), label: tNav('profile'), icon: 'user' },
-          { href: localize('/favorites'), label: tNav('favorites'), icon: 'heart' },
-        ]),
+        { href: localize('/dashboard/profile'), label: tNav('profile'), icon: 'user' },
+        { href: localize('/favorites'), label: tNav('favorites'), icon: 'heart' },
+      ]),
   ]
 
   return (

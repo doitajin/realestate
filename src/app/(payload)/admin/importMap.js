@@ -34,6 +34,7 @@ import { SelectField as SelectField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai
 import { PromptEditorField as PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { default as default_4793d42c9490b6c6f269c065d0447def } from '@/components/admin/CurrencyCountrySelect'
 import { default as default_818c03bd2d1805855e4e5373b5a37a82 } from '@/components/admin/ColorPicker'
+import { default as default_974795bbe99b2492afc1233c21e29671 } from '@/components/admin/AIModelSelect'
 import { default as default_5106e47ff5783b87fdc590d9b1665665 } from '@/components/admin/AIStatusPanel'
 import { AdminLogoutLink as AdminLogoutLink_484521f769799b9b0ae3abbde546c3f9 } from '@/components/payload/AdminLogoutLink'
 import { LocaleLanguageSynchronizer as LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30 } from '@/components/payload/LocaleLanguageSynchronizer'
@@ -78,6 +79,7 @@ export const importMap = {
   "@ai-stack/payloadcms/client#PromptEditorField": PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73,
   "@/components/admin/CurrencyCountrySelect#default": default_4793d42c9490b6c6f269c065d0447def,
   "@/components/admin/ColorPicker#default": default_818c03bd2d1805855e4e5373b5a37a82,
+  "@/components/admin/AIModelSelect#default": default_974795bbe99b2492afc1233c21e29671,
   "@/components/admin/AIStatusPanel#default": default_5106e47ff5783b87fdc590d9b1665665,
   "@/components/payload/AdminLogoutLink#AdminLogoutLink": AdminLogoutLink_484521f769799b9b0ae3abbde546c3f9,
   "@/components/payload/LocaleLanguageSynchronizer#LocaleLanguageSynchronizer": LocaleLanguageSynchronizer_4cceb97c2379094f5a6cc6b3102a4c30,

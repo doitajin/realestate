@@ -127,6 +127,26 @@ export function envModelFor(provider: AIProvider): string {
 }
 
 /**
+ * Best available API key for a provider: DB first, environment as backup.
+ *
+ * Site Settings stores a SINGLE (provider, key) pair, so its key is only valid
+ * for the provider it was saved against — never send a Google key to OpenAI.
+ * When the DB key belongs to a different provider (or is empty) we fall back to
+ * `envApiKeyFor`, matching the resolver's own priority rules.
+ *
+ * Returns '' when no key can be found; callers must treat that as "cannot
+ * authenticate" rather than sending an unauthenticated request.
+ */
+export async function resolveApiKeyFor(
+  provider: AIProvider,
+  payloadArg?: any,
+): Promise<string> {
+  const db = await readDBAIConfig(payloadArg)
+  if (db && db.provider === provider && db.apiKey) return db.apiKey
+  return envApiKeyFor(provider)
+}
+
+/**
  * Resolve the active AI configuration following the strict priority rules.
  *
  *  1. Database `site-settings.ai` when it sets a valid provider. Its own key is

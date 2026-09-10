@@ -4210,34 +4210,7 @@ export interface SiteSetting {
      * Which AI service powers all AI features (content generation, translation, assistant, chatbot).
      */
     provider: 'google' | 'openai' | 'anthropic' | 'mistral' | 'openrouter';
-    /**
-     * Select a multimodal model or leave as "(automatic free default)" to use the provider default. Custom models can be added to src/config/ai-models.json or fetched via /api/ai/models?refresh=true.
-     */
-    model?:
-      | (
-          | ''
-          | 'gemini-2.5-flash'
-          | 'gemini-2.5-flash-lite'
-          | 'gemini-3-flash'
-          | 'gemini-3.1-flash-lite'
-          | 'gemini-2.5-pro'
-          | 'gpt-4.1-mini'
-          | 'gpt-4o-mini'
-          | 'gpt-4.5-preview'
-          | 'claude-haiku-4-5'
-          | 'claude-sonnet-4-5'
-          | 'claude-opus-4-5'
-          | 'mistral-small-latest'
-          | 'mistral-large-latest'
-          | 'openrouter/auto'
-          | 'google/gemma-4-26b-a4b-it:free'
-          | 'openai/gpt-oss-20b:free'
-          | 'meta-llama/llama-4-scout:free'
-          | 'deepseek/deepseek-r1:free'
-          | 'qwen/qwen3-coder:free'
-          | 'anthropic/claude-3.7-sonnet'
-        )
-      | null;
+    model?: string;
     /**
      * The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.
      */

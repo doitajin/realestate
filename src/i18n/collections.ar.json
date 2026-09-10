@@ -479,7 +479,7 @@
   "collections.site-settings.fields.ai.model.options.0": "(افتراضي مجاني تلقائي)",
   "collections.site-settings.fields.ai.model.options.1": "(افتراضي مجاني تلقائي)",
   "collections.site-settings.fields.ai.model.options.2": "(افتراضي مجاني تلقائي)",
-  "collections.site-settings.descriptions.ai.model.select-a-multimodal-model-or-leave-as-au": "اختر نموذجاً متعدد الوسائط أو اتركه كـ \"(افتراضي مجاني تلقائي)\" لاستخدام النموذج الافتراضي للمزود. يمكن إضافة نماذج مخصصة في src/config/ai-models.json أو جلبها عبر /api/ai/models?refresh=true.",
+  "collections.site-settings.descriptions.ai.model.select-a-multimodal-model-or-leave-as-au": "اختر نموذجاً أو اتركه كـ \"(افتراضي تلقائي)\" لاستخدام النموذج الافتراضي للمزود. القائمة تُجلب مباشرة من المزود — لا حاجة لتعديل الكود أو إعادة النشر عند إطلاق نماذج جديدة.",
   "collections.site-settings.fields.ai.aiApiKey": "مفتاح API للمزود",
   "collections.site-settings.fields.socialLinks.icon": "الأيقونة",
   "collections.site-settings.descriptions.socialLinks.icon": "الأيقونة المعروضة بجانب هذا الرابط. اختر من مكتبة الأيقونات.",

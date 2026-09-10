@@ -5,14 +5,7 @@ import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
 import { invalidateCurrencyConfig } from '@/lib/format'
 import { encryptSecret } from '@/lib/ai/crypto'
-import {
-  isAIProvider,
-  FREE_MODELS,
-  DEFAULT_MODELS,
-  AIProvider,
-  getMergedModelsForProvider,
-  getAllModelsCatalog,
-} from '@/lib/ai/models'
+import { isAIProvider } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 import { collections as labels } from '@/i18n'
 import { SOCIAL_ICON_KEYS } from '@/lib/icons/registry'
@@ -68,15 +61,15 @@ export const SiteSettings: GlobalConfig = {
           if (ai.enabled !== false && ai.provider && !isAIProvider(ai.provider)) {
             throw new Error(`Unsupported AI provider: ${ai.provider}`)
           }
-          // When the provider changes, drop any model that isn't valid for it so
-          // the saved config never carries a stale model from another provider.
+          // Model ids are provider-specific and there is no bundled catalog to
+          // validate them against any more, so switching provider clears the
+          // model rather than guessing whether it is still valid. A blank model
+          // resolves to the provider default at runtime (src/lib/ai/config.ts)
+          // and the admin picker immediately reloads the new provider's live
+          // list, so the admin only has to pick one again.
           if (isAIProvider(ai.provider)) {
-            const provider = ai.provider as AIProvider
             const prevProvider = (originalDoc as any)?.ai?.provider
-            if (provider !== prevProvider) {
-              const valid = FREE_MODELS[provider].some((m) => m.value === ai.model)
-              if (!valid) ai.model = DEFAULT_MODELS[provider]
-            }
+            if (ai.provider !== prevProvider) ai.model = ''
           }
           // The field is a plain Payload text input, so aiApiKey arrives as:
           //  - the mask / the unchanged stored value -> keep what is stored
@@ -1438,44 +1431,21 @@ export const SiteSettings: GlobalConfig = {
                   type: 'select',
                   label: labels['site-settings'].fields['ai.model'],
                   required: false,
-                  // Full per-provider catalog; filterOptions narrows it to the
-                  // selected provider so the dropdown only shows valid models.
+                  // Only the "automatic default" placeholder is declared here.
+                  // The real choices are fetched live from the provider by the
+                  // custom field component below, so nothing is hardcoded and
+                  // new provider models appear without a code change.
                   options: [
                     {
                       label: labels['site-settings'].options['ai.model']['0'],
                       value: '',
                     },
-                    ...Object.entries(getAllModelsCatalog()).flatMap(([provider, models]) =>
-                      models.map((m) => ({
-                        label: `${m.label}${m.free ? ' · free' : ''}`,
-                        value: m.value,
-                      })),
-                    ),
                   ],
-                  filterOptions: ({ siblingData, data }) => {
-                    const provider = ((siblingData as any)?.provider ||
-                      (siblingData as any)?.ai?.provider ||
-                      (data as any)?.ai?.provider) as AIProvider | undefined
-                    if (!provider) {
-                      return [
-                        {
-                          label: labels['site-settings'].options['ai.model']['1'],
-                          value: '',
-                        },
-                      ]
-                    }
-                    const merged = getMergedModelsForProvider(provider)
-                    return [
-                      {
-                        label: labels['site-settings'].options['ai.model']['2'],
-                        value: '',
-                      },
-                      ...merged.map((m) => ({
-                        label: `${m.label}${m.free ? ' · free' : ''}`,
-                        value: m.value,
-                      })),
-                    ]
-                  },
+                  // The custom `validate` below replaces Payload's built-in
+                  // "value must be one of options" check, so any live model id
+                  // is accepted. This keeps the generated type an open string
+                  // instead of a union of the (now empty) option list.
+                  typescriptSchema: [() => ({ type: 'string' })],
                   validate: (val: unknown) => {
                     if (val === undefined || val === null || val === '') return true
                     if (typeof val === 'string' && val.trim().length > 0) return true
@@ -1488,6 +1458,12 @@ export const SiteSettings: GlobalConfig = {
                         'ai.model.select-a-multimodal-model-or-leave-as-au'
                       ],
                     width: '50%',
+                    // Replaces the static select UI: lists EVERY model the
+                    // provider account can use, fetched live from
+                    // /api/ai/models for the chosen provider.
+                    components: {
+                      Field: '@/components/admin/AIModelSelect#default',
+                    },
                   },
                   access: { read: aiSecretRead, update: aiConfigWrite },
                 },

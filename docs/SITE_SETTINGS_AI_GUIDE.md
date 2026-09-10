@@ -14,16 +14,21 @@ The **Central AI System** configured under `site-settings.ai`:
 
 ---
 
-## 2. Dynamic Model Architecture & Custom Models
+## 2. Dynamic Model Architecture
 
-### A. Static & Custom Models File
-1. **Base Catalog**: Static catalog defined in [`src/lib/ai/models.ts`](file:///d:/gazelle/Demos/applications/realestate/src/lib/ai/models.ts).
-2. **Custom Models File**: [`src/config/ai-models.json`](file:///d:/gazelle/Demos/applications/realestate/src/config/ai-models.json) allows adding custom or new models per provider without modifying TypeScript code.
+Models are discovered live from each provider — there is no hardcoded catalog. Provider model lists change constantly, and a bundled list always went stale and silently hid newly released models.
 
-### B. Web Model Sync API
+### A. Live Model Discovery
 The endpoint `GET /api/ai/models?provider=<provider>&refresh=true`:
-- Merges default models from `models.ts` and custom models from `ai-models.json`.
-- Dynamically queries live provider APIs (such as OpenRouter's public model catalog `https://openrouter.ai/api/v1/models`) when `refresh=true` is requested.
+- Queries the chosen provider's own REST API directly (OpenRouter, Google, OpenAI, Anthropic, Mistral).
+- Returns every model the account can actually use, annotated with `free` where the provider exposes that info.
+- Requires an API key for all providers except OpenRouter; keys are resolved DB-first (Site Settings) then `.env`.
+
+### B. Admin Model Picker
+The custom field component `src/components/admin/AIModelSelect.tsx` replaces the built-in Payload select:
+- Fetches live models automatically when the provider changes.
+- Preserves any previously saved model id even if it is not in the live list, so a value is never silently lost.
+- Shows a `reason` message (`no_key`, `fetch_failed`, `unsupported`) when live discovery cannot run.
 
 ---
 
