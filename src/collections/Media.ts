@@ -12,11 +12,25 @@ export const Media: CollectionConfig = {
   upload: {
     staticDir: 'media',
     adminThumbnail: 'thumbnail',
+    // Every uploaded raster image (JPEG / PNG / GIF / TIFF / AVIF / WebP) is
+    // re-encoded to WebP — typically 25-35% smaller than JPEG at the same
+    // visual quality, and universally supported by modern browsers.
+    // SVG, PDF and video are NOT affected: Payload only runs sharp on
+    // "resizable" mime types, so vector assets stay vector and PDFs/videos are
+    // stored byte-for-byte.
+    //
+    // NOTE: this applies to NEW uploads only. Existing files keep their
+    // original format until re-uploaded (see scripts/ if a backfill is needed).
+    formatOptions: { format: 'webp', options: { quality: 82 } },
+    // Cap the stored original so a 12MP phone photo does not consume ~8MB of
+    // disk / S3 per listing. `fit: 'inside'` preserves the aspect ratio and
+    // `withoutEnlargement` leaves smaller images untouched.
+    resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
     imageSizes: [
-      { name: 'thumbnail', width: 400, height: 300, position: 'centre' },
-      { name: 'card', width: 800, height: 600, position: 'centre' },
-      { name: 'medium', width: 1200, height: 900, position: 'centre' },
-      { name: 'large', width: 1920, height: 1080, position: 'centre' },
+      { name: 'thumbnail', width: 400, height: 300, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
+      { name: 'card', width: 800, height: 600, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
+      { name: 'medium', width: 1200, height: 900, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
+      { name: 'large', width: 1920, height: 1080, position: 'centre', formatOptions: { format: 'webp', options: { quality: 80 } } },
     ],
     mimeTypes: ['image/*', 'application/pdf', 'video/*'],
   },

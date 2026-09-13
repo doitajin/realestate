@@ -21,8 +21,8 @@ import fs from 'fs'
 import path from 'path'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
-import { getActiveStorageConfig } from '@/lib/storageConfig'
-import { getS3Client } from '@/storage/s3Client'
+import { getActiveStorageConfig } from '../src/lib/storageConfig'
+import { getS3Client } from '../src/storage/s3Client'
 import { PutObjectCommand } from '@aws-sdk/client-s3'
 
 const MEDIA_DIR = path.resolve(process.cwd(), 'media')

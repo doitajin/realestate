@@ -8,6 +8,8 @@ import {
 } from '@/access'
 import { writeAudit } from '@/lib/audit'
 import { sessionAuthStrategy } from '@/lib/auth'
+import { relationshipId } from '@/lib/documentAccess'
+import { deleteReplacedAvatar } from '@/lib/avatarCleanup'
 import { getServerUrl } from '@/lib/serverUrl'
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
@@ -421,6 +423,24 @@ export const Users: CollectionConfig = {
             }
           }
         }
+        return doc
+      },
+      async ({ doc, previousDoc, req, operation }) => {
+        // Storage hygiene: when the avatar is replaced (or cleared) the old
+        // media doc + its four image sizes are orphaned, so delete them. Runs
+        // for every caller — profile form, admin panel, REST/GraphQL — so no
+        // path can leak abandoned avatar files.
+        if (operation !== 'update') return doc
+        const previousAvatarId = relationshipId(previousDoc?.avatar)
+        const nextAvatarId = relationshipId(doc?.avatar)
+        // String compare: a populated relation (id as number) and a raw payload
+        // value (id as string) must still count as "unchanged".
+        if (!previousAvatarId || String(previousAvatarId) === String(nextAvatarId)) return doc
+        await deleteReplacedAvatar({
+          payload: req.payload,
+          mediaId: previousAvatarId,
+          userId: doc.id,
+        })
         return doc
       },
     ],

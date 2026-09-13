@@ -49,6 +49,27 @@ export const ProfileForm = ({
     getValues,
   )
 
+  // The avatar is applied to the profile immediately (not only on "Save
+  // changes"). Two reasons:
+  //  - the server then deletes the previously stored file right away instead
+  //    of leaving it orphaned on disk/S3;
+  //  - picking several photos in a row no longer leaves one media document per
+  //    attempt behind — each upload replaces (and so removes) the previous one.
+  const applyAvatar = async (avatar: number | null, fallbackPreview?: string | null) => {
+    const res = await fetch(`${apiBase}/profile`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ avatar }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(data?.error || t('couldNotUpdate'))
+    }
+    setAvatarMediaId(avatar === null ? null : (data.avatar?.id ?? avatar))
+    setAvatarPreview(avatar === null ? null : (data.avatarUrl ?? fallbackPreview ?? null))
+    router.refresh()
+  }
+
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -70,12 +91,10 @@ export const ProfileForm = ({
       }
       const parsed = JSON.parse(text)
       const media = parsed.doc ?? parsed
-      setAvatarMediaId(media.id)
-      setAvatarPreview(media.url ?? media.thumbnailURL ?? null)
+      await applyAvatar(media.id, media.url ?? media.thumbnailURL ?? null)
+      setSuccess(true)
     } catch (err: any) {
       setAvatarError(err?.message ?? 'Could not upload image.')
-      setAvatarMediaId(null)
-      setAvatarPreview(null)
     } finally {
       setAvatarLoading(false)
       e.target.value = ''
@@ -83,9 +102,16 @@ export const ProfileForm = ({
   }
 
   const handleRemoveAvatar = async () => {
-    setAvatarPreview(null)
-    setAvatarMediaId(null)
     setAvatarError('')
+    setAvatarLoading(true)
+    try {
+      await applyAvatar(null)
+      setSuccess(true)
+    } catch (err: any) {
+      setAvatarError(err?.message ?? t('couldNotUpdate'))
+    } finally {
+      setAvatarLoading(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -96,12 +122,9 @@ export const ProfileForm = ({
     if (parsed.errors) return
     setLoading(true)
 
+    // The avatar is saved on upload/remove (see `applyAvatar`), so it is not
+    // part of this payload — the form only handles the text fields + password.
     const body: any = { ...parsed.data }
-    if (avatarMediaId !== null) {
-      body.avatar = avatarMediaId
-    } else if (avatarPreview === null && initial.avatarUrl) {
-      body.avatar = null
-    }
 
     try {
       const res = await fetch(`${apiBase}/profile`, {
@@ -173,7 +196,12 @@ export const ProfileForm = ({
             />
           </label>
           {avatarPreview && (
-            <button type="button" className="btn btn-sm btn-ghost" onClick={handleRemoveAvatar}>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={handleRemoveAvatar}
+              disabled={avatarLoading}
+            >
               Remove
             </button>
           )}
