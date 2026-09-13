@@ -13,6 +13,7 @@ import { StatCard, StatGrid } from '@/components/StatCard'
 import { DashboardSection } from '@/components/DashboardSection'
 import { EmptyState } from '@/components/EmptyState'
 import { DataRightsCard } from '@/components/DataRightsCard'
+import { buildPreferenceConditions, hasPropertyPreferences } from '@/lib/propertyPreferenceMatch'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,41 +56,18 @@ export default async function CustomerDashboard() {
   ])
 
   // ---- Property preference matching ----
-  // Free-text locations are matched against both the catalogued `locations`
-  // names and the free-text `address.city`, since customers type either.
+  // Delegated to the shared builder so the customer dashboard, saved-search
+  // alerting and any future surfaces all resolve locations identically (i.e.
+  // hierarchy-aware: "Muscat" matches listings filed under "Seeb").
   const prefs = profile as any
-  const prefLocations: string[] = Array.isArray(prefs?.preferredLocations)
-    ? prefs.preferredLocations.filter((l: unknown) => typeof l === 'string' && l.trim())
-    : []
-  const hasPrefs =
-    !!prefs?.buyRentPreference ||
-    prefs?.budgetMin != null ||
-    prefs?.budgetMax != null ||
-    prefLocations.length > 0
+  const hasPrefs = hasPropertyPreferences(prefs)
 
   let matches: { docs: any[]; totalDocs: number } | null = null
   if (hasPrefs) {
-    const and: any[] = [{ status: { equals: 'published' } }]
-    if (prefs.buyRentPreference === 'buy') and.push({ purpose: { equals: 'sale' } })
-    else if (prefs.buyRentPreference === 'rent') and.push({ purpose: { in: ['rent', 'lease'] } })
-    if (prefs.budgetMin != null) and.push({ price: { greater_than_equal: Number(prefs.budgetMin) } })
-    if (prefs.budgetMax != null) and.push({ price: { less_than_equal: Number(prefs.budgetMax) } })
-    if (prefLocations.length) {
-      const locs = await payload
-        .find({
-          collection: 'locations',
-          where: { or: prefLocations.map((l) => ({ name: { like: l.trim() } })) },
-          limit: 50,
-          depth: 0,
-          locale: locale as any,
-        })
-        .catch(() => ({ docs: [] as any[] }))
-      const locationConditions: any[] = [
-        ...locs.docs.map((l: any) => ({ location: { equals: l.id } })),
-        ...prefLocations.map((l) => ({ 'address.city': { like: l.trim() } })),
-      ]
-      if (locationConditions.length) and.push({ or: locationConditions })
-    }
+    const and: any[] = [
+      { status: { equals: 'published' } },
+      ...(await buildPreferenceConditions(payload, prefs, locale)),
+    ]
     matches = await payload
       .find({
         collection: 'properties',

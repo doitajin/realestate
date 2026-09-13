@@ -11,6 +11,7 @@ import { LeadStatusSelect } from '@/components/agent/LeadStatusSelect'
 import { LeadAssignSelect } from '@/components/agent/LeadAssignSelect'
 import { AddActivityForm } from '@/components/agent/AddActivityForm'
 import { FollowUpForm } from '@/components/agent/FollowUpForm'
+import { PropertyPreferencesSummary } from '@/components/PropertyPreferencesSummary'
 import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
@@ -191,6 +192,12 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
           <h2 className="dash-section-title">Requirements</h2>
           <p className="text-base-content/70">{lead.message || '—'}</p>
+
+          {/* The customer's saved house-hunting preferences. Renders nothing
+              when unset, so guests and non-committal leads show no empty block. */}
+          {customer?.id != null && (
+            <PropertyPreferencesSummary prefs={customer} locale={locale} />
+          )}
 
           <h2 className="dash-section-title">Internal notes</h2>
           <p className="text-base-content/70">{lead.internalNotes || '—'}</p>

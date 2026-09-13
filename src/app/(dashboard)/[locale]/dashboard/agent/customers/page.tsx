@@ -13,6 +13,7 @@ import { Pagination } from '@/components/Pagination'
 import { DataTable } from '@/components/DataTable'
 import { toExportColumns, toExportRows, type ColumnDef } from '@/lib/dataTable'
 import { getSiteBrand } from '@/lib/siteSettings'
+import { formatPrice, loadCurrencyConfig } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,20 +22,55 @@ const PAGE_SIZE = 25
 // portfolios stay well under this; raise if needed.
 const LEADS_SCAN_LIMIT = 1000
 
+/**
+ * One-line, plain-text summary of a customer's property preferences for the
+ * customers table and its CSV/PDF export, e.g. "Buy · 150,000 – 250,000 OMR · Muscat, Salha".
+ * Returns null when nothing is set (guests, or customers who skipped the form).
+ *
+ * `tf` supplies the localized intent/range words (namespace `profile`) so the
+ * column reads correctly in Arabic; prices use `formatPrice` (CMS currency).
+ */
+function describePreferences(c: any, tf: (key: string, values?: any) => string, locale: string): string | null {
+  const parts: string[] = []
+  if (c.buyRentPreference === 'buy') parts.push(tf('buy'))
+  else if (c.buyRentPreference === 'rent') parts.push(tf('rent'))
+  else if (c.buyRentPreference === 'either') parts.push(tf('either'))
+
+  const min = c.budgetMin != null ? formatPrice(Number(c.budgetMin), undefined, locale) : null
+  const max = c.budgetMax != null ? formatPrice(Number(c.budgetMax), undefined, locale) : null
+  if (min && max) parts.push(tf('budgetRange', { min, max }))
+  else if (min) parts.push(tf('budgetFrom', { min }))
+  else if (max) parts.push(tf('budgetUpTo', { max }))
+
+  const locs: string[] = Array.isArray(c.preferredLocations)
+    ? c.preferredLocations.filter((l: unknown) => typeof l === 'string' && !!l.trim())
+    : []
+  if (locs.length) parts.push(locs.join(', '))
+
+  return parts.length ? parts.join(' · ') : null
+}
+
 export default async function AgentCustomersPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
   const locale = await getLocale()
-  const [payload, t] = await Promise.all([
+  const [payload, t, tp] = await Promise.all([
     getPayload({ config: await config }),
     getTranslations({ locale, namespace: 'dashboard' }),
+    // `profile` namespace supplies the preference vocabulary used by
+    // `describePreferences` (Buy/Rent/Either, budget ranges).
+    getTranslations({ locale, namespace: 'profile' }),
   ])
   const lpath = (p: string) => getLocalizedPath(locale, p)
   const { user } = await authenticate(payload, await headers())
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
+
+  // Warm the CMS currency config so `describePreferences` renders budget
+  // ranges with the configured symbol/decimals rather than the fallback.
+  await loadCurrencyConfig()
 
   const sp = await searchParams
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
@@ -194,6 +230,22 @@ export default async function AgentCustomersPage({
       header: t('forms.interestedProperties', { defaultValue: 'Interested properties' }),
       cell: (c) => <span className="font-semibold text-base-content">{c._props} {t('forms.properties', { defaultValue: 'properties' })}</span>,
       exportValue: (c) => c._props,
+    },
+    {
+      // What the customer is actually looking for, derived from the property
+      // preferences on their user record. Lets an agent triage the list without
+      // opening each lead. Falls back to an em dash when unset (incl. guests).
+      id: 'lookingFor',
+      header: t('agent.lookingFor', { defaultValue: 'Looking for' }),
+      cell: (c) => {
+        const label = describePreferences(c, tp, locale)
+        return label ? (
+          <span className="text-sm text-base-content">{label}</span>
+        ) : (
+          <span className="text-base-content/50">—</span>
+        )
+      },
+      exportValue: (c) => describePreferences(c, tp, locale) ?? '',
     },
     {
       id: 'latestMessage',
