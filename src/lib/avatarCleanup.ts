@@ -46,24 +46,27 @@ const isReferencedElsewhere = async (
   payload: Payload,
   mediaId: Id,
   excludeUserId: Id,
+  req?: any,
 ): Promise<boolean> => {
   for (const { collection, field, hasMany } of REFERENCE_CHECKS) {
     try {
-      const where: Record<string, unknown> = {
+      const fieldCondition: Record<string, unknown> = {
         [field]: hasMany ? { contains: mediaId } : { equals: mediaId },
       }
       // The user's own avatar row has already been re-pointed at the new file,
       // but exclude it explicitly so a failed/partial update can never cause a
       // self-match.
-      if (collection === 'users') {
-        where.and = [{ id: { not_equals: excludeUserId } }]
-      }
+      const where: Record<string, unknown> =
+        collection === 'users'
+          ? { ...fieldCondition, and: [{ id: { not_equals: excludeUserId } }] }
+          : fieldCondition
       const { totalDocs } = await payload.find({
         collection: collection as 'users',
         where: where as any,
         limit: 1,
         depth: 0,
         overrideAccess: true,
+        req,
       })
       if (totalDocs > 0) return true
     } catch (err) {
@@ -88,15 +91,17 @@ export async function deleteReplacedAvatar({
   payload,
   mediaId,
   userId,
+  req,
 }: {
   payload: Payload
   mediaId: Id | null | undefined
   userId: Id | null | undefined
+  req?: any
 }): Promise<'deleted' | 'skipped' | 'not-found' | 'not-owned' | 'in-use' | 'failed'> {
   if (!mediaId || !userId) return 'skipped'
 
   const media = await payload
-    .findByID({ collection: 'media', id: mediaId, depth: 0, overrideAccess: true })
+    .findByID({ collection: 'media', id: mediaId, depth: 0, overrideAccess: true, req })
     .catch(() => null)
   if (!media) return 'not-found'
 
@@ -105,7 +110,8 @@ export async function deleteReplacedAvatar({
   if (ownerId && String(ownerId) !== String(userId)) return 'not-owned'
 
   // Guard 3 + 4 — still referenced anywhere else?
-  if (await isReferencedElsewhere(payload, mediaId, userId)) return 'in-use'
+  const inUse = await isReferencedElsewhere(payload, mediaId, userId, req)
+  if (inUse) return 'in-use'
 
   try {
     await payload.delete({
@@ -113,6 +119,7 @@ export async function deleteReplacedAvatar({
       id: mediaId,
       depth: 0,
       overrideAccess: true,
+      req,
     })
     return 'deleted'
   } catch (err) {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
@@ -39,9 +39,13 @@ export const ProfileForm = ({
   const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [resendError, setResendError] = useState('')
   const [avatarPreview, setAvatarPreview] = useState<string | null>(initial.avatarUrl ?? null)
-  const [avatarMediaId, setAvatarMediaId] = useState<number | null>(null)
+  const [avatarMediaId, setAvatarMediaId] = useState<number | string | null>(null)
   const [avatarError, setAvatarError] = useState('')
   const [avatarLoading, setAvatarLoading] = useState(false)
+
+  useEffect(() => {
+    setAvatarPreview(initial.avatarUrl ?? null)
+  }, [initial.avatarUrl])
 
   const getValues = () => ({ name, phone, preferredLanguage, password })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
@@ -55,7 +59,7 @@ export const ProfileForm = ({
   //    of leaving it orphaned on disk/S3;
   //  - picking several photos in a row no longer leaves one media document per
   //    attempt behind — each upload replaces (and so removes) the previous one.
-  const applyAvatar = async (avatar: number | null, fallbackPreview?: string | null) => {
+  const applyAvatar = async (avatar: number | string | null, fallbackPreview?: string | null) => {
     const res = await fetch(`${apiBase}/profile`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -138,9 +142,9 @@ export const ProfileForm = ({
         else setServerError(data?.error || t('couldNotUpdate'))
         return
       }
-      if (data.avatarUrl) {
-        setAvatarPreview(data.avatarUrl)
-        setAvatarMediaId(data.avatar?.id ?? avatarMediaId)
+      if (data.avatarUrl !== undefined) {
+        setAvatarPreview(data.avatarUrl ?? null)
+        setAvatarMediaId(data.avatar?.id ?? (data.avatar === null ? null : avatarMediaId))
       }
       setSuccess(true)
       setPassword('')

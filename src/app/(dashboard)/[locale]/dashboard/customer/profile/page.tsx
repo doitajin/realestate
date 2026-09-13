@@ -8,6 +8,7 @@ import { getLocalizedPath } from '@/i18n/path'
 import { ProfileForm } from '@/components/ProfileForm'
 import { PropertyPreferencesForm } from '@/components/PropertyPreferencesForm'
 import { loadCurrencyConfig } from '@/lib/format'
+import { avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,7 +23,7 @@ export default async function ProfilePage() {
   if (!user || user.role !== 'customer') redirect(lpath('/login'))
 
   const full = await payload
-    .findByID({ collection: 'users', id: user.id, depth: 1, user, locale: locale as any })
+    .findByID({ collection: 'users', id: user.id, depth: 1, overrideAccess: true, locale: locale as any })
     .catch(() => null)
 
   const currency = await loadCurrencyConfig()
@@ -43,7 +44,7 @@ export default async function ProfilePage() {
               phone: full?.phone ?? '',
               preferredLanguage: full?.preferredLanguage ?? 'en',
               emailVerified: Boolean(full?.emailVerified),
-              avatarUrl: typeof full?.avatar === 'object' && full?.avatar?.url ? full.avatar.url : null,
+              avatarUrl: avatarUrlFromMedia(full?.avatar as AvatarValue),
             }}
           />
         </div>

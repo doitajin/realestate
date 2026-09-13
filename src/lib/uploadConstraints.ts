@@ -36,6 +36,8 @@ export const validateImageOnly: Validate = async (value, { req }) => {
       collection: 'media',
       id: typeof id === 'string' || typeof id === 'number' ? id : String(id),
       depth: 0,
+      overrideAccess: true,
+      req,
     })
 
     if (media && typeof media.mimeType === 'string' && !media.mimeType.startsWith('image/')) {
@@ -94,6 +96,8 @@ export const validateImageOrPdf: Validate = async (value, { req }) => {
       collection: 'media',
       id: typeof id === 'string' || typeof id === 'number' ? id : String(id),
       depth: 0,
+      overrideAccess: true,
+      req,
     })
 
     if (media && typeof media.mimeType === 'string' && !media.mimeType.startsWith('image/') && media.mimeType !== 'application/pdf') {

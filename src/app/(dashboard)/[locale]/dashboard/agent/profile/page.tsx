@@ -6,6 +6,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 import { authenticate } from '@/lib/auth'
 import { ProfileForm } from '@/components/ProfileForm'
+import { avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ export default async function AgentProfilePage() {
     redirect(lpath('/login'))
 
   const full = await payload
-    .findByID({ collection: 'users', id: user.id, depth: 1, user, locale: locale as any })
+    .findByID({ collection: 'users', id: user.id, depth: 1, overrideAccess: true, locale: locale as any })
     .catch(() => null)
 
   return (
@@ -38,7 +39,7 @@ export default async function AgentProfilePage() {
               phone: full?.phone ?? '',
               preferredLanguage: full?.preferredLanguage ?? 'en',
               emailVerified: full?.emailVerified ?? false,
-              avatarUrl: typeof full?.avatar === 'object' && full?.avatar?.url ? full.avatar.url : null,
+              avatarUrl: avatarUrlFromMedia(full?.avatar as AvatarValue),
             }}
           />
         </div>

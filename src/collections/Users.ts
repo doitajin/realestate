@@ -438,6 +438,7 @@ export const Users: CollectionConfig = {
           payload: req.payload,
           mediaId: previousAvatarId,
           userId: doc.id,
+          req,
         })
         return doc
       },
