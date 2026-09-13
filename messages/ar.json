@@ -1168,6 +1168,23 @@
     "optional": "اختياري",
     "required": "إلزامي"
   },
+  "validation": {
+    "required": "حقل {field} مطلوب.",
+    "emailRequired": "البريد الإلكتروني مطلوب.",
+    "emailInvalid": "أدخل عنوان بريد إلكتروني صالح.",
+    "phoneInvalid": "أدخل رقم هاتف صالح.",
+    "passwordMin": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "maxLength": "يجب ألا يزيد عن {max} حرفًا.",
+    "confirmRequired": "يرجى تأكيد كلمة المرور.",
+    "passwordsMismatch": "كلمتا المرور غير متطابقتين.",
+    "agreeTerms": "يجب الموافقة على شروط الوكيل.",
+    "fields": {
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "message": "الرسالة",
+      "confirm": "التأكيد"
+    }
+  },
   "compliance": {
     "mohupLicense": "رقم رخصة وزارة الإسكان",
     "licenseExpired": "الرخصة منتهية",

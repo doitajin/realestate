@@ -60,6 +60,13 @@ recent changes and are unrelated:
   gating: native constraint validation runs before React's `onSubmit` and silently
   swallows the app's styled errors (this was a real bug — see the consent entry in
   `2026-09-13.md`).
+- **Validation messages must be localised.** Zod messages are plain strings, so
+  schemas take an optional `ValidationT` (`src/lib/validation.ts`) defaulting to
+  `enValidationMessages`; forms pass `useTranslations('validation')`. The English
+  consts stay exported and are **derived from the factories**
+  (`export const registerSchema = makeRegisterSchema()`) because API routes and
+  `tests/int/schemas.int.spec.ts` consume them. Never hardcode an English message
+  into a new schema — an Arabic page would render English prose.
 - Field errors render via the shared `.field-error` class
   (`src/app/(frontend)/[locale]/globals.css`, theme-aware `var(--color-error)`),
   not ad-hoc `label text-error`. Add `role="alert"` + `aria-invalid` +

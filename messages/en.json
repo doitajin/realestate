@@ -1168,6 +1168,23 @@
     "optional": "Optional",
     "required": "Required"
   },
+  "validation": {
+    "required": "{field} is required.",
+    "emailRequired": "Email is required.",
+    "emailInvalid": "Enter a valid email address.",
+    "phoneInvalid": "Enter a valid phone number.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "maxLength": "Must be {max} characters or fewer.",
+    "confirmRequired": "Please confirm your password.",
+    "passwordsMismatch": "Passwords do not match.",
+    "agreeTerms": "You must agree to the agent terms.",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "confirm": "Confirmation"
+    }
+  },
   "compliance": {
     "mohupLicense": "MOHUP Licence No.",
     "licenseExpired": "Licence expired",

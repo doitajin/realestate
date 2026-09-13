@@ -9,15 +9,23 @@ import {
   optionalMoney,
   experienceYearsSchema,
   futureDateSchema,
+  nameField,
+  emailField,
+  passwordField,
+  enValidationMessages,
+  type ValidationT,
 } from './validation'
 
 // ---------- 1. Register ----------
-export const registerSchema = z.object({
-  name: nameSchema,
-  email: emailSchema,
-  phone: phoneSchema,
-  password: passwordSchema,
-})
+export const makeRegisterSchema = (t: ValidationT = enValidationMessages) =>
+  z.object({
+    name: nameField(t),
+    email: emailField(t),
+    phone: phoneSchema,
+    password: passwordField(t),
+  })
+
+export const registerSchema = makeRegisterSchema()
 
 // ---------- 2. Login ----------
 export const loginSchema = z.object({
@@ -74,12 +82,12 @@ export const propertyPreferencesSchema = z
   )
 
 // ---------- 6. Enquiry (identity required only for guests) ----------
-export const makeEnquirySchema = (requireIdentity: boolean) =>
+export const makeEnquirySchema = (requireIdentity: boolean, t: ValidationT = enValidationMessages) =>
   z.object({
-    message: requiredString('Message'),
+    message: requiredString(t('fields.message'), t),
     preferredContactMethod: z.enum(['email', 'phone', 'whatsapp']).default('email'),
-    name: requireIdentity ? nameSchema : nameSchema.optional().or(z.literal('')),
-    email: requireIdentity ? emailSchema : emailSchema.optional().or(z.literal('')),
+    name: requireIdentity ? nameField(t) : nameField(t).optional().or(z.literal('')),
+    email: requireIdentity ? emailField(t) : emailField(t).optional().or(z.literal('')),
     phone: phoneSchema,
   })
 
@@ -96,30 +104,36 @@ export const saveSearchSchema = z.object({
 })
 
 // ---------- 9. Become an agent ----------
-export const agentApplicationSchema = z.object({
-  fullName: nameSchema,
-  email: emailSchema,
-  phone: phoneSchema,
-  licenseNumber: optionalString(80),
-  agency: optionalString(120),
-  experienceYears: experienceYearsSchema,
-  location: optionalString(300),
-  bio: optionalString(2000),
-  agreeToTerms: z.boolean().refine((v) => v === true, {
-    message: 'You must agree to the agent terms.',
-  }),
-})
+export const makeAgentApplicationSchema = (t: ValidationT = enValidationMessages) =>
+  z.object({
+    fullName: nameField(t),
+    email: emailField(t),
+    phone: phoneSchema,
+    licenseNumber: optionalString(80),
+    agency: optionalString(120),
+    experienceYears: experienceYearsSchema,
+    location: optionalString(300),
+    bio: optionalString(2000),
+    agreeToTerms: z.boolean().refine((v) => v === true, {
+      message: t('agreeTerms'),
+    }),
+  })
+
+export const agentApplicationSchema = makeAgentApplicationSchema()
 
 // ---------- 9b. Become an agent (self-registration with password) ----------
-export const becomeAgentSchema = agentApplicationSchema
-  .extend({
-    password: passwordSchema,
-    confirm: z.string().min(1, 'Please confirm your password.'),
-  })
-  .refine((v) => v.password === v.confirm, {
-    message: 'Passwords do not match.',
-    path: ['confirm'],
-  })
+export const makeBecomeAgentSchema = (t: ValidationT = enValidationMessages) =>
+  makeAgentApplicationSchema(t)
+    .extend({
+      password: passwordField(t),
+      confirm: z.string().min(1, t('confirmRequired')),
+    })
+    .refine((v) => v.password === v.confirm, {
+      message: t('passwordsMismatch'),
+      path: ['confirm'],
+    })
+
+export const becomeAgentSchema = makeBecomeAgentSchema()
 
 // ---------- 10. Review / reject ----------
 export const makeReviewSchema = (action: 'approve' | 'publish' | 'reject') =>
@@ -138,9 +152,23 @@ export const mfaCodeSchema = z
   .regex(/^\d{6}$/, 'Enter the 6-digit code.')
 
 // ---------- 12. Contact form ----------
-export const contactSchema = z.object({
-  name: nameSchema,
-  email: emailSchema,
-  phone: phoneSchema,
-  message: requiredString('Message'),
-})
+/**
+ * Localised on purpose: `ContactForm` passes `useTranslations('validation')` so an
+ * Arabic visitor never sees English validation prose. Defaults to English so
+ * non-React callers (tests) are unaffected.
+ */
+export const contactSchema = (t: ValidationT = enValidationMessages) =>
+  z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1, t('required', { field: t('fields.name') }))
+      .max(120, t('maxLength', { max: 120 })),
+    email: z
+      .string()
+      .trim()
+      .min(1, t('emailRequired'))
+      .email(t('emailInvalid')),
+    phone: phoneSchema,
+    message: z.string().trim().min(1, t('required', { field: t('fields.message') })),
+  })

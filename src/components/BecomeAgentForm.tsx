@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { becomeAgentSchema } from '@/lib/schemas'
+import { makeBecomeAgentSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { FaCheck } from 'react-icons/fa6'
 import { BRAND_DOMAIN } from '@/lib/brand'
@@ -13,6 +13,7 @@ export function BecomeAgentForm() {
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
   const tConsent = useTranslations('consent')
+  const tValidation = useTranslations('validation')
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -38,7 +39,7 @@ export function BecomeAgentForm() {
   })
 
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } =
-    useInlineForm(becomeAgentSchema, getValues)
+    useInlineForm(makeBecomeAgentSchema(tValidation), getValues)
 
   const set =
     (key: keyof typeof form) =>

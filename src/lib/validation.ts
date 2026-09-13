@@ -5,6 +5,51 @@ import { z } from 'zod'
  * Client-side only — server routes keep their own validation as defense-in-depth.
  */
 
+// ---------- Localisation ----------
+
+/**
+ * Translator shape compatible with next-intl's `useTranslations('validation')`.
+ *
+ * Validation messages must be localised, otherwise an Arabic page renders English
+ * prose (this was a real bug on the contact form). Schemas that need translated
+ * output take a `ValidationT` and default to `enValidationMessages`, so the API
+ * routes and unit tests that consume the same schemas keep their English output.
+ */
+export type ValidationT = (key: string, values?: Record<string, string | number>) => string
+
+export const enValidationMessages: ValidationT = (key, values) => {
+  switch (key) {
+    case 'required':
+      return `${values?.field ?? 'This field'} is required.`
+    case 'emailRequired':
+      return 'Email is required.'
+    case 'emailInvalid':
+      return 'Enter a valid email address.'
+    case 'phoneInvalid':
+      return 'Enter a valid phone number.'
+    case 'passwordMin':
+      return 'Password must be at least 8 characters.'
+    case 'maxLength':
+      return `Must be ${values?.max} characters or fewer.`
+    case 'fields.name':
+      return 'Name'
+    case 'fields.email':
+      return 'Email'
+    case 'fields.message':
+      return 'Message'
+    case 'fields.confirm':
+      return 'Confirmation'
+    case 'passwordsMismatch':
+      return 'Passwords do not match.'
+    case 'confirmRequired':
+      return 'Please confirm your password.'
+    case 'agreeTerms':
+      return 'You must agree to the agent terms.'
+    default:
+      return key
+  }
+}
+
 // ---------- Reusable primitives ----------
 
 export const emailSchema = z
@@ -29,8 +74,26 @@ export const nameSchema = z
   .min(1, 'This field is required.')
   .max(120, 'Must be 120 characters or fewer.')
 
-export const requiredString = (label = 'This field') =>
-  z.string().trim().min(1, `${label} is required.`)
+export const requiredString = (label = 'This field', t: ValidationT = enValidationMessages) =>
+  z.string().trim().min(1, t('required', { field: label }))
+
+/**
+ * Localisable variants of the primitives above. The English consts are kept for
+ * non-React callers (API routes, tests); forms pass `useTranslations('validation')`
+ * so an Arabic visitor never sees English validation prose.
+ */
+export const nameField = (t: ValidationT = enValidationMessages) =>
+  z
+    .string()
+    .trim()
+    .min(1, t('required', { field: t('fields.name') }))
+    .max(120, t('maxLength', { max: 120 }))
+
+export const emailField = (t: ValidationT = enValidationMessages) =>
+  z.string().trim().min(1, t('emailRequired')).email(t('emailInvalid'))
+
+export const passwordField = (t: ValidationT = enValidationMessages) =>
+  z.string().min(8, t('passwordMin'))
 
 export const optionalString = (max = 2000) =>
   z

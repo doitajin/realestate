@@ -15,6 +15,7 @@ export const EnquiryForm = ({
 }) => {
   const t = useTranslations('forms')
   const tConsent = useTranslations('consent')
+  const tValidation = useTranslations('validation')
   const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
   const [consentError, setConsentError] = useState<string | null>(null)
   const [name, setName] = useState('')
@@ -33,7 +34,7 @@ export const EnquiryForm = ({
     phone,
   })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    makeEnquirySchema(!authenticated),
+    makeEnquirySchema(!authenticated, tValidation),
     getValues,
   )
 

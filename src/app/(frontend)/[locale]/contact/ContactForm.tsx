@@ -11,13 +11,14 @@ export default function ContactForm({ email }: { email?: string }) {
   const tAuth = useTranslations('auth')
   const tCommon = useTranslations('common')
   const tConsent = useTranslations('consent')
+  const tValidation = useTranslations('validation')
   const [sent, setSent] = useState(false)
   const [sending, setSending] = useState(false)
   const [values, setValues] = useState({ name: '', email: '', phone: '', message: '' })
   const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
   const [consentError, setConsentError] = useState<string | null>(null)
 
-  const { err, validateAll, touch, revalidate } = useInlineForm(contactSchema, () => values)
+  const { err, validateAll, touch, revalidate } = useInlineForm(contactSchema(tValidation), () => values)
 
   const setField =
     (key: keyof typeof values) =>

@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { registerSchema } from '@/lib/schemas'
+import { makeRegisterSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
@@ -14,6 +14,7 @@ export default function RegisterPage() {
   const tCommon = useTranslations('common')
   const tErrors = useTranslations('errors')
   const tConsent = useTranslations('consent')
+  const tValidation = useTranslations('validation')
   const router = useRouter()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -27,7 +28,7 @@ export default function RegisterPage() {
     password: '',
   })
 
-  const { err, validateAll, touch, revalidate } = useInlineForm(registerSchema, () => values)
+  const { err, validateAll, touch, revalidate } = useInlineForm(makeRegisterSchema(tValidation), () => values)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
