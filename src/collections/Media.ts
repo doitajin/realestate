@@ -68,19 +68,6 @@ export const Media: CollectionConfig = {
       type: 'text',
       localized: true, label: labels['media'].fields.caption,
     },
-    {
-      name: 'type',
-      type: 'select',
-      label: labels['media'].fields.type,
-      options: [
-        { label: { en: 'Image', ar: 'صورة' }, value: 'image' },
-        { label: { en: 'Floor Plan', ar: 'مخطط طابق' }, value: 'floor_plan' },
-        { label: { en: 'Video', ar: 'فيديو' }, value: 'video' },
-        { label: { en: 'Brochure', ar: 'كتيب' }, value: 'brochure' },
-        { label: { en: 'Virtual Tour', ar: 'جولة افتراضية' }, value: 'virtual_tour' },
-      ],
-      defaultValue: 'image',
-    },
   ],
 }
 

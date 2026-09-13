@@ -6,6 +6,7 @@ import {
   deleteSuperAdminOnly,
 } from '@/access'
 import { collections as labels } from '@/i18n'
+import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
@@ -98,6 +99,8 @@ export const Developers: CollectionConfig = {
           name: 'logo',
           type: 'upload',
           relationTo: 'media',
+          filterOptions: imageOnlyFilterOptions,
+          validate: validateImageOnly,
           admin: { width: '50%' },
           label: labels['developers'].fields.logo,
         },

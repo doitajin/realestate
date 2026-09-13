@@ -279,7 +279,6 @@ export interface Media {
   uploadedBy?: (number | null) | User;
   alt?: string | null;
   caption?: string | null;
-  type?: ('image' | 'floor_plan' | 'video' | 'brochure' | 'virtual_tour') | null;
   prefix?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2026,7 +2025,7 @@ export interface PluginAiInstruction {
    */
   'field-type'?: ('text' | 'textarea' | 'upload' | 'richText') | null;
   'relation-to'?: string | null;
-  'model-id'?: ('central' | 'GEMINI-text' | 'GEMINI-object' | 'imagen') | null;
+  'model-id'?: 'central' | null;
   /**
    * Please reload your collection after applying the changes
    */
@@ -2046,56 +2045,6 @@ export interface PluginAiInstruction {
     | null;
   system?: string | null;
   layout?: string | null;
-  'GEMINI-text-settings'?: {
-    model?:
-      | (
-          | 'gemini-3.7-flash'
-          | 'gemini-3.6-flash'
-          | 'gemini-3.5-flash'
-          | 'gemini-3.5-flash-lite'
-          | 'gemini-3.1-flash-lite'
-          | 'gemini-3.1-pro-preview'
-          | 'gemini-3-flash-preview'
-          | 'gemini-2.5-pro'
-          | 'gemini-2.5-flash'
-          | 'gemini-2.5-flash-lite'
-        )
-      | null;
-    maxTokens?: number | null;
-    temperature?: number | null;
-    extractAttachments?: boolean | null;
-  };
-  'GEMINI-object-settings'?: {
-    model?:
-      | (
-          | 'gemini-3.7-flash'
-          | 'gemini-3.6-flash'
-          | 'gemini-3.5-flash'
-          | 'gemini-3.5-flash-lite'
-          | 'gemini-3.1-flash-lite'
-          | 'gemini-3.1-pro-preview'
-          | 'gemini-3-flash-preview'
-          | 'gemini-2.5-pro'
-          | 'gemini-2.5-flash'
-          | 'gemini-2.5-flash-lite'
-        )
-      | null;
-    maxTokens?: number | null;
-    temperature?: number | null;
-    extractAttachments?: boolean | null;
-  };
-  'imagen-settings'?: {
-    model?:
-      | (
-          | 'imagen-4.0-fast-generate-001'
-          | 'imagen-4.0-generate-001'
-          | 'imagen-4.0-ultra-generate-001'
-          | 'imagen-3.0-generate-002'
-        )
-      | null;
-    aspectRatio?: ('1:1' | '3:4' | '4:3' | '9:16' | '16:9') | null;
-    outputMimeType?: ('image/png' | 'image/jpeg') | null;
-  };
   updatedAt: string;
   createdAt: string;
 }
@@ -2367,7 +2316,6 @@ export interface MediaSelect<T extends boolean = true> {
   uploadedBy?: T;
   alt?: T;
   caption?: T;
-  type?: T;
   prefix?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -3315,29 +3263,6 @@ export interface PluginAiInstructionsSelect<T extends boolean = true> {
       };
   system?: T;
   layout?: T;
-  'GEMINI-text-settings'?:
-    | T
-    | {
-        model?: T;
-        maxTokens?: T;
-        temperature?: T;
-        extractAttachments?: T;
-      };
-  'GEMINI-object-settings'?:
-    | T
-    | {
-        model?: T;
-        maxTokens?: T;
-        temperature?: T;
-        extractAttachments?: T;
-      };
-  'imagen-settings'?:
-    | T
-    | {
-        model?: T;
-        aspectRatio?: T;
-        outputMimeType?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3389,7 +3314,13 @@ export interface SiteSetting {
   id: number;
   companyName: string;
   defaultLanguage?: ('en' | 'ar') | null;
+  /**
+   * Website main logo (SVG, PNG, WebP, JPG). PDFs are not allowed.
+   */
   logo?: (number | null) | Media;
+  /**
+   * Browser tab icon (.ico, .png, .svg). PDFs are not allowed.
+   */
   favicon?: (number | null) | Media;
   /**
    * Logo shown in light mode. Empty = falls back to Logo.
@@ -4325,6 +4256,9 @@ export interface SiteSetting {
           | 'terms';
         title?: string | null;
         description?: string | null;
+        /**
+         * Social share preview image for this page (JPG, PNG, WebP). PDFs are not allowed.
+         */
         ogImage?: (number | null) | Media;
         id?: string | null;
       }[]
@@ -4340,6 +4274,9 @@ export interface SeoSetting {
   id: number;
   defaultTitle?: string | null;
   defaultDescription?: string | null;
+  /**
+   * Default image for social media sharing (Facebook, Twitter, WhatsApp). Recommended: 1200x630px JPG, PNG, or WebP. PDFs are not supported.
+   */
   defaultOGImage?: (number | null) | Media;
   robots?: string | null;
   updatedAt?: string | null;

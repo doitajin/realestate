@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
 export const SeoSettings: GlobalConfig = {
   slug: 'seo-settings',
@@ -25,6 +26,14 @@ export const SeoSettings: GlobalConfig = {
       name: 'defaultOGImage',
       type: 'upload',
       relationTo: 'media',
+      filterOptions: imageOnlyFilterOptions,
+      validate: validateImageOnly,
+      admin: {
+        description: {
+          en: 'Default image for social media sharing (Facebook, Twitter, WhatsApp). Recommended: 1200x630px JPG, PNG, or WebP. PDFs are not supported.',
+          ar: 'الصورة الافتراضية للمشاركة على منصات التواصل (فيسبوك، تويتر، واتساب). يفضل أبعاد 1200x630 بكسل بصيغة JPG أو PNG أو WebP. ملفات PDF غير مدعومة.',
+        },
+      },
       label: { en: 'Default social share image', ar: 'صورة المشاركة الاجتماعية الافتراضية' },
     },
     {

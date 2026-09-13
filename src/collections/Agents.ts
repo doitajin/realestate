@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
 import { t } from '@/i18n'
+import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
 export const Agents: CollectionConfig = {
   slug: 'agents',
@@ -70,7 +71,7 @@ export const Agents: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'photo', type: 'upload', relationTo: 'media', admin: { width: '50%' }, label: labels['agents'].fields.photo },
+        { name: 'photo', type: 'upload', relationTo: 'media', filterOptions: imageOnlyFilterOptions, validate: validateImageOnly, admin: { width: '50%' }, label: labels['agents'].fields.photo },
       ],
     },
     { name: 'bio', type: 'textarea', localized: true, label: labels['agents'].fields.bio },

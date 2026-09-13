@@ -15,6 +15,7 @@ import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
 import { t, tReplace } from '@/i18n'
+import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -140,7 +141,7 @@ export const Users: CollectionConfig = {
                 },
               ],
             },
-            { name: 'avatar', type: 'upload', relationTo: 'media', label: labels['users'].fields.avatar },
+            { name: 'avatar', type: 'upload', relationTo: 'media', filterOptions: imageOnlyFilterOptions, validate: validateImageOnly, label: labels['users'].fields.avatar },
           ],
         },
         {

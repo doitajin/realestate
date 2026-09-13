@@ -105,7 +105,6 @@
   "collections.media.fields.uploadedBy": "Uploaded by",
   "collections.media.fields.alt": "Alt text",
   "collections.media.fields.caption": "Caption",
-  "collections.media.fields.type": "Type",
   "collections.properties.labels.singular": "Property",
   "collections.properties.labels.plural": "Properties",
   "collections.properties.group": "Listings",

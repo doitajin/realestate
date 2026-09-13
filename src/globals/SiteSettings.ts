@@ -10,6 +10,7 @@ import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 import { collections as labels } from '@/i18n'
 import { SOCIAL_ICON_KEYS } from '@/lib/icons/registry'
 import { currencies } from '@/data/currencies'
+import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
 // `currencies` is a per-country list, so the same code / name / symbol recurs
 // many times (e.g. `EUR` and "Euro" for ~40 countries). Postgres ENUMs reject
@@ -156,14 +157,30 @@ export const SiteSettings: GlobalConfig = {
                   name: 'logo',
                   type: 'upload',
                   relationTo: 'media',
-                  admin: { width: '50%' },
+                  filterOptions: imageOnlyFilterOptions,
+                  validate: validateImageOnly,
+                  admin: {
+                    width: '50%',
+                    description: {
+                      en: 'Website main logo (SVG, PNG, WebP, JPG). PDFs are not allowed.',
+                      ar: 'الشعار الرئيسي للموقع (SVG, PNG, WebP, JPG). ملفات PDF غير مسموحة.',
+                    },
+                  },
                   label: labels['site-settings'].fields['logo'],
                 },
                 {
                   name: 'favicon',
                   type: 'upload',
                   relationTo: 'media',
-                  admin: { width: '50%' },
+                  filterOptions: imageOnlyFilterOptions,
+                  validate: validateImageOnly,
+                  admin: {
+                    width: '50%',
+                    description: {
+                      en: 'Browser tab icon (.ico, .png, .svg). PDFs are not allowed.',
+                      ar: 'أيقونة تبويب المتصفح (.ico, .png, .svg). ملفات PDF غير مسموحة.',
+                    },
+                  },
                   label: labels['site-settings'].fields['favicon'],
                 },
               ],
@@ -175,6 +192,8 @@ export const SiteSettings: GlobalConfig = {
                   name: 'logoLight',
                   type: 'upload',
                   relationTo: 'media',
+                  filterOptions: imageOnlyFilterOptions,
+                  validate: validateImageOnly,
                   admin: {
                     width: '50%',
                     description:
@@ -188,6 +207,8 @@ export const SiteSettings: GlobalConfig = {
                   name: 'logoDark',
                   type: 'upload',
                   relationTo: 'media',
+                  filterOptions: imageOnlyFilterOptions,
+                  validate: validateImageOnly,
                   admin: {
                     width: '50%',
                     description:
@@ -206,6 +227,8 @@ export const SiteSettings: GlobalConfig = {
                   name: 'pwaIcon',
                   type: 'upload',
                   relationTo: 'media',
+                  filterOptions: imageOnlyFilterOptions,
+                  validate: validateImageOnly,
                   admin: {
                     width: '50%',
                     description:
@@ -1637,6 +1660,14 @@ export const SiteSettings: GlobalConfig = {
                       name: 'ogImage',
                       type: 'upload',
                       relationTo: 'media',
+                      filterOptions: imageOnlyFilterOptions,
+                      validate: validateImageOnly,
+                      admin: {
+                        description: {
+                          en: 'Social share preview image for this page (JPG, PNG, WebP). PDFs are not allowed.',
+                          ar: 'صورة المعاينة للمشاركة الاجتماعية لهذه الصفحة (JPG, PNG, WebP). ملفات PDF غير مسموحة.',
+                        },
+                      },
                       label: labels['site-settings'].fields['page-seo.ogImage'],
                     },
                   ],

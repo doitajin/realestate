@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
+import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
 export const Locations: CollectionConfig = {
   slug: 'locations',
@@ -69,7 +70,7 @@ export const Locations: CollectionConfig = {
               ],
             },
             { name: 'description', type: 'textarea', localized: true, label: labels['locations'].fields.description },
-            { name: 'image', type: 'upload', relationTo: 'media', label: labels['locations'].fields.image },
+            { name: 'image', type: 'upload', relationTo: 'media', filterOptions: imageOnlyFilterOptions, validate: validateImageOnly, label: labels['locations'].fields.image },
           ],
         },
       ],

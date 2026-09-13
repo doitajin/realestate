@@ -105,7 +105,6 @@
   "collections.media.fields.uploadedBy": "تم الرفع بواسطة",
   "collections.media.fields.alt": "النص البديل",
   "collections.media.fields.caption": "التسمية التوضيحية",
-  "collections.media.fields.type": "النوع",
   "collections.properties.labels.singular": "العقار",
   "collections.properties.labels.plural": "العقارات",
   "collections.properties.group": "القوائم",
