@@ -164,7 +164,10 @@
     "submit": "Submit application",
     "submitting": "Submitting…",
     "successTitle": "Application received",
-    "successBody": "Thank you — our team will review your application and get back to you shortly."
+    "successBody": "Thank you — our team will review your application and get back to you shortly.",
+    "alreadyAgentTitle": "You're already an agent",
+    "alreadyAgentBody": "Your agent account is active. Manage your listings, viewings and leads from your agent dashboard.",
+    "alreadyAgentCta": "Go to agent dashboard"
   },
   "common": {
     "loading": "Loading…",
