@@ -100,11 +100,11 @@ export const Enquiries: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Enquiry', ar: 'الاستفسار' },
+          label: labels['enquiries'].tabs.enquiry,
           fields: [
             {
               type: 'collapsible',
-              label: { en: 'Lead Source', ar: 'مصدر العميل المحتمل' },
+              label: labels['enquiries'].tabs.leadSource,
               fields: [
                 {
                   type: 'row',
@@ -122,9 +122,9 @@ export const Enquiries: CollectionConfig = {
                       type: 'select',
                       label: labels['enquiries'].fields.preferredContactMethod,
                       options: [
-                        { label: { en: 'Email', ar: 'بريد إلكتروني' }, value: 'email' },
-                        { label: { en: 'Phone', ar: 'هاتف' }, value: 'phone' },
-                        { label: { en: 'WhatsApp', ar: 'واتساب' }, value: 'whatsapp' },
+                        { label: labels['enquiries'].fields['email'], value: 'email' },
+                        { label: labels['enquiries'].fields['phone'], value: 'phone' },
+                        { label: labels['enquiries'].fields['whatsapp'], value: 'whatsapp' },
                       ],
                       defaultValue: 'email',
                     },
@@ -134,7 +134,7 @@ export const Enquiries: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: { en: 'Property, Project & Message', ar: 'العقار والمشروع والرسالة' },
+              label: labels['enquiries'].tabs.propertyProjectMessage,
               fields: [
                 {
                   type: 'row',
@@ -158,10 +158,10 @@ export const Enquiries: CollectionConfig = {
                       type: 'select',
                       label: labels['enquiries'].fields.enquiryType,
                       options: [
-                        { label: { en: 'General Inquiry', ar: 'استفسار عام' }, value: 'general' },
-                        { label: { en: 'Brochure Download', ar: 'تحميل الكتيب' }, value: 'brochure_download' },
-                        { label: { en: 'Site Visit / Tour', ar: 'زيارة الموقع / جولة' }, value: 'site_visit' },
-                        { label: { en: 'Investment Consultation', ar: 'استشارة استثمارية' }, value: 'investment_consultation' },
+                        { label: labels['enquiries'].fields['generalInquiry'], value: 'general' },
+                        { label: labels['enquiries'].fields['brochureDownload'], value: 'brochure_download' },
+                        { label: labels['enquiries'].fields['siteVisitTour'], value: 'site_visit' },
+                        { label: labels['enquiries'].fields['investmentConsultation'], value: 'investment_consultation' },
                       ],
                       defaultValue: 'general',
                       admin: { width: '50%' },
@@ -171,12 +171,12 @@ export const Enquiries: CollectionConfig = {
                       type: 'select',
                       label: labels['enquiries'].fields.unitInterest,
                       options: [
-                        { label: { en: 'Any / All Layouts', ar: 'أي / جميع التصاميم' }, value: 'any' },
-                        { label: { en: '1 Bedroom', ar: 'غرفة نوم واحدة' }, value: '1bed' },
-                        { label: { en: '2 Bedrooms', ar: 'غرفتا نوم' }, value: '2bed' },
-                        { label: { en: '3+ Bedrooms / Penthouse', ar: '3+ غرف نوم / بنتهاوس' }, value: '3bed+' },
-                        { label: { en: 'Villa / Townhouse', ar: 'فيلا / تاون هاوس' }, value: 'villa' },
-                        { label: { en: 'Full Floor / Investor Package', ar: 'طابق كامل / حزمة مستثمر' }, value: 'investment' },
+                        { label: labels['enquiries'].fields['anyAllLayouts'], value: 'any' },
+                        { label: labels['enquiries'].fields['1Bedroom'], value: '1bed' },
+                        { label: labels['enquiries'].fields['2Bedrooms'], value: '2bed' },
+                        { label: labels['enquiries'].fields['3BedroomsPenthouse'], value: '3bed+' },
+                        { label: labels['enquiries'].fields['villaTownhouse'], value: 'villa' },
+                        { label: labels['enquiries'].fields['fullFloorInvestorPackage'], value: 'investment' },
                       ],
                       defaultValue: 'any',
                       admin: { width: '50%' },
@@ -189,11 +189,11 @@ export const Enquiries: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Assignment & Status', ar: 'التعيين والحالة' },
+          label: labels['enquiries'].tabs.assignmentStatus,
           fields: [
             {
               type: 'collapsible',
-              label: { en: 'Assignment', ar: 'التعيين' },
+              label: labels['enquiries'].tabs.assignment,
               fields: [
                 {
                   type: 'row',
@@ -206,7 +206,7 @@ export const Enquiries: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: { en: 'Status & Priority', ar: 'الحالة والأولوية' },
+              label: labels['enquiries'].tabs.statusPriority,
               fields: [
                 {
                   type: 'row',
@@ -216,14 +216,14 @@ export const Enquiries: CollectionConfig = {
                       type: 'select',
                       label: labels['enquiries'].fields.status,
                       options: [
-                        { label: { en: 'New', ar: 'جديد' }, value: 'new' },
-                        { label: { en: 'Contacted', ar: 'تم التواصل' }, value: 'contacted' },
-                        { label: { en: 'Qualified', ar: 'مؤهل' }, value: 'qualified' },
-                        { label: { en: 'Viewing Requested', ar: 'طلب معاينة' }, value: 'viewing_requested' },
-                        { label: { en: 'Viewing Scheduled', ar: 'تم جدولة المعاينة' }, value: 'viewing_scheduled' },
-                        { label: { en: 'Negotiating', ar: 'قيد التفاوض' }, value: 'negotiating' },
-                        { label: { en: 'Converted', ar: 'تم التحويل' }, value: 'converted' },
-                        { label: { en: 'Lost', ar: 'فائت' }, value: 'lost' },
+                        { label: labels['enquiries'].fields['new'], value: 'new' },
+                        { label: labels['enquiries'].fields['contacted'], value: 'contacted' },
+                        { label: labels['enquiries'].fields['qualified'], value: 'qualified' },
+                        { label: labels['enquiries'].fields['viewingRequested'], value: 'viewing_requested' },
+                        { label: labels['enquiries'].fields['viewingScheduled'], value: 'viewing_scheduled' },
+                        { label: labels['enquiries'].fields['negotiating'], value: 'negotiating' },
+                        { label: labels['enquiries'].fields['converted'], value: 'converted' },
+                        { label: labels['enquiries'].fields['lost'], value: 'lost' },
                       ],
                       defaultValue: 'new',
                       required: true,
@@ -235,10 +235,10 @@ export const Enquiries: CollectionConfig = {
                       type: 'select',
                       label: labels['enquiries'].fields.priority,
                       options: [
-                        { label: { en: 'Low', ar: 'منخفضة' }, value: 'low' },
-                        { label: { en: 'Normal', ar: 'عادية' }, value: 'normal' },
-                        { label: { en: 'High', ar: 'عالية' }, value: 'high' },
-                        { label: { en: 'Urgent', ar: 'عاجلة' }, value: 'urgent' },
+                        { label: labels['enquiries'].fields['low'], value: 'low' },
+                        { label: labels['enquiries'].fields['normal'], value: 'normal' },
+                        { label: labels['enquiries'].fields['high'], value: 'high' },
+                        { label: labels['enquiries'].fields['urgent'], value: 'urgent' },
                       ],
                       defaultValue: 'normal',
                     },
@@ -325,11 +325,11 @@ export const Enquiries: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Internal', ar: 'داخلي' },
+          label: labels['enquiries'].tabs.internal,
           fields: [
             {
               type: 'collapsible',
-              label: { en: 'System & Notes', ar: 'النظام والملاحظات' },
+              label: labels['enquiries'].tabs.systemNotes,
               fields: [
                 { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['enquiries'].fields.reference },
                 { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, localized: true, label: labels['enquiries'].fields.internalNotes },

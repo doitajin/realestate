@@ -60,10 +60,7 @@ export const Developers: CollectionConfig = {
           type: 'text',
           admin: {
             width: '50%',
-            description: {
-              en: 'Royal Decree 79/2025 — a developer licence is required before any development project is initiated.',
-              ar: 'المرسوم السلطاني 79/2025 — يلزم ترخيص مطوّر قبل بدء أي مشروع تطوير.',
-            },
+            description: labels['developers'].descriptions['developerLicenseNumber'],
           },
           label: labels['developers'].fields['developerLicenseNumber'],
         },
@@ -83,7 +80,7 @@ export const Developers: CollectionConfig = {
       index: true,
       filterOptions: { role: { equals: 'agent' } },
       admin: {
-        description: { en: 'Agent who manages this developer record. Agents see and edit only developers assigned to them.', ar: 'الوكيل الذي يدير سجل المطوّر هذا. يرى الوكلاء ويحررون فقط المطوّرين المسندة إليهم.' },
+        description: labels['developers'].descriptions['assignedAgent'],
       },
     },
     {

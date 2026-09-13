@@ -48,9 +48,9 @@ export const FeatureFlags: CollectionConfig = {
       type: 'select',
       label: labels['feature-flags'].fields.environment,
       options: [
-        { label: { en: 'All', ar: 'الكل' }, value: 'all' },
-        { label: { en: 'Development', ar: 'التطوير' }, value: 'development' },
-        { label: { en: 'Production', ar: 'الإنتاج' }, value: 'production' },
+        { label: labels['feature-flags'].options['environment']['all'], value: 'all' },
+        { label: labels['feature-flags'].options['environment']['development'], value: 'development' },
+        { label: labels['feature-flags'].options['environment']['production'], value: 'production' },
       ],
       defaultValue: 'all',
     },

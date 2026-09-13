@@ -61,10 +61,7 @@ export const ConsentLogs: CollectionConfig = {
           index: true,
           admin: {
             width: '50%',
-            description: {
-              en: 'Kept in addition to the user link so guest consents remain provable after any account deletion.',
-              ar: 'يُحفظ بالإضافة إلى رابط المستخدم ليبقى إثبات موافقة الزوار قائماً بعد حذف الحساب.',
-            },
+            description: labels['consent-logs'].descriptions['email'],
           },
           label: labels['consent-logs'].fields.email,
         },

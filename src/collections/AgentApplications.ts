@@ -190,7 +190,7 @@ export const AgentApplications: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Applicant', ar: 'المتقدم' },
+          label: labels['agent-applications'].tabs.applicant,
           fields: [
             {
               type: 'row',
@@ -211,7 +211,7 @@ export const AgentApplications: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Experience', ar: 'الخبرة' },
+          label: labels['agent-applications'].tabs.experience,
           fields: [
             {
               type: 'row',
@@ -224,14 +224,14 @@ export const AgentApplications: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Review', ar: 'المراجعة' },
+          label: labels['agent-applications'].tabs.review,
           fields: [
             { name: 'status', type: 'select',
               label: labels['agent-applications'].fields.status,
               options: [
-                { label: { en: 'Pending', ar: 'قيد الانتظار' }, value: 'pending' },
-                { label: { en: 'Approved', ar: 'موافق عليه' }, value: 'approved' },
-                { label: { en: 'Rejected', ar: 'مرفوض' }, value: 'rejected' },
+                { label: labels['agent-applications'].options['status']['pending'], value: 'pending' },
+                { label: labels['agent-applications'].options['status']['approved'], value: 'approved' },
+                { label: labels['agent-applications'].options['status']['rejected'], value: 'rejected' },
               ],
               defaultValue: 'pending',
               required: true,

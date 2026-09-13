@@ -21,7 +21,7 @@ export const Locations: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Details', ar: 'التفاصيل' },
+          label: labels['locations'].tabs.details,
           fields: [
             {
               type: 'row',
@@ -36,12 +36,12 @@ export const Locations: CollectionConfig = {
                 { name: 'type', type: 'select',
                   label: labels['locations'].fields.type,
                   options: [
-                    { label: { en: 'Governorate', ar: 'محافظة' }, value: 'governorate' },
-                    { label: { en: 'Wilayat', ar: 'ولاية' }, value: 'wilayat' },
-                    { label: { en: 'City', ar: 'مدينة' }, value: 'city' },
-                    { label: { en: 'Area', ar: 'منطقة' }, value: 'area' },
-                    { label: { en: 'Neighborhood', ar: 'حي' }, value: 'neighborhood' },
-                    { label: { en: 'Landmark', ar: 'معلم' }, value: 'landmark' },
+                    { label: labels['locations'].options['type']['governorate'], value: 'governorate' },
+                    { label: labels['locations'].options['type']['wilayat'], value: 'wilayat' },
+                    { label: labels['locations'].options['type']['city'], value: 'city' },
+                    { label: labels['locations'].options['type']['area'], value: 'area' },
+                    { label: labels['locations'].options['type']['neighborhood'], value: 'neighborhood' },
+                    { label: labels['locations'].options['type']['landmark'], value: 'landmark' },
                   ],
                   required: true,
                   index: true,
@@ -53,7 +53,7 @@ export const Locations: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Geo & Display', ar: 'الجغرافيا والعرض' },
+          label: labels['locations'].tabs.geoDisplay,
           fields: [
             {
               type: 'row',

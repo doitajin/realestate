@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { collections as labels } from '@/i18n'
 
 /**
  * Per-user daily AI usage counter backing the `/api/ai/assistant` quota (F1).
@@ -9,8 +10,8 @@ import type { CollectionConfig } from 'payload'
 export const AiUsage: CollectionConfig = {
   slug: 'ai-usage',
   labels: {
-    singular: { en: 'AI Usage', ar: 'استخدام الذكاء الاصطناعي' },
-    plural: { en: 'AI Usage', ar: 'استخدام الذكاء الاصطناعي' },
+    singular: labels['ai-usage'].labels.singular,
+    plural: labels['ai-usage'].labels.plural,
   },
   admin: {
     useAsTitle: 'id',

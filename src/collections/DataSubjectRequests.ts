@@ -175,10 +175,7 @@ export const DataSubjectRequests: CollectionConfig = {
           admin: {
             width: '25%',
             date: { pickerAppearance: 'dayAndTime' },
-            description: {
-              en: 'Statutory 45-day response deadline, derived when the request is received.',
-              ar: 'المهلة القانونية للرد (45 يومًا) تُحسب عند استلام الطلب.',
-            },
+            description: labels['data-subject-requests'].descriptions['dueAt'],
           },
           label: labels['data-subject-requests'].fields.dueAt,
         },

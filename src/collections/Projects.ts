@@ -13,6 +13,12 @@ import {
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
+import {
+  imageOnlyFilterOptions,
+  validateImageOnly,
+  imageOrPdfFilterOptions,
+  validateImageOrPdf,
+} from '@/lib/uploadConstraints'
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
@@ -55,7 +61,7 @@ export const Projects: CollectionConfig = {
       tabs: [
         // ---------- Tab 1: Details ----------
         {
-          label: { en: 'Project Info', ar: 'معلومات المشروع' },
+          label: labels['projects'].tabs.projectInfo,
           fields: [
             {
               type: 'row',
@@ -102,10 +108,10 @@ export const Projects: CollectionConfig = {
                   name: 'assignedAgent',
                   type: 'relationship',
                   relationTo: 'users',
-                  label: { en: 'Assigned Agent', ar: 'الوكيل المعيّن' },
+                  label: labels['projects'].fields['assignedAgent'],
                   index: true,
                   filterOptions: { role: { equals: 'agent' } },
-                  admin: { width: '50%', description: { en: 'Agent who manages this project. Agents see only projects assigned to them (or unassigned "common" ones).', ar: 'الوكيل الذي يدير هذا المشروع. يرى الوكلاء فقط المشاريع المعينة لهم (أو غير المعينة "العامة").' } },
+                  admin: { width: '50%', description: labels['projects'].descriptions['assignedAgent'] },
                 },
                 {
                   name: 'location',
@@ -124,10 +130,10 @@ export const Projects: CollectionConfig = {
                   name: 'projectType',
                   type: 'select',
                   options: [
-                    { label: { en: 'Residential Community', ar: 'مجتمع سكني' }, value: 'residential' },
-                    { label: { en: 'Commercial Complex', ar: 'مجمع تجاري' }, value: 'commercial' },
-                    { label: { en: 'Mixed-Use Development', ar: 'تطوير متعدد الاستخدامات' }, value: 'mixed_use' },
-                    { label: { en: 'Resort & Hospitality', ar: 'منتجع وضيافة' }, value: 'resort_hospitality' },
+                    { label: labels['projects'].options['projectType']['residential'], value: 'residential' },
+                    { label: labels['projects'].options['projectType']['commercial'], value: 'commercial' },
+                    { label: labels['projects'].options['projectType']['mixed_use'], value: 'mixed_use' },
+                    { label: labels['projects'].options['projectType']['resort_hospitality'], value: 'resort_hospitality' },
                   ],
                   defaultValue: 'residential',
                   admin: { width: '50%' },
@@ -149,7 +155,7 @@ export const Projects: CollectionConfig = {
 
         // ---------- Tab 2: Pricing & Units ----------
         {
-          label: { en: 'Price & Units', ar: 'السعر والوحدات' },
+          label: labels['projects'].tabs.priceUnits,
           fields: [
             {
               type: 'row',
@@ -159,13 +165,13 @@ export const Projects: CollectionConfig = {
                   type: 'number',
                   min: 0,
                   index: true,
-                  admin: { width: '50%', description: { en: 'Minimum unit starting price in OMR', ar: 'أقل سعر بداية للوحدة بالريال العماني' } },
+                  admin: { width: '50%', description: labels['projects'].descriptions['startingPrice'] },
                 },
                 {
                   name: 'priceRangeMax',
                   type: 'number',
                   min: 0,
-                  admin: { width: '50%', description: { en: 'Maximum unit price', ar: 'أقصى سعر للوحدة' } },
+                  admin: { width: '50%', description: labels['projects'].descriptions['priceRangeMax'] },
                 },
               ],
             },
@@ -193,10 +199,10 @@ export const Projects: CollectionConfig = {
                   name: 'ownershipType',
                   type: 'select',
                   options: [
-                    { label: { en: 'Freehold (All Nationalities)', ar: 'ملكية حرة (جميع الجنسيات)' }, value: 'freehold' },
-                    { label: { en: 'GCC Nationals Only', ar: 'مواطنو دول الخليج فقط' }, value: 'gcc_only' },
-                    { label: { en: 'Omani Nationals Only', ar: 'المواطنون العمانيون فقط' }, value: 'citizen_only' },
-                    { label: { en: 'Leasehold (Usufruct)', ar: 'حق انتفاع (إحياء)' }, value: 'leasehold' },
+                    { label: labels['projects'].options['ownershipType']['freehold'], value: 'freehold' },
+                    { label: labels['projects'].options['ownershipType']['gcc_only'], value: 'gcc_only' },
+                    { label: labels['projects'].options['ownershipType']['citizen_only'], value: 'citizen_only' },
+                    { label: labels['projects'].options['ownershipType']['leasehold'], value: 'leasehold' },
                   ],
                   defaultValue: 'freehold',
                   admin: { width: '50%' },
@@ -208,7 +214,7 @@ export const Projects: CollectionConfig = {
 
         // ---------- Tab 3: Timeline & Milestones ----------
         {
-          label: { en: 'Milestones', ar: 'المراحل' },
+          label: labels['projects'].tabs.milestones,
           fields: [
             {
               type: 'row',
@@ -217,11 +223,11 @@ export const Projects: CollectionConfig = {
                   name: 'status',
                   type: 'select',
                   options: [
-                    { label: { en: 'Draft', ar: 'مسودة' }, value: 'draft' },
-                    { label: { en: 'Planning', ar: 'تخطيط' }, value: 'planning' },
-                    { label: { en: 'Active', ar: 'نشط' }, value: 'active' },
-                    { label: { en: 'Completed', ar: 'مكتمل' }, value: 'completed' },
-                    { label: { en: 'Archived', ar: 'مؤرشف' }, value: 'archived' },
+                    { label: labels['projects'].options['status']['draft'], value: 'draft' },
+                    { label: labels['projects'].options['status']['planning'], value: 'planning' },
+                    { label: labels['projects'].options['status']['active'], value: 'active' },
+                    { label: labels['projects'].options['status']['completed'], value: 'completed' },
+                    { label: labels['projects'].options['status']['archived'], value: 'archived' },
                   ],
                   defaultValue: 'active',
                   required: true,
@@ -232,9 +238,9 @@ export const Projects: CollectionConfig = {
                   name: 'completionStatus',
                   type: 'select',
                   options: [
-                    { label: { en: 'Ready for Handover', ar: 'جاهز للتسليم' }, value: 'ready' },
-                    { label: { en: 'Under Construction', ar: 'قيد البناء' }, value: 'under_construction' },
-                    { label: { en: 'Off Plan Launch', ar: 'إطلاق على المخطط' }, value: 'off_plan' },
+                    { label: labels['projects'].options['completionStatus']['ready'], value: 'ready' },
+                    { label: labels['projects'].options['completionStatus']['under_construction'], value: 'under_construction' },
+                    { label: labels['projects'].options['completionStatus']['off_plan'], value: 'off_plan' },
                   ],
                   defaultValue: 'under_construction',
                   admin: { width: '50%' },
@@ -247,14 +253,14 @@ export const Projects: CollectionConfig = {
                 {
                   name: 'expectedCompletionDate',
                   type: 'text',
-                  admin: { width: '50%', description: { en: 'e.g. Q4 2026 or December 2026', ar: 'مثل الربع الرابع 2026 أو ديسمبر 2026' } },
+                  admin: { width: '50%', description: labels['projects'].descriptions['expectedCompletionDate'] },
                 },
                 {
                   name: 'constructionProgress',
                   type: 'number',
                   min: 0,
                   max: 100,
-                  admin: { width: '50%', description: { en: 'Completion percentage (0 to 100)', ar: 'نسبة الإكمال (0 إلى 100)' } },
+                  admin: { width: '50%', description: labels['projects'].descriptions['constructionProgress'] },
                 },
               ],
             },
@@ -312,7 +318,7 @@ export const Projects: CollectionConfig = {
             {
               name: 'milestones',
               type: 'array',
-              label: { en: 'Custom Construction Milestones', ar: 'مراحل البناء المخصصة' },
+              label: labels['projects'].tabs.customConstructionMilestones,
               fields: [
                 {
                   type: 'row',
@@ -320,21 +326,21 @@ export const Projects: CollectionConfig = {
                     {
                       name: 'phase',
                       type: 'text',
-                      admin: { width: '33%', description: { en: 'e.g. Phase 1', ar: 'مثل المرحلة 1' } },
+                      admin: { width: '33%', description: labels['projects'].descriptions['milestones.phase'] },
                     },
                     {
                       name: 'title',
                       type: 'text',
                       required: true,
-                      admin: { width: '33%', description: { en: 'e.g. Structural Superstructure', ar: 'مثل الهيكل الإنشائي' } },
+                      admin: { width: '33%', description: labels['projects'].descriptions['milestones.title'] },
                     },
                     {
                       name: 'status',
                       type: 'select',
                       options: [
-                        { label: { en: 'Completed', ar: 'مكتمل' }, value: 'completed' },
-                        { label: { en: 'In Progress', ar: 'قيد التنفيذ' }, value: 'in_progress' },
-                        { label: { en: 'Upcoming', ar: 'قادم' }, value: 'upcoming' },
+                        { label: labels['projects'].options['milestones.status']['completed'], value: 'completed' },
+                        { label: labels['projects'].options['milestones.status']['in_progress'], value: 'in_progress' },
+                        { label: labels['projects'].options['milestones.status']['upcoming'], value: 'upcoming' },
                       ],
                       defaultValue: 'upcoming',
                       admin: { width: '34%' },
@@ -347,7 +353,7 @@ export const Projects: CollectionConfig = {
                     {
                       name: 'timeframe',
                       type: 'text',
-                      admin: { width: '50%', description: { en: 'e.g. Completed Q1 2025', ar: 'مثل مكتمل الربع الأول 2025' } },
+                      admin: { width: '50%', description: labels['projects'].descriptions['milestones.timeframe'] },
                     },
                     {
                       name: 'description',
@@ -363,7 +369,7 @@ export const Projects: CollectionConfig = {
 
         // ---------- Tab 4: Media & Documents ----------
         {
-          label: { en: 'Media & Assets', ar: 'الوسائط والأصول' },
+          label: labels['projects'].tabs.mediaAssets,
           fields: [
             {
               type: 'row',
@@ -372,13 +378,17 @@ export const Projects: CollectionConfig = {
                   name: 'heroImage',
                   type: 'upload',
                   relationTo: 'media',
+                  filterOptions: imageOnlyFilterOptions,
+                  validate: validateImageOnly,
                   admin: { width: '50%' },
                 },
                 {
                   name: 'brochure',
                   type: 'upload',
                   relationTo: 'media',
-                  admin: { width: '50%', description: { en: 'Official PDF brochure for instant download', ar: 'نشرة PDF رسمية للتحميل الفوري' } },
+                  filterOptions: imageOrPdfFilterOptions,
+                  validate: validateImageOrPdf,
+                  admin: { width: '50%', description: labels['projects'].descriptions['brochure'] },
                 },
               ],
             },
@@ -389,12 +399,14 @@ export const Projects: CollectionConfig = {
                   name: 'masterPlan',
                   type: 'upload',
                   relationTo: 'media',
-                  admin: { width: '50%', description: { en: 'Master site plan high-res image/document', ar: 'صورة/مستند المخطط الرئيسي للموقع عالي الدقة' } },
+                  filterOptions: imageOrPdfFilterOptions,
+                  validate: validateImageOrPdf,
+                  admin: { width: '50%', description: labels['projects'].descriptions['masterPlan'] },
                 },
                 {
                   name: 'virtualTourUrl',
                   type: 'text',
-                  admin: { width: '50%', description: { en: 'Matterport or 360 virtual tour URL', ar: 'رابط جولة Matterport أو افتراضية 360' } },
+                  admin: { width: '50%', description: labels['projects'].descriptions['virtualTourUrl'] },
                 },
               ],
             },
@@ -403,18 +415,20 @@ export const Projects: CollectionConfig = {
               type: 'upload',
               relationTo: 'media',
               hasMany: true,
+              filterOptions: imageOnlyFilterOptions,
+              validate: validateImageOnly,
             },
           ],
         },
 
         // ---------- Tab 5: Floor Plans ----------
         {
-          label: { en: 'Units & Floor Plans', ar: 'الوحدات والمخططات' },
+          label: labels['projects'].tabs.unitsFloorPlans,
           fields: [
             {
               name: 'floorPlans',
               type: 'array',
-              label: { en: 'Unit Floor Plans', ar: 'مخططات طوابق الوحدات' },
+              label: labels['projects'].tabs.unitFloorPlans,
               fields: [
                 {
                   type: 'row',
@@ -423,12 +437,14 @@ export const Projects: CollectionConfig = {
                       name: 'title',
                       type: 'text',
                       required: true,
-                      admin: { width: '50%', description: { en: 'e.g. 2-Bedroom Luxury Suite (Type A)', ar: 'مثل جناح فاخر من غرفتين (النوع A)' } },
+                      admin: { width: '50%', description: labels['projects'].descriptions['floorPlans.title'] },
                     },
                     {
                       name: 'planImage',
                       type: 'upload',
                       relationTo: 'media',
+                      filterOptions: imageOrPdfFilterOptions,
+                      validate: validateImageOrPdf,
                       admin: { width: '50%' },
                     },
                   ],
@@ -452,13 +468,13 @@ export const Projects: CollectionConfig = {
                       name: 'builtUpArea',
                       type: 'number',
                       min: 0,
-                      admin: { width: '25%', description: { en: 'Area in sqm', ar: 'المساحة بالمتر المربع' } },
+                      admin: { width: '25%', description: labels['projects'].descriptions['floorPlans.builtUpArea'] },
                     },
                     {
                       name: 'startingPrice',
                       type: 'number',
                       min: 0,
-                      admin: { width: '25%', description: { en: 'Starting price in OMR', ar: 'سعر البداية بالريال العماني' } },
+                      admin: { width: '25%', description: labels['projects'].descriptions['floorPlans.startingPrice'] },
                     },
                   ],
                 },
@@ -469,7 +485,7 @@ export const Projects: CollectionConfig = {
 
         // ---------- Tab 6: Amenities & Highlights ----------
         {
-          label: { en: 'Amenities & Features', ar: 'المرافق والمزايا' },
+          label: labels['projects'].tabs.amenitiesFeatures,
           fields: [
             {
               name: 'amenities',
@@ -488,7 +504,7 @@ export const Projects: CollectionConfig = {
             {
               name: 'customHighlights',
               type: 'array',
-              label: { en: 'Custom Lifestyle Highlights', ar: 'نقاط نمط الحياة المخصصة' },
+              label: labels['projects'].tabs.customLifestyleHighlights,
               fields: [
                 {
                   type: 'row',
@@ -504,7 +520,7 @@ export const Projects: CollectionConfig = {
                       type: 'text',
                       admin: {
                         width: '20%',
-                        description: { en: 'Pick an icon from the picker', ar: 'اختر أيقونة من المحدد' },
+                        description: labels['projects'].descriptions['customHighlights.icon'],
                         components: {
                           Field: '@/components/admin/IconPicker#IconPicker',
                         },
@@ -524,7 +540,7 @@ export const Projects: CollectionConfig = {
 
         // ---------- Tab 7: Geo & Map ----------
         {
-          label: { en: 'Location & Map', ar: 'الموقع والخريطة' },
+          label: labels['projects'].tabs.locationMap,
           fields: [
             {
               type: 'row',
@@ -569,7 +585,7 @@ export const Projects: CollectionConfig = {
 
         // ---------- Tab 8: Ratings & Reviews ----------
         {
-          label: { en: 'Ratings & Reviews', ar: 'التقييمات والمراجعات' },
+          label: labels['projects'].tabs.ratingsReviews,
           fields: [ratingSummaryField(REVIEW_CRITERIA.project)],
         },
       ],

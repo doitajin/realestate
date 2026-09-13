@@ -36,9 +36,9 @@ export const PropertyTypes: CollectionConfig = {
       type: 'select',
       label: labels['property-types'].fields.category,
       options: [
-        { label: { en: 'Residential', ar: 'سكني' }, value: 'residential' },
-        { label: { en: 'Commercial', ar: 'تجاري' }, value: 'commercial' },
-        { label: { en: 'Land', ar: 'أرض' }, value: 'land' },
+        { label: labels['property-types'].options['category']['residential'], value: 'residential' },
+        { label: labels['property-types'].options['category']['commercial'], value: 'commercial' },
+        { label: labels['property-types'].options['category']['land'], value: 'land' },
       ],
     },
     {

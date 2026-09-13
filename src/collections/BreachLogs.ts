@@ -104,10 +104,7 @@ export const BreachLogs: CollectionConfig = {
             width: '33.333%',
             readOnly: true,
             date: { pickerAppearance: 'dayAndTime' },
-            description: {
-              en: 'Statutory 72-hour notification deadline, derived from the detection time.',
-              ar: 'المهلة القانونية للإبلاغ (72 ساعة) محسوبة من وقت الاكتشاف.',
-            },
+            description: labels['breach-logs'].descriptions['dueAt'],
           },
           label: labels['breach-logs'].fields.dueAt,
         },

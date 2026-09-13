@@ -54,7 +54,7 @@ export const Media: CollectionConfig = {
       type: 'relationship',
       relationTo: 'users',
       access: { read: fieldInternalOnly },
-      admin: { readOnly: true, description: { en: 'User who uploaded this file.', ar: 'المستخدم الذي رفع هذا الملف.' } },
+      admin: { readOnly: true, description: labels['media'].descriptions['uploadedBy'] },
       index: true,
       label: labels['media'].fields.uploadedBy,
     },

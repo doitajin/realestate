@@ -17,10 +17,7 @@ export const NotificationTemplates: CollectionConfig = {
     useAsTitle: 'name',
     group: labels['notification-templates'].group,
     defaultColumns: ['key', 'channel', 'category', 'enabled', 'updatedAt'],
-    description: {
-      en: 'Editable copy for system notifications. The Key is resolved at send time by notifyUser(); if no row matches a key the built-in bilingual text is used. Turning a template off stops that notification completely. Bodies are single-language and are delivered to every locale.',
-      ar: 'نصوص قابلة للتعديل لإشعارات النظام. يستخدم النظام المفتاح عند الإرسال؛ وإذا لم يوجد صف مطابق يُستخدم النص المدمج ثنائي اللغة. إيقاف القالب يوقف الإشعار تمامًا. النص بلغة واحدة ويُرسل لكل اللغات.',
-    },
+    description: labels['notification-templates'].descriptions['editableCopyForSystemNotificationsTheKey'],
   },
   hooks: {
     afterChange: [invalidateCache],
@@ -41,7 +38,7 @@ export const NotificationTemplates: CollectionConfig = {
       unique: true,
       index: true,
       label: labels['notification-templates'].fields.key,
-      admin: { description: { en: 'Stable machine key used by the system to resolve this template (e.g. enquiry_received).', ar: 'مفتاح آلي ثابت يستخدمه النظام لاستدعاء هذا القالب (مثال: enquiry_received).' } },
+      admin: { description: labels['notification-templates'].descriptions['key'] },
     },
     {
       name: 'name',
@@ -54,12 +51,12 @@ export const NotificationTemplates: CollectionConfig = {
       type: 'select',
       label: labels['notification-templates'].fields.category,
       options: [
-        { label: { en: 'Enquiry', ar: 'استفسار' }, value: 'enquiry' },
-        { label: { en: 'Viewing', ar: 'معاينة' }, value: 'viewing' },
-        { label: { en: 'Property', ar: 'عقار' }, value: 'property' },
-        { label: { en: 'Lead', ar: 'عميل محتمل' }, value: 'lead' },
-        { label: { en: 'Account', ar: 'حساب' }, value: 'account' },
-        { label: { en: 'System', ar: 'نظام' }, value: 'system' },
+        { label: labels['notification-templates'].options['category']['enquiry'], value: 'enquiry' },
+        { label: labels['notification-templates'].options['category']['viewing'], value: 'viewing' },
+        { label: labels['notification-templates'].options['category']['property'], value: 'property' },
+        { label: labels['notification-templates'].options['category']['lead'], value: 'lead' },
+        { label: labels['notification-templates'].options['category']['account'], value: 'account' },
+        { label: labels['notification-templates'].options['category']['system'], value: 'system' },
       ],
       defaultValue: 'system',
     },
@@ -68,16 +65,13 @@ export const NotificationTemplates: CollectionConfig = {
       type: 'select',
       label: labels['notification-templates'].fields.channel,
       options: [
-        { label: { en: 'In-app only', ar: 'داخل التطبيق فقط' }, value: 'in_app' },
-        { label: { en: 'Email only', ar: 'البريد الإلكتروني فقط' }, value: 'email' },
-        { label: { en: 'Email + In-app', ar: 'البريد الإلكتروني وداخل التطبيق' }, value: 'both' },
+        { label: labels['notification-templates'].options['channel']['in_app'], value: 'in_app' },
+        { label: labels['notification-templates'].options['channel']['email'], value: 'email' },
+        { label: labels['notification-templates'].options['channel']['both'], value: 'both' },
       ],
       defaultValue: 'both',
       admin: {
-        description: {
-          en: 'Where this notification is delivered: In-app only skips email/WhatsApp/SMS, Email only skips the in-app inbox, Email + In-app sends both.',
-          ar: 'قناة التسليم: داخل التطبيق فقط يتخطى البريد/واتساب/رسائل نصية، البريد فقط يتخطى صندوق الإشعارات، والاثنان يرسل للقناتين.',
-        },
+        description: labels['notification-templates'].descriptions['channel'],
       },
     },
     {
@@ -87,30 +81,27 @@ export const NotificationTemplates: CollectionConfig = {
       index: true,
       label: labels['notification-templates'].fields.enabled,
       admin: {
-        description: {
-          en: 'Turn off to stop this notification from being sent at all (it does not fall back to the built-in text).',
-          ar: 'أوقفه لمنع إرسال هذا الإشعار نهائيًا (لن يتم استخدام النص المدمج كبديل).',
-        },
+        description: labels['notification-templates'].descriptions['enabled'],
       },
     },
     {
       name: 'subject',
       type: 'text',
       label: labels['notification-templates'].fields.subject,
-      admin: { description: { en: 'Supports {{variable}} tokens, e.g. "New enquiry from {{customerName}}".', ar: 'يدعم متغيرات {{variable}}، مثل: "استفسار جديد من {{customerName}}".' } },
+      admin: { description: labels['notification-templates'].descriptions['subject'] },
     },
     {
       name: 'body',
       type: 'textarea',
       required: true,
       label: labels['notification-templates'].fields.body,
-      admin: { description: { en: 'Template body. Use {{variable}} tokens (see Variables list).', ar: 'محتوى القالب. استخدم متغيرات {{variable}} (انظر قائمة المتغيرات).' } },
+      admin: { description: labels['notification-templates'].descriptions['body'] },
     },
     {
       name: 'variables',
       type: 'array',
       label: labels['notification-templates'].fields.variables,
-      admin: { description: { en: 'Document the {{tokens}} this template supports. Shown as a reference when editing/previewing.', ar: 'وثّق المتغيرات {{tokens}} التي يدعمها هذا القالب. تظهر كمرجع عند التحرير/المعاينة.' } },
+      admin: { description: labels['notification-templates'].descriptions['variables'] },
       fields: [
         {
           name: 'token',
@@ -131,7 +122,7 @@ export const NotificationTemplates: CollectionConfig = {
       type: 'json',
       label: labels['notification-templates'].fields.sampleData,
       admin: {
-        description: { en: 'JSON object of sample values used to preview token substitution, e.g. {"customerName":"Ajin","propertyTitle":"Marina Heights"}.', ar: 'كائن JSON بقيم عينة لمعاينة استبدال المتغيرات، مثل: {"customerName":"Ajin","propertyTitle":"Marina Heights"}.' },
+        description: labels['notification-templates'].descriptions['sampleData'],
       },
     },
   ],

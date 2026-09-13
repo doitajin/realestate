@@ -52,10 +52,7 @@ export const Agents: CollectionConfig = {
           admin: {
             width: '50%',
             date: { pickerAppearance: 'dayOnly' },
-            description: {
-              en: 'Royal Decree 79/2025 — brokerage may only be performed under a valid licence. Expired licences are flagged in the admin list view.',
-              ar: 'المرسوم السلطاني 79/2025 — لا تُمارس الوساطة إلا بترخيص سارٍ. تظهر الرخص المنتهية في قائمة لوحة التحكم.',
-            },
+            description: labels['agents'].descriptions['licenseExpiryDate'],
           },
           label: labels['agents'].fields.licenseExpiryDate,
         },

@@ -115,7 +115,7 @@ export const Users: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Profile', ar: 'الملف الشخصي' },
+          label: labels['users'].tabs.profile,
           fields: [
             {
               type: 'row',
@@ -132,8 +132,8 @@ export const Users: CollectionConfig = {
                   name: 'preferredLanguage',
                   type: 'select',
                   options: [
-                    { label: { en: 'English', ar: 'إنجليزي' }, value: 'en' },
-                    { label: { en: 'Arabic', ar: 'عربي' }, value: 'ar' },
+                    { label: labels['users'].options['preferredLanguage']['en'], value: 'en' },
+                    { label: labels['users'].options['preferredLanguage']['ar'], value: 'ar' },
                   ],
                   defaultValue: 'en',
                   admin: { width: '50%' },
@@ -145,8 +145,8 @@ export const Users: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Role & Status', ar: 'الدور والحالة' },
-          description: { en: 'The Super Admin flag, "Roles" (permission groups), and Manager above are RBAC controls managed by the Roles & Permissions system and are hidden from this form. "Primary role" below is this user\'s platform role — it drives login access, the admin dashboard, and what they can see across the portal.', ar: 'علامة السوبر أدمن، "الأدوار" (مجموعات الصلاحيات)، والمدير أعلاه هي عناصر تحكم RBAC يديرها نظام الأدوار والصلاحيات وتُخفي من هذا النموذج. "الدور الرئيسي" أدناه هو دور المستخدم في المنصة — يحدد الوصول للوحة التحكم وما يمكنهم رؤيته عبر البوابة.' },
+          label: labels['users'].tabs.roleStatus,
+          description: labels['users'].descriptions['theSuperAdminFlagRolesAndManagerAboveAre'],
           fields: [
             {
               type: 'row',
@@ -156,27 +156,27 @@ export const Users: CollectionConfig = {
                   type: 'select',
                   label: labels['users'].fields.role,
                   options: [
-                    { label: { en: 'Super Admin', ar: 'مدير أعلى' }, value: 'super_admin' },
-                    { label: { en: 'Admin', ar: 'مدير النظام' }, value: 'admin' },
-                    { label: { en: 'Agent', ar: 'وكيل' }, value: 'agent' },
-                    { label: { en: 'Customer', ar: 'عميل' }, value: 'customer' },
+                    { label: labels['users'].options['role']['super_admin'], value: 'super_admin' },
+                    { label: labels['users'].options['role']['admin'], value: 'admin' },
+                    { label: labels['users'].options['role']['agent'], value: 'agent' },
+                    { label: labels['users'].options['role']['customer'], value: 'customer' },
                   ],
                   defaultValue: 'customer',
                   required: true,
                   index: true,
                   saveToJWT: true,
                   access: { create: canAssignRole, update: canAssignRole },
-                  admin: { width: '50%', description: { en: 'Platform role used for access control and the dashboard. Distinct from the "Roles" (permission groups) field above.', ar: 'دور المنصة المستخدم للتحكم في الوصول ولوحة التحكم. يختلف عن حقل "الأدوار" (مجموعات الصلاحيات) أعلاه.' } },
+                  admin: { width: '50%', description: labels['users'].descriptions['role'] },
                 },
                 {
                   name: 'status',
                   type: 'select',
                   label: labels['users'].fields.status,
                   options: [
-                    { label: { en: 'Pending', ar: 'قيد الانتظار' }, value: 'pending' },
-                    { label: { en: 'Active', ar: 'نشط' }, value: 'active' },
-                    { label: { en: 'Suspended', ar: 'معلّق' }, value: 'suspended' },
-                    { label: { en: 'Disabled', ar: 'معطّل' }, value: 'disabled' },
+                    { label: labels['users'].options['status']['pending'], value: 'pending' },
+                    { label: labels['users'].options['status']['active'], value: 'active' },
+                    { label: labels['users'].options['status']['suspended'], value: 'suspended' },
+                    { label: labels['users'].options['status']['disabled'], value: 'disabled' },
                   ],
                   defaultValue: 'active',
                   required: true,
@@ -191,8 +191,8 @@ export const Users: CollectionConfig = {
               type: 'select',
               label: labels['users'].fields.dataScope,
               options: [
-                { label: { en: 'All assigned data', ar: 'جميع البيانات المسندة' }, value: 'all' },
-                { label: { en: 'Assigned only', ar: 'المسندة فقط' }, value: 'assigned_only' },
+                { label: labels['users'].options['dataScope']['all'], value: 'all' },
+                { label: labels['users'].options['dataScope']['assigned_only'], value: 'assigned_only' },
               ],
               defaultValue: 'all',
               admin: {
@@ -205,7 +205,7 @@ export const Users: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Preferences', ar: 'التفضيلات' },
+          label: labels['users'].tabs.preferences,
           fields: [
             {
               type: 'row',
@@ -215,9 +215,9 @@ export const Users: CollectionConfig = {
                   type: 'select',
                   label: labels['users'].fields.buyRentPreference,
                   options: [
-                    { label: { en: 'Buy', ar: 'شراء' }, value: 'buy' },
-                    { label: { en: 'Rent', ar: 'إيجار' }, value: 'rent' },
-                    { label: { en: 'Either', ar: 'أي منهما' }, value: 'either' },
+                    { label: labels['users'].options['buyRentPreference']['buy'], value: 'buy' },
+                    { label: labels['users'].options['buyRentPreference']['rent'], value: 'rent' },
+                    { label: labels['users'].options['buyRentPreference']['either'], value: 'either' },
                   ],
                   defaultValue: 'buy',
                   admin: { width: '50%' },
@@ -236,11 +236,11 @@ export const Users: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Internal / MFA', ar: 'داخلي / المصادقة الثنائية' },
+          label: labels['users'].tabs.internalMFA,
           fields: [
             {
               type: 'collapsible',
-              label: { en: 'MFA', ar: 'المصادقة الثنائية' },
+              label: labels['users'].tabs.mfa,
               admin: { initCollapsed: true },
               fields: [
                 {
@@ -258,7 +258,7 @@ export const Users: CollectionConfig = {
                   hidden: true,
                   admin: {
                     condition: (data) => data?.role === 'admin' || data?.role === 'super_admin',
-                    description: { en: 'Base32 TOTP secret. Keep confidential.', ar: 'سر Base32 TOTP. حافظ على سريته.' },
+                    description: labels['users'].descriptions['mfaSecret'],
                   },
                   access: { read: () => false, create: () => false, update: () => false },
                 },
@@ -266,7 +266,7 @@ export const Users: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: { en: 'Verification & audit', ar: 'التحقق والتدقيق' },
+              label: labels['users'].tabs.verificationAudit,
               admin: { initCollapsed: true },
               fields: [
                 { name: 'emailVerified', type: 'checkbox', defaultValue: false, label: labels['users'].fields.emailVerified, admin: { readOnly: true } },
@@ -280,7 +280,7 @@ export const Users: CollectionConfig = {
         {
           // Oman PDPL — consent record + data-subject lifecycle (see
           // docs/oman-regulatory-compliance-audit.md §1.1 / §1.3 / §1.7).
-          label: { en: 'Consent & Data Rights', ar: 'الموافقة وحقوق البيانات' },
+          label: labels['users'].fields['consentDataRights'],
           fields: [
             {
               type: 'collapsible',
@@ -321,7 +321,7 @@ export const Users: CollectionConfig = {
             },
             {
               type: 'collapsible',
-              label: { en: 'Erasure', ar: 'الحذف' },
+              label: labels['users'].tabs.erasure,
               admin: { initCollapsed: true },
               fields: [
                 {
@@ -330,10 +330,7 @@ export const Users: CollectionConfig = {
                   admin: {
                     readOnly: true,
                     date: { pickerAppearance: 'dayAndTime' },
-                    description: {
-                      en: 'Set when the user requests erasure. A 30-day grace period applies, after which the retention job anonymises or deletes the record.',
-                      ar: 'يُعيَّن عند طلب صاحب البيانات الحذف. تُطبَّق فترة سماح 30 يومًا، وبعدها تعمل مهمة الاستبقاء على إخفاء هوية السجل أو حذفه.',
-                    },
+                    description: labels['users'].descriptions['deletionRequestedAt'],
                   },
                   label: labels['users'].fields['deletionRequestedAt'],
                 },
@@ -342,7 +339,7 @@ export const Users: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Ratings & Reviews', ar: 'التقييمات والمراجعات' },
+          label: labels['users'].tabs.ratingsReviews,
           fields: [
             ratingSummaryField(REVIEW_CRITERIA.agent, (data) => data?.role === 'agent'),
           ],

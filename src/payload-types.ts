@@ -1243,7 +1243,7 @@ export interface Property {
   propertyMedia?:
     | {
         /**
-         * Click to upload a photo from your computer.
+         * Click to upload a photo from your computer (JPG, PNG, WebP). PDFs and videos are not allowed in the photo gallery.
          */
         media: number | Media;
         /**
@@ -1279,7 +1279,7 @@ export interface Property {
          */
         provider?: ('youtube' | 'vimeo' | 'self_hosted') | null;
         /**
-         * Optional: Upload a custom thumbnail. If left blank, the YouTube/Vimeo thumbnail is used.
+         * Optional: Upload a custom thumbnail (JPG, PNG, WebP). If left blank, the YouTube/Vimeo thumbnail is used.
          */
         thumbnail?: (number | null) | Media;
         /**
@@ -1307,7 +1307,7 @@ export interface Property {
          */
         provider?: string | null;
         /**
-         * Upload a preview screenshot of the virtual tour to show before the user launches it.
+         * Upload a preview screenshot of the virtual tour (JPG, PNG, WebP) to show before the user launches it.
          */
         thumbnail?: (number | null) | Media;
         id?: string | null;
@@ -1323,7 +1323,7 @@ export interface Property {
          */
         title: string;
         /**
-         * Upload the floor plan as a JPG, PNG, or PDF file.
+         * Upload the floor plan as a JPG, PNG, WebP, or PDF file.
          */
         file: number | Media;
         /**
@@ -1363,7 +1363,7 @@ export interface Property {
          */
         accessLevel?: ('public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin') | null;
         /**
-         * Upload the document file (PDF, Word, or image).
+         * Upload the document file (PDF or image). Videos are not allowed.
          */
         file: number | Media;
         /**

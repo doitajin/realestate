@@ -145,7 +145,7 @@ export const ViewingRequests: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Request', ar: 'الطلب' },
+          label: labels['viewing-requests'].tabs.request,
           fields: [
             { name: 'customer', type: 'relationship', relationTo: 'users', required: true, access: { create: fieldWriteAdminOrAgent, update: fieldAdminOnly }, admin: { readOnly: true }, label: labels['viewing-requests'].fields.customer },
             {
@@ -176,13 +176,13 @@ export const ViewingRequests: CollectionConfig = {
                 { name: 'status', type: 'select',
                   label: labels['viewing-requests'].fields.status,
                   options: [
-                    { label: { en: 'Requested', ar: 'مطلوب' }, value: 'requested' },
-                    { label: { en: 'Pending Confirmation', ar: 'في انتظار التأكيد' }, value: 'pending_confirmation' },
-                    { label: { en: 'Confirmed', ar: 'مؤكّد' }, value: 'confirmed' },
-                    { label: { en: 'Rescheduled', ar: 'تم إعادة الجدولة' }, value: 'rescheduled' },
-                    { label: { en: 'Cancelled', ar: 'ملغى' }, value: 'cancelled' },
-                    { label: { en: 'Completed', ar: 'مكتمل' }, value: 'completed' },
-                    { label: { en: 'No Show', ar: 'لم يحضر' }, value: 'no_show' },
+                    { label: labels['viewing-requests'].fields['requested'], value: 'requested' },
+                    { label: labels['viewing-requests'].fields['pendingConfirmation'], value: 'pending_confirmation' },
+                    { label: labels['viewing-requests'].fields['confirmed'], value: 'confirmed' },
+                    { label: labels['viewing-requests'].fields['rescheduled'], value: 'rescheduled' },
+                    { label: labels['viewing-requests'].fields['cancelled'], value: 'cancelled' },
+                    { label: labels['viewing-requests'].fields['completed'], value: 'completed' },
+                    { label: labels['viewing-requests'].fields['noShow'], value: 'no_show' },
                   ],
                   defaultValue: 'requested',
                   required: true,
@@ -193,7 +193,7 @@ export const ViewingRequests: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Customer', ar: 'العميل' },
+          label: labels['viewing-requests'].tabs.customer,
           fields: [
             { name: 'customerNotes', type: 'textarea', localized: true, label: labels['viewing-requests'].fields.customerNotes },
             {
@@ -202,10 +202,10 @@ export const ViewingRequests: CollectionConfig = {
                 { name: 'interestLevel', type: 'select',
                   label: labels['viewing-requests'].fields.interestLevel,
                   options: [
-                    { label: { en: 'Very Interested', ar: 'مهتم جداً' }, value: 'very_interested' },
-                    { label: { en: 'Interested', ar: 'مهتم' }, value: 'interested' },
-                    { label: { en: 'Maybe', ar: 'ربما' }, value: 'maybe' },
-                    { label: { en: 'Not Interested', ar: 'غير مهتم' }, value: 'not_interested' },
+                    { label: labels['viewing-requests'].fields['veryInterested'], value: 'very_interested' },
+                    { label: labels['viewing-requests'].fields['interested'], value: 'interested' },
+                    { label: labels['viewing-requests'].fields['maybe'], value: 'maybe' },
+                    { label: labels['viewing-requests'].fields['notInterested'], value: 'not_interested' },
                   ],
                   admin: { width: '50%' } },
                 { name: 'nextAction', type: 'text', localized: true, admin: { width: "50%" }, label: labels['viewing-requests'].fields.nextAction },
@@ -214,7 +214,7 @@ export const ViewingRequests: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Internal', ar: 'داخلي' },
+          label: labels['viewing-requests'].tabs.internal,
           fields: [
             { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['viewing-requests'].fields.reference },
             { name: 'customerFeedback', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, localized: true, label: labels['viewing-requests'].fields.customerFeedback },

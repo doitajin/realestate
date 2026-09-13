@@ -35,7 +35,7 @@ export const SavedSearches: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: { en: 'Search', ar: 'البحث' },
+          label: labels['saved-searches'].tabs.search,
           fields: [
             { name: 'customer', type: 'relationship', relationTo: 'users', required: true, admin: { readOnly: true }, index: true, label: labels['saved-searches'].fields.customer },
             {
@@ -45,8 +45,8 @@ export const SavedSearches: CollectionConfig = {
                 { name: 'purpose', type: 'select',
                   label: labels['saved-searches'].fields.purpose,
                   options: [
-                    { label: { en: 'Sale', ar: 'بيع' }, value: 'sale' },
-                    { label: { en: 'Rent', ar: 'إيجار' }, value: 'rent' },
+                    { label: labels['saved-searches'].options['purpose']['sale'], value: 'sale' },
+                    { label: labels['saved-searches'].options['purpose']['rent'], value: 'rent' },
                   ],
                   admin: { width: '50%' } },
               ],
@@ -61,7 +61,7 @@ export const SavedSearches: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Criteria', ar: 'المعايير' },
+          label: labels['saved-searches'].tabs.criteria,
           fields: [
             {
               type: 'row',
@@ -84,9 +84,9 @@ export const SavedSearches: CollectionConfig = {
                 { name: 'furnishing', type: 'select',
                   label: labels['saved-searches'].fields.furnishing,
                   options: [
-                    { label: { en: 'Unfurnished', ar: 'غير مفروش' }, value: 'unfurnished' },
-                    { label: { en: 'Semi Furnished', ar: 'مفروش جزئياً' }, value: 'semi_furnished' },
-                    { label: { en: 'Fully Furnished', ar: 'مفروش بالكامل' }, value: 'fully_furnished' },
+                    { label: labels['saved-searches'].options['furnishing']['unfurnished'], value: 'unfurnished' },
+                    { label: labels['saved-searches'].options['furnishing']['semi_furnished'], value: 'semi_furnished' },
+                    { label: labels['saved-searches'].options['furnishing']['fully_furnished'], value: 'fully_furnished' },
                   ],
                   admin: { width: '50%' } },
               ],
@@ -94,7 +94,7 @@ export const SavedSearches: CollectionConfig = {
           ],
         },
         {
-          label: { en: 'Alerts', ar: 'التنبيهات' },
+          label: labels['saved-searches'].tabs.alerts,
           fields: [
             { name: 'alertsEnabled', type: 'checkbox', defaultValue: false, label: labels['saved-searches'].fields.alertsEnabled },
           ],
