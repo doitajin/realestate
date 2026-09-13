@@ -815,7 +815,8 @@
     "privacy": "سياسة الخصوصية",
     "terms": "شروط الخدمة",
     "search": "بحث",
-    "submitProperty": "أضف عقارك"
+    "submitProperty": "أضف عقارك",
+    "cms": "فتح في CMS"
   },
   "privacy": {
     "pageTitle": "سياسة الخصوصية",

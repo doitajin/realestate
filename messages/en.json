@@ -809,7 +809,8 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "search": "Search",
-    "submitProperty": "Submit Property"
+    "submitProperty": "Submit Property",
+    "cms": "Open in CMS"
   },
   "privacy": {
     "pageTitle": "Privacy Policy",

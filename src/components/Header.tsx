@@ -30,6 +30,7 @@ const ICONS: Record<string, string[]> = {
   close: ['M6 6l12 12M18 6L6 18'],
   menu: ['M4 7h16M4 12h16M4 17h16'],
   chevron: ['M9 6l6 6-6 6'],
+  cms: ['M4 4h7v7H4z', 'M13 4h7v4h-7z', 'M13 10h7v10h-7z', 'M4 13h7v7H4z', 'M20 17l-3-3'],
 }
 
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
@@ -198,10 +199,11 @@ export const Header = ({
   // "Profile Settings" / "Favorites" are customer-facing; admins manage their
   // account from the Payload CMS, so both are disabled for admin / super_admin.
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin'
-  const accountLinks: Array<{ href: string; label: string; icon: string }> = [
+  type AccountLink = { href: string; label: string; icon: string; external?: boolean }
+  const accountLinks: AccountLink[] = [
     { href: dashboardHref(locale, user?.role), label: tNav('dashboard'), icon: 'grid' },
     ...(isAdmin
-      ? []
+      ? [{ href: '/admin', label: tNav('cms'), icon: 'cms', external: true }]
       : [
         { href: localize('/dashboard/profile'), label: tNav('profile'), icon: 'user' },
         { href: localize('/favorites'), label: tNav('favorites'), icon: 'heart' },
@@ -306,11 +308,21 @@ export const Header = ({
                   <li className="menu-title px-3 py-2 text-xs opacity-60">
                     {user.email || user.role || 'Signed in'}
                   </li>
-                  {accountLinks.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href}>{l.label}</Link>
-                    </li>
-                  ))}
+                  {accountLinks.map((l) =>
+                    l.external ? (
+                      <li key={l.href}>
+                        <a href={l.href} target="_blank" rel="noreferrer" className="flex items-center gap-2">
+                          <Icon name={l.icon} size={16} />
+                          <span>{l.label}</span>
+                          <span className="ml-auto opacity-50">↗</span>
+                        </a>
+                      </li>
+                    ) : (
+                      <li key={l.href}>
+                        <Link href={l.href}>{l.label}</Link>
+                      </li>
+                    ),
+                  )}
                   <li className="divider my-1" />
                   <li>
                     <LogoutButton />
@@ -434,20 +446,34 @@ export const Header = ({
                   <div className="nav-drawer__section-label">{tNav('dashboard')}</div>
                   <ul className="nav-drawer__list">
                     {accountLinks.map((l) => {
-                      const active = isActive(pathname, l.href)
+                      const active = !l.external && isActive(pathname, l.href)
                       return (
                         <li key={l.href}>
-                          <Link
-                            href={l.href}
-                            className="nav-drawer__link"
-                            aria-current={active ? 'page' : undefined}
-                            onClick={closeDrawer}
-                          >
-                            <span className="nav-drawer__icon">
-                              <Icon name={l.icon} />
-                            </span>
-                            <span className="nav-drawer__label">{l.label}</span>
-                          </Link>
+                          {l.external ? (
+                            <a
+                              href={l.href}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="nav-drawer__link"
+                            >
+                              <span className="nav-drawer__icon">
+                                <Icon name={l.icon} />
+                              </span>
+                              <span className="nav-drawer__label">{l.label}</span>
+                            </a>
+                          ) : (
+                            <Link
+                              href={l.href}
+                              className="nav-drawer__link"
+                              aria-current={active ? 'page' : undefined}
+                              onClick={closeDrawer}
+                            >
+                              <span className="nav-drawer__icon">
+                                <Icon name={l.icon} />
+                              </span>
+                              <span className="nav-drawer__label">{l.label}</span>
+                            </Link>
+                          )}
                         </li>
                       )
                     })}
