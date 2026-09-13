@@ -133,7 +133,7 @@ function ResetPasswordForm() {
               <form ref={formRef} onSubmit={handleSubmit} noValidate>
                 <div className="grid grid-cols-1 gap-4">
                   <fieldset className="fieldset">
-                    <legend className="fieldset-legend">{t('newPassword')}</legend>
+                    <legend className="fieldset-legend">{t('newPassword')} <span className="text-error">*</span></legend>
                     <PasswordInput
                       name="password"
                       placeholder="8+ characters"
@@ -152,7 +152,7 @@ function ResetPasswordForm() {
                   </fieldset>
 
                   <fieldset className="fieldset">
-                    <legend className="fieldset-legend">{t('confirmPassword')}</legend>
+                    <legend className="fieldset-legend">{t('confirmPassword')} <span className="text-error">*</span></legend>
                     <PasswordInput
                       name="confirm"
                       placeholder={t('newPassword')}

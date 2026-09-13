@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
 
               <form ref={formRef} onSubmit={handleSubmit} noValidate>
                 <fieldset className="fieldset">
-                  <legend className="fieldset-legend">{t('email')}</legend>
+                  <legend className="fieldset-legend">{t('email')} <span className="text-error">*</span></legend>
                   <label className={`input w-full ${err('email') ? 'input-error' : ''}`}>
                     <svg className="opacity-60" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <rect x="3" y="5" width="18" height="14" rx="2" />

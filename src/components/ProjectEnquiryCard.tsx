@@ -218,7 +218,7 @@ export function ProjectEnquiryCard({
             {!authenticated && (
               <>
                 <div>
-                  <label className="text-xs font-semibold text-base-content/80 mb-1 block">Full Name</label>
+                  <label className="text-xs font-semibold text-base-content/80 mb-1 block">Full Name <span className="text-error">*</span></label>
                   <input
                     type="text"
                     required
@@ -229,7 +229,7 @@ export function ProjectEnquiryCard({
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-base-content/80 mb-1 block">Email Address</label>
+                  <label className="text-xs font-semibold text-base-content/80 mb-1 block">Email Address <span className="text-error">*</span></label>
                   <input
                     type="email"
                     required
@@ -323,7 +323,7 @@ export function ProjectEnquiryCard({
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-base-content/80 mb-1 block">Your Email</label>
+              <label className="text-xs font-semibold text-base-content/80 mb-1 block">Your Email <span className="text-error">*</span></label>
               <input
                 type="email"
                 required

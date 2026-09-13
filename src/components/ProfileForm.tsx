@@ -213,7 +213,7 @@ export const ProfileForm = ({
       </div>
       {avatarError && <p className="text-error text-sm">{avatarError}</p>}
 
-      <FormField label={t('name')} error={err('name')}>
+      <FormField label={t('name')} error={err('name')} required>
         <input
           className="input input-sm input-bordered"
           value={name}

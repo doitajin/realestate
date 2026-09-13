@@ -3,13 +3,11 @@ import { authenticate } from '@/lib/auth'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { BecomeAgentForm } from '@/components/BecomeAgentForm'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { getLocale, getTranslations } from 'next-intl/server'
-import { getLocalizedPath } from '@/i18n/path'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,16 +21,15 @@ export async function generateMetadata({
 }
 
 export default async function BecomeAnAgentPage() {
-  // Already an agent — no reason to apply again, so send them to their dashboard.
-  // Other roles (customer / admin) keep access.
+  // Access is gated from the header nav: the "Become an Agent" link is only
+  // shown to logged-in agents, so agents must be allowed to reach this page
+  // (it serves as their agent application / status view). Other roles keep
+  // access too.
   const [payload, locale] = await Promise.all([
     getPayload({ config: await config }),
     getLocale(),
   ])
   const { user } = await authenticate(payload, await headers())
-  if (user?.role === 'agent') {
-    redirect(getLocalizedPath(locale, '/dashboard/agent'))
-  }
 
   const [t, tNav] = await Promise.all([
     getTranslations('becomeAgent'),

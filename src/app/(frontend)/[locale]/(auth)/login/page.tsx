@@ -68,7 +68,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">{t('email')}</legend>
+              <legend className="fieldset-legend">{t('email')} <span className="text-error">*</span></legend>
               <input
                 name="email"
                 type="email"
@@ -91,7 +91,7 @@ export default function LoginPage() {
             </fieldset>
 
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">{t('password')}</legend>
+              <legend className="fieldset-legend">{t('password')} <span className="text-error">*</span></legend>
               <PasswordInput
                 name="password"
                 placeholder="••••••••"

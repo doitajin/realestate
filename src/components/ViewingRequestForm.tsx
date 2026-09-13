@@ -78,7 +78,7 @@ export const ViewingRequestForm = ({
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">{t('date')}</legend>
+        <legend className="fieldset-legend">{t('date')} <span className="text-error">*</span></legend>
         <input
           type="date"
           value={date}
@@ -92,7 +92,7 @@ export const ViewingRequestForm = ({
       </fieldset>
 
       <fieldset className="fieldset">
-        <legend className="fieldset-legend">{t('time')}</legend>
+        <legend className="fieldset-legend">{t('time')} <span className="text-error">*</span></legend>
         <input
           type="time"
           value={time}

@@ -61,8 +61,8 @@ type NavItem = { href: string; label: string; icon: string; roles?: string[] }
  * roles; items without `roles` are always shown. Only logged-in users have a
  * role, so a role-restricted item is implicitly hidden from signed-out visitors.
  *
- * "Become an Agent" is an acquisition CTA for people who are not agents yet, so
- * it is hidden once the user is signed in as an agent.
+ * "Become an Agent" is gated to logged-in agents only: it is hidden from
+ * signed-out visitors, customers, and admin / super_admin staff.
  */
 function useNavItems(): NavItem[] {
   const t = useTranslations('nav')
@@ -76,7 +76,7 @@ function useNavItems(): NavItem[] {
       href: '/become-an-agent',
       label: t('becomeAgent'),
       icon: 'userPlus',
-      roles: ['customer', 'admin', 'super_admin'],
+      roles: ['agent'],
     },
   ]
 }

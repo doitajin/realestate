@@ -98,7 +98,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">{t('name')}</legend>
+              <legend className="fieldset-legend">{t('name')} <span className="text-error">*</span></legend>
               <input
                 name="name"
                 className={`input w-full ${err('name') ? 'input-error' : ''}`}
@@ -120,7 +120,7 @@ export default function RegisterPage() {
             </fieldset>
 
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">{t('email')}</legend>
+              <legend className="fieldset-legend">{t('email')} <span className="text-error">*</span></legend>
               <input
                 name="email"
                 type="email"
@@ -165,7 +165,7 @@ export default function RegisterPage() {
             </fieldset>
 
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">{t('password')}</legend>
+              <legend className="fieldset-legend">{t('password')} <span className="text-error">*</span></legend>
               <PasswordInput
                 name="password"
                 autoComplete="new-password"

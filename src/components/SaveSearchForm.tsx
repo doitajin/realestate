@@ -77,7 +77,7 @@ export const SaveSearchForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 max-w-md" noValidate>
-      <FormField label={t('searchName')} error={err('name')}>
+      <FormField label={t('searchName')} error={err('name')} required>
         <input
           className="input input-sm input-bordered"
           value={name}
