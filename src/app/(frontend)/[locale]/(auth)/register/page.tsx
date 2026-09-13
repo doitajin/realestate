@@ -32,16 +32,15 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const parsed = validateAll()
+    // Oman PDPL Art. 5 — account creation needs explicit, verifiable consent.
+    // Surfaced together with the field errors so it can never be masked by them.
+    const consentMissing = !consent.privacyAccepted
+    setConsentError(consentMissing ? tConsent('requiredError') : null)
     if (parsed.errors) {
       setError(tErrors('validation'))
       return
     }
-    // Oman PDPL Art. 5 — account creation needs explicit, verifiable consent.
-    if (!consent.privacyAccepted) {
-      setConsentError(tConsent('requiredError'))
-      return
-    }
-    setConsentError(null)
+    if (consentMissing) return
     setLoading(true)
     setError('')
     try {

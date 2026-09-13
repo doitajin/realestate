@@ -1,8 +1,30 @@
 import type { CollectionConfig } from 'payload'
-import { isAdminOrAgent, deleteSuperAdminOnly } from '@/access'
+import { deleteSuperAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
 
 const agentScopedRead = ({ req: { user } }: any) => {
+  if (!user) return false
+  if (user.role === 'super_admin' || user.role === 'admin') return true
+  if (user.role === 'agent') return { agent: { equals: user.id } }
+  return false
+}
+
+/**
+ * Create must return a boolean (a WHERE fragment is ignored on create), so
+ * ownership is verified by inspecting the `agent` relationship being written.
+ * Agents may only create their own availability rows; supplying another
+ * agent's id is rejected. Admins/super_admins may create for anyone.
+ */
+const agentScopedCreate = async ({ req: { user }, data }: any) => {
+  if (!user) return false
+  if (user.role === 'super_admin' || user.role === 'admin') return true
+  if (user.role !== 'agent') return false
+  const agentId = data?.agent
+  if (agentId === undefined || agentId === null) return true
+  return String(agentId) === String(user.id)
+}
+
+const agentScopedWrite = ({ req: { user } }: any) => {
   if (!user) return false
   if (user.role === 'super_admin' || user.role === 'admin') return true
   if (user.role === 'agent') return { agent: { equals: user.id } }
@@ -19,8 +41,8 @@ export const AgentAvailability: CollectionConfig = {
   },
   access: {
     read: agentScopedRead,
-    create: isAdminOrAgent,
-    update: isAdminOrAgent,
+    create: agentScopedCreate,
+    update: agentScopedWrite,
     delete: deleteSuperAdminOnly,
   },
   hooks: {

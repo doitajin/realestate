@@ -5,6 +5,7 @@ import {
   fieldInternalOnly,
   fieldWriteAdminOrAgent,
   fieldAdminOnly,
+  isAuthenticated,
 } from '@/access'
 import { collections as labels, t } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
@@ -79,7 +80,7 @@ export const Enquiries: CollectionConfig = {
       }
       return { customer: { equals: user.id } }
     },
-    create: () => true,
+    create: isAuthenticated,
     update: crmWrite('customer'),
     delete: deleteSuperAdminOnly,
   },

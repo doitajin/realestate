@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useId } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
@@ -59,11 +59,13 @@ export function ConsentFields({
   const t = useTranslations('consent')
   const locale = useLocale()
   const lpath = (p: string) => getLocalizedPath(locale, p)
+  const errorId = useId()
 
   const set = (patch: Partial<ConsentValues>) => onChange({ ...values, ...patch })
 
   const rowClass = dense ? 'gap-1.5' : 'gap-2.5'
   const textClass = dense ? 'text-[11px]' : 'text-xs'
+  const privacyInvalid = Boolean(error)
 
   return (
     <div className={`flex flex-col ${rowClass}`}>
@@ -71,8 +73,17 @@ export function ConsentFields({
       <label className="flex cursor-pointer items-center gap-2">
         <input
           type="checkbox"
-          required
-          className={`checkbox checkbox-xs ${error ? 'checkbox-error' : 'checkbox-primary'} mt-0.5`}
+          name="privacyAccepted"
+          // Deliberately NOT the native `required` attribute. Native constraint
+          // validation runs before React's onSubmit, so on any form that does not
+          // opt out with `noValidate` it silently blocked submission and rendered an
+          // untranslated browser bubble — the styled consent error below never got a
+          // chance to appear. The requirement is enforced in JS and exposed to
+          // assistive tech via aria-required instead.
+          aria-required="true"
+          aria-invalid={privacyInvalid}
+          aria-describedby={privacyInvalid ? errorId : undefined}
+          className={`checkbox checkbox-xs ${privacyInvalid ? 'checkbox-error' : 'checkbox-primary'} mt-0.5`}
           checked={values.privacyAccepted}
           onChange={(e) => set({ privacyAccepted: e.target.checked })}
         />
@@ -89,10 +100,14 @@ export function ConsentFields({
               </Link>
             ),
           })}
-          <span className="text-error"> *</span>
+          <span className="text-error" aria-hidden="true"> *</span>
         </span>
       </label>
-      {error && <p className="label text-error">{error}</p>}
+      {privacyInvalid && (
+        <p id={errorId} className="field-error" role="alert">
+          {error}
+        </p>
+      )}
 
       {/* Optional */}
       {showOptional && (

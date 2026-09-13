@@ -16,6 +16,12 @@ export interface ProjectEnquiryCardProps {
   authenticated?: boolean
 }
 
+/**
+ * The forms below opt out of native constraint validation (`noValidate`) so the
+ * PDPL consent gate always runs, which means the email format check is done here.
+ */
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 export function ProjectEnquiryCard({
   projectId,
   projectName,
@@ -40,22 +46,34 @@ export function ProjectEnquiryCard({
   const [consentError, setConsentError] = useState<string | null>(null)
   const tConsent = useTranslations('consent')
 
+  const selectTab = (tab: 'inquire' | 'brochure' | 'tour') => {
+    setActiveTab(tab)
+    setStatus('idle')
+    setFeedback('')
+    setConsentError(null)
+  }
+
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('submitting')
     setFeedback('')
-    setConsentError(null)
+    // Oman PDPL — no personal data leaves the browser without this. Resolved
+    // alongside the field checks so it is never masked by them.
+    const consentMissing = !consent.privacyAccepted
+    setConsentError(consentMissing ? tConsent('requiredError') : null)
 
     if (!authenticated && (!name.trim() || !email.trim())) {
       setStatus('error')
       setFeedback('Please provide your name and email.')
       return
     }
-
-    // Oman PDPL — no personal data leaves the browser without this.
-    if (!consent.privacyAccepted) {
+    if (email.trim() && !EMAIL_PATTERN.test(email.trim())) {
       setStatus('error')
-      setConsentError(tConsent('requiredError'))
+      setFeedback('Please enter a valid email address.')
+      return
+    }
+    if (consentMissing) {
+      setStatus('error')
       return
     }
 
@@ -96,16 +114,24 @@ export function ProjectEnquiryCard({
 
   const handleBrochureDownload = async (e: React.FormEvent) => {
     e.preventDefault()
+    // Oman PDPL — the consent gate is resolved first so it is never masked by a
+    // field-level problem.
+    const consentMissing = !consent.privacyAccepted
+    setConsentError(consentMissing ? tConsent('requiredError') : null)
     if (!email.trim()) {
+      setStatus('error')
       setFeedback('Please enter your email to receive the digital brochure.')
       return
     }
-    if (!consent.privacyAccepted) {
+    if (!EMAIL_PATTERN.test(email.trim())) {
       setStatus('error')
-      setConsentError(tConsent('requiredError'))
+      setFeedback('Please enter a valid email address.')
       return
     }
-    setConsentError(null)
+    if (consentMissing) {
+      setStatus('error')
+      return
+    }
 
     // Submit lead for brochure download
     void fetch('/api/enquiries', {
@@ -162,11 +188,7 @@ export function ProjectEnquiryCard({
             className={`tab flex-1 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'inquire' ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
             }`}
-            onClick={() => {
-              setActiveTab('inquire')
-              setStatus('idle')
-              setFeedback('')
-            }}
+            onClick={() => selectTab('inquire')}
           >
             Inquire
           </button>
@@ -175,11 +197,7 @@ export function ProjectEnquiryCard({
             className={`tab flex-1 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'brochure' ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
             }`}
-            onClick={() => {
-              setActiveTab('brochure')
-              setStatus('idle')
-              setFeedback('')
-            }}
+            onClick={() => selectTab('brochure')}
           >
             Brochure
           </button>
@@ -188,11 +206,7 @@ export function ProjectEnquiryCard({
             className={`tab flex-1 text-xs font-semibold rounded-xl transition-all ${
               activeTab === 'tour' ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
             }`}
-            onClick={() => {
-              setActiveTab('tour')
-              setStatus('idle')
-              setFeedback('')
-            }}
+            onClick={() => selectTab('tour')}
           >
             Site Visit
           </button>
@@ -200,7 +214,7 @@ export function ProjectEnquiryCard({
 
         {/* Tab 1: Direct Inquiry */}
         {activeTab === 'inquire' && (
-          <form onSubmit={handleInquirySubmit} className="flex flex-col gap-3">
+          <form onSubmit={handleInquirySubmit} noValidate className="flex flex-col gap-3">
             {!authenticated && (
               <>
                 <div>
@@ -295,7 +309,7 @@ export function ProjectEnquiryCard({
 
         {/* Tab 2: Brochure Download */}
         {activeTab === 'brochure' && (
-          <form onSubmit={handleBrochureDownload} className="flex flex-col gap-3 py-1">
+          <form onSubmit={handleBrochureDownload} noValidate className="flex flex-col gap-3 py-1">
             <div className="p-4 rounded-2xl bg-base-200/50 border border-base-200 flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
                 <FaFileArrowDown className="text-lg" />

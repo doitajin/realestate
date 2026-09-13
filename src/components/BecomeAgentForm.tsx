@@ -51,14 +51,12 @@ export function BecomeAgentForm() {
     e.preventDefault()
     setServerError('')
     const parsed = validateAll()
-    if (parsed.errors) return
     // Separate, explicit privacy consent — agreeing to the T&S is not consent
-    // to processing (Oman PDPL).
-    if (!consent.privacyAccepted) {
-      setConsentError(tConsent('requiredError'))
-      return
-    }
-    setConsentError(null)
+    // to processing (Oman PDPL). Checked alongside the field errors so an invalid
+    // field can never mask the missing consent.
+    const consentMissing = !consent.privacyAccepted
+    setConsentError(consentMissing ? tConsent('requiredError') : null)
+    if (parsed.errors || consentMissing) return
     setLoading(true)
     try {
       const res = await fetch('/api/agent-applications/register', {
@@ -323,18 +321,19 @@ export function BecomeAgentForm() {
         </div>
 
         <div className="form-control pt-2">
-          <label className="label cursor-pointer justify-start gap-3">
+          <label className={`label cursor-pointer justify-start gap-3 ${field('agreeToTerms') ? 'text-error' : ''}`}>
             <input
               type="checkbox"
               checked={agreeToTerms}
-              onChange={(e) => setAgreeToTerms(e.target.checked)}
-              className="checkbox checkbox-primary checkbox-xs rounded-md"
+              onChange={(e) => { setAgreeToTerms(e.target.checked); revalidate('agreeToTerms') }}
+              className={`checkbox checkbox-xs rounded-md ${field('agreeToTerms') ? 'checkbox-error' : 'checkbox-primary'}`}
               required
             />
             <span className="label-text text-xs text-base-content/80">
               {tAuth('agreeTerms')}.
             </span>
           </label>
+          <InlineError message={field('agreeToTerms')} />
         </div>
 
         <div className="form-control">

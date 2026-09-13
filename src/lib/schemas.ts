@@ -136,3 +136,11 @@ export const mfaCodeSchema = z
   .string()
   .trim()
   .regex(/^\d{6}$/, 'Enter the 6-digit code.')
+
+// ---------- 12. Contact form ----------
+export const contactSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  phone: phoneSchema,
+  message: requiredString('Message'),
+})

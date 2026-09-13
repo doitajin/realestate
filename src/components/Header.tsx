@@ -54,19 +54,35 @@ function Icon({ name, size = 18 }: { name: string; size?: number }) {
   )
 }
 
-const NAV_ICONS = ['home', 'building', 'briefcase', 'pin', 'users', 'userPlus']
+type NavItem = { href: string; label: string; icon: string; roles?: string[] }
 
-function useNavItems() {
+/**
+ * Public navigation. `roles` (when present) restricts the item to those user
+ * roles; items without `roles` are always shown. Only logged-in users have a
+ * role, so a role-restricted item is implicitly hidden from signed-out visitors.
+ *
+ * "Become an Agent" is an acquisition CTA for people who are not agents yet, so
+ * it is hidden once the user is signed in as an agent.
+ */
+function useNavItems(): NavItem[] {
   const t = useTranslations('nav')
   return [
-    { href: '/properties', label: t('properties') },
-    { href: '/projects', label: t('projects') },
-    { href: '/developers', label: t('developers') },
-    { href: '/locations', label: t('locations') },
-    { href: '/agents', label: t('agents') },
-    { href: '/become-an-agent', label: t('becomeAgent') },
+    { href: '/properties', label: t('properties'), icon: 'home' },
+    { href: '/projects', label: t('projects'), icon: 'building' },
+    { href: '/developers', label: t('developers'), icon: 'briefcase' },
+    { href: '/locations', label: t('locations'), icon: 'pin' },
+    { href: '/agents', label: t('agents'), icon: 'users' },
+    {
+      href: '/become-an-agent',
+      label: t('becomeAgent'),
+      icon: 'userPlus',
+      roles: ['customer', 'admin', 'super_admin'],
+    },
   ]
 }
+
+const visibleNavItems = (items: NavItem[], role?: string) =>
+  items.filter((item) => !item.roles || (role != null && item.roles.includes(role)))
 
 const dashboardHref = (locale: string, role?: string) => {
   const base =
@@ -112,7 +128,7 @@ export const Header = ({
   const pathname = usePathname()
   const locale = useLocale()
   const tNav = useTranslations('nav')
-  const NAV = useNavItems()
+  const NAV = visibleNavItems(useNavItems(), user?.role)
   const [open, setOpen] = useState(false)
   const [closing, setClosing] = useState(false)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -417,7 +433,7 @@ export const Header = ({
               )}
 
               <ul className="nav-drawer__list">
-                {NAV.map((item, i) => {
+                {NAV.map((item) => {
                   const href = localize(item.href)
                   const active = isActive(pathname, href)
                   return (
@@ -429,7 +445,7 @@ export const Header = ({
                         onClick={closeDrawer}
                       >
                         <span className="nav-drawer__icon">
-                          <Icon name={NAV_ICONS[i] ?? 'tag'} />
+                          <Icon name={item.icon} />
                         </span>
                         <span className="nav-drawer__label">{item.label}</span>
                         <span className="nav-drawer__chevron">

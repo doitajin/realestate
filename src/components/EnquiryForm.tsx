@@ -42,17 +42,15 @@ export const EnquiryForm = ({
     setStatus('submitting')
     setServerError('')
     const parsed = validateAll()
-    if (parsed.errors) {
-      setStatus('idle')
-      return
-    }
     // Oman PDPL: consent is a hard precondition, checked before any data is sent.
-    if (!consent.privacyAccepted) {
-      setConsentError(tConsent('requiredError'))
+    // It is evaluated together with the field errors so the mandatory checkbox is
+    // never silently skipped just because some other field happens to be invalid.
+    const consentMissing = !consent.privacyAccepted
+    setConsentError(consentMissing ? tConsent('requiredError') : null)
+    if (parsed.errors || consentMissing) {
       setStatus('idle')
       return
     }
-    setConsentError(null)
     try {
       const res = await fetch('/api/enquiries', {
         method: 'POST',

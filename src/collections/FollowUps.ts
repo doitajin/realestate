@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { deleteSuperAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
+import { enforceAgentLeadScope } from '@/hooks/crm.hooks'
 
 const agentScopedRead = ({ req: { user } }: any) => {
   if (!user) return false
@@ -19,9 +20,9 @@ const agentScopedWrite = ({ req: { user } }: any) => {
 /**
  * Create access must be a boolean. `executeAccess` only rejects falsy results,
  * so a WHERE query returned from a `create` access function is treated as
- * "allowed" and never scopes the new row. Row ownership for new follow-ups is
- * enforced by the `/api/agent/follow-ups` handler; `agent` is stamped by the
- * beforeChange hook below.
+ * "allowed" and never scopes the new row. Lead ownership is therefore
+ * enforced by `enforceAgentLeadScope` on every creation path (including the
+ * Admin UI), not by the access function alone.
  */
 const agentScopedCreate = ({ req: { user } }: any) =>
   !!user && (user.role === 'super_admin' || user.role === 'admin' || user.role === 'agent')
@@ -50,6 +51,7 @@ export const FollowUps: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
+      enforceAgentLeadScope,
       ({ req, data }) => {
         if (req.user && !data.agent) data.agent = req.user.id
         return data

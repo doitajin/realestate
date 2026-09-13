@@ -112,6 +112,15 @@
     "message": "Message agents directly, no noise",
     "viewAll": "Get alerted the moment a match appears"
   },
+  "crm": {
+    "authRequired": "Authentication required.",
+    "agentOnly": "Only agents may create CRM records.",
+    "leadNotFound": "Lead not found or not assigned to you.",
+    "availabilityAgentRequired": "Authentication required.",
+    "availabilityAgentOnly": "Only agents may create availability records.",
+    "availabilitySelfOnly": "You can only manage your own availability.",
+    "availabilityAdminOverride": "Only admins may create availability for other agents."
+  },
   "badges": {
     "verified": "Verified",
     "active": "Active",

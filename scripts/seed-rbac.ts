@@ -34,8 +34,8 @@ const ACTIONS = ['create', 'read', 'update', 'delete', 'publish', 'assign', 'exp
 const ROLES = [
   { code: 'super_admin', name: 'Super Admin', dataScope: 'all' as const, description: 'Full access to everything.' },
   { code: 'admin', name: 'Admin', dataScope: 'all' as const, description: 'Administrative access across the platform.' },
-  { code: 'agent', name: 'Agent', dataScope: 'own' as const, description: 'Manages own listings, leads and viewings.' },
-  { code: 'customer', name: 'Customer', dataScope: 'own' as const, description: 'Manages own profile, favorites and saved searches.' },
+  { code: 'agent', name: 'Agent', dataScope: 'assigned_only' as const, description: 'Manages own listings, leads and viewings.' },
+  { code: 'customer', name: 'Customer', dataScope: 'assigned_only' as const, description: 'Manages own profile, favorites and saved searches.' },
 ]
 
 async function ensureUnique(

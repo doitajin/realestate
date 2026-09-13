@@ -2042,3 +2042,102 @@ Provider abstraction
 Webhook handling
 Notification logs
 ```
+
+---
+
+# 124. Payload Access-Control Implementation Rules
+
+The authorization model in §60–§65 is enforced through Payload collection
+`access` functions and `beforeChange` hooks. The rules below are the
+authoritative reference for anyone editing `src/access/` or
+`src/collections/`.
+
+## 124.1 — `create` access must be a boolean
+
+`executeAccess` only rejects a falsy result. A `where` fragment returned from
+a `create` access function is treated as truthy and **never scopes the new
+row**. Therefore:
+
+- `create` access may only grant or deny a role (e.g. `isAuthenticated`,
+  `isAdminOrAgent`).
+- Row ownership for new records must be enforced in a `beforeChange` hook
+  or in the API handler, never in `create` access.
+
+## 124.2 — `update`/`delete` access may return a `where` fragment
+
+For update and delete, a `where` fragment is applied to the query and is the
+preferred way to scope an agent to their own records, e.g.
+`{ agent: { equals: user.id } }`.
+
+## 124.3 — `dataScope` is advisory, not enforced
+
+The `dataScope` field on `Users` (`'all' | 'assigned_only'`) is stored but is
+**not** consulted by any collection's access function. Every agent-scoped
+collection must encode its own row filter inline. The helper
+`getScopeFilter()` exists for future use but is currently dead code; do not
+rely on it.
+
+## 124.4 — Agent-owned CRM records
+
+`lead-activities` and `follow-ups`:
+
+- `read`/`update`/`delete` are scoped to `{ agent: { equals: user.id } }`
+  for agents; `true` for admin+.
+- `create` is a boolean (`agent` role or above). Ownership of the parent lead
+  is enforced by `enforceAgentLeadScope` (`src/hooks/crm.hooks.ts`) on every
+  creation path, including the Payload Admin UI. Admins/super admins may
+  attach to any lead.
+
+## 124.5 — Agent availability
+
+`agent-availability`:
+
+- `read` is scoped to `{ agent: { equals: user.id } }` for agents.
+- `create` is a boolean that additionally rejects a caller-supplied
+  `agent` value pointing at another agent (admins may create for anyone).
+- `update`/`delete` are scoped like read; delete is `super_admin` only.
+
+## 124.6 — Enquiries / leads
+
+- `create` requires authentication (`isAuthenticated`). The public
+  enquiry form route (`src/app/api/enquiries/route.ts`) uses
+  `overrideAccess: true` because the `customer` field has
+  `create: fieldWriteAdminOrAgent`; that route performs its own consent and
+  validation checks and is the only sanctioned guest path.
+- `update` uses `crmWrite('customer')`: agents see rows assigned to them or
+  where they are the customer; customers see only their own.
+- `delete` is `super_admin` only.
+
+## 124.7 — Agent applications
+
+`agent-applications` `create` is `isPublic` by design (public registration
+form). `read`/`update` use the `permRead`/`permUpdate` matrices.
+
+## 124.8 — Public catalog read
+
+Collections such as `properties`, `locations`, `amenities`, `features`,
+`property-types`, `property-subtypes`, `document-types`,
+`property-custom-fields`, `agents`, `developers` use `isPublic` for `read`
+so the public frontend can list them without authentication; write access is
+gated by `permCreate`/`permUpdate`.
+
+## 124.9 — Admin-only collections
+
+`audit-logs`, `consent-logs`, `ai-usage` have `read: readAdminOnly` and
+`create/update: false` (except `breach-logs`, which reuses `readAdminOnly`
+for all four operations as a transitional state).
+
+## 124.10 — Media
+
+`media.read` is an async function (`mediaRead`) that consults the
+`properties` collection to determine which files are restricted by legal
+document access levels. It always returns a `where` clause so Payload
+requires a matching record before invoking the storage handler.
+
+## 124.11 — `overrideAccess: true` is not a security boundary
+
+It is legitimate for system scripts, seed jobs, and internal hooks. In
+user-facing API routes it must be paired with an explicit ownership or role
+check performed in the handler before the write (verify-then-write pattern).
+Routes that follow this pattern are annotated with a comment such as
+"Ownership is verified above".

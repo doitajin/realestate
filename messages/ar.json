@@ -110,7 +110,16 @@
     "saved": "Profile updated.",
     "save": "احفظ عمليات البحث والقوائم المفضلة",
     "message": "تواصل مع الوكلاء مباشرةً، بدون ضوضاء",
-    "viewAll": "احصل على تنبيه لحظة ظهور تطابق"
+"viewAll": "احصل على تنبيه لحظة ظهور تطابق"
+  },
+  "crm": {
+    "authRequired": "المصادقة مطلوبة.",
+    "agentOnly": "فقط الوكلاء يمكنهم إنشاء سجلات CRM.",
+    "leadNotFound": "الlead غير موجود أو ليس مُخص لك.",
+    "availabilityAgentRequired": "المصادقة مطلوبة.",
+    "availabilityAgentOnly": "فقط الوكلاء يمكنهم إنشاء سجلات التوافر.",
+    "availabilitySelfOnly": "يمكنك التعامل مع توافراتك فقط.",
+    "availabilityAdminOverride": "فقط المشرفون يمكنهم إنشاء توافر ل agents آخرين."
   },
   "badges": {
     "verified": "موثوق",

@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { contactSchema } from '@/lib/schemas'
+import { useInlineForm } from '@/lib/useInlineForm'
 import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 
 export default function ContactForm({ email }: { email?: string }) {
@@ -15,13 +17,23 @@ export default function ContactForm({ email }: { email?: string }) {
   const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
   const [consentError, setConsentError] = useState<string | null>(null)
 
+  const { err, validateAll, touch, revalidate } = useInlineForm(contactSchema, () => values)
+
+  const setField =
+    (key: keyof typeof values) =>
+      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        setValues((s) => ({ ...s, [key]: e.target.value }))
+        revalidate(key)
+      }
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (!consent.privacyAccepted) {
-      setConsentError(tConsent('requiredError'))
-      return
-    }
-    setConsentError(null)
+    const parsed = validateAll()
+    // Oman PDPL Art. 5 — consent is evaluated alongside the field errors so the
+    // mandatory checkbox can never fail silently, and before anything is recorded.
+    const consentMissing = !consent.privacyAccepted
+    setConsentError(consentMissing ? tConsent('requiredError') : null)
+    if (parsed.errors || consentMissing) return
     setSending(true)
     // Record the consent decision before the message is handled, so the
     // controller can prove the legal basis later (Oman PDPL Art. 5).
@@ -65,8 +77,10 @@ export default function ContactForm({ email }: { email?: string }) {
     )
   }
 
+  const field = (name: string) => err(name)
+
   return (
-    <form onSubmit={handleSubmit} className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+    <form onSubmit={handleSubmit} noValidate className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
       <div className="card-body gap-4">
         <div className="space-y-1">
           <h2 className="card-title text-xl">{t('formTitle')}</h2>
@@ -75,49 +89,61 @@ export default function ContactForm({ email }: { email?: string }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">{t('name')}</legend>
+            <legend className="fieldset-legend">{t('name')} <span className="text-error">*</span></legend>
             <input
-              className="input input-sm w-full"
+              className={`input input-sm w-full ${field('name') ? 'input-error' : ''}`}
               type="text"
-              required
               value={values.name}
-              onChange={(e) => setValues((s) => ({ ...s, name: e.target.value }))}
+              onChange={setField('name')}
+              onBlur={() => { touch('name'); revalidate('name') }}
+              aria-invalid={!!field('name')}
+              required
             />
+            {field('name') && <p className="label text-error">{field('name')}</p>}
           </fieldset>
 
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">{t('email')}</legend>
+            <legend className="fieldset-legend">{t('email')} <span className="text-error">*</span></legend>
             <input
-              className="input input-sm w-full"
+              className={`input input-sm w-full ${field('email') ? 'input-error' : ''}`}
               type="email"
               placeholder={t('emailPlaceholder')}
-              required
               value={values.email}
-              onChange={(e) => setValues((s) => ({ ...s, email: e.target.value }))}
+              onChange={setField('email')}
+              onBlur={() => { touch('email'); revalidate('email') }}
+              aria-invalid={!!field('email')}
+              required
             />
+            {field('email') && <p className="label text-error">{field('email')}</p>}
           </fieldset>
         </div>
 
         <fieldset className="fieldset">
           <legend className="fieldset-legend">{t('phone')} <span className="opacity-60">({tCommon('optional')})</span></legend>
           <input
-            className="input input-sm w-full"
+            className={`input input-sm w-full ${field('phone') ? 'input-error' : ''}`}
             type="tel"
             placeholder={tAuth('phonePlaceholder')}
             value={values.phone}
-            onChange={(e) => setValues((s) => ({ ...s, phone: e.target.value }))}
+            onChange={setField('phone')}
+            onBlur={() => { touch('phone'); revalidate('phone') }}
+            aria-invalid={!!field('phone')}
           />
+          {field('phone') && <p className="label text-error">{field('phone')}</p>}
         </fieldset>
 
         <fieldset className="fieldset">
-          <legend className="fieldset-legend">{t('message')}</legend>
+          <legend className="fieldset-legend">{t('message')} <span className="text-error">*</span></legend>
           <textarea
-            className="textarea textarea-sm w-full"
+            className={`textarea textarea-sm w-full ${field('message') ? 'textarea-error' : ''}`}
             rows={4}
-            required
             value={values.message}
-            onChange={(e) => setValues((s) => ({ ...s, message: e.target.value }))}
+            onChange={setField('message')}
+            onBlur={() => { touch('message'); revalidate('message') }}
+            aria-invalid={!!field('message')}
+            required
           />
+          {field('message') && <p className="label text-error">{field('message')}</p>}
         </fieldset>
 
         <ConsentFields
