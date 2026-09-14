@@ -1,0 +1,1551 @@
+
+[1m[46m RUN [49m[22m [36mv4.0.18 [39m[90mD:/gazelle/Demos/applications/realestate[39m
+
+ [31m❯[39m tests/unit/schema-escaping.test.ts [2m([22m[2m13 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 2684[2mms[22m[39m
+[31m     [31m×[31m parses the entire artifact without loading Payload or a database[39m[33m 702[2mms[22m[39m
+     [33m[2m✓[22m[39m installs the durable patch after a reverse/forward dry-run and reapplies idempotently [33m 1903[2mms[22m[39m
+     [32m✓[39m preserves enums, locales, names and keys with schema undefined[32m 16[2mms[22m[39m
+     [32m✓[39m preserves enums, locales, names and keys with schema "quote'\"\\\n\r\t\u0000` ${notCode}   ر.ع. €"[32m 17[2mms[22m[39m
+     [32m✓[39m round-trips column names and string defaults[32m 10[2mms[22m[39m
+     [32m✓[39m round-trips JSON defaults without SQL or template interpolation[32m 3[2mms[22m[39m
+     [32m✓[39m preserves ordinary numeric defaults[32m 3[2mms[22m[39m
+     [32m✓[39m preserves raw geometry SQL without interpreting template characters[32m 6[2mms[22m[39m
+     [32m✓[39m round-trips column names and string defaults[32m 4[2mms[22m[39m
+     [32m✓[39m round-trips JSON defaults without SQL or template interpolation[32m 6[2mms[22m[39m
+     [32m✓[39m preserves ordinary numeric defaults[32m 4[2mms[22m[39m
+     [32m✓[39m round-trips SQLite enum options (locale: false)[32m 3[2mms[22m[39m
+     [32m✓[39m round-trips SQLite enum options (locale: true)[32m 2[2mms[22m[39m
+ [31m❯[39m tests/unit/dashboard-pages.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 73[2mms[22m[39m
+[31m     [31m×[31m uses full counts for cards/charts and small scoped previews[39m[32m 54[2mms[22m[39m
+[31m     [31m×[31m paginates current calendar records independently from historical records[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m fetches four independent follow-up pages so history cannot starve today[39m[32m 4[2mms[22m[39m
+     [32m✓[39m propagates query failures instead of rendering empty success (async function AgentDashboard({ searchParams }) {
+  const locale = await (0,__vite_ssr_import_5__.getLocale)();
+  const [payload, t] = await Promise.all([
+    (0,__vite_ssr_import_1__.getPayload)({ config: await __vite_ssr_import_2__.default }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "dashboard" })
+  ]);
+  const lpath = (p) => (0,__vite_ssr_import_6__.getLocalizedPath)(locale, p);
+  const { user } = await (0,__vite_ssr_import_7__.authenticate)(payload, await (0,__vite_ssr_import_3__.headers)());
+  await (0,__vite_ssr_import_15__.loadCurrencyConfig)();
+  if (!user || user.role !== "agent" && user.role !== "admin" && user.role !== "super_admin") {
+    (0,__vite_ssr_import_4__.redirect)(lpath("/login"));
+  };
+  const isAdmin = user.role === "admin" || user.role === "super_admin";
+  const { today, tomorrow } = (0,__vite_ssr_import_19__.dashboardDay)();
+  const buckets = (0,__vite_ssr_import_19__.followUpBuckets)(new Date(today));
+  const assigned = user.role === "agent" ? { assignedAgent: { equals: user.id } } : {};
+  const agent = user.role === "agent" ? { agent: { equals: user.id } } : {};
+  const viewingActive = { status: { in: __vite_ssr_import_19__.ACTIVE_VIEWING_STATUSES } };
+  const page = (0,__vite_ssr_import_19__.dashboardPage)((await searchParams).page);
+  const [properties, leads, viewings, todaysFollowUps, todaysViewings, upcomingViewings, overdueFollowUps, pending] = await Promise.all([
+    (0,__vite_ssr_import_19__.dashboardStatusCounts)(payload, "properties", assigned, (0,__vite_ssr_import_19__.PROPERTY_STATUSES), user),
+    (0,__vite_ssr_import_19__.dashboardStatusCounts)(payload, "enquiries", assigned, (0,__vite_ssr_import_19__.LEAD_STATUSES), user),
+    (0,__vite_ssr_import_19__.dashboardStatusCounts)(payload, "viewing-requests", assigned, (0,__vite_ssr_import_19__.VIEWING_STATUSES), user),
+    payload.find({ collection: "follow-ups", where: { and: [agent, buckets.today] }, depth: 0, limit: 8, sort: ["dueDate", "id"], user, overrideAccess: false, locale }),
+    payload.find({ collection: "viewing-requests", where: { and: [assigned, viewingActive, { requestedDate: { greater_than_equal: today, less_than: tomorrow } }] }, depth: 1, limit: 8, sort: ["requestedDate", "id"], user, overrideAccess: false, locale }),
+    payload.count({ collection: "viewing-requests", where: { and: [assigned, viewingActive, { requestedDate: { greater_than_equal: tomorrow } }] }, user, overrideAccess: false }),
+    payload.count({ collection: "follow-ups", where: { and: [agent, buckets.overdue] }, user, overrideAccess: false }),
+    isAdmin ? payload.find({
+      collection: "properties",
+      where: { status: { in: ["pending_review", "approved", "rejected"] } },
+      depth: 1,
+      limit: 20,
+      page,
+      sort: ["createdAt", "id"],
+      user,
+      overrideAccess: false,
+      locale
+    }) : Promise.resolve({ docs: [], totalDocs: 0, totalPages: 1 })
+  ]);
+  if (isAdmin && page > Math.max(1, pending.totalPages)) {
+    (0,__vite_ssr_import_4__.redirect)(lpath(`/dashboard/agent?page=${Math.max(1, pending.totalPages)}`));
+  };
+  const newLeads = leads.series.find((item) => item.label === "new")?.value ?? 0;
+  const openLeads = leads.series.reduce((sum, item) => ["converted", "lost"].includes(item.label) ? sum : sum + item.value, 0);
+  const queue = [
+    { label: t("agent.newLeads"), value: newLeads, href: lpath("/dashboard/agent/leads?status=new"), accent: newLeads > 0 ? "warn" : void 0 },
+    { label: t("agent.openLeads"), value: openLeads, href: lpath("/dashboard/agent/leads") },
+    { label: t("agent.todaysFollowUps"), value: todaysFollowUps.totalDocs, href: lpath("/dashboard/agent/follow-ups"), accent: "info" },
+    { label: t("agent.todaysViewings"), value: todaysViewings.totalDocs, href: lpath("/dashboard/agent/calendar"), accent: "info" },
+    { label: t("agent.upcomingViewings"), value: upcomingViewings.totalDocs, href: lpath("/dashboard/agent/calendar") },
+    { label: t("agent.overdueFollowUps"), value: overdueFollowUps.totalDocs, href: lpath("/dashboard/agent/follow-ups"), accent: overdueFollowUps.totalDocs > 0 ? "alert" : void 0 },
+    { label: t("agent.assignedProperties"), value: properties.totalDocs, href: lpath("/dashboard/agent/properties") }
+  ];
+  const propertyStatus = properties.series;
+  const leadStatus = leads.series;
+  const viewingStatus = viewings.series;
+  const title = isAdmin ? t("agent.adminTitle") : t("agent.agentTitle");
+  return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_0__.Fragment), { children: [
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_11__.PageHeader), { title, description: t("agent.welcome", { name: user.name }) }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 108,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_12__.StatGrid), { children: queue.map((q) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_12__.StatCard), { label: q.label, value: q.value, href: q.href, accent: q.accent }, q.label, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 112,
+      columnNumber: 11
+    }, this)) }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 110,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_13__.DashboardSection), { title: t("agent.performanceInsights"), children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-2", children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_16__.BreakdownChart), { title: t("agent.listingsByStatus"), data: propertyStatus }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 118,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_17__.BarChartCard), { title: t("agent.leadsByStage"), data: leadStatus, valueLabel: "Leads" }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 119,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_16__.BreakdownChart), { title: t("agent.viewingsByStatus"), data: viewingStatus }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 120,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 117,
+      columnNumber: 9
+    }, this) }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 116,
+      columnNumber: 7
+    }, this),
+    isAdmin && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_13__.DashboardSection), { title: t("agent.propertyApproval", { count: pending.totalDocs }), children: [
+      pending.totalDocs === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_14__.EmptyState), { title: t("agent.nothingToReview"), description: t("agent.nothingToReviewDesc") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 127,
+        columnNumber: 13
+      }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "dash-list", children: pending.docs.map((p) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { children: [
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "min-w-0", children: [
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-title", children: (0,__vite_ssr_import_8__.pickLocalized)(p.title, locale) }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 133,
+            columnNumber: 21
+          }, this),
+          " ",
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: `badge badge-sm ${STATUS_BADGE[p.status] ?? "badge-ghost"}`, children: t(`status.${p.status}`) || p.status }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 134,
+            columnNumber: 21
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-list-meta", children: [
+            p.price ? (0,__vite_ssr_import_15__.formatPrice)(p.price, p.currency) : "",
+            " ·",
+            " ",
+            p.assignedAgent?.name ?? t("agent.noAgent")
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 137,
+            columnNumber: 21
+          }, this),
+          p.status === "rejected" && p.rejectionReason && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-list-meta", children: [
+            t("agent.reason"),
+            ": ",
+            p.rejectionReason
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 142,
+            columnNumber: 23
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 132,
+          columnNumber: 19
+        }, this),
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.ReviewProperty), { id: p.id, status: p.status }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 145,
+          columnNumber: 19
+        }, this)
+      ] }, p.id, true, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 131,
+        columnNumber: 17
+      }, this)) }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 129,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_18__.Pagination), { page, totalPages: pending.totalPages, basePath: lpath("/dashboard/agent"), params: {} }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 150,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 125,
+      columnNumber: 9
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)(
+      (0,__vite_ssr_import_13__.DashboardSection),
+      {
+        title: t("agent.todaysFollowUpsTitle", { count: todaysFollowUps.totalDocs }),
+        actions: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/follow-ups"), className: "btn btn-ghost btn-sm", children: t("common.viewAll") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 157,
+          columnNumber: 11
+        }, this),
+        children: todaysFollowUps.totalDocs === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_14__.EmptyState), { title: t("agent.nothingDueToday"), description: t("agent.nothingDueTodayDesc") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 163,
+          columnNumber: 11
+        }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "dash-list", children: todaysFollowUps.docs.map((f) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { children: [
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-title", children: f.title }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 168,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-meta", children: [
+            f.dueTime ? `${f.dueTime} · ` : "",
+            /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "badge badge-sm", children: f.priority }, void 0, false, {
+              fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+              lineNumber: 171,
+              columnNumber: 19
+            }, this)
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 169,
+            columnNumber: 17
+          }, this)
+        ] }, f.id, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 167,
+          columnNumber: 15
+        }, this)) }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 165,
+          columnNumber: 11
+        }, this)
+      },
+      void 0,
+      false,
+      {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 154,
+        columnNumber: 7
+      },
+      this
+    ),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)(
+      (0,__vite_ssr_import_13__.DashboardSection),
+      {
+        title: t("agent.todaysViewingsTitle", { count: todaysViewings.totalDocs }),
+        actions: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/calendar"), className: "btn btn-ghost btn-sm", children: t("common.viewAll") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 182,
+          columnNumber: 11
+        }, this),
+        children: todaysViewings.totalDocs === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_14__.EmptyState), { title: t("agent.noViewingsToday"), description: t("agent.noViewingsTodayDesc") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 188,
+          columnNumber: 11
+        }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "dash-list", children: todaysViewings.docs.map((v) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { children: [
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-title", children: [
+            (0,__vite_ssr_import_8__.pickLocalized)(v.property?.title, locale) || t("agent.defaultProperty"),
+            " ",
+            /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "badge badge-sm", children: t(`status.${v.status}`) || v.status }, void 0, false, {
+              fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+              lineNumber: 195,
+              columnNumber: 19
+            }, this)
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 193,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-meta", children: v.customer?.name ?? t("agent.defaultCustomer") }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 197,
+            columnNumber: 17
+          }, this)
+        ] }, v.id, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 192,
+          columnNumber: 15
+        }, this)) }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 190,
+          columnNumber: 11
+        }, this)
+      },
+      void 0,
+      false,
+      {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 179,
+        columnNumber: 7
+      },
+      this
+    )
+  ] }, void 0, true, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+    lineNumber: 107,
+    columnNumber: 5
+  }, this);
+})[32m 4[2mms[22m[39m
+     [32m✓[39m propagates query failures instead of rendering empty success (async function AgentCalendarPage({ searchParams }) {
+  const locale = await (0,__vite_ssr_import_5__.getLocale)();
+  const [payload, t] = await Promise.all([
+    (0,__vite_ssr_import_1__.getPayload)({ config: await __vite_ssr_import_2__.default }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "dashboard" })
+  ]);
+  const lpath = (p) => (0,__vite_ssr_import_6__.getLocalizedPath)(locale, p);
+  const { user } = await (0,__vite_ssr_import_7__.authenticate)(payload, await (0,__vite_ssr_import_3__.headers)());
+  if (!user || user.role !== "agent" && user.role !== "admin" && user.role !== "super_admin")
+    (0,__vite_ssr_import_4__.redirect)(lpath("/login"));
+  const params = await searchParams;
+  const page = (0,__vite_ssr_import_11__.dashboardPage)(params.page);
+  const history = params.window === "history";
+  const { today } = (0,__vite_ssr_import_11__.dashboardDay)();
+  const vwhere = {
+    requestedDate: history ? { less_than: today } : { greater_than_equal: today }
+  };
+  if (user.role === "agent") vwhere.assignedAgent = { equals: user.id };
+  const result = await payload.find({
+    collection: "viewing-requests",
+    where: vwhere,
+    sort: [history ? "-requestedDate" : "requestedDate", "id"],
+    limit: 25,
+    page,
+    depth: 1,
+    user,
+    overrideAccess: false,
+    locale
+  });
+  if (page > Math.max(1, result.totalPages)) {
+    (0,__vite_ssr_import_4__.redirect)(lpath(`/dashboard/agent/calendar?page=${Math.max(1, result.totalPages)}${history ? "&window=history" : ""}`));
+  };
+  const groups = {};
+  for (const v of result.docs) {
+    const key = v.requestedDate ? v.requestedDate.slice(0, 10) : "undated";
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(v);
+  };
+  const dates = Object.keys(groups).sort();
+  if (history) dates.reverse();
+  return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-content", children: [
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h1", { className: "dash-page-title", children: t("agent.calendarTitle") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 62,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("p", { className: "mt-1 text-sm text-base-content/70", children: t("agent.calendarSubtitle") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 63,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 61,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("nav", { className: "flex flex-wrap gap-2", "aria-label": t("agent.calendarTitle"), children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/calendar"), className: `btn btn-sm ${!history ? "btn-primary" : "btn-ghost"}`, "aria-current": !history ? "page" : void 0, children: locale === "ar" ? "اليوم والقادم" : "Today & upcoming" }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 67,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/calendar?window=history"), className: `btn btn-sm ${history ? "btn-primary" : "btn-ghost"}`, "aria-current": history ? "page" : void 0, children: locale === "ar" ? "السجل" : "History" }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 70,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 66,
+      columnNumber: 7
+    }, this),
+    dates.length === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("p", { className: "mt-4 text-base-content/70", children: t("agent.noCalendar") }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 76,
+      columnNumber: 9
+    }, this) : dates.map((date) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("section", { className: "card dash-panel", children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "card-body gap-3", children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h2", { className: "dash-section-title", children: date === "undated" ? t("forms.undated", { defaultValue: "Undated" }) : new Date(date).toLocaleDateString(locale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }) }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 81,
+        columnNumber: 15
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "list", children: groups[date].map((v) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { className: "list-row", children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "font-semibold text-base-content", children: [
+          (0,__vite_ssr_import_8__.pickLocalized)(v.property?.title, locale) || t("agent.defaultProperty"),
+          " —",
+          " ",
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "badge badge-sm", children: t(`status.${v.status}`) || v.status }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+            lineNumber: 97,
+            columnNumber: 25
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+          lineNumber: 95,
+          columnNumber: 23
+        }, this),
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-list-meta", children: [
+          v.customer?.name ?? t("agent.defaultCustomer"),
+          v.requestedDate ? ` · ${new Date(v.requestedDate).toLocaleTimeString(locale, {
+            hour: "2-digit",
+            minute: "2-digit"
+          })}` : ""
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+          lineNumber: 99,
+          columnNumber: 23
+        }, this)
+      ] }, void 0, true, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 94,
+        columnNumber: 21
+      }, this) }, v.id, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 93,
+        columnNumber: 19
+      }, this)) }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 91,
+        columnNumber: 15
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 80,
+      columnNumber: 13
+    }, this) }, date, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 79,
+      columnNumber: 11
+    }, this)),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.Pagination), { page, totalPages: result.totalPages, basePath: lpath("/dashboard/agent/calendar"), params: history ? { window: "history" } : {} }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 116,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+    lineNumber: 60,
+    columnNumber: 5
+  }, this);
+})[32m 1[2mms[22m[39m
+     [32m✓[39m propagates query failures instead of rendering empty success (async function AgentFollowUpsPage({ searchParams }) {
+  const locale = await (0,__vite_ssr_import_5__.getLocale)();
+  const [payload, t, tCommon] = await Promise.all([
+    (0,__vite_ssr_import_1__.getPayload)({ config: await __vite_ssr_import_2__.default }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "dashboard" }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "common" })
+  ]);
+  const lpath = (p) => (0,__vite_ssr_import_6__.getLocalizedPath)(locale, p);
+  const { user } = await (0,__vite_ssr_import_7__.authenticate)(payload, await (0,__vite_ssr_import_3__.headers)());
+  if (!user || user.role !== "agent" && user.role !== "admin" && user.role !== "super_admin")
+    (0,__vite_ssr_import_4__.redirect)(lpath("/login"));
+  const params = await searchParams;
+  const buckets = (0,__vite_ssr_import_11__.followUpBuckets)();
+  const leadsWhere = user.role === "agent" ? { assignedAgent: { equals: user.id } } : {};
+  const leadOptions = await payload.find({
+    collection: "enquiries",
+    where: leadsWhere,
+    sort: "-createdAt",
+    limit: 100,
+    depth: 1,
+    user,
+    overrideAccess: false,
+    locale
+  }).catch(() => ({ docs: [] })).then(
+    (r) => r.docs.map((l) => ({
+      id: Number(l.id),
+      label: `${l.reference ?? `Lead #${l.id}`} — ${l.customer?.name ?? l.guestName ?? "Unknown"}`
+    }))
+  );
+  const sections = [
+    { key: "overdue", title: t("agent.overdueTitle") },
+    { key: "today", title: t("agent.todaysFollowUps") },
+    { key: "upcoming", title: t("agent.upcomingFollowUps") },
+    { key: "done", title: t("agent.completedCancelled") }
+  ];
+  const pages = Object.fromEntries(sections.map(({ key }) => [key, String((0,__vite_ssr_import_11__.dashboardPage)(params[key]))]));
+  const results = await Promise.all(sections.map(({ key }) => payload.find({
+    collection: "follow-ups",
+    where: { and: [{ agent: { equals: user.id } }, buckets[key]] },
+    sort: [key === "done" ? "-dueDate" : "dueDate", "id"],
+    limit: 20,
+    page: Number(pages[key]),
+    // depth 2 so `lead.customer` resolves and the row can show who to contact.
+    depth: 2,
+    user,
+    overrideAccess: false,
+    locale
+  })));
+  const pageLink = (key, page) => `${lpath("/dashboard/agent/follow-ups")}?${new URLSearchParams({ ...pages, [key]: String(page) })}#${key}`;
+  for (const [index, { key }] of sections.entries()) {
+    if (Number(pages[key]) > Math.max(1, results[index].totalPages)) {
+      (0,__vite_ssr_import_4__.redirect)(pageLink(key, Math.max(1, results[index].totalPages)));
+    }
+  };
+  const renderList = (items) => items.length === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("p", { className: "text-base-content/70", children: t("common.none", { defaultValue: "None." }) }, void 0, false, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+    lineNumber: 82,
+    columnNumber: 7
+  }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "bg-base-100 rounded-box shadow-sm divide-y divide-base-300", children: items.map((f) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)(
+    (0,__vite_ssr_import_8__.FollowUpItem),
+    {
+      id: f.id,
+      title: f.title,
+      dueDate: f.dueDate,
+      dueTime: f.dueTime,
+      status: f.status,
+      priority: f.priority,
+      leadId: f.lead?.id ?? null,
+      leadLabel: f.lead ? f.lead.reference ?? `Lead #${f.lead.id}` : null,
+      customerName: (f.lead && typeof f.lead === "object" ? f.lead.customer?.name ?? f.lead.guestName : null) ?? null,
+      customerPhone: (f.lead && typeof f.lead === "object" ? f.lead.customer?.phone ?? f.lead.guestPhone : null) ?? null
+    },
+    f.id,
+    false,
+    {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+      lineNumber: 86,
+      columnNumber: 11
+    },
+    this
+  )) }, void 0, false, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+    lineNumber: 84,
+    columnNumber: 7
+  }, this);
+  return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-content", children: [
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-page-head", children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h1", { className: "dash-page-title", children: t("agent.followUpsTitle") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 114,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.FollowUpForm), { leads: leadOptions }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 115,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+      lineNumber: 113,
+      columnNumber: 7
+    }, this),
+    sections.map(({ key, title }, index) => {
+      const result = results[index];
+      const page = Number(pages[key]);
+      return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("section", { id: key, className: "card dash-panel", children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "card-body gap-3", children: [
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h2", { className: "dash-section-title", children: [
+          title,
+          " (",
+          result.totalDocs,
+          ")"
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+          lineNumber: 124,
+          columnNumber: 15
+        }, this),
+        renderList(result.docs),
+        (result.totalPages > 1 || page > 1) && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("nav", { className: "join", "aria-label": `${title}: ${tCommon("ariaPagination")}`, children: [
+          page > 1 && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.default), { className: "join-item btn btn-outline btn-sm", href: pageLink(key, page - 1), children: tCommon("prev") }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+            lineNumber: 128,
+            columnNumber: 32
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "join-item btn btn-sm btn-disabled", children: tCommon("pageOf", { page, total: result.totalPages }) }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+            lineNumber: 129,
+            columnNumber: 19
+          }, this),
+          page < result.totalPages && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.default), { className: "join-item btn btn-outline btn-sm", href: pageLink(key, page + 1), children: tCommon("next") }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+            lineNumber: 130,
+            columnNumber: 48
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+          lineNumber: 127,
+          columnNumber: 17
+        }, this)
+      ] }, void 0, true, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 123,
+        columnNumber: 13
+      }, this) }, key, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 122,
+        columnNumber: 11
+      }, this);
+    })
+  ] }, void 0, true, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+    lineNumber: 112,
+    columnNumber: 5
+  }, this);
+})[32m 1[2mms[22m[39m
+     [32m✓[39m recovers an out-of-range page (async function AgentDashboard({ searchParams }) {
+  const locale = await (0,__vite_ssr_import_5__.getLocale)();
+  const [payload, t] = await Promise.all([
+    (0,__vite_ssr_import_1__.getPayload)({ config: await __vite_ssr_import_2__.default }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "dashboard" })
+  ]);
+  const lpath = (p) => (0,__vite_ssr_import_6__.getLocalizedPath)(locale, p);
+  const { user } = await (0,__vite_ssr_import_7__.authenticate)(payload, await (0,__vite_ssr_import_3__.headers)());
+  await (0,__vite_ssr_import_15__.loadCurrencyConfig)();
+  if (!user || user.role !== "agent" && user.role !== "admin" && user.role !== "super_admin") {
+    (0,__vite_ssr_import_4__.redirect)(lpath("/login"));
+  };
+  const isAdmin = user.role === "admin" || user.role === "super_admin";
+  const { today, tomorrow } = (0,__vite_ssr_import_19__.dashboardDay)();
+  const buckets = (0,__vite_ssr_import_19__.followUpBuckets)(new Date(today));
+  const assigned = user.role === "agent" ? { assignedAgent: { equals: user.id } } : {};
+  const agent = user.role === "agent" ? { agent: { equals: user.id } } : {};
+  const viewingActive = { status: { in: __vite_ssr_import_19__.ACTIVE_VIEWING_STATUSES } };
+  const page = (0,__vite_ssr_import_19__.dashboardPage)((await searchParams).page);
+  const [properties, leads, viewings, todaysFollowUps, todaysViewings, upcomingViewings, overdueFollowUps, pending] = await Promise.all([
+    (0,__vite_ssr_import_19__.dashboardStatusCounts)(payload, "properties", assigned, (0,__vite_ssr_import_19__.PROPERTY_STATUSES), user),
+    (0,__vite_ssr_import_19__.dashboardStatusCounts)(payload, "enquiries", assigned, (0,__vite_ssr_import_19__.LEAD_STATUSES), user),
+    (0,__vite_ssr_import_19__.dashboardStatusCounts)(payload, "viewing-requests", assigned, (0,__vite_ssr_import_19__.VIEWING_STATUSES), user),
+    payload.find({ collection: "follow-ups", where: { and: [agent, buckets.today] }, depth: 0, limit: 8, sort: ["dueDate", "id"], user, overrideAccess: false, locale }),
+    payload.find({ collection: "viewing-requests", where: { and: [assigned, viewingActive, { requestedDate: { greater_than_equal: today, less_than: tomorrow } }] }, depth: 1, limit: 8, sort: ["requestedDate", "id"], user, overrideAccess: false, locale }),
+    payload.count({ collection: "viewing-requests", where: { and: [assigned, viewingActive, { requestedDate: { greater_than_equal: tomorrow } }] }, user, overrideAccess: false }),
+    payload.count({ collection: "follow-ups", where: { and: [agent, buckets.overdue] }, user, overrideAccess: false }),
+    isAdmin ? payload.find({
+      collection: "properties",
+      where: { status: { in: ["pending_review", "approved", "rejected"] } },
+      depth: 1,
+      limit: 20,
+      page,
+      sort: ["createdAt", "id"],
+      user,
+      overrideAccess: false,
+      locale
+    }) : Promise.resolve({ docs: [], totalDocs: 0, totalPages: 1 })
+  ]);
+  if (isAdmin && page > Math.max(1, pending.totalPages)) {
+    (0,__vite_ssr_import_4__.redirect)(lpath(`/dashboard/agent?page=${Math.max(1, pending.totalPages)}`));
+  };
+  const newLeads = leads.series.find((item) => item.label === "new")?.value ?? 0;
+  const openLeads = leads.series.reduce((sum, item) => ["converted", "lost"].includes(item.label) ? sum : sum + item.value, 0);
+  const queue = [
+    { label: t("agent.newLeads"), value: newLeads, href: lpath("/dashboard/agent/leads?status=new"), accent: newLeads > 0 ? "warn" : void 0 },
+    { label: t("agent.openLeads"), value: openLeads, href: lpath("/dashboard/agent/leads") },
+    { label: t("agent.todaysFollowUps"), value: todaysFollowUps.totalDocs, href: lpath("/dashboard/agent/follow-ups"), accent: "info" },
+    { label: t("agent.todaysViewings"), value: todaysViewings.totalDocs, href: lpath("/dashboard/agent/calendar"), accent: "info" },
+    { label: t("agent.upcomingViewings"), value: upcomingViewings.totalDocs, href: lpath("/dashboard/agent/calendar") },
+    { label: t("agent.overdueFollowUps"), value: overdueFollowUps.totalDocs, href: lpath("/dashboard/agent/follow-ups"), accent: overdueFollowUps.totalDocs > 0 ? "alert" : void 0 },
+    { label: t("agent.assignedProperties"), value: properties.totalDocs, href: lpath("/dashboard/agent/properties") }
+  ];
+  const propertyStatus = properties.series;
+  const leadStatus = leads.series;
+  const viewingStatus = viewings.series;
+  const title = isAdmin ? t("agent.adminTitle") : t("agent.agentTitle");
+  return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_0__.Fragment), { children: [
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_11__.PageHeader), { title, description: t("agent.welcome", { name: user.name }) }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 108,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_12__.StatGrid), { children: queue.map((q) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_12__.StatCard), { label: q.label, value: q.value, href: q.href, accent: q.accent }, q.label, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 112,
+      columnNumber: 11
+    }, this)) }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 110,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_13__.DashboardSection), { title: t("agent.performanceInsights"), children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "grid grid-cols-1 gap-4 lg:grid-cols-2", children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_16__.BreakdownChart), { title: t("agent.listingsByStatus"), data: propertyStatus }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 118,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_17__.BarChartCard), { title: t("agent.leadsByStage"), data: leadStatus, valueLabel: "Leads" }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 119,
+        columnNumber: 11
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_16__.BreakdownChart), { title: t("agent.viewingsByStatus"), data: viewingStatus }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 120,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 117,
+      columnNumber: 9
+    }, this) }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 116,
+      columnNumber: 7
+    }, this),
+    isAdmin && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_13__.DashboardSection), { title: t("agent.propertyApproval", { count: pending.totalDocs }), children: [
+      pending.totalDocs === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_14__.EmptyState), { title: t("agent.nothingToReview"), description: t("agent.nothingToReviewDesc") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 127,
+        columnNumber: 13
+      }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "dash-list", children: pending.docs.map((p) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { children: [
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "min-w-0", children: [
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-title", children: (0,__vite_ssr_import_8__.pickLocalized)(p.title, locale) }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 133,
+            columnNumber: 21
+          }, this),
+          " ",
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: `badge badge-sm ${STATUS_BADGE[p.status] ?? "badge-ghost"}`, children: t(`status.${p.status}`) || p.status }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 134,
+            columnNumber: 21
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-list-meta", children: [
+            p.price ? (0,__vite_ssr_import_15__.formatPrice)(p.price, p.currency) : "",
+            " ·",
+            " ",
+            p.assignedAgent?.name ?? t("agent.noAgent")
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 137,
+            columnNumber: 21
+          }, this),
+          p.status === "rejected" && p.rejectionReason && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-list-meta", children: [
+            t("agent.reason"),
+            ": ",
+            p.rejectionReason
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 142,
+            columnNumber: 23
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 132,
+          columnNumber: 19
+        }, this),
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.ReviewProperty), { id: p.id, status: p.status }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 145,
+          columnNumber: 19
+        }, this)
+      ] }, p.id, true, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 131,
+        columnNumber: 17
+      }, this)) }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 129,
+        columnNumber: 13
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_18__.Pagination), { page, totalPages: pending.totalPages, basePath: lpath("/dashboard/agent"), params: {} }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 150,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+      lineNumber: 125,
+      columnNumber: 9
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)(
+      (0,__vite_ssr_import_13__.DashboardSection),
+      {
+        title: t("agent.todaysFollowUpsTitle", { count: todaysFollowUps.totalDocs }),
+        actions: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/follow-ups"), className: "btn btn-ghost btn-sm", children: t("common.viewAll") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 157,
+          columnNumber: 11
+        }, this),
+        children: todaysFollowUps.totalDocs === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_14__.EmptyState), { title: t("agent.nothingDueToday"), description: t("agent.nothingDueTodayDesc") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 163,
+          columnNumber: 11
+        }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "dash-list", children: todaysFollowUps.docs.map((f) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { children: [
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-title", children: f.title }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 168,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-meta", children: [
+            f.dueTime ? `${f.dueTime} · ` : "",
+            /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "badge badge-sm", children: f.priority }, void 0, false, {
+              fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+              lineNumber: 171,
+              columnNumber: 19
+            }, this)
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 169,
+            columnNumber: 17
+          }, this)
+        ] }, f.id, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 167,
+          columnNumber: 15
+        }, this)) }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 165,
+          columnNumber: 11
+        }, this)
+      },
+      void 0,
+      false,
+      {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 154,
+        columnNumber: 7
+      },
+      this
+    ),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)(
+      (0,__vite_ssr_import_13__.DashboardSection),
+      {
+        title: t("agent.todaysViewingsTitle", { count: todaysViewings.totalDocs }),
+        actions: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/calendar"), className: "btn btn-ghost btn-sm", children: t("common.viewAll") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 182,
+          columnNumber: 11
+        }, this),
+        children: todaysViewings.totalDocs === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_14__.EmptyState), { title: t("agent.noViewingsToday"), description: t("agent.noViewingsTodayDesc") }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 188,
+          columnNumber: 11
+        }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "dash-list", children: todaysViewings.docs.map((v) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { children: [
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-title", children: [
+            (0,__vite_ssr_import_8__.pickLocalized)(v.property?.title, locale) || t("agent.defaultProperty"),
+            " ",
+            /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "badge badge-sm", children: t(`status.${v.status}`) || v.status }, void 0, false, {
+              fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+              lineNumber: 195,
+              columnNumber: 19
+            }, this)
+          ] }, void 0, true, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 193,
+            columnNumber: 17
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "dash-list-meta", children: v.customer?.name ?? t("agent.defaultCustomer") }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+            lineNumber: 197,
+            columnNumber: 17
+          }, this)
+        ] }, v.id, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 192,
+          columnNumber: 15
+        }, this)) }, void 0, false, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+          lineNumber: 190,
+          columnNumber: 11
+        }, this)
+      },
+      void 0,
+      false,
+      {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+        lineNumber: 179,
+        columnNumber: 7
+      },
+      this
+    )
+  ] }, void 0, true, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/page.tsx",
+    lineNumber: 107,
+    columnNumber: 5
+  }, this);
+})[32m 1[2mms[22m[39m
+     [32m✓[39m recovers an out-of-range page (async function AgentCalendarPage({ searchParams }) {
+  const locale = await (0,__vite_ssr_import_5__.getLocale)();
+  const [payload, t] = await Promise.all([
+    (0,__vite_ssr_import_1__.getPayload)({ config: await __vite_ssr_import_2__.default }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "dashboard" })
+  ]);
+  const lpath = (p) => (0,__vite_ssr_import_6__.getLocalizedPath)(locale, p);
+  const { user } = await (0,__vite_ssr_import_7__.authenticate)(payload, await (0,__vite_ssr_import_3__.headers)());
+  if (!user || user.role !== "agent" && user.role !== "admin" && user.role !== "super_admin")
+    (0,__vite_ssr_import_4__.redirect)(lpath("/login"));
+  const params = await searchParams;
+  const page = (0,__vite_ssr_import_11__.dashboardPage)(params.page);
+  const history = params.window === "history";
+  const { today } = (0,__vite_ssr_import_11__.dashboardDay)();
+  const vwhere = {
+    requestedDate: history ? { less_than: today } : { greater_than_equal: today }
+  };
+  if (user.role === "agent") vwhere.assignedAgent = { equals: user.id };
+  const result = await payload.find({
+    collection: "viewing-requests",
+    where: vwhere,
+    sort: [history ? "-requestedDate" : "requestedDate", "id"],
+    limit: 25,
+    page,
+    depth: 1,
+    user,
+    overrideAccess: false,
+    locale
+  });
+  if (page > Math.max(1, result.totalPages)) {
+    (0,__vite_ssr_import_4__.redirect)(lpath(`/dashboard/agent/calendar?page=${Math.max(1, result.totalPages)}${history ? "&window=history" : ""}`));
+  };
+  const groups = {};
+  for (const v of result.docs) {
+    const key = v.requestedDate ? v.requestedDate.slice(0, 10) : "undated";
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(v);
+  };
+  const dates = Object.keys(groups).sort();
+  if (history) dates.reverse();
+  return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-content", children: [
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h1", { className: "dash-page-title", children: t("agent.calendarTitle") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 62,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("p", { className: "mt-1 text-sm text-base-content/70", children: t("agent.calendarSubtitle") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 63,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 61,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("nav", { className: "flex flex-wrap gap-2", "aria-label": t("agent.calendarTitle"), children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/calendar"), className: `btn btn-sm ${!history ? "btn-primary" : "btn-ghost"}`, "aria-current": !history ? "page" : void 0, children: locale === "ar" ? "اليوم والقادم" : "Today & upcoming" }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 67,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.default), { href: lpath("/dashboard/agent/calendar?window=history"), className: `btn btn-sm ${history ? "btn-primary" : "btn-ghost"}`, "aria-current": history ? "page" : void 0, children: locale === "ar" ? "السجل" : "History" }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 70,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 66,
+      columnNumber: 7
+    }, this),
+    dates.length === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("p", { className: "mt-4 text-base-content/70", children: t("agent.noCalendar") }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 76,
+      columnNumber: 9
+    }, this) : dates.map((date) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("section", { className: "card dash-panel", children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "card-body gap-3", children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h2", { className: "dash-section-title", children: date === "undated" ? t("forms.undated", { defaultValue: "Undated" }) : new Date(date).toLocaleDateString(locale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }) }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 81,
+        columnNumber: 15
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "list", children: groups[date].map((v) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("li", { className: "list-row", children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "min-w-0", children: [
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "font-semibold text-base-content", children: [
+          (0,__vite_ssr_import_8__.pickLocalized)(v.property?.title, locale) || t("agent.defaultProperty"),
+          " —",
+          " ",
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "badge badge-sm", children: t(`status.${v.status}`) || v.status }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+            lineNumber: 97,
+            columnNumber: 25
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+          lineNumber: 95,
+          columnNumber: 23
+        }, this),
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-list-meta", children: [
+          v.customer?.name ?? t("agent.defaultCustomer"),
+          v.requestedDate ? ` · ${new Date(v.requestedDate).toLocaleTimeString(locale, {
+            hour: "2-digit",
+            minute: "2-digit"
+          })}` : ""
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+          lineNumber: 99,
+          columnNumber: 23
+        }, this)
+      ] }, void 0, true, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 94,
+        columnNumber: 21
+      }, this) }, v.id, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 93,
+        columnNumber: 19
+      }, this)) }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+        lineNumber: 91,
+        columnNumber: 15
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 80,
+      columnNumber: 13
+    }, this) }, date, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 79,
+      columnNumber: 11
+    }, this)),
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.Pagination), { page, totalPages: result.totalPages, basePath: lpath("/dashboard/agent/calendar"), params: history ? { window: "history" } : {} }, void 0, false, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+      lineNumber: 116,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/calendar/page.tsx",
+    lineNumber: 60,
+    columnNumber: 5
+  }, this);
+})[32m 0[2mms[22m[39m
+     [32m✓[39m recovers an out-of-range page (async function AgentFollowUpsPage({ searchParams }) {
+  const locale = await (0,__vite_ssr_import_5__.getLocale)();
+  const [payload, t, tCommon] = await Promise.all([
+    (0,__vite_ssr_import_1__.getPayload)({ config: await __vite_ssr_import_2__.default }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "dashboard" }),
+    (0,__vite_ssr_import_5__.getTranslations)({ locale, namespace: "common" })
+  ]);
+  const lpath = (p) => (0,__vite_ssr_import_6__.getLocalizedPath)(locale, p);
+  const { user } = await (0,__vite_ssr_import_7__.authenticate)(payload, await (0,__vite_ssr_import_3__.headers)());
+  if (!user || user.role !== "agent" && user.role !== "admin" && user.role !== "super_admin")
+    (0,__vite_ssr_import_4__.redirect)(lpath("/login"));
+  const params = await searchParams;
+  const buckets = (0,__vite_ssr_import_11__.followUpBuckets)();
+  const leadsWhere = user.role === "agent" ? { assignedAgent: { equals: user.id } } : {};
+  const leadOptions = await payload.find({
+    collection: "enquiries",
+    where: leadsWhere,
+    sort: "-createdAt",
+    limit: 100,
+    depth: 1,
+    user,
+    overrideAccess: false,
+    locale
+  }).catch(() => ({ docs: [] })).then(
+    (r) => r.docs.map((l) => ({
+      id: Number(l.id),
+      label: `${l.reference ?? `Lead #${l.id}`} — ${l.customer?.name ?? l.guestName ?? "Unknown"}`
+    }))
+  );
+  const sections = [
+    { key: "overdue", title: t("agent.overdueTitle") },
+    { key: "today", title: t("agent.todaysFollowUps") },
+    { key: "upcoming", title: t("agent.upcomingFollowUps") },
+    { key: "done", title: t("agent.completedCancelled") }
+  ];
+  const pages = Object.fromEntries(sections.map(({ key }) => [key, String((0,__vite_ssr_import_11__.dashboardPage)(params[key]))]));
+  const results = await Promise.all(sections.map(({ key }) => payload.find({
+    collection: "follow-ups",
+    where: { and: [{ agent: { equals: user.id } }, buckets[key]] },
+    sort: [key === "done" ? "-dueDate" : "dueDate", "id"],
+    limit: 20,
+    page: Number(pages[key]),
+    // depth 2 so `lead.customer` resolves and the row can show who to contact.
+    depth: 2,
+    user,
+    overrideAccess: false,
+    locale
+  })));
+  const pageLink = (key, page) => `${lpath("/dashboard/agent/follow-ups")}?${new URLSearchParams({ ...pages, [key]: String(page) })}#${key}`;
+  for (const [index, { key }] of sections.entries()) {
+    if (Number(pages[key]) > Math.max(1, results[index].totalPages)) {
+      (0,__vite_ssr_import_4__.redirect)(pageLink(key, Math.max(1, results[index].totalPages)));
+    }
+  };
+  const renderList = (items) => items.length === 0 ? /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("p", { className: "text-base-content/70", children: t("common.none", { defaultValue: "None." }) }, void 0, false, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+    lineNumber: 82,
+    columnNumber: 7
+  }, this) : /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("ul", { className: "bg-base-100 rounded-box shadow-sm divide-y divide-base-300", children: items.map((f) => /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)(
+    (0,__vite_ssr_import_8__.FollowUpItem),
+    {
+      id: f.id,
+      title: f.title,
+      dueDate: f.dueDate,
+      dueTime: f.dueTime,
+      status: f.status,
+      priority: f.priority,
+      leadId: f.lead?.id ?? null,
+      leadLabel: f.lead ? f.lead.reference ?? `Lead #${f.lead.id}` : null,
+      customerName: (f.lead && typeof f.lead === "object" ? f.lead.customer?.name ?? f.lead.guestName : null) ?? null,
+      customerPhone: (f.lead && typeof f.lead === "object" ? f.lead.customer?.phone ?? f.lead.guestPhone : null) ?? null
+    },
+    f.id,
+    false,
+    {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+      lineNumber: 86,
+      columnNumber: 11
+    },
+    this
+  )) }, void 0, false, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+    lineNumber: 84,
+    columnNumber: 7
+  }, this);
+  return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-content", children: [
+    /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "dash-page-head", children: [
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h1", { className: "dash-page-title", children: t("agent.followUpsTitle") }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 114,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_9__.FollowUpForm), { leads: leadOptions }, void 0, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 115,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+      lineNumber: 113,
+      columnNumber: 7
+    }, this),
+    sections.map(({ key, title }, index) => {
+      const result = results[index];
+      const page = Number(pages[key]);
+      return /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("section", { id: key, className: "card dash-panel", children: /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("div", { className: "card-body gap-3", children: [
+        /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("h2", { className: "dash-section-title", children: [
+          title,
+          " (",
+          result.totalDocs,
+          ")"
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+          lineNumber: 124,
+          columnNumber: 15
+        }, this),
+        renderList(result.docs),
+        (result.totalPages > 1 || page > 1) && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("nav", { className: "join", "aria-label": `${title}: ${tCommon("ariaPagination")}`, children: [
+          page > 1 && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.default), { className: "join-item btn btn-outline btn-sm", href: pageLink(key, page - 1), children: tCommon("prev") }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+            lineNumber: 128,
+            columnNumber: 32
+          }, this),
+          /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)("span", { className: "join-item btn btn-sm btn-disabled", children: tCommon("pageOf", { page, total: result.totalPages }) }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+            lineNumber: 129,
+            columnNumber: 19
+          }, this),
+          page < result.totalPages && /* @__PURE__ */ (0,__vite_ssr_import_0__.jsxDEV)((0,__vite_ssr_import_10__.default), { className: "join-item btn btn-outline btn-sm", href: pageLink(key, page + 1), children: tCommon("next") }, void 0, false, {
+            fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+            lineNumber: 130,
+            columnNumber: 48
+          }, this)
+        ] }, void 0, true, {
+          fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+          lineNumber: 127,
+          columnNumber: 17
+        }, this)
+      ] }, void 0, true, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 123,
+        columnNumber: 13
+      }, this) }, key, false, {
+        fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+        lineNumber: 122,
+        columnNumber: 11
+      }, this);
+    })
+  ] }, void 0, true, {
+    fileName: "D:/gazelle/Demos/applications/realestate/src/app/(dashboard)/[locale]/dashboard/agent/follow-ups/page.tsx",
+    lineNumber: 112,
+    columnNumber: 5
+  }, this);
+})[32m 1[2mms[22m[39m
+ [32m✓[39m tests/unit/dashboard-ui.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m tests/unit/become-an-agent.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m tests/unit/authorization-media.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m tests/unit/workflows.test.ts [2m([22m[2m69 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m tests/unit/authorization-routes.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/unit/authorization-property.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m tests/unit/storage.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m tests/unit/authorization-download.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m tests/int/schemas.int.spec.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m tests/unit/dashboard.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m tests/unit/sitemap.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+[90mstderr[2m | tests/unit/avatar-cleanup.test.ts[2m > [22m[2musers.afterChange avatar cleanup wiring[2m > [22m[2mdoes nothing on create
+[22m[39m[audit] failed to write entry: payload.create is not a function
+
+ [32m✓[39m tests/unit/avatar-cleanup.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m tests/unit/consent-gate.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m tests/unit/property-preference-match.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/unit/dashboard-project.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m tests/int/notification-templates.int.spec.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m tests/unit/authorization-ownership.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/unit/seo-path.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m tests/int/themeValidation.int.spec.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m tests/unit/runtime-env.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/unit/authorization-dto.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/int/storageProviders.int.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/unit/dashboard-pages.test.ts[2m > [22mdashboard pages with mocked Payload[2m > [22muses full counts for cards/charts and small scoped previews
+[31m[1mAssertionError[22m: expected { collection: 'follow-ups', …(7) } to match object { limit: 8, where: { and: [ …(2) ] } }
+(9 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "limit": 8,[22m
+[2m    "where": {[22m
+[2m      "and": [[22m
+[32m-       {[39m
+[32m-         "agent": {[39m
+[32m-           "equals": 7,[39m
+[32m-         },[39m
+[32m-       },[39m
+[31m+       {},[39m
+[2m        Any<Object>,[22m
+[2m      ],[22m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/unit/dashboard-pages.test.ts:[2m56:76[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/dashboard-pages.test.ts[2m > [22mdashboard pages with mocked Payload[2m > [22mpaginates current calendar records independently from historical records
+[31m[1mAssertionError[22m: expected last "vi.fn()" call to have been called with [ ObjectContaining{…} ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -1,17 +1,23 @@[39m
+[2m  [[22m
+[2m    {[22m
+[31m+     "collection": "viewing-requests",[39m
+[31m+     "depth": 1,[39m
+[2m      "limit": 25,[22m
+[31m+     "locale": "en",[39m
+[31m+     "overrideAccess": false,[39m
+[2m      "page": 9,[22m
+[2m      "sort": [[22m
+[2m        "requestedDate",[22m
+[2m        "id",[22m
+[2m      ],[22m
+[32m-     "where": {[39m
+[32m-       "assignedAgent": {[39m
+[32m-         "equals": 7,[39m
+[31m+     "user": {[39m
+[31m+       "id": 7,[39m
+[31m+       "name": "Agent",[39m
+[31m+       "role": "admin",[39m
+[2m      },[22m
+[31m+     "where": {[39m
+[2m        "requestedDate": {[22m
+[2m          "greater_than_equal": "2026-09-13T20:00:00.000Z",[22m
+[2m        },[22m
+[2m      },[22m
+[2m    },[22m
+
+[36m [2m❯[22m tests/unit/dashboard-pages.test.ts:[2m65:24[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/dashboard-pages.test.ts[2m > [22mdashboard pages with mocked Payload[2m > [22mfetches four independent follow-up pages so history cannot starve today
+[31m[1mAssertionError[22m: expected [ undefined, 2, 3, 4, 12 ] to deeply equal [ 2, 3, 4, 12 ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[31m+   undefined,[39m
+[2m    2,[22m
+[2m    3,[22m
+[2m    4,[22m
+[2m    12,[22m
+[2m  ][22m
+
+[36m [2m❯[22m tests/unit/dashboard-pages.test.ts:[2m73:68[22m[39m
+    [90m 71| [39m    mocks.find.mockResolvedValue({ docs: [], totalDocs: 300, totalPage…
+    [90m 72| [39m    const tree = elements(await AgentFollowUpsPage({ searchParams: Pro…
+    [90m 73| [39m    expect(mocks.find.mock.calls.map(([options]) => options.page)).toE…
+    [90m   | [39m                                                                   [31m^[39m
+    [90m 74| [39m    for (const [options] of mocks.find.mock.calls) expect(options).toM…
+    [90m 75| [39m    const nextLink = tree.find((node) => typeof node.props.href === 's…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/unit/schema-escaping.test.ts[2m > [22mlocal generated schema[2m > [22mparses the entire artifact without loading Payload or a database
+[31m[1mAssertionError[22m: expected [ 'AFN', 'EUR', 'ALL', 'DZD', …(154) ] to deeply equal [ 'AFN', 'EUR', 'ALL', 'DZD', …(240) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -2,245 +2,159 @@[39m
+[2m    "AFN",[22m
+[2m    "EUR",[22m
+[2m    "ALL",[22m
+[2m    "DZD",[22m
+[2m    "USD",[22m
+[32m-   "EUR",[39m
+[2m    "AOA",[22m
+[32m-   "XCD",[39m
+[2m    "XCD",[22m
+[2m    "ARS",[22m
+[2m    "AMD",[22m
+[2m    "AWG",[22m
+[2m    "AUD",[22m
+[32m-   "EUR",[39m
+[2m    "AZN",[22m
+[2m    "BSD",[22m
+[2m    "BHD",[22m
+[2m    "BDT",[22m
+[2m    "BBD",[22m
+[2m    "BYN",[22m
+[32m-   "EUR",[39m
+[2m    "BZD",[22m
+[2m    "XOF",[22m
+[2m    "BMD",[22m
+[2m    "BTN",[22m
+[2m    "BOB",[22m
+[32m-   "USD",[39m
+[2m    "BAM",[22m
+[2m    "BWP",[22m
+[2m    "BRL",[22m
+[32m-   "USD",[39m
+[32m-   "USD",[39m
+[2m    "BND",[22m
+[2m    "BGN",[22m
+[32m-   "XOF",[39m
+[2m    "BIF",[22m
+[2m    "CVE",[22m
+[2m    "KHR",[22m
+[2m    "XAF",[22m
+[2m    "CAD",[22m
+[2m    "KYD",[22m
+[32m-   "XAF",[39m
+[32m-   "XAF",[39m
+[2m    "CLP",[22m
+[2m    "CNY",[22m
+[32m-   "AUD",[39m
+[32m-   "AUD",[39m
+[2m    "COP",[22m
+[2m    "KMF",[22m
+[2m    "CKD",[22m
+[2m    "CRC",[22m
+[2m    "HRK",[22m
+[2m    "CUP",[22m
+[2m    "ANG",[22m
+[32m-   "EUR",[39m
+[2m    "CZK",[22m
+[2m    "CDF",[22m
+[2m    "DKK",[22m
+[2m    "DJF",[22m
+[32m-   "XCD",[39m
+[2m    "DOP",[22m
+[32m-   "USD",[39m
+[2m    "EGP",[22m
+[32m-   "USD",[39m
+[32m-   "XAF",[39m
+[2m    "ERN",[22m
+[32m-   "EUR",[39m
+[2m    "SZL",[22m
+[2m    "ETB",[22m
+[2m    "FKP",[22m
+[2m    "FJD",[22m
+[32m-   "EUR",[39m
+[32m-   "EUR",[39m
+[32m-   "EUR",[39m
+[2m    "XPF",[22m
+[32m-   "XAF",[39m
+[2m    "GMD",[22m
+[2m    "GEL",[22m
+[32m-   "EUR",[39m
+[2m    "GHS",[22m
+[2m    "GIP",[22m
+[32m-   "EUR",[39m
+[32m-   "DKK",[39m
+[32m-   "XCD",[39m
+[32m-   "EUR",[39m
+[32m-   "USD",[39m
+[2m    "GTQ",[22m
+[2m    "GGP",[22m
+[2m    "GNF",[22m
+[32m-   "XOF",[39m
+[2m    "GYD",[22m
+[2m    "HTG",[22m
+[2m    "HNL",[22m
+[2m    "HKD",[22m
+[2m    "HUF",[22m
+[2m    "ISK",[22m
+[2m    "INR",[22m
+[2m    "IDR",[22m
+[2m    "IRR",[22m
+[2m    "IQD",[22m
+[32m-   "EUR",[39m
+[2m    "IMP",[22m
+[2m    "ILS",[22m
+[32m-   "EUR",[39m
+[32m-   "XOF",[39m
+[2m    "JMD",[22m
+[2m    "JPY",[22m
+[2m    "JEP",[22m
+[2m    "JOD",[22m
+[2m    "KZT",[22m
+[2m    "KES",[22m
+[32m-   "AUD",[39m
+[32m-   "EUR",[39m
+[2m    "KWD",[22m
+[2m    "KGS",[22m
+[2m    "LAK",[22m
+[32m-   "EUR",[39m
+[2m    "LBP",[22m
+[2m    "LSL",[22m
+[2m    "LRD",[22m
+[2m    "LYD",[22m
+[2m    "CHF",[22m
+[32m-   "EUR",[39m
+[32m-   "EUR",[39m
+[2m    "MOP",[22m
+[2m    "MGA",[22m
+[2m    "MWK",[22m
+[2m    "MYR",[22m
+[2m    "MVR",[22m
+[32m-   "XOF",[39m
+[32m-   "EUR",[39m
+[32m-   "USD",[39m
+[32m-   "EUR",[39m
+[2m    "MRU",[22m
+[2m    "MUR",[22m
+[32m-   "EUR",[39m
+[2m    "MXN",[22m
+[32m-   "USD",[39m
+[2m    "MDL",[22m
+[32m-   "EUR",[39m
+[2m    "MNT",[22m
+[32m-   "EUR",[39m
+[32m-   "XCD",[39m
+[2m    "MAD",[22m
+[2m    "MZN",[22m
+[2m    "MMK",[22m
+[2m    "NAD",[22m
+[32m-   "AUD",[39m
+[2m    "NPR",[22m
+[32m-   "EUR",[39m
+[32m-   "XPF",[39m
+[2m    "NZD",[22m
+[2m    "NIO",[22m
+[32m-   "XOF",[39m
+[2m    "NGN",[22m
+[32m-   "NZD",[39m
+[32m-   "AUD",[39m
+[2m    "KPW",[22m
+[2m    "MKD",[22m
+[32m-   "USD",[39m
+[2m    "NOK",[22m
+[2m    "OMR",[22m
+[2m    "PKR",[22m
+[32m-   "USD",[39m
+[32m-   "ILS",[39m
+[32m-   "USD",[39m
+[2m    "PGK",[22m
+[2m    "PYG",[22m
+[2m    "PEN",[22m
+[2m    "PHP",[22m
+[32m-   "NZD",[39m
+[2m    "PLN",[22m
+[32m-   "EUR",[39m
+[32m-   "USD",[39m
+[2m    "QAR",[22m
+[32m-   "XAF",[39m
+[32m-   "EUR",[39m
+[2m    "RON",[22m
+[2m    "RUB",[22m
+[2m    "RWF",[22m
+[32m-   "EUR",[39m
+[2m    "SHP",[22m
+[32m-   "XCD",[39m
+[32m-   "XCD",[39m
+[32m-   "EUR",[39m
+[32m-   "EUR",[39m
+[32m-   "XCD",[39m
+[2m    "WST",[22m
+[32m-   "EUR",[39m
+[2m    "STD",[22m
+[2m    "SAR",[22m
+[32m-   "XOF",[39m
+[2m    "RSD",[22m
+[2m    "SCR",[22m
+[2m    "SLL",[22m
+[2m    "SGD",[22m
+[32m-   "ANG",[39m
+[32m-   "EUR",[39m
+[32m-   "EUR",[39m
+[2m    "SBD",[22m
+[2m    "SOS",[22m
+[2m    "ZAR",[22m
+[2m    "GBP",[22m
+[2m    "KRW",[22m
+[2m    "SSP",[22m
+[32m-   "EUR",[39m
+[2m    "LKR",[22m
+[2m    "SDG",[22m
+[2m    "SRD",[22m
+[32m-   "NOK",[39m
+[2m    "SEK",[22m
+[32m-   "CHF",[39m
+[2m    "SYP",[22m
+[2m    "TWD",[22m
+[2m    "TJS",[22m
+[2m    "TZS",[22m
+[2m    "THB",[22m
+[32m-   "USD",[39m
+[32m-   "XOF",[39m
+[32m-   "NZD",[39m
+[2m    "TOP",[22m
+[2m    "TTD",[22m
+[2m    "TND",[22m
+[2m    "TRY",[22m
+[2m    "TMT",[22m
+[32m-   "USD",[39m
+[32m-   "AUD",[39m
+[32m-   "USD",[39m
+[2m    "UGX",[22m
+[2m    "UAH",[22m
+[2m    "AED",[22m
+[32m-   "GBP",[39m
+[32m-   "USD",[39m
+[2m    "UYU",[22m
+[2m    "UZS",[22m
+[2m    "VUV",[22m
+[32m-   "EUR",[39m
+[2m    "VES",[22m
+[2m    "VND",[22m
+[32m-   "XPF",[39m
+[32m-   "MAD",[39m
+[2m    "YER",[22m
+[2m    "ZMW",[22m
+[2m    "ZWL",[22m
+[2m  ][22m
+
+[36m [2m❯[22m tests/unit/schema-escaping.test.ts:[2m78:85[22m[39m
+    [90m 76| [39m        [[32m'currency_symbol'[39m[33m,[39m [32m'symbol'[39m][33m,[39m
+    [90m 77| [39m      ] [35mas[39m [35mconst[39m) {
+    [90m 78| [39m        expect(enumValues(source, `enum_site_settings_currency_default…
+    [90m   | [39m                                                                                    [31m^[39m
+    [90m 79| [39m          currencies[33m.[39m[34mmap[39m((currency) [33m=>[39m currency[property])[33m,[39m
+    [90m 80| [39m        )
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m22 passed[39m[22m[90m (24)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m283 passed[39m[22m[90m (287)[39m
+[2m   Start at [22m 09:12:40
+[2m   Duration [22m 26.00s[2m (transform 2.29s, setup 0ms, import 6.87s, tests 3.37s, environment 6ms)[22m
+
+EXIT=1

@@ -1,0 +1,21 @@
+### Result
+"{\"articles\":[],\"noRes\":[\"Found 0 properties\",\"No properties match your search\"],\"propLinks\":1}"
+### Ran Playwright code
+```js
+await (async page => {
+  await page.waitForFunction(()=>Object.keys(document.body).some(k=>k.startsWith('__reactFiber$')), null, {timeout:20000}).catch(()=>'HYDRATION-TIMEOUT');
+  return await page.evaluate(()=>{
+    const main = document.querySelector('main') || document.body;
+    const articles = Array.from(main.querySelectorAll('article')).map(a=>({cls:String(a.className).slice(0,50), t:(a.textContent||'').trim().slice(0,120)}));
+    // find any 'no results' style message
+    const noRes = Array.from(main.querySelectorAll('h2,h3,p')).map(e=>(e.textContent||'').trim()).filter(t=>/no |empty|nothing|found|match/i.test(t) && t.length<120);
+    const propLinks = main.querySelectorAll('a[href*="/properties/"]').length;
+    return JSON.stringify({articles: articles.slice(0,4), noRes: noRes.slice(0,4), propLinks});
+  });
+})(page);
+```
+### Page
+- Page URL: http://localhost:3000/en/properties/search?purpose=rent
+- Page Title: Oman Property — Oman Property
+### Events
+- New console entries: .playwright-cli\console-2026-09-14T05-13-19-258Z.log#L4

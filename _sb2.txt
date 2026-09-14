@@ -1,2 +1,31 @@
-### Error
-ReferenceError: URL is not defined
+### Result
+"{\"afterPurpose\":\"?purpose=rent\",\"afterBedrooms\":\"?purpose=rent&bedrooms=3\",\"afterMinPrice\":\"?purpose=rent&bedrooms=3&minPrice=100000\",\"resetVisible\":true,\"locationOptions\":1}"
+### Ran Playwright code
+```js
+await (async page => {
+  const qs = (u) => { const i = u.indexOf('?'); return i === -1 ? '(none)' : u.slice(i); };
+  const out = {};
+  await page.waitForFunction(()=>Object.keys(document.body).some(k=>k.startsWith('__reactFiber$')), null, {timeout:20000}).catch(()=>'HYDRATION-TIMEOUT');
+  const aside = page.locator('aside').first();
+  await aside.locator('button', { hasText: /rent/i }).first().click();
+  await page.waitForTimeout(1800);
+  out.afterPurpose = qs(page.url());
+  await aside.locator('button', { hasText: '3+' }).first().click();
+  await page.waitForTimeout(1800);
+  out.afterBedrooms = qs(page.url());
+  const minInp = aside.locator('input[type=number]').first();
+  await minInp.fill('100000');
+  await minInp.blur();
+  await page.waitForTimeout(1800);
+  out.afterMinPrice = qs(page.url());
+  out.resetVisible = await aside.locator('button', { hasText: /reset/i }).first().isVisible().catch(()=>false);
+  out.locationOptions = await aside.locator('select').first().locator('option').count();
+  return JSON.stringify(out);
+})(page);
+```
+### Page
+- Page URL: http://localhost:3000/en/properties/search?purpose=rent&bedrooms=3&minPrice=100000
+- Page Title: Oman Property — Oman Property
+- Console: 0 errors, 1 warnings
+### Events
+- New console entries: .playwright-cli\console-2026-09-14T05-11-26-977Z.log#L3-L5

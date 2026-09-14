@@ -1,0 +1,20 @@
+
+> realestate@1.0.0 test:e2e
+> cross-env NODE_OPTIONS="--no-deprecation --import=tsx/esm" playwright test --config=playwright.config.ts
+
+
+Running 13 tests using 1 worker
+
+[1A[2K[1/13] [chromium] › tests\e2e\admin.e2e.spec.ts:22:3 › Admin Panel › can navigate to dashboard
+[1A[2K[2/13] [chromium] › tests\e2e\admin.e2e.spec.ts:29:3 › Admin Panel › can navigate to list view
+[1A[2K[3/13] [chromium] › tests\e2e\admin.e2e.spec.ts:36:3 › Admin Panel › can navigate to edit view
+[1A[2K[4/13] [chromium] › tests\e2e\admin.e2e.spec.ts:50:5 › Admin Panel › renders site-settings fields on direct load, reload, and navigation
+[1A[2K[5/13] [chromium] › tests\e2e\admin.e2e.spec.ts:50:5 › Admin Panel › renders seo-settings fields on direct load, reload, and navigation
+[1A[2K[6/13] [chromium] › tests\e2e\dark-mode-demo.spec.ts:44:3 › Dark mode demo — bg-base-100 / canvas › homepage applies dark background
+[1A[2K[7/13] [chromium] › tests\e2e\dark-mode-demo.spec.ts:59:3 › Dark mode demo — bg-base-100 / canvas › property detail page applies dark background (previously relied on body)
+[1A[2K[8/13] [chromium] › tests\e2e\dark-mode-demo.spec.ts:84:3 › Dark mode demo — bg-base-100 / canvas › authenticated dashboard applies dark background
+[1A[2K[9/13] [chromium] › tests\e2e\frontend.e2e.spec.ts:4:3 › Frontend › homepage renders hero and search
+[1A[2K[10/13] [chromium] › tests\e2e\frontend.e2e.spec.ts:19:3 › Frontend › can navigate to property listing
+[1A[2K[11/13] [chromium] › tests\e2e\search.e2e.spec.ts:14:3 › Property search › hero search bar submits the chosen filters
+[1A[2K[12/13] [chromium] › tests\e2e\search.e2e.spec.ts:35:3 › Property search › sidebar filters update the query string and accumulate
+[1A[2K[13/13] [chromium] › tests\e2e\search.e2e.spec.ts:62:3 › Property search › results page reflects the query string and explains an empty result set

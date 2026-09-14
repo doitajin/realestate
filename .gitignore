@@ -59,3 +59,5 @@ src/payload-generated-schema.ts
 
 # Curl / scraping scratch output
 home.html
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
