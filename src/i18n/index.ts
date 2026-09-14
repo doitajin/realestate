@@ -1,7 +1,7 @@
-import enCollections from './collections.en.json'
-import arCollections from './collections.ar.json'
-import enMessages from './messages.en.json'
-import arMessages from './messages.ar.json'
+import enCollections from './collections.en.json' with { type: 'json' }
+import arCollections from './collections.ar.json' with { type: 'json' }
+import enMessages from './messages.en.json' with { type: 'json' }
+import arMessages from './messages.ar.json' with { type: 'json' }
 
 export { enCollections, arCollections, enMessages, arMessages }
 
