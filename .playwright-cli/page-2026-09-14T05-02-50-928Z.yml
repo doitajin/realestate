@@ -1,0 +1,138 @@
+- generic [active] [ref=e1]:
+  - link "Skip to content" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - link "O Oman Property" [ref=e5] [cursor=pointer]:
+      - /url: /en
+      - generic [ref=e6]: O
+      - generic [ref=e7]: Oman Property
+    - list [ref=e9]:
+      - listitem [ref=e10]:
+        - link "Properties" [ref=e11] [cursor=pointer]:
+          - /url: /en/properties
+      - listitem [ref=e12]:
+        - link "Projects" [ref=e13] [cursor=pointer]:
+          - /url: /en/projects
+      - listitem [ref=e14]:
+        - link "Developers" [ref=e15] [cursor=pointer]:
+          - /url: /en/developers
+      - listitem [ref=e16]:
+        - link "Locations" [ref=e17] [cursor=pointer]:
+          - /url: /en/locations
+      - listitem [ref=e18]:
+        - link "Agents" [ref=e19] [cursor=pointer]:
+          - /url: /en/agents
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - button "Switch language" [ref=e23] [cursor=pointer]
+        - button "Switch to dark mode" [ref=e27] [cursor=pointer]
+      - generic [ref=e30]:
+        - link "Login" [ref=e31] [cursor=pointer]:
+          - /url: /en/login
+        - link "Sign up" [ref=e32] [cursor=pointer]:
+          - /url: /en/register
+  - main [ref=e33]:
+    - generic [ref=e37]:
+      - generic [ref=e38]:
+        - heading "Create account" [level=1] [ref=e39]
+        - paragraph [ref=e40]: Join Oman's verified real estate portal
+      - generic [ref=e41]:
+        - group "Full name *" [ref=e42]:
+          - generic [ref=e43]:
+            - text: Full name
+            - generic [ref=e44]: "*"
+          - textbox "Jane Doe" [ref=e45]
+        - group "Email *" [ref=e46]:
+          - generic [ref=e47]:
+            - text: Email
+            - generic [ref=e48]: "*"
+          - textbox "you@example.com" [ref=e49]
+        - group "Phone (Optional)" [ref=e50]:
+          - textbox "+968 …" [ref=e52]
+        - group "Password *" [ref=e53]:
+          - generic [ref=e54]:
+            - text: Password
+            - generic [ref=e55]: "*"
+          - generic [ref=e56]:
+            - textbox "Show password" [ref=e60]:
+              - /placeholder: At least 8 characters
+            - button "Show password" [ref=e61] [cursor=pointer]
+        - generic [ref=e65]:
+          - generic [ref=e66] [cursor=pointer]:
+            - checkbox "I have read and agree to the Privacy Policy and the Terms of Service." [ref=e67]
+            - generic [ref=e68]:
+              - text: I have read and agree to the
+              - link "Privacy Policy" [ref=e69]:
+                - /url: /en/privacy
+              - text: and the
+              - link "Terms of Service" [ref=e70]:
+                - /url: /en/terms
+              - text: . *
+          - paragraph [ref=e71]: We only use your details to answer your enquiry unless you opt in to the options below. You can withdraw consent at any time by contacting our Data Protection Officer.
+          - generic [ref=e72] [cursor=pointer]:
+            - checkbox "I consent to my details being shared with the licensed agent or developer responsible for this listing so they can respond to me." [ref=e73]
+            - generic [ref=e74]: I consent to my details being shared with the licensed agent or developer responsible for this listing so they can respond to me.
+          - generic [ref=e75] [cursor=pointer]:
+            - checkbox "Send me property recommendations and marketing communications by email." [ref=e76]
+            - generic [ref=e77]: Send me property recommendations and marketing communications by email.
+        - button "Create account" [ref=e78] [cursor=pointer]
+      - paragraph [ref=e79]:
+        - text: Already have an account?
+        - link "Sign in" [ref=e80] [cursor=pointer]:
+          - /url: /login
+  - contentinfo [ref=e81]:
+    - generic [ref=e82]:
+      - generic [ref=e83]:
+        - generic [ref=e84]:
+          - link "Oman Property" [ref=e85] [cursor=pointer]:
+            - /url: /en
+          - paragraph [ref=e87]: The Sultanate of Oman's premier verified real estate portal. Connecting discerning buyers, tenants, and investors with vetted properties and licensed advisors.
+          - generic [ref=e88]: Oman Regulatory Compliant
+        - generic [ref=e90]:
+          - button "Discover" [ref=e91]
+          - list [ref=e94]:
+            - listitem [ref=e95]:
+              - link "All Properties" [ref=e96] [cursor=pointer]:
+                - /url: /en/properties
+            - listitem [ref=e97]:
+              - link "For Sale" [ref=e98] [cursor=pointer]:
+                - /url: /en/properties?purpose=sale
+            - listitem [ref=e99]:
+              - link "For Rent" [ref=e100] [cursor=pointer]:
+                - /url: /en/properties?purpose=rent
+            - listitem [ref=e101]:
+              - link "New Developments" [ref=e102] [cursor=pointer]:
+                - /url: /en/projects
+        - generic [ref=e103]:
+          - button "Explore" [ref=e104]
+          - list [ref=e107]:
+            - listitem [ref=e108]:
+              - link "Governorates & Areas" [ref=e109] [cursor=pointer]:
+                - /url: /en/locations
+            - listitem [ref=e110]:
+              - link "Developers" [ref=e111] [cursor=pointer]:
+                - /url: /en/developers
+            - listitem [ref=e112]:
+              - link "Licensed Agents" [ref=e113] [cursor=pointer]:
+                - /url: /en/agents
+            - listitem [ref=e114]:
+              - link "Partner With Us" [ref=e115] [cursor=pointer]:
+                - /url: /en/become-an-agent
+        - generic [ref=e116]:
+          - button "Advisory" [ref=e117]
+          - list [ref=e120]:
+            - listitem [ref=e121]:
+              - link "Muscat Headquarters" [ref=e122] [cursor=pointer]:
+                - /url: /en/contact
+            - listitem [ref=e123]:
+              - link "Saved Favorites" [ref=e124] [cursor=pointer]:
+                - /url: /en/favorites
+      - generic [ref=e125]:
+        - paragraph [ref=e127]: © 2026 Oman Property. All rights reserved. Registered in Muscat, Sultanate of Oman.
+        - navigation "Legal" [ref=e128]:
+          - link "Privacy Policy" [ref=e129] [cursor=pointer]:
+            - /url: /en/privacy
+          - link "Terms of Service" [ref=e130] [cursor=pointer]:
+            - /url: /en/terms
+  - button "Open AI Assistant" [ref=e132] [cursor=pointer]
+  - button "Open Next.js Dev Tools" [ref=e140] [cursor=pointer]

@@ -36,14 +36,51 @@ Repair (working tree is never at risk — `rm -rf .git` does not touch it):
 
 ## Environment gotchas (this machine)
 
-- Dev server runs on **localhost:3001** — reachable as `localhost`, NOT as
-  `127.0.0.1` (returns 000). Port 3000 answers 502 (dead proxy); 4000 is a
-  production `next start`. `next dev` refuses to start while 3001 is up.
+- `npm run dev` serves on **localhost:3000** (Next 16 + Turbopack, `X-Powered-By:
+  Next.js, Payload`). Reachable as `localhost`. (An older note claimed 3001 / a
+  dead proxy on 3000 — re-verified 2026-09-14: 3000 is the live dev server.)
+- **This box exports `HTTP_PROXY`/`HTTPS_PROXY` (`http://127.0.0.1:49729`), a
+  transparent proxy.** It rewrites localhost responses and injects a
+  `Refresh: 0;url=…` header, which turns `GET /` → 307 `/en` into an endless
+  self-redirect loop. Any tool that honours the proxy (curl, Playwright's
+  readiness probe) hangs or loops. **Always bypass it for localhost** —
+  `curl --noproxy '*'`, and `playwright.config.ts` now appends localhost to
+  `NO_PROXY` at load time. Diagnose with `curl -L -v` and look for
+  `Uses proxy env variable`; `hops=50` / `curl: (47)` = the loop.
+- Long-running processes do **not** survive a shell call: `nohup … &` and the
+  `playwright-cli` browser session both die when the tool call returns. Run a
+  whole browser sequence inside a single call, or start servers with the
+  background flag.
 - `npm run build` takes ~5–6 min and writes to `.next/`, which a running
   `next start` reads — do not rebuild while the prod server is serving.
 - A killed build leaves `.next/lock`; delete it before retrying.
 - `npx tsc --noEmit` is the fast correctness gate. Playwright probes must wait for
   hydration (poll `__reactProps$` / `__reactFiber$`) or the first click is a no-op.
+
+## e2e suite (`npm run test:e2e`) — green as of 2026-09-14
+
+- **Run it via `npm run test:e2e`, never bare `npx playwright test`.** The specs
+  import `.json` through `src/i18n/index.ts`, which needs the tsx ESM loader; the
+  npm script sets `NODE_OPTIONS=--no-deprecation --import=tsx/esm`. Without it you
+  get `needs an import attribute of "type: json"` and **0 tests discovered** — a
+  misleading "no tests found", not a real config problem.
+- Config: `playwright.config.ts` — `baseURL` from `SERVER_URL`, localhost added to
+  `NO_PROXY`, `workers: 1` (Turbopack compiles routes on demand; parallel workers
+  request the same cold routes and starve/kill `next dev`), `timeout: 90_000`,
+  `webServer.url = ${BASE_URL}/en` (answers 200; `/` only 307s).
+- The shared `testUser` (`dev@payloadcms.com` / `test`, super_admin) is seeded in
+  `tests/global-setup.ts` and removed in `tests/global-teardown.ts`. **Specs must
+  not seed/delete it** — doing so made them order-dependent.
+- `tests/helpers/login.ts` exposes `waitForHydration(page, selector)`; use it
+  before driving any controlled React form, and assert `toHaveValue` after filling.
+- Payload's admin nav pins group headings with `position: sticky`; at short
+  viewports the heading covers nav links, so `click()` fails with "intercepted by".
+  Use `dispatchEvent('click')` on the link (still runs the Next.js handler).
+- Dark-mode tests must drive the app's real mechanism — set `localStorage.theme`
+  then reload — not `addInitScript` (it accumulates and races the inline theme
+  script). Wait on `<html data-theme="dark">` before measuring the canvas.
+- **The dev DB is empty** (`properties`/`projects`/`developers` = 0). The
+  property-detail dark-mode test `test.skip()`s until `npm run seed` is run.
 
 ## Known pre-existing test failures (NOT caused by new work)
 

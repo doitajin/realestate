@@ -1,0 +1,22 @@
+### Result
+"{\"asideCount\":1,\"asideVisible\":true,\"asideH3\":\"Filters\",\"url\":\"http://localhost:3000/en/properties/search\",\"selects\":4,\"priceInputs\":2}"
+### Ran Playwright code
+```js
+await (async page => {
+  const out = {};
+  await page.waitForFunction(()=>Object.keys(document.body).some(k=>k.startsWith('__reactFiber$')), null, {timeout:20000}).catch(()=>'HYDRATION-TIMEOUT');
+  const aside = page.locator('aside');
+  out.asideCount = await aside.count();
+  out.asideVisible = await aside.first().isVisible();
+  out.asideH3 = await aside.first().locator('h3').first().textContent().catch(()=>null);
+  out.url = page.url();
+  out.selects = await aside.first().locator('select').count();
+  out.priceInputs = await aside.first().locator('input[type=number]').count();
+  return JSON.stringify(out);
+})(page);
+```
+### Page
+- Page URL: http://localhost:3000/en/properties/search
+- Page Title: Oman Property — Oman Property
+### Events
+- New console entries: .playwright-cli\console-2026-09-14T05-09-17-832Z.log#L5-L8

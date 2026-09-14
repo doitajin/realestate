@@ -85,7 +85,11 @@ export const SearchBar = ({
   const _bedrooms = bedroomOptions ?? defaultBedrooms
 
   return (
-    <form onSubmit={handleSearch} className="card bg-base-100 shadow-sm ring-1 ring-base-300/60">
+    <form
+      onSubmit={handleSearch}
+      data-testid="search-bar"
+      className="card bg-base-100 shadow-sm ring-1 ring-base-300/60"
+    >
       <div className="card-body gap-3">
         <div className="tabs tabs-box bg-base-200/60 p-1 rounded-2xl w-fit">
           {_purposes.map((opt) => (

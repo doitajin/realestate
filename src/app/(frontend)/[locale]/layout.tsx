@@ -47,6 +47,11 @@ export async function generateMetadata(): Promise<Metadata> {
     ...base,
     appleWebApp: { capable: true, statusBarStyle: 'default' },
     icons: {
+      // Without a declared `icon`, browsers probe `/favicon.ico`, which this app
+      // does not serve (only `/favicon.svg` exists) → a 404 on every page load.
+      // When a brand favicon is configured, <head> renders its own
+      // `<link rel="icon">` instead, so only add the fallback when there is none.
+      ...(brand?.faviconUrl ? {} : { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] }),
       apple: [{ url: appleIcon, sizes: '180x180', type: 'image/png' }],
     },
   }
