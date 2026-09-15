@@ -928,6 +928,7 @@
     "showingRange": "عرض {from}–{to} من {total}",
     "forSale": "للبيع",
     "forRent": "للإيجار",
+    "forLease": "للتأجير",
     "type": "النوع",
     "purpose": "الغرض",
     "any": "أي",

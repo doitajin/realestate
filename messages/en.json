@@ -922,6 +922,7 @@
     "showingRange": "Showing {from}–{to} of {total}",
     "forSale": "For Sale",
     "forRent": "For Rent",
+    "forLease": "For Lease",
     "type": "Type",
     "purpose": "Purpose",
     "any": "Any",

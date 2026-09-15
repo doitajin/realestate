@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { getPayload, type Payload } from 'payload'
+import { getTranslations } from 'next-intl/server'
 import config from '@/payload.config'
 import type { PublicPropertyDTO, PropertySearchParams, PropertySearchResult } from './property.types'
 
@@ -303,8 +304,12 @@ export interface SearchFilterData {
  * Deduplicated per-request via React cache().
  */
 export const getSearchFilterData = cache(
-  async (payload?: Payload, _locale = 'en'): Promise<SearchFilterData> => {
+  async (payload?: Payload, locale = 'en'): Promise<SearchFilterData> => {
     const p = payload ?? (await getPayload({ config: await config }))
+    const [tProps, tFurn] = await Promise.all([
+      getTranslations('properties'),
+      getTranslations('furnished'),
+    ])
     const [typesRes, locationsRes, propertiesRes] = await Promise.all([
       p
         .find({
@@ -352,19 +357,20 @@ export const getSearchFilterData = cache(
       }
     }
 
-    const PURPOSE_LABELS: Record<string, string> = {
-      sale: 'For Sale',
-      rent: 'For Rent',
-      lease: 'For Lease',
-    }
-
     const allPurposeKeys = Array.from(
-      new Set(['sale', 'rent', 'lease', ...Array.from(purposeSet)]),
+      new Set(['sale', 'rent', ...Array.from(purposeSet)]),
     )
 
     const purposeOptions: SearchFilterOption[] = allPurposeKeys.map((p) => ({
       value: p,
-      label: PURPOSE_LABELS[p] ?? p.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      label:
+        p === 'sale'
+          ? tProps('forSale')
+          : p === 'rent'
+            ? tProps('forRent')
+            : p === 'lease'
+              ? tProps('forLease')
+              : p.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
     }))
 
     // 2. Dynamically compute bedroom increments from active listings
@@ -377,7 +383,7 @@ export const getSearchFilterData = cache(
     ).sort((a, b) => a - b)
 
     const bedroomOptions: SearchFilterOption[] = [
-      { value: '', label: 'Any' },
+      { value: '', label: tProps('anyBeds') },
       ...bedroomNumbers.map((b) => ({
         value: String(b),
         label: `${b}+`,
@@ -385,21 +391,22 @@ export const getSearchFilterData = cache(
     ]
 
     // 3. Dynamically compute furnishing categories
-    const FURNISHING_LABELS: Record<string, string> = {
-      unfurnished: 'Unfurnished',
-      semi_furnished: 'Semi Furnished',
-      fully_furnished: 'Fully Furnished',
-    }
-
     const allFurnishKeys = Array.from(
       new Set(['unfurnished', 'semi_furnished', 'fully_furnished', ...Array.from(furnishSet)]),
     )
 
     const furnishingOptions: SearchFilterOption[] = [
-      { value: '', label: 'Any Furnishing' },
+      { value: '', label: tFurn('any') },
       ...allFurnishKeys.map((f) => ({
         value: f,
-        label: FURNISHING_LABELS[f] ?? f.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        label:
+          f === 'unfurnished'
+            ? tFurn('no')
+            : f === 'semi_furnished'
+              ? tFurn('partial')
+              : f === 'fully_furnished'
+                ? tFurn('yes')
+                : f.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
       })),
     ]
 
