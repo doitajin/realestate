@@ -115,7 +115,7 @@ export default async function InsightsView(props: InsightsViewProps) {
           prefetch={false}
           style={{ fontSize: 13, color: 'var(--theme-text)', textDecoration: 'underline' }}
         >
-          {locale === 'ar' ? 'فتح التقارير الكاملة ←' : 'Open full reports →'}
+          {t('openFullReports')}
         </Link>
       </header>
 

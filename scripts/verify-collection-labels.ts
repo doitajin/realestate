@@ -82,6 +82,17 @@ function walkSource(dir: string, out: string[] = []): string[] {
 
 const SOURCE_FILES = ['src/collections', 'src/globals'].flatMap((d) => walkSource(path.join(ROOT, d)))
 
+/**
+ * Config-side sources outside the two scanned directories.
+ *
+ * `src/lib/reviewFields.ts` renders one field group into three collections, so
+ * its copy has to live in the catalogue per scope and its `name:` literals count
+ * as authored fields. `src/payload.config.ts` holds the label backfill hook.
+ *
+ * Declared up here because `allAuthoredNames` below needs it.
+ */
+const INLINE_EXTRA_SOURCES = ['src/payload.config.ts', 'src/lib/reviewFields.ts']
+
 /** slug -> owning source file, and the set of `name: '…'` literals per file. */
 const slugToFile = new Map<string, string>()
 const fileFieldNames = new Map<string, Set<string>>()
@@ -95,15 +106,53 @@ for (const file of SOURCE_FILES) {
 }
 
 /**
+ * Every `name: '…'` declared anywhere in config-side source, including shared
+ * field factories. `ratingSummary` is built by `src/lib/reviewFields.ts` and
+ * rendered into three collections, so its leaf names never appear in the owning
+ * collection file — checking only that file classified the whole group as a
+ * Payload built-in and skipped it. Verified: deleting
+ * `collections.properties.fields.ratingSummary.average` did NOT fail this gate
+ * before this set existed.
+ */
+const allAuthoredNames = new Set<string>()
+for (const rel of [...SOURCE_FILES.map((f) => path.relative(ROOT, f)), ...INLINE_EXTRA_SOURCES]) {
+  const abs = path.join(ROOT, rel)
+  if (!fs.existsSync(abs)) continue
+  const src = fs.readFileSync(abs, 'utf8')
+  for (const m of src.matchAll(/name:\s*['"]([^'"]+)['"]/g)) allAuthoredNames.add(m[1])
+}
+
+/**
+ * Payload's own auth sub-trees. Their leaf names (`expiresAt`, `token`, …) are
+ * generic enough to collide with project field names, so the global fallback in
+ * `isAuthored` must not treat them as authored. Measured: `users.sessions.[].expiresAt`
+ * was reported as a gap purely because some collection declares `name: 'expiresAt'`.
+ */
+const PAYLOAD_BUILTIN_SEGMENTS = new Set([
+  'sessions',
+  'emailVerificationToken',
+  'emailVerificationExpires',
+  'resetPasswordToken',
+  'resetPasswordExpiration',
+  'loginAttempts',
+  'lockUntil',
+])
+
+/**
  * True when the project actually declares this field (so a plain-string label
  * is a real gap rather than a Payload built-in).
  */
 function isAuthored(scope: string, fieldPath: string): boolean {
   const slug = scope.replace(/^global:/, '')
   const file = slugToFile.get(slug)
-  if (!file) return false
   const leaf = fieldPath.split('.').pop()?.replace(/\[\].*$/, '') ?? ''
-  return fileFieldNames.get(file)?.has(leaf) ?? false
+
+  const segments = fieldPath.split('.').map((s) => s.replace(/\[\]$/, ''))
+  if (segments.some((s) => PAYLOAD_BUILTIN_SEGMENTS.has(s))) return false
+
+  if (file && (fileFieldNames.get(file)?.has(leaf) ?? false)) return true
+  // Factory-produced: the name lives in a shared field-builder, not this file.
+  return allAuthoredNames.has(leaf)
 }
 
 // ---------------------------------------------------------------------------
@@ -312,6 +361,135 @@ for (const key of enKeys) {
 }
 
 // ---------------------------------------------------------------------------
+// Part D — no inline `{ en, ar }` literal in config source
+// ---------------------------------------------------------------------------
+/**
+ * An inline bilingual literal looks harmless but bypasses the single source of
+ * truth three times over: the catalogue cannot see it, `applyCatalogLabels()`
+ * only patches *plain-string* labels so it skips it, and Part A above only
+ * inspects `labels['<slug>'].…` accessors so it never checks it. The copy then
+ * exists twice and drifts silently — `SeoSettings.ts` shipped three Arabic
+ * values that disagreed with the catalogue before they were reconciled.
+ *
+ * Deliberate exceptions live in `INLINE_ALLOWED`: a file may only be listed
+ * there with a reason, so an exception is a decision rather than an oversight.
+ * It is **empty on purpose** — the scan covers config source only, and every
+ * config file now reads the catalogue. Admin *client* components
+ * (`src/components/admin/**`) are out of scope because Payload's client
+ * translation filter strips custom keys, so they must carry a local table; those
+ * tables live in the shared `src/lib/adminI18n.ts`, and no component declares a
+ * private one any more.
+ */
+const INLINE_ALLOWED: Record<string, string> = {}
+
+/**
+ * `en:` preceded by a non-identifier char, so `token:` / `open:` do not match.
+ *
+ * Deliberately **not** `/g`: `String.prototype.match` with a global regex returns
+ * bare strings with no `.index`, which silently made the same-line check below a
+ * no-op and the whole part pass vacuously. Verified by injecting a literal.
+ */
+const EN_LITERAL = /(?<![A-Za-z0-9_$])['"]?en['"]?\s*:\s*['"]/
+const AR_LITERAL = /(?<![A-Za-z0-9_$])['"]?ar['"]?\s*:\s*['"]/
+
+const inlineGaps: string[] = []
+const inlineFiles = [
+  ...SOURCE_FILES.map((f) => path.relative(ROOT, f).split(path.sep).join('/')),
+  ...INLINE_EXTRA_SOURCES,
+]
+
+for (const rel of inlineFiles) {
+  if (INLINE_ALLOWED[rel]) continue
+  const abs = path.join(ROOT, rel)
+  if (!fs.existsSync(abs)) continue
+  const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/)
+
+  lines.forEach((line, i) => {
+    const en = line.match(EN_LITERAL)
+    if (!en || en.index === undefined) return
+
+    // Require an `ar` on the same line after the `en`, or on the next two lines —
+    // an `en`/`ar` pair spans 2–3 lines in every occurrence in this codebase.
+    const sameLine = AR_LITERAL.test(line.slice(en.index + en[0].length))
+    const nextLines = lines.slice(i + 1, i + 3).some((l) => AR_LITERAL.test(l))
+    if (!sameLine && !nextLines) return
+
+    inlineGaps.push(`${rel}:${i + 1} — ${line.trim().slice(0, 70)}`)
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Part D2 — no locale-gated `? '…' : '…'` ternary anywhere under `src/`
+// ---------------------------------------------------------------------------
+/**
+ * The same bug as Part D, written as a ternary instead of an object literal:
+ *
+ *     req.locale === 'ar' ? 'يُسمح فقط بملفات الصور…' : 'Only image files…'
+ *
+ * Part D is blind to this shape, and `src/lib/uploadConstraints.ts` was hiding
+ * four of them across two sentences — the copy existed twice per language and
+ * had already drifted (the English branch listed `SVG`, the Arabic one did not).
+ *
+ * Unlike Part D, this scan covers the whole source tree, and that is safe
+ * because the signature is narrow: a ternary that both (a) tests a locale on the
+ * left of the `?` and (b) yields two quoted strings is bilingual copy. A ternary
+ * that merely picks a locale **code** (`? 'ar' : 'en'`, `? 'ar-OM' : 'en-OM'`) is
+ * excluded by `LOCALE_CODE`. Ordinary string ternaries (`active ? 'btn-primary'
+ * : 'btn-ghost'`) never pass the locale test.
+ *
+ * The one non-copy shape this still catches is a locale-gated **technical
+ * token**, e.g. `locale === 'ar' ? 'rtl' : 'ltr'`. There are none in the tree
+ * today; if one appears, add the file to `TERNARY_ALLOWED` with a reason rather
+ * than weakening the rule for everyone.
+ */
+const TERNARY_ALLOWED: Record<string, string> = {}
+
+const LOCALE_WORD = /\b(?:locale|lang|language|preferredLanguage|i18n)\b/
+const LOCALE_VALUE = /['"](?:ar|en)['"]/
+/** `? '…' : '…'` — either quote style, captured so `LOCALE_CODE` can inspect both. */
+const STRING_TERNARY = /\?\s*(['"])(.*?)\1\s*:\s*(['"])(.*?)\3/
+/** A locale *code*: `ar`, `en`, `ar-OM`, `en-US`. Not copy. */
+const LOCALE_CODE = /^(?:en|ar)(?:-[A-Za-z]{2,4})?$/
+
+const ternaryGaps: string[] = []
+
+function walkSources(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules' || entry.name === '.next') continue
+      out.push(...walkSources(abs))
+    } else if (/\.tsx?$/.test(entry.name)) {
+      out.push(abs)
+    }
+  }
+  return out
+}
+
+for (const abs of walkSources(path.join(ROOT, 'src'))) {
+  const rel = path.relative(ROOT, abs).split(path.sep).join('/')
+  if (TERNARY_ALLOWED[rel]) continue
+  const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/)
+
+  lines.forEach((line, i) => {
+    const q = line.indexOf('?')
+    if (q < 0) return
+
+    // The locale test must sit to the LEFT of the `?` — otherwise a ternary
+    // whose *branches* mention a locale would qualify.
+    const head = line.slice(0, q)
+    if (!LOCALE_WORD.test(head) || !LOCALE_VALUE.test(head)) return
+
+    const m = line.slice(q).match(STRING_TERNARY)
+    if (!m) return
+    if (LOCALE_CODE.test(m[2]) && LOCALE_CODE.test(m[4])) return
+
+    ternaryGaps.push(`${rel}:${i + 1} — ${line.trim().slice(0, 70)}`)
+  })
+}
+
+// ---------------------------------------------------------------------------
 // Report
 // ---------------------------------------------------------------------------
 const scopeSlugs = new Set([
@@ -326,6 +504,8 @@ const uncovered = [...scopeSlugs].filter((s) => !coveredSlugs.has(s as string))
 console.log(`scopes walked                : ${scopeCount} (${config.collections.length} collections + ${(config.globals ?? []).length} globals)`)
 console.log(`label accessors found        : ${accessorCount} (${enKeys.size} catalogue keys)`)
 console.log(`dynamic (uncheckable)        : ${dynamicAccessors.length}`)
+console.log(`inline {en,ar} literals      : ${inlineGaps.length}`)
+console.log(`bilingual string ternaries   : ${ternaryGaps.length}`)
 console.log(`labelled fields in config    : ${labelledFieldCount}`)
 console.log(`built-in plain labels skipped: ${builtinPlainLabels} (Payload auto-labels, not project fields)`)
 console.log(`catalogue keys               : en ${enKeys.size} / ar ${arKeys.size}`)
@@ -355,6 +535,26 @@ if (emptyValues.length) {
   for (const e of emptyValues.slice(0, 30)) console.log(`  ✗ ${e}`)
 } else {
   console.log('PART A2 PASS — no blank catalogue values.')
+}
+
+if (inlineGaps.length) {
+  failed = true
+  console.log(`\nPART D FAIL — ${inlineGaps.length} inline {en,ar} literal(s) in config source:`)
+  for (const g of inlineGaps) console.log(`  ✗ ${g}`)
+  console.log('  → move the copy into the catalogue and read it via `labels[...]`;')
+  console.log('    see `collections.seo-settings.descriptions.*` for the shape.')
+} else {
+  console.log('PART D PASS — no inline {en,ar} literals in config source.')
+}
+
+if (ternaryGaps.length) {
+  failed = true
+  console.log(`\nPART D2 FAIL — ${ternaryGaps.length} locale-gated string ternary/ternaries under src/:`)
+  for (const g of ternaryGaps) console.log(`  ✗ ${g}`)
+  console.log('  → resolve the copy instead: `t(...)` in a component, `pickLocalized(...)`')
+  console.log('    on the server, or a key in the relevant label table.')
+} else {
+  console.log('PART D2 PASS — no locale-gated string ternaries under src/.')
 }
 
 // Group Part B findings by scope so the list is actionable.

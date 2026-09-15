@@ -159,6 +159,92 @@ const ENTRIES: readonly Entry[] = [
   ['collections.properties.fields.meta.description', 'Description', 'الوصف'],
   ['collections.locations.fields.meta.description', 'Description', 'الوصف'],
   ['collections.developers.fields.meta.description', 'Description', 'الوصف'],
+  // The `meta` group is injected by `@payloadcms/plugin-seo` (see `seoPlugin` in
+  // payload.config.ts), so `name: 'title'` never appears in the owning collection
+  // file — these two slots stayed English while `meta.description` was wired.
+  ['collections.locations.fields.meta.title', 'Title', 'العنوان'],
+  ['collections.developers.fields.meta.title', 'Title', 'العنوان'],
+
+  // ── descriptions that used to be inline `{ en, ar }` literals in the config ──
+  //
+  // These four globals/fields carried their copy as a hardcoded object, so the
+  // catalogue could not see it and `applyCatalogLabels()` could not reach it.
+  // Keys use the **plain field path** (not the `<path>.<english-slug>` form the
+  // older entries use): shorter, and reachable by the hook's `descriptions.<path>`
+  // lookup, so a future plain-string description at the same path still resolves.
+  [
+    'collections.seo-settings.descriptions.defaultOGImage',
+    'Default image for social media sharing (Facebook, Twitter, WhatsApp). Recommended: 1200x630px JPG, PNG, or WebP. PDFs are not supported.',
+    'الصورة الافتراضية للمشاركة على منصات التواصل (فيسبوك، تويتر، واتساب). يفضل أبعاد 1200x630 بكسل بصيغة JPG أو PNG أو WebP. ملفات PDF غير مدعومة.',
+  ],
+  [
+    'collections.site-settings.descriptions.logo',
+    'Website main logo (SVG, PNG, WebP, JPG). PDFs are not allowed.',
+    'الشعار الرئيسي للموقع (SVG, PNG, WebP, JPG). ملفات PDF غير مسموحة.',
+  ],
+  [
+    'collections.site-settings.descriptions.favicon',
+    'Browser tab icon (.ico, .png, .svg). PDFs are not allowed.',
+    'أيقونة تبويب المتصفح (.ico, .png, .svg). ملفات PDF غير مسموحة.',
+  ],
+  [
+    'collections.site-settings.descriptions.pageSeo',
+    'Override the SEO title, description and social share image for individual frontend pages. Leave a row blank to fall back to the global SEO settings. Each page key may only be used once.',
+    'تجاوز عنوان وتوصيف وصورة مشاركة محركات البحث لصفحات الواجهة الأمامية الفردية. اترك الصف فارغاً للعودة إلى إعدادات تحسين محركات البحث العامة. يمكن استخدام مفتاح كل صفحة مرة واحدة فقط.',
+  ],
+  [
+    'collections.site-settings.descriptions.pageSeo.ogImage',
+    'Social share preview image for this page (JPG, PNG, WebP). PDFs are not allowed.',
+    'صورة المعاينة للمشاركة الاجتماعية لهذه الصفحة (JPG, PNG, WebP). ملفات PDF غير مسموحة.',
+  ],
+
+  // ── ratingSummary (26) — a shared field factory rendered into three scopes ──
+  //
+  // `ratingSummaryField()` is one implementation used by properties, projects and
+  // users, so its copy needs an entry per owning scope. Criterion keys differ per
+  // scope (`REVIEW_CRITERIA`), hence the differing lengths.
+  ['collections.properties.fields.ratingSummary', 'Ratings', 'التقييمات'],
+  ['collections.properties.fields.ratingSummary.average', 'Average rating', 'متوسط التقييم'],
+  ['collections.properties.fields.ratingSummary.count', 'Review count', 'عدد التقييمات'],
+  ['collections.properties.fields.ratingSummary.distribution', 'Star distribution', 'توزيع النجوم'],
+  ['collections.properties.fields.ratingSummary.value', 'Value for money', 'القيمة مقابل السعر'],
+  ['collections.properties.fields.ratingSummary.location', 'Location', 'الموقع'],
+  ['collections.properties.fields.ratingSummary.condition', 'Condition', 'الحالة'],
+  ['collections.properties.fields.ratingSummary.accuracy', 'Listing accuracy', 'دقة الإعلان'],
+  ['collections.projects.fields.ratingSummary', 'Ratings', 'التقييمات'],
+  ['collections.projects.fields.ratingSummary.average', 'Average rating', 'متوسط التقييم'],
+  ['collections.projects.fields.ratingSummary.count', 'Review count', 'عدد التقييمات'],
+  ['collections.projects.fields.ratingSummary.distribution', 'Star distribution', 'توزيع النجوم'],
+  ['collections.projects.fields.ratingSummary.value', 'Value for money', 'القيمة مقابل السعر'],
+  ['collections.projects.fields.ratingSummary.location', 'Location', 'الموقع'],
+  ['collections.projects.fields.ratingSummary.amenities', 'Amenities', 'المرافق'],
+  [
+    'collections.projects.fields.ratingSummary.constructionQuality',
+    'Construction quality',
+    'جودة البناء',
+  ],
+  ['collections.users.fields.ratingSummary', 'Ratings', 'التقييمات'],
+  ['collections.users.fields.ratingSummary.average', 'Average rating', 'متوسط التقييم'],
+  ['collections.users.fields.ratingSummary.count', 'Review count', 'عدد التقييمات'],
+  ['collections.users.fields.ratingSummary.distribution', 'Star distribution', 'توزيع النجوم'],
+  ['collections.users.fields.ratingSummary.responsiveness', 'Responsiveness', 'سرعة الاستجابة'],
+  ['collections.users.fields.ratingSummary.knowledge', 'Market knowledge', 'المعرفة بالسوق'],
+  ['collections.users.fields.ratingSummary.professionalism', 'Professionalism', 'الاحترافية'],
+  [
+    'collections.properties.descriptions.ratingSummary',
+    'Calculated from approved customer reviews. Recalculated automatically — do not edit.',
+    'تُحسب من التقييمات المعتمدة للعملاء. تُعاد حسابتها تلقائياً — لا تقم بالتعديل.',
+  ],
+  [
+    'collections.projects.descriptions.ratingSummary',
+    'Calculated from approved customer reviews. Recalculated automatically — do not edit.',
+    'تُحسب من التقييمات المعتمدة للعملاء. تُعاد حسابتها تلقائياً — لا تقم بالتعديل.',
+  ],
+  [
+    'collections.users.descriptions.ratingSummary',
+    'Calculated from approved customer reviews. Recalculated automatically — do not edit.',
+    'تُحسب من التقييمات المعتمدة للعملاء. تُعاد حسابتها تلقائياً — لا تقم بالتعديل.',
+  ],
 ]
 
 const FILES = { en: 'src/i18n/collections.en.json', ar: 'src/i18n/collections.ar.json' }

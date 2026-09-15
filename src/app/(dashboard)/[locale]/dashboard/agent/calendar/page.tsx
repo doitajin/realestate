@@ -65,10 +65,10 @@ export default async function AgentCalendarPage({ searchParams }: { searchParams
 
       <nav className="flex flex-wrap gap-2" aria-label={t('agent.calendarTitle')}>
         <Link href={lpath('/dashboard/agent/calendar')} className={`btn btn-sm ${!history ? 'btn-primary' : 'btn-ghost'}`} aria-current={!history ? 'page' : undefined}>
-          {locale === 'ar' ? 'اليوم والقادم' : 'Today & upcoming'}
+          {t('agent.calendarToday')}
         </Link>
         <Link href={lpath('/dashboard/agent/calendar?window=history')} className={`btn btn-sm ${history ? 'btn-primary' : 'btn-ghost'}`} aria-current={history ? 'page' : undefined}>
-          {locale === 'ar' ? 'السجل' : 'History'}
+          {t('agent.calendarHistory')}
         </Link>
       </nav>
 

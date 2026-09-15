@@ -341,7 +341,7 @@ export const Users: CollectionConfig = {
         {
           label: labels['users'].tabs.ratingsReviews,
           fields: [
-            ratingSummaryField(REVIEW_CRITERIA.agent, (data) => data?.role === 'agent'),
+            ratingSummaryField('users', REVIEW_CRITERIA.agent, (data) => data?.role === 'agent'),
           ],
         },
       ],

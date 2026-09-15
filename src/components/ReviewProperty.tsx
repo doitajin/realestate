@@ -4,11 +4,10 @@ import React, { useState } from 'react'
 import { makeReviewSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { propertyReviewActions } from '@/lib/dashboard'
 
 export const ReviewProperty = ({ id, status }: { id: string | number; status: string }) => {
-  const locale = useLocale()
   const actions = propertyReviewActions(status)
   const t = useTranslations('forms')
   const tCommon = useTranslations('common')
@@ -60,7 +59,7 @@ export const ReviewProperty = ({ id, status }: { id: string | number; status: st
         {t('approve')}
       </button>}
       {actions.includes('publish') && <button type="button" className="btn btn-primary btn-sm" onClick={() => run('publish')} disabled={busy}>
-        {locale === 'ar' ? 'نشر' : 'Publish'}
+        {t('publish')}
       </button>}
       {actions.includes('reject') && (!showReject ? (
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowReject(true)} disabled={busy}>

@@ -1,5 +1,31 @@
 import type { FilterOptions, Validate } from 'payload'
 
+import { pickLocalized } from '@/i18n/localized'
+
+/**
+ * Validation copy for upload fields.
+ *
+ * These are **server-side** `Validate` messages: Payload renders them inside the
+ * admin panel in the locale of the current request, so they must carry both
+ * languages. They are resolved through the shared `pickLocalized()` helper
+ * rather than a `req.locale === 'ar' ? … : …` ternary, which had duplicated the
+ * same two sentences across four call sites.
+ *
+ * They deliberately do **not** live in `src/i18n/collections.{en,ar}.json`: that
+ * catalogue is keyed by collection slug and feeds *field labels*, whereas these
+ * are validation messages attached to a field type, not to one field.
+ */
+const UPLOAD_MESSAGES = {
+  imageOnly: {
+    en: 'Only image files (JPEG, PNG, WebP, SVG, GIF, ICO) are allowed for this field.',
+    ar: 'يُسمح فقط بملفات الصور (JPEG, PNG, WebP, SVG, GIF, ICO).',
+  },
+  imageOrPdf: {
+    en: 'Only image files (JPEG, PNG, WebP, SVG) or PDF documents are allowed for this field.',
+    ar: 'يُسمح فقط بملفات الصور (JPEG, PNG, WebP) أو مستندات PDF لهذا الحقل.',
+  },
+} as const
+
 /**
  * Filter options for upload fields that should only display image files
  * in the Admin UI relationship / media drawer.
@@ -21,9 +47,7 @@ export const validateImageOnly: Validate = async (value, { req }) => {
   if (typeof value === 'object' && value !== null && 'mimeType' in value) {
     const mimeType = (value as { mimeType?: unknown }).mimeType
     if (typeof mimeType === 'string' && !mimeType.startsWith('image/')) {
-      return req.locale === 'ar'
-        ? 'يُسمح فقط بملفات الصور (JPEG, PNG, WebP, SVG, GIF, ICO).'
-        : 'Only image files (JPEG, PNG, WebP, SVG, GIF, ICO) are allowed for this field.'
+      return pickLocalized(UPLOAD_MESSAGES.imageOnly, req.locale ?? 'en')
     }
   }
 
@@ -41,9 +65,7 @@ export const validateImageOnly: Validate = async (value, { req }) => {
     })
 
     if (media && typeof media.mimeType === 'string' && !media.mimeType.startsWith('image/')) {
-      return req.locale === 'ar'
-        ? 'يُسمح فقط بملفات الصور (JPEG, PNG, WebP, SVG, GIF, ICO).'
-        : 'Only image files (JPEG, PNG, WebP, SVG, GIF, ICO) are allowed for this field.'
+      return pickLocalized(UPLOAD_MESSAGES.imageOnly, req.locale ?? 'en')
     }
   } catch {
     // If lookup fails or doc doesn't exist, allow built-in relation validator to handle it
@@ -81,9 +103,7 @@ export const validateImageOrPdf: Validate = async (value, { req }) => {
   if (typeof value === 'object' && value !== null && 'mimeType' in value) {
     const mimeType = (value as { mimeType?: unknown }).mimeType
     if (typeof mimeType === 'string' && !mimeType.startsWith('image/') && mimeType !== 'application/pdf') {
-      return req.locale === 'ar'
-        ? 'يُسمح فقط بملفات الصور (JPEG, PNG, WebP) أو مستندات PDF لهذا الحقل.'
-        : 'Only image files (JPEG, PNG, WebP, SVG) or PDF documents are allowed for this field.'
+      return pickLocalized(UPLOAD_MESSAGES.imageOrPdf, req.locale ?? 'en')
     }
   }
 
@@ -101,9 +121,7 @@ export const validateImageOrPdf: Validate = async (value, { req }) => {
     })
 
     if (media && typeof media.mimeType === 'string' && !media.mimeType.startsWith('image/') && media.mimeType !== 'application/pdf') {
-      return req.locale === 'ar'
-        ? 'يُسمح فقط بملفات الصور (JPEG, PNG, WebP) أو مستندات PDF لهذا الحقل.'
-        : 'Only image files (JPEG, PNG, WebP, SVG) or PDF documents are allowed for this field.'
+      return pickLocalized(UPLOAD_MESSAGES.imageOrPdf, req.locale ?? 'en')
     }
   } catch {
     // If lookup fails or doc doesn't exist, allow built-in relation validator to handle it

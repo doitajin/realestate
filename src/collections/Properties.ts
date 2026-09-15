@@ -1494,7 +1494,7 @@ export const Properties: CollectionConfig = {
         },
         {
           label: labels['properties'].tabs.ratingsReviews,
-          fields: [ratingSummaryField(REVIEW_CRITERIA.property)],
+          fields: [ratingSummaryField('properties', REVIEW_CRITERIA.property)],
         },
 
       ],

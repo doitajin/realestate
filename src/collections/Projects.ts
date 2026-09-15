@@ -593,7 +593,7 @@ export const Projects: CollectionConfig = {
         // ---------- Tab 8: Ratings & Reviews ----------
         {
           label: labels['projects'].tabs.ratingsReviews,
-          fields: [ratingSummaryField(REVIEW_CRITERIA.project)],
+          fields: [ratingSummaryField('projects', REVIEW_CRITERIA.project)],
         },
       ],
     },

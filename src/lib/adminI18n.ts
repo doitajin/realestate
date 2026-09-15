@@ -109,6 +109,8 @@ const EN = {
   'admin.aiModel.noneLoaded': 'No models loaded yet.',
   'admin.aiModel.loadingShort': 'Loading…',
   'admin.aiModel.refresh': 'Refresh',
+  'admin.imageOnly.rejected':
+    'Only image files can be used here (JPEG, PNG, WebP, SVG, GIF, ICO). Nothing was uploaded.',
 } as const
 
 const AR: Record<keyof typeof EN, string> = {
@@ -178,6 +180,8 @@ const AR: Record<keyof typeof EN, string> = {
   'admin.aiModel.noneLoaded': 'لم يتم تحميل أي طرازات بعد.',
   'admin.aiModel.loadingShort': 'جارٍ التحميل…',
   'admin.aiModel.refresh': 'تحديث',
+  'admin.imageOnly.rejected':
+    'يُسمح فقط بملفات الصور هنا (JPEG، PNG، WebP، SVG، GIF، ICO). لم يتم رفع أي ملف.',
 }
 
 export const ADMIN_LABELS = { en: EN, ar: AR } as const

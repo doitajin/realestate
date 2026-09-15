@@ -1,8 +1,9 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef } from 'react'
-import { UploadField, toast, useLocale } from '@payloadcms/ui'
+import { UploadField, toast } from '@payloadcms/ui'
 import type { FieldClientComponent } from 'payload'
+import { useAdminT } from '@/lib/adminI18n'
 
 /**
  * Client-side guard for image-only upload fields (logo, favicon, avatar, photo…).
@@ -49,11 +50,6 @@ const IMAGE_ACCEPT = 'image/*'
 /** How long after interacting with this field we keep watching for its drawer. */
 const ARM_WINDOW_MS = 10_000
 
-const MESSAGES: Record<'en' | 'ar', string> = {
-  en: 'Only image files can be used here (JPEG, PNG, WebP, SVG, GIF, ICO). Nothing was uploaded.',
-  ar: 'يُسمح فقط بملفات الصور هنا (JPEG، PNG، WebP، SVG، GIF، ICO). لم يتم رفع أي ملف.',
-}
-
 /** Payload's built-in upload field, reused so the UI stays identical. */
 const DefaultUploadField = UploadField as unknown as React.ComponentType<Record<string, unknown>>
 
@@ -79,9 +75,10 @@ export const ImageOnlyUploadField: FieldClientComponent = (props) => {
   const observerRef = useRef<MutationObserver | null>(null)
   const disarmTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const locale = useLocale()
-  const localeCode = (locale as { code?: string } | undefined)?.code
-  const message = localeCode === 'ar' ? MESSAGES.ar : MESSAGES.en
+  // Payload's client translation filter strips every custom catalogue key, so
+  // admin client components read the shared local table instead.
+  const t = useAdminT()
+  const message = t('admin.imageOnly.rejected')
 
   // Held in a ref so the document-level listeners never need re-binding: they
   // are attached to nodes that outlive a locale switch.

@@ -78,6 +78,123 @@ function walk(dir, out = []) {
 const files = walk(path.join(ROOT, 'src'))
 const problems = []
 const used = { admin: new Set(), messages: new Set() }
+
+// --- binding detection ------------------------------------------------------
+/* Every local variable that resolves a translation, mapped to its namespace.
+ *
+ * This used to recognise only `useTranslations('ns')` and `useAdminT()` — the
+ * two CLIENT forms. Every SERVER component was therefore skipped entirely
+ * (`if (bindings.size === 0) continue`), which silently excluded the whole
+ * `/dashboard` tree: 22 `getTranslations` bindings plus ~35 destructured
+ * `Promise.all` ones, i.e. the majority of this app's call sites. The gate
+ * reported PASS throughout while checking none of them.
+ *
+ * The destructured form is positional, so the `Promise.all` argument list is
+ * split at depth-0 commas and aligned index-by-index with the bound names.
+ */
+
+/** Namespace declared by a translator call's argument text, else null. */
+function namespaceOf(arg) {
+  const obj = arg.match(/namespace:\s*'([^']+)'/)
+  if (obj) return obj[1]
+  const str = arg.match(/^\s*'([^']+)'\s*$/)
+  if (str) return str[1]
+  return null
+}
+
+/** Split a comma-separated list at depth 0, respecting string literals. */
+function splitTopLevel(s) {
+  const out = []
+  let depth = 0
+  let cur = ''
+  let quote = null
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i]
+    if (quote) {
+      cur += c
+      if (c === quote && s[i - 1] !== '\\') quote = null
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') {
+      quote = c
+      cur += c
+      continue
+    }
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') depth--
+    if (c === ',' && depth === 0) {
+      out.push(cur)
+      cur = ''
+      continue
+    }
+    cur += c
+  }
+  if (cur.trim()) out.push(cur)
+  return out
+}
+
+/** Balanced argument text of the first `Promise.all(…)` call in `s`. */
+function promiseAllBody(s) {
+  const marker = 'Promise.all('
+  const idx = s.indexOf(marker)
+  if (idx === -1) return null
+  const start = idx + marker.length
+  let depth = 1
+  let quote = null
+  for (let i = start; i < s.length; i++) {
+    const c = s[i]
+    if (quote) {
+      if (c === quote && s[i - 1] !== '\\') quote = null
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') {
+      quote = c
+      continue
+    }
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') {
+      depth--
+      if (depth === 0) return s.slice(start, i)
+    }
+  }
+  return null
+}
+
+function collectBindings(src) {
+  const bindings = new Map()
+
+  // Client forms.
+  for (const m of src.matchAll(/const\s+(\w+)\s*=\s*useTranslations\(\s*'([^']+)'\s*\)/g)) {
+    bindings.set(m[1], m[2])
+  }
+  for (const m of src.matchAll(/const\s+(\w+)\s*=\s*useAdminT\(\)/g)) {
+    bindings.set(m[1], '')
+  }
+
+  // Server form: `const t = await getTranslations('ns' | { namespace: 'ns' })`.
+  for (const m of src.matchAll(/const\s+(\w+)\s*=\s*await\s+getTranslations\(([^)]*)\)/g)) {
+    const ns = namespaceOf(m[2])
+    if (ns !== null) bindings.set(m[1], ns)
+  }
+
+  // Server form, destructured out of Promise.all.
+  for (const m of src.matchAll(/const\s*\[([^\]]+)\]\s*=\s*await\s+Promise\.all\(/g)) {
+    const names = m[1].split(',').map((s) => s.trim())
+    const body = promiseAllBody(src.slice(m.index))
+    if (!body) continue
+    const inner = body.trim().replace(/^\[/, '').replace(/\]$/, '')
+    const parts = splitTopLevel(inner)
+    if (parts.length !== names.length) continue
+    parts.forEach((part, i) => {
+      if (!/getTranslations\s*\(/.test(part)) return
+      const arg = part.slice(part.indexOf('getTranslations(') + 'getTranslations('.length)
+      const ns = namespaceOf(arg.replace(/\)\s*$/, ''))
+      if (ns !== null) bindings.set(names[i], ns)
+    })
+  }
+
+  return bindings
+}
 let callSites = 0
 
 for (const file of files) {
@@ -85,13 +202,7 @@ for (const file of files) {
   const src = fs.readFileSync(file, 'utf8')
 
   // Map local variable -> namespace. `useAdminT()` yields fully-qualified keys.
-  const bindings = new Map()
-  for (const m of src.matchAll(/const\s+(\w+)\s*=\s*useTranslations\(\s*'([^']+)'\s*\)/g)) {
-    bindings.set(m[1], m[2])
-  }
-  for (const m of src.matchAll(/const\s+(\w+)\s*=\s*useAdminT\(\)/g)) {
-    bindings.set(m[1], '')
-  }
+  const bindings = collectBindings(src)
   if (bindings.size === 0) continue
 
   for (const [varName, ns] of bindings) {

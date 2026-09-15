@@ -1,11 +1,22 @@
 import type { GlobalConfig } from 'payload'
+import { collections as labels } from '@/i18n'
 import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
 
+/**
+ * Admin copy comes from the catalogue, never from an inline `{ en, ar }` literal.
+ *
+ * Inline literals look harmless but bypass the single source of truth: the
+ * catalogue cannot see them, `applyCatalogLabels()` in `payload.config.ts` only
+ * patches *plain-string* labels so it skips them, and `verify-collection-labels.ts`
+ * only inspects `labels['<slug>'].…` accessors so it never checks them. The result
+ * is two copies of the same string that drift silently — this file had three
+ * Arabic values that disagreed with the catalogue before they were reconciled.
+ */
 export const SeoSettings: GlobalConfig = {
   slug: 'seo-settings',
-  label: { en: 'SEO Settings', ar: 'إعدادات تحسين محركات البحث' },
+  label: labels['seo-settings'].labels.singular,
   admin: {
-    group: { en: 'System & Settings', ar: 'النظام والإعدادات' },
+    group: labels['seo-settings'].group,
   },
   access: {
     read: () => true,
@@ -16,13 +27,13 @@ export const SeoSettings: GlobalConfig = {
       name: 'defaultTitle',
       type: 'text',
       localized: true,
-      label: { en: 'Default title', ar: 'العنوان الافتراضي' },
+      label: labels['seo-settings'].fields['defaultTitle'],
     },
     {
       name: 'defaultDescription',
       type: 'textarea',
       localized: true,
-      label: { en: 'Default description', ar: 'الوصف الافتراضي' },
+      label: labels['seo-settings'].fields['defaultDescription'],
     },
     {
       name: 'defaultOGImage',
@@ -31,18 +42,15 @@ export const SeoSettings: GlobalConfig = {
       filterOptions: imageOnlyFilterOptions,
       validate: validateImageOnly,
       admin: {
-        description: {
-          en: 'Default image for social media sharing (Facebook, Twitter, WhatsApp). Recommended: 1200x630px JPG, PNG, or WebP. PDFs are not supported.',
-          ar: 'الصورة الافتراضية للمشاركة على منصات التواصل (فيسبوك، تويتر، واتساب). يفضل أبعاد 1200x630 بكسل بصيغة JPG أو PNG أو WebP. ملفات PDF غير مدعومة.',
-        },
+        description: labels['seo-settings'].descriptions['defaultOGImage'],
       },
-      label: { en: 'Default social share image', ar: 'صورة المشاركة الاجتماعية الافتراضية' },
+      label: labels['seo-settings'].fields['defaultOGImage'],
     },
     {
       name: 'robots',
       type: 'text',
       defaultValue: 'index, follow',
-      label: { en: 'Robots directive', ar: 'توجيه الروبوتات' },
+      label: labels['seo-settings'].fields['robots'],
     },
   ],
 }

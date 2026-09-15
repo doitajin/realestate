@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { getLocalizedPath } from '@/i18n/path'
 
 import { PageHeader } from '@/components/PageHeader'
@@ -34,6 +34,7 @@ export default async function ReportsPage() {
   const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
   const locale = await getLocale()
+  const t = await getTranslations({ locale, namespace: 'dashboard' })
   const lpath = (p: string) => getLocalizedPath(locale, p)
   if (!user) redirect(lpath('/login'))
   if (user.role !== 'super_admin' && user.role !== 'admin') redirect(lpath('/dashboard'))
@@ -71,81 +72,81 @@ export default async function ReportsPage() {
   return (
     <div className="dash-content">
       <PageHeader
-        title="Reports & Analytics"
-        description="Comprehensive metrics across properties, leads, viewings, and users"
+        title={t('admin.reportsAnalytics')}
+        description={t('admin.reportsAnalyticsDesc')}
         actions={
           <div className="flex items-center gap-2">
             <ExportBar
               filename="reports-export"
-              title={`${brand} — Reports & Analytics`}
+              title={t('admin.reportsExportTitle', { brand })}
               rows={reportRows}
               columns={[
-                { header: 'Group', key: 'group' },
-                { header: 'Segment', key: 'segment' },
-                { header: 'Count', key: 'count' },
+                { header: t('admin.colGroup'), key: 'group' },
+                { header: t('admin.colSegment'), key: 'segment' },
+                { header: t('admin.colCount'), key: 'count' },
               ]}
             />
             <a href={lpath("/dashboard/admin")} className="btn btn-ghost btn-sm">
-              ← Back to Control Center
+              ← {t('admin.backToControlCenter')}
             </a>
           </div>
         }
       />
 
-      <DashboardSection title="Property Inventory" description={`${propTotal} properties`}>
+      <DashboardSection title={t('admin.propertyInventory')} description={t('admin.propertiesCount', { count: propTotal })}>
         <StatGrid>
-          <StatCard label="Total Properties" value={propTotal} />
-          <StatCard label="Published" value={props.published ?? 0} />
-          <StatCard label="Sold" value={props.sold ?? 0} />
-          <StatCard label="Rented" value={props.rented ?? 0} />
-          <StatCard label="Reserved" value={props.reserved ?? 0} />
-          <StatCard label="Draft" value={props.draft ?? 0} />
-          <StatCard label="Pending Review" value={props.pending_review ?? 0} />
-          <StatCard label="Archived" value={props.archived ?? 0} />
+          <StatCard label={t('admin.totalProperties')} value={propTotal} />
+          <StatCard label={t('status.published')} value={props.published ?? 0} />
+          <StatCard label={t('status.sold')} value={props.sold ?? 0} />
+          <StatCard label={t('status.rented')} value={props.rented ?? 0} />
+          <StatCard label={t('status.reserved')} value={props.reserved ?? 0} />
+          <StatCard label={t('status.draft')} value={props.draft ?? 0} />
+          <StatCard label={t('status.pending_review')} value={props.pending_review ?? 0} />
+          <StatCard label={t('status.archived')} value={props.archived ?? 0} />
         </StatGrid>
       </DashboardSection>
 
-      <DashboardSection title="Lead Pipeline" description={`${leadTotal} leads`}>
+      <DashboardSection title={t('admin.leadPipeline')} description={t('admin.leadsCount', { count: leadTotal })}>
         <StatGrid>
-          <StatCard label="Total Leads" value={leadTotal} />
-          <StatCard label="New" value={leads.new ?? 0} />
-          <StatCard label="Contacted" value={leads.contacted ?? 0} />
-          <StatCard label="Qualified" value={leads.qualified ?? 0} />
-          <StatCard label="Viewing Req." value={leads.viewing_requested ?? 0} />
-          <StatCard label="Negotiating" value={leads.negotiating ?? 0} />
-          <StatCard label="Converted" value={leads.converted ?? 0} />
-          <StatCard label="Lost" value={leads.lost ?? 0} />
+          <StatCard label={t('admin.totalLeads')} value={leadTotal} />
+          <StatCard label={t('status.new')} value={leads.new ?? 0} />
+          <StatCard label={t('status.contacted')} value={leads.contacted ?? 0} />
+          <StatCard label={t('status.qualified')} value={leads.qualified ?? 0} />
+          <StatCard label={t('status.viewing_requested')} value={leads.viewing_requested ?? 0} />
+          <StatCard label={t('status.negotiating')} value={leads.negotiating ?? 0} />
+          <StatCard label={t('status.converted')} value={leads.converted ?? 0} />
+          <StatCard label={t('status.lost')} value={leads.lost ?? 0} />
         </StatGrid>
       </DashboardSection>
 
-      <DashboardSection title="Viewing Requests" description={`${viewTotal} requests`}>
+      <DashboardSection title={t('admin.viewingRequests')} description={t('admin.viewingsCount', { count: viewTotal })}>
         <StatGrid>
-          <StatCard label="Total Viewings" value={viewTotal} />
-          <StatCard label="Requested" value={viewings.requested ?? 0} />
-          <StatCard label="Confirmed" value={viewings.confirmed ?? 0} />
-          <StatCard label="Completed" value={viewings.completed ?? 0} />
-          <StatCard label="Cancelled" value={viewings.cancelled ?? 0} />
-          <StatCard label="No Show" value={viewings.no_show ?? 0} />
-          <StatCard label="Rescheduled" value={viewings.rescheduled ?? 0} />
-          <StatCard label="Pending Conf." value={viewings.pending_confirmation ?? 0} />
+          <StatCard label={t('admin.totalViewings')} value={viewTotal} />
+          <StatCard label={t('status.requested')} value={viewings.requested ?? 0} />
+          <StatCard label={t('status.confirmed')} value={viewings.confirmed ?? 0} />
+          <StatCard label={t('status.completed')} value={viewings.completed ?? 0} />
+          <StatCard label={t('status.cancelled')} value={viewings.cancelled ?? 0} />
+          <StatCard label={t('status.no_show')} value={viewings.no_show ?? 0} />
+          <StatCard label={t('status.rescheduled')} value={viewings.rescheduled ?? 0} />
+          <StatCard label={t('status.pending_confirmation')} value={viewings.pending_confirmation ?? 0} />
         </StatGrid>
       </DashboardSection>
 
-      <DashboardSection title="User Accounts" description="Distribution by role">
+      <DashboardSection title={t('admin.userAccounts')} description={t('admin.distributionByRole')}>
         <StatGrid>
-          <StatCard label="Customers" value={users.customer ?? 0} />
-          <StatCard label="Agents" value={users.agent ?? 0} />
-          <StatCard label="Admins" value={users.admin ?? 0} />
-          <StatCard label="Super Admins" value={users.super_admin ?? 0} />
+          <StatCard label={t('admin.customers')} value={users.customer ?? 0} />
+          <StatCard label={t('admin.agents')} value={users.agent ?? 0} />
+          <StatCard label={t('admin.admins')} value={users.admin ?? 0} />
+          <StatCard label={t('admin.superAdmins')} value={users.super_admin ?? 0} />
         </StatGrid>
       </DashboardSection>
 
-      <DashboardSection title="Visual Breakdown" description="Distributions across every segment">
+      <DashboardSection title={t('admin.visualBreakdown')} description={t('admin.visualBreakdownDesc')}>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <BreakdownChart title="Property Inventory by Status" data={toPoints(props)} colors={NEUTRALS} />
-          <BreakdownChart title="Users by Role" data={toPoints(users)} colors={NEUTRALS} />
-          <BarChartCard title="Lead Pipeline by Stage" data={toPoints(leads)} color="#6b7280" valueLabel="Leads" />
-          <BarChartCard title="Viewing Requests by Status" data={toPoints(viewings)} color="#6b7280" valueLabel="Requests" />
+          <BreakdownChart title={t('admin.propertiesByStatus')} data={toPoints(props)} colors={NEUTRALS} />
+          <BreakdownChart title={t('admin.usersByRole')} data={toPoints(users)} colors={NEUTRALS} />
+          <BarChartCard title={t('admin.leadPipelineByStage')} data={toPoints(leads)} color="#6b7280" valueLabel={t('admin.leads')} />
+          <BarChartCard title={t('admin.viewingRequestsByStatus')} data={toPoints(viewings)} color="#6b7280" valueLabel={t('admin.requests')} />
         </div>
       </DashboardSection>
     </div>

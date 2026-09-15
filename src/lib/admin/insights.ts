@@ -357,6 +357,7 @@ export const INSIGHT_LABELS = {
     createdPerMonth: 'Created',
     count: 'Count',
     notAuthorized: 'Insights are available to administrators only.',
+    openFullReports: 'Open full reports →',
   },
   ar: {
     title: 'الرؤى التحليلية',
@@ -384,6 +385,7 @@ export const INSIGHT_LABELS = {
     createdPerMonth: 'المنشأ',
     count: 'العدد',
     notAuthorized: 'الرؤى التحليلية متاحة للمسؤولين فقط.',
+    openFullReports: 'فتح التقارير الكاملة ←',
   },
 } as const
 

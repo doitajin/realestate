@@ -5,12 +5,64 @@
 
 ---
 
-## ✅ Status: RESOLVED (2026-09-13)
+> ## ⚠️ HISTORICAL SNAPSHOT — superseded
+>
+> This document records the state as of **2026-09-13**. The findings table and the
+> per-collection breakdown below are kept as a historical record of *where* the
+> literals were. Everything under "Original resolution" describes that day, not today.
+>
+> **Two claims in it were too broad, and are corrected here:**
+>
+> 1. **Scope.** The sweep covered `src/collections/` only. It therefore did not prove
+>    "no hardcoded bilingual literals remain" for the project. `src/globals/` and
+>    `src/lib/` still held them (`SeoSettings.ts`, `SiteSettings.ts`, `reviewFields.ts`),
+>    and `src/lib/uploadConstraints.ts` held a fourth variant.
+> 2. **Shape.** It searched for `{ en: '…', ar: '…' }` object literals only. The same
+>    defect written as a locale-gated ternary (`req.locale === 'ar' ? '…' : '…'`) was
+>    invisible to it — and it was present in four files.
+>
+> **Also stale below:** the five `scripts/*.mjs` helpers in the tooling table were
+> removed once the extraction was done. Only `verify-collection-labels.ts` survives,
+> and it has since been extended into the authoritative gate.
 
-**All 747 inline bilingual literals have been extracted** into the central
-i18n catalogue (`src/i18n/collections.{en,ar}.json`) and are now referenced
-through the shared `@/i18n` label tree. No hardcoded `{ en: '…', ar: '…' }`
-literals remain in `src/collections/`.
+## Current state — the authoritative gates
+
+Hardcoded bilingual copy is now covered in **both** shapes, project-wide, by one gate.
+Run `npx tsx scripts/verify-collection-labels.ts`; it exits non-zero on any finding.
+
+| Gate | Covers | Fails on |
+| :--- | :--- | :--- |
+| **PART A** | `labels[…]` accessors | an accessor that resolves to nothing in either locale |
+| **PART A2** | catalogue values | a blank `en`/`ar` value |
+| **PART D** | config source (`src/collections`, `src/globals`, `payload.config.ts`, `src/lib/reviewFields.ts`) | an inline `{ en: '…', ar: '…' }` literal |
+| **PART D2** | **all of `src/**/*.{ts,tsx}`** | a locale-gated string ternary, e.g. `req.locale === 'ar' ? '…' : '…'` |
+| **PART B** | admin label coverage | a label that is a plain `string` rather than an `{ en, ar }` object |
+| `scripts/verify-admin-i18n-keys.cjs` | every `t('…')` call site | a key missing from either locale; `en`/`ar` parity drift |
+| `scripts/audit-localized-flags.ts --triage` | field flags | a translatable text field lacking `localized: true` |
+
+Both `PART D` and `PART D2` are **break-tested**. A gate that reports zero must be proven
+to fail when the defect is injected, or the zero is indistinguishable from a broken check.
+`PART D2` was validated with a 10-case probe: five true shapes flagged with a correct
+`file:line`, five non-copy shapes correctly ignored (locale *codes* such as `? 'ar' : 'en'`
+and `? 'ar-OM' : 'en-OM'`, plus ternaries carrying no locale test).
+
+**Current numbers:** `src/i18n/collections.{en,ar}.json` hold **1538 keys each**, 0 blanks,
+identical key order. `inline {en,ar} literals: 0`, `bilingual string ternaries: 0`.
+
+Where copy belongs, by layer: admin *labels* → the `collections.*` catalogue via
+`labels[…]`; admin *client* chrome → `ADMIN_LABELS` / `INSIGHT_LABELS` (Payload's client
+translation filter strips custom keys); server-side *validation* messages → `pickLocalized()`
+from `src/i18n/localized.ts` plus a local table; frontend → `useTranslations` /
+`getTranslations`.
+
+---
+
+## Original resolution (2026-09-13) — historical record
+
+**All 747 inline bilingual literals were extracted** into the central i18n catalogue
+(`src/i18n/collections.{en,ar}.json`) and referenced through the shared `@/i18n` label
+tree. No hardcoded `{ en: '…', ar: '…' }` literal remained in **`src/collections/`**
+(the directory this audit covered — see the scope correction above).
 
 | Metric | Before | After |
 | :--- | ---: | ---: |
@@ -49,20 +101,26 @@ literals remain in `src/collections/`.
    entries per language were migrated to the canonical `options.<field>.<value>`
    shape. Their runtime behaviour is unchanged.
 
-### Verification tooling
+### Verification tooling (as of 2026-09-13)
 
-| Script | Purpose |
-| :--- | :--- |
-| `scripts/count-hardcoded-i18n.mjs` | Counts remaining inline bilingual literals (expects **0**). |
-| `scripts/extract-i18n-labels.mjs` | The codemod (dry-run by default; `--write` to apply). Idempotent. |
-| `scripts/merge-i18n-labels.mjs` | Merges extracted keys into the catalogue. |
-| `scripts/verify-i18n-extraction.mjs` | Cross-checks extraction coverage against this audit's findings table. |
-| `scripts/verify-i18n-references.mjs` | Static check that every `labels[…]` reference resolves in **both** locales. |
-| `scripts/verify-collection-labels.ts` | Runtime check that boots Payload and asserts every label is a complete `{ en, ar }` pair. |
+> **These five `.mjs` helpers no longer exist** — they were one-shot codemods and were
+> removed once the extraction was complete. They are listed here only to document how
+> the 2026-09-13 work was done. The live gate is `scripts/verify-collection-labels.ts`
+> (see "Current state" at the top of this document).
 
-**Checks run:** `tsc --noEmit` clean · ESLint 0 errors · 1216 distinct i18n
-references resolve · `en`/`ar` catalogues at full parity (1424 keys each, no
-empty values).
+| Script | Purpose | Status today |
+| :--- | :--- | :--- |
+| `scripts/count-hardcoded-i18n.mjs` | Counts remaining inline bilingual literals (expects **0**). | removed |
+| `scripts/extract-i18n-labels.mjs` | The codemod (dry-run by default; `--write` to apply). Idempotent. | removed |
+| `scripts/merge-i18n-labels.mjs` | Merges extracted keys into the catalogue. | removed |
+| `scripts/verify-i18n-extraction.mjs` | Cross-checks extraction coverage against this audit's findings table. | removed |
+| `scripts/verify-i18n-references.mjs` | Static check that every `labels[…]` reference resolves in **both** locales. | removed — superseded by PART A |
+| `scripts/verify-collection-labels.ts` | Runtime check that boots Payload and asserts every label is a complete `{ en, ar }` pair. | **live** — now PART A / A2 / B / D / D2 |
+
+**Checks run on 2026-09-13:** `tsc --noEmit` clean · ESLint 0 errors · 1216 distinct i18n
+references resolve · `en`/`ar` catalogues at full parity (1424 keys each, no empty values).
+
+The catalogue has grown since: 1424 (2026-09-13) → 1505 → **1538** keys per locale.
 
 ---
 

@@ -161,10 +161,7 @@ export const SiteSettings: GlobalConfig = {
                   validate: validateImageOnly,
                   admin: {
                     width: '50%',
-                    description: {
-                      en: 'Website main logo (SVG, PNG, WebP, JPG). PDFs are not allowed.',
-                      ar: 'الشعار الرئيسي للموقع (SVG, PNG, WebP, JPG). ملفات PDF غير مسموحة.',
-                    },
+                    description: labels['site-settings'].descriptions['logo'],
                   },
                   label: labels['site-settings'].fields['logo'],
                 },
@@ -176,10 +173,7 @@ export const SiteSettings: GlobalConfig = {
                   validate: validateImageOnly,
                   admin: {
                     width: '50%',
-                    description: {
-                      en: 'Browser tab icon (.ico, .png, .svg). PDFs are not allowed.',
-                      ar: 'أيقونة تبويب المتصفح (.ico, .png, .svg). ملفات PDF غير مسموحة.',
-                    },
+                    description: labels['site-settings'].descriptions['favicon'],
                   },
                   label: labels['site-settings'].fields['favicon'],
                 },
@@ -1623,10 +1617,7 @@ export const SiteSettings: GlobalConfig = {
                   type: 'array',
                   label: labels['site-settings'].fields['page-seo.section'],
                   admin: {
-                    description: {
-                      en: 'Override the SEO title, description and social share image for individual frontend pages. Leave a row blank to fall back to the global SEO settings. Each page key may only be used once.',
-                      ar: 'تجاوز عنوان وتوصيف وصورة مشاركة محركات البحث لصفحات الواجهة الأمامية الفردية. اترك الصف فارغاً للعودة إلى إعدادات تحسين محركات البحث العامة. يمكن استخدام مفتاح كل صفحة مرة واحدة فقط.',
-                    },
+                    description: labels['site-settings'].descriptions['pageSeo'],
                   },
                   fields: [
                     {
@@ -1669,10 +1660,7 @@ export const SiteSettings: GlobalConfig = {
                       filterOptions: imageOnlyFilterOptions,
                       validate: validateImageOnly,
                       admin: {
-                        description: {
-                          en: 'Social share preview image for this page (JPG, PNG, WebP). PDFs are not allowed.',
-                          ar: 'صورة المعاينة للمشاركة الاجتماعية لهذه الصفحة (JPG, PNG, WebP). ملفات PDF غير مسموحة.',
-                        },
+                        description: labels['site-settings'].descriptions['pageSeo.ogImage'],
                       },
                       label: labels['site-settings'].fields['page-seo.ogImage'],
                     },
