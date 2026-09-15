@@ -1454,24 +1454,22 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: 'model',
-                  type: 'select',
+                  // MUST stay `text`, never `select`. A `select` field is a
+                  // Postgres ENUM (`enum_site_settings_ai_model`), so the
+                  // database only accepts the option values declared here —
+                  // while the live model list is discovered at runtime from the
+                  // provider. Declaring the single `''` placeholder made every
+                  // real model id fail the INSERT with
+                  //   invalid input value for enum enum_site_settings_ai_model
+                  // even though the custom `validate` below accepted it. As
+                  // `text` the column is a plain varchar and any live id stores.
+                  type: 'text',
                   label: labels['site-settings'].fields['ai.model'],
                   required: false,
-                  // Only the "automatic default" placeholder is declared here.
-                  // The real choices are fetched live from the provider by the
-                  // custom field component below, so nothing is hardcoded and
-                  // new provider models appear without a code change.
-                  options: [
-                    {
-                      label: labels['site-settings'].options['ai.model']['0'],
-                      value: '',
-                    },
-                  ],
-                  // The custom `validate` below replaces Payload's built-in
-                  // "value must be one of options" check, so any live model id
-                  // is accepted. This keeps the generated type an open string
-                  // instead of a union of the (now empty) option list.
-                  typescriptSchema: [() => ({ type: 'string' })],
+                  // The choices are fetched live from the provider by the custom
+                  // field component below, so nothing is hardcoded and new
+                  // provider models appear without a code change. An empty
+                  // string means "use the provider default" (`DEFAULT_MODELS`).
                   validate: (val: unknown) => {
                     if (val === undefined || val === null || val === '') return true
                     if (typeof val === 'string' && val.trim().length > 0) return true

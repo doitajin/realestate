@@ -1,5 +1,11 @@
 /**
- * Applies a locale migration to a **drizzle-push managed** database.
+ * Applies a hand-written migration to a **drizzle-push managed** database.
+ *
+ * The name is historical: it started as the locale-migration applier, but the
+ * mechanism (preflight → snapshot → one transaction → row-count diff) is not
+ * locale-specific, so non-locale schema fixes are targets here too (see
+ * `ai-model-text`, which converts `site_settings.ai_model` from a Postgres enum
+ * to `varchar`).
  *
  * Why this exists: `payload_migrations` in the dev database holds a single
  * `dev` / batch `-1` row, which is Payload's marker for "this schema came from
@@ -15,8 +21,9 @@
  *   npx tsx scripts/apply-locale-migration.ts --preflight          # report schema state, change nothing
  *   npx tsx scripts/apply-locale-migration.ts --dry-run            # print statements, change nothing
  *   npx tsx scripts/apply-locale-migration.ts                      # back up, then apply
+ *   npx tsx scripts/apply-locale-migration.ts --verify             # assert postconditions only
  *   npx tsx scripts/apply-locale-migration.ts --rollback           # restore data + drop
- *   npx tsx scripts/apply-locale-migration.ts --target settings-review
+ *   npx tsx scripts/apply-locale-migration.ts --target ai-model-text
  *
  * `--target` selects the migration module; it defaults to `content-locale`
  * (the original, pre-`--target` behaviour, so bare invocations still work).
@@ -37,6 +44,10 @@ import {
   RELAX_NOT_NULL,
   upStatements as settingsReviewUp,
 } from '../src/migrations/20260915_173000_localize_settings_and_review_fields'
+import {
+  downStatements as aiModelDown,
+  upStatements as aiModelUp,
+} from '../src/migrations/20260915_213000_ai_model_enum_to_text'
 
 type Target = {
   /** One-line description shown in the banner. */
@@ -70,6 +81,16 @@ type Target = {
   }>
   /** `[table, column]` pairs that must stop being `NOT NULL`. */
   relaxNotNull?: Array<[string, string]>
+  /**
+   * `[table, column, expected udt_name]` triples the migration must produce.
+   * Reported by `--preflight` (current state, so "already converted" is visible
+   * before anything runs) and asserted by `--verify`. Generic because a
+   * migration that changes a *column type* — not a locale table — has no
+   * `_locales` shape to check.
+   */
+  columnTypes?: Array<[string, string, string]>
+  /** Postgres type names (usually enums) that must no longer exist. */
+  absentTypes?: string[]
   /**
    * Data used by `--verify` to check postconditions. Sourced from the migration
    * module itself so the check can never drift from what the migration does.
@@ -171,6 +192,15 @@ const TARGETS: Record<string, Target> = {
       relaxNotNull: RELAX_NOT_NULL,
     },
   },
+  'ai-model-text': {
+    about: '20260915_213000 — site_settings.ai_model: enum → varchar',
+    up: aiModelUp,
+    down: aiModelDown,
+    affectedTables: ['site_settings'],
+    countChecks: ['site_settings'],
+    columnTypes: [['site_settings', 'ai_model', 'varchar']],
+    absentTypes: ['enum_site_settings_ai_model'],
+  },
 }
 
 const DEFAULT_TARGET = 'content-locale'
@@ -222,6 +252,30 @@ async function columnExists(client: Client, table: string, column: string): Prom
       WHERE table_schema='public' AND table_name=$1 AND column_name=$2`,
     [table, column],
   )
+  return rows.length > 0
+}
+
+/**
+ * The column's `udt_name` — the exact type identity, not the `data_type`
+ * bucket. That distinction matters here: a Postgres enum reports
+ * `data_type = 'USER-DEFINED'`, so only `udt_name` tells you *which* type, and
+ * therefore whether the column is still an enum or already a varchar.
+ */
+async function columnType(
+  client: Client,
+  table: string,
+  column: string,
+): Promise<string | null> {
+  const { rows } = await client.query(
+    `SELECT udt_name FROM information_schema.columns
+      WHERE table_schema='public' AND table_name=$1 AND column_name=$2`,
+    [table, column],
+  )
+  return rows.length ? (rows[0].udt_name as string) : null
+}
+
+async function typeExists(client: Client, typeName: string): Promise<boolean> {
+  const { rows } = await client.query(`SELECT 1 FROM pg_type WHERE typname = $1`, [typeName])
   return rows.length > 0
 }
 
@@ -313,6 +367,27 @@ async function reportPreflight(client: Client, name: string, target: Target): Pr
     console.log('')
   }
 
+  if (target.columnTypes?.length || target.absentTypes?.length) {
+    console.log('  column types the migration must produce:')
+    for (const [table, column, expected] of target.columnTypes ?? []) {
+      const actual = await columnType(client, table, column)
+      const state =
+        actual === null
+          ? 'column/table MISSING'
+          : actual === expected
+            ? `already ${actual} (no-op)`
+            : `${actual} (will convert to ${expected})`
+      console.log(`    ${state.padEnd(34)}  ${table}.${column}`)
+    }
+    for (const typeName of target.absentTypes ?? []) {
+      const present = await typeExists(client, typeName)
+      console.log(
+        `    ${(present ? 'type present (will drop)' : 'type absent (no-op)').padEnd(34)}  ${typeName}`,
+      )
+    }
+    console.log('')
+  }
+
   console.log('  row counts (must be unchanged by the migration):')
   for (const [table, count] of Object.entries(await counts(client, target))) {
     console.log(`    ${String(count).padStart(5)}  ${table}`)
@@ -337,7 +412,8 @@ async function reportVerify(client: Client, name: string, target: Target): Promi
   console.log(`  ${target.about}\n`)
 
   const data = target.verifyData
-  if (!data) {
+  const hasTypeChecks = !!target.columnTypes?.length || !!target.absentTypes?.length
+  if (!data && !hasTypeChecks) {
     console.log('  no verification metadata for this target — nothing to check.')
     return
   }
@@ -349,8 +425,25 @@ async function reportVerify(client: Client, name: string, target: Target): Promi
     failures++
   }
 
+  // ── column types (migrations that change a type, not a locale table) ─────
+  if (hasTypeChecks) {
+    console.log('  column types')
+    for (const [table, column, expected] of target.columnTypes ?? []) {
+      const actual = await columnType(client, table, column)
+      if (actual === expected) ok(`${table}.${column} is ${expected}`)
+      else fail(`${table}.${column} is ${actual ?? 'MISSING'}, expected ${expected}`)
+    }
+    for (const typeName of target.absentTypes ?? []) {
+      if (await typeExists(client, typeName)) fail(`type ${typeName} still exists`)
+      else ok(`type ${typeName} dropped`)
+    }
+    console.log('')
+  }
+
   // ── created `_locales` tables: shape, constraints, backfill ──────────────
-  for (const { parent, parentIdType, columns } of data.newLocales) {
+  // `?? []` rather than an `if (data)` wrapper: a target may declare only type
+  // checks, and the sections below must simply contribute nothing then.
+  for (const { parent, parentIdType, columns } of data?.newLocales ?? []) {
     const locales = `${parent}_locales`
     console.log(`  ${locales}`)
 
@@ -415,7 +508,7 @@ async function reportVerify(client: Client, name: string, target: Target): Promi
   }
 
   // ── extended tables ──────────────────────────────────────────────────────
-  for (const { parent, columns } of data.extendLocales) {
+  for (const { parent, columns } of data?.extendLocales ?? []) {
     const locales = `${parent}_locales`
     console.log(`  ${locales} (extended)`)
     for (const column of columns) {
@@ -426,8 +519,9 @@ async function reportVerify(client: Client, name: string, target: Target): Promi
   }
 
   // ── relaxed NOT NULL columns ─────────────────────────────────────────────
-  console.log('  relaxed NOT NULL columns')
-  for (const [table, column] of data.relaxNotNull) {
+  const relaxNotNull = data?.relaxNotNull ?? []
+  if (relaxNotNull.length) console.log('  relaxed NOT NULL columns')
+  for (const [table, column] of relaxNotNull) {
     const nullable = await isNullable(client, table, column)
     if (nullable === true) ok(`${table}.${column} nullable`)
     else if (nullable === false) fail(`${table}.${column} is still NOT NULL`)
