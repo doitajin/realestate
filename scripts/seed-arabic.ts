@@ -233,6 +233,80 @@ async function main() {
   }
   console.log(`  ✓ locations: ${locOk}/${Object.keys(LOCATIONS).length}`)
 
+  // ───────────────────────────────────────────────────────────────────────────
+  // 5. Notification templates — `name`/`subject`/`body` are localized
+  // ───────────────────────────────────────────────────────────────────────────
+  // These seven are the transactional copy behind enquiry/viewing emails. They
+  // are keyed by `key`, not `slug`, so they need their own lookup.
+  console.log('\n[notification-templates]')
+  let tplOk = 0
+  for (const [key, ar] of Object.entries(NOTIFICATION_TEMPLATES)) {
+    const res = await payload.find({
+      collection: 'notification-templates',
+      where: { key: { equals: key } },
+      limit: 1,
+      depth: 0,
+    })
+    const doc = res.docs[0]
+    if (!doc) {
+      log('✗', `notification-templates not found: ${key}`)
+      continue
+    }
+    await payload.update({
+      collection: 'notification-templates',
+      id: doc.id,
+      locale: 'ar',
+      data: ar as any,
+    })
+    tplOk++
+  }
+  console.log(`  ✓ notification-templates: ${tplOk}/${Object.keys(NOTIFICATION_TEMPLATES).length}`)
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 6. Agents — only `bio` is prose; `name`/`phone` are identity, not copy
+  // ───────────────────────────────────────────────────────────────────────────
+  // `agents` has no `slug`, so these are keyed by the (unique) login email.
+  // `name` and `phone` are deliberately NOT translated: a person's name and
+  // phone number are the same in every locale.
+  //
+  // NOTE — this currently reports 0/5, and the reason is structural, not a typo.
+  // `agents.name` is `localized: true` **and** `required: true`, so Payload
+  // rejects an `ar` write that omits it ("This field is required"), and the bio
+  // cannot be written on its own. Resolving it needs a decision:
+  //   (a) un-localize the identity fields (`name`, `phone`, `fullName`,
+  //       `website`) — the correct model, but it needs a migration to move the
+  //       columns back; or
+  //   (b) duplicate the identity values into every locale, which satisfies
+  //       validation but makes every name change a two-locale edit.
+  // The translations below are ready for either outcome.
+  console.log('\n[agents — bio]')
+  let bioOk = 0
+  for (const [email, bio] of Object.entries(AGENT_BIOS)) {
+    const res = await payload.find({
+      collection: 'agents',
+      where: { email: { equals: email } },
+      limit: 1,
+      depth: 0,
+    })
+    const doc = res.docs[0]
+    if (!doc) {
+      log('✗', `agents not found: ${email}`)
+      continue
+    }
+    try {
+      await payload.update({ collection: 'agents', id: doc.id, locale: 'ar', data: { bio } as any })
+      bioOk++
+    } catch (err: any) {
+      // Surface the field-level detail: a bare `status: 400` hides which field
+      // failed, and for localized+required fields that is the whole story.
+      const details = err?.data?.errors ?? err?.cause?.errors ?? []
+      console.log(`  ✗ agents ${email}: ${err?.message ?? err}`)
+      for (const d of details) console.log(`      ${d.path ?? d.field ?? '?'}: ${d.message}`)
+    }
+  }
+  const bioMark = bioOk === Object.keys(AGENT_BIOS).length ? '✓' : '!'
+  console.log(`  ${bioMark} agents.bio: ${bioOk}/${Object.keys(AGENT_BIOS).length}`)
+
   console.log('\n--- Done ---')
   process.exit(0)
 }
@@ -538,6 +612,66 @@ const LOCATIONS: Record<string, string> = {
   bawshar: 'بوشر',
   'sohar-area': 'صحار',
   'salalah-area': 'صلالة',
+}
+
+/**
+ * Arabic copy for the transactional templates.
+ *
+ * The `{{placeholder}}` tokens are substituted verbatim when the template is
+ * rendered, so they must survive translation character-for-character — only the
+ * surrounding prose is translated. Values that arrive at runtime (`{{status}}`,
+ * `{{enquiryType}}`) are data, not copy, and stay as-is.
+ */
+const NOTIFICATION_TEMPLATES: Record<string, { name: string; subject: string; body: string }> = {
+  enquiry_received: {
+    name: 'تم استلام طلب (الوكيل)',
+    subject: 'طلب جديد من {{customerName}}',
+    body: 'قدّم {{customerName}} طلب {{enquiryType}} جديد بخصوص {{propertyTitle}}.',
+  },
+  saved_search_match: {
+    name: 'مطابقة بحث محفوظ (العميل)',
+    subject: 'مطابقة جديدة لـ {{searchName}}',
+    body: 'توفّر عقار جديد {{purpose}} مطابق لـ {{searchName}}.',
+  },
+  viewing_agent_cancelled: {
+    name: 'إلغاء معاينة من العميل (الوكيل)',
+    subject: 'تم إلغاء المعاينة — {{propertyTitle}}',
+    body: 'ألغى {{customerName}} معاينته لـ {{propertyTitle}}.',
+  },
+  viewing_agent_rescheduled: {
+    name: 'طلب إعادة جدولة معاينة (الوكيل)',
+    subject: 'طلب إعادة جدولة — {{propertyTitle}}',
+    body: 'طلب {{customerName}} إعادة جدولة معاينته لـ {{propertyTitle}}.',
+  },
+  viewing_completed: {
+    name: 'قيّم تجربتك (العميل)',
+    subject: 'كيف كانت معاينتك؟',
+    body: 'اكتملت معاينتك لـ {{propertyTitle}}. شارك تجربتك مع الآخرين.',
+  },
+  viewing_request_received: {
+    name: 'طلب معاينة (الوكيل)',
+    subject: 'طلب معاينة جديد — {{propertyTitle}}',
+    body: 'طلب {{customerName}} معاينة لـ {{propertyTitle}} بتاريخ {{requestedDate}}.',
+  },
+  viewing_status_updated: {
+    name: 'تغيّرت حالة المعاينة (العميل)',
+    subject: 'تحديث المعاينة — {{propertyTitle}}',
+    body: 'أصبحت معاينتك لـ {{propertyTitle}} {{status}}.',
+  },
+}
+
+/** Arabic biographies, keyed by the agent's login email. */
+const AGENT_BIOS: Record<string, string> = {
+  'ahmed.balushi@realestate.om':
+    'خبرة تتجاوز 12 عامًا في الفلل الفاخرة المطلة على الشاطئ واقتناء العقارات لصالح العملاء من ذوي الملاءة العالية في مسقط والموج.',
+  'fatma.harthi@realestate.om':
+    'مستشارة رائدة في البيع على الخارطة ومستشارة استثمارية، تتمتع بخبرة عميقة في المجتمعات السكنية ذات العائد المرتفع والبنتهاوسات الفاخرة.',
+  'khalid.rawahi@realestate.om':
+    'متخصص في العقارات التجارية، يمثل أبراج المكاتب من الفئة الأولى والمجمعات التجارية وأراضي التطوير المميزة.',
+  'youssef.maskari@realestate.om':
+    'خبير في العقارات السكنية بمعرفة واسعة بأحياء مسقط وبتقديم الإرشاد للمشترين لأول مرة.',
+  'aisha.zadjali@realestate.om':
+    'مستشارة عقارية فاخرة متخصصة في العقارات المطلة على الواجهات المائية وخدمات انتقال المقيمين الأجانب.',
 }
 
 main().catch((e) => {

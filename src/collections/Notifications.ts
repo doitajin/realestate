@@ -43,6 +43,7 @@ export const Notifications: CollectionConfig = {
       name: 'title',
       type: 'text',
       required: true,
+      localized: true,
       label: labels['notifications'].fields.title,
     },
     {

@@ -163,6 +163,7 @@ export const Reviews: CollectionConfig = {
       name: 'title',
       type: 'text',
       maxLength: 120,
+      localized: true,
       label: L.fields.title,
       admin: {
         description: L.descriptions.title,
@@ -174,6 +175,7 @@ export const Reviews: CollectionConfig = {
       required: true,
       maxLength: 1000,
       minLength: 20,
+      localized: true,
       label: L.fields.comment,
       admin: {
         description: L.descriptions.comment,
@@ -333,6 +335,7 @@ export const Reviews: CollectionConfig = {
           name: 'responseBody',
           type: 'textarea',
           maxLength: 1000,
+          localized: true,
           label: L.fields.responseBody,
           admin: {
             description: L.descriptions.responseBody,

@@ -269,6 +269,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'address',
                   type: 'text',
+                  localized: true,
                   admin: { width: '50%' },
                   label: labels['site-settings'].fields['address'],
                 },
@@ -322,6 +323,7 @@ export const SiteSettings: GlobalConfig = {
             {
               name: 'maintenanceMessage',
               type: 'textarea',
+              localized: true,
               label: labels['site-settings'].fields['maintenanceMessage'],
               admin: {
                 condition: (data) => data?.maintenanceMode === true,
@@ -1555,6 +1557,7 @@ export const SiteSettings: GlobalConfig = {
                     {
                       name: 'registeredAddress',
                       type: 'text',
+                      localized: true,
                       admin: { width: '50%' },
                       label: labels['site-settings'].fields['registeredAddress'],
                     },
@@ -1566,6 +1569,7 @@ export const SiteSettings: GlobalConfig = {
                     {
                       name: 'dpoName',
                       type: 'text',
+                      localized: true,
                       admin: { width: '33.333%' },
                       label: labels['site-settings'].fields['dpoName'],
                     },
@@ -1649,11 +1653,13 @@ export const SiteSettings: GlobalConfig = {
                     {
                       name: 'title',
                       type: 'text',
+                      localized: true,
                       label: labels['site-settings'].fields['page-seo.title'],
                     },
                     {
                       name: 'description',
                       type: 'textarea',
+                      localized: true,
                       label: labels['site-settings'].fields['page-seo.description'],
                     },
                     {

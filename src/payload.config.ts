@@ -8,18 +8,17 @@ import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
-import { payloadAiPlugin, PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
+import { payloadAiPlugin } from '@ai-stack/payloadcms'
 import { centralGenerationModels } from '@/lib/ai/pluginModel'
 import type { DefaultTranslationsObject, Language } from '@payloadcms/translations'
 import { translations as payloadTranslations } from '@payloadcms/translations/all'
-import { enCollections, arCollections, payloadAdminTranslations, payloadI18n } from '@/i18n'
+import { enCollections, arCollections } from '@/i18n'
 
 const payloadEn = (payloadTranslations as Record<string, Language<DefaultTranslationsObject>>).en!
 const payloadAr = (payloadTranslations as Record<string, Language<DefaultTranslationsObject>>).ar!
 import nodemailer from 'nodemailer'
 
 import { Users } from './collections/Users'
-import { isSuperAdmin } from './access'
 import { AiUsage } from './collections/AiUsage'
 import { Media } from './collections/Media'
 import { PropertyTypes } from './collections/PropertyTypes'
@@ -433,6 +432,178 @@ const applyImageOnlyUploadGuards = (fields: any[] | undefined): number => {
   return patched
 }
 
+// ─────────────────────────────────────────────────────────────
+// Admin label coverage: fill in the labels Payload had to invent
+// ─────────────────────────────────────────────────────────────
+// A field with no `label` is not an error: Payload's config sanitisation
+// auto-labels it from the field name (`startingPrice` → "Starting Price").
+// That label is a **plain `string`**, so the admin panel renders the same
+// English text in every locale and nothing looks broken. Before this pass, 72
+// project-authored label slots were English-only — `projects` alone had 46
+// fields with no label at all, including `name`.
+//
+// The signal is therefore NOT `label === undefined` (never true for an ordinary
+// field) but **a label that is a plain string rather than an `{en, ar}` object**.
+// `scripts/verify-collection-labels.ts` is the gate that reports it.
+//
+// Wiring 72 labels at their call sites would fix today's gap and drift again
+// tomorrow, so the catalogue is applied here — once, after sanitize — mirroring
+// how `applyImageOnlyUploadGuards()` handles image-only fields. Keys are read
+// straight out of the flat `collections.*.json` catalogues, so adding an entry
+// there is enough to localize a field. `scripts/add-admin-labels.ts` adds them.
+const catalogueEn = enCollections as Record<string, string>
+const catalogueAr = arCollections as Record<string, string>
+
+type LocalizedLabel = { en: string; ar: string }
+
+/** Already an `{en, ar}` object (or a component) — leave it alone. */
+const isLocalizedLabel = (label: unknown): boolean =>
+  typeof label === 'object' && label !== null && ('en' in label || 'ar' in label)
+
+/** A plain string: Payload's auto-label, or a hardcoded one. Both are English-only. */
+const isAutoLabel = (label: unknown): boolean =>
+  typeof label === 'string' && label.trim().length > 0
+
+const catalogueLookup = (key: string): LocalizedLabel | undefined => {
+  const en = catalogueEn[key]
+  if (typeof en !== 'string' || !en.trim()) return undefined
+  const ar = catalogueAr[key]
+  // Never ship a half-translated label — fall back to English rather than blank.
+  return { en, ar: typeof ar === 'string' && ar.trim() ? ar : en }
+}
+
+/** `pageSeo` → `page-seo`, so the kebab-cased `site-settings` keys also resolve. */
+const toKebab = (segment: string): string =>
+  segment.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+
+/**
+ * The catalogue is not internally consistent about field paths, so try the
+ * conventions actually present: full path, kebab-cased path, then bare leaf
+ * name (the oldest keys, e.g. `projects.fields.assignedAgent`).
+ */
+const catalogueCandidates = (path: string): string[] => {
+  const leaf = path.split('.').pop() ?? path
+  return [...new Set([path, path.split('.').map(toKebab).join('.'), leaf])]
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- sanitized field configs are deeply generic
+const applyCatalogLabels = (fields: any[] | undefined, slug: string): number => {
+  let patched = 0
+
+  const labelFor = (path: string): LocalizedLabel | undefined => {
+    for (const p of catalogueCandidates(path)) {
+      const hit = catalogueLookup(`collections.${slug}.fields.${p}`)
+      if (hit) return hit
+    }
+    return undefined
+  }
+
+  const descriptionFor = (path: string): LocalizedLabel | undefined => {
+    for (const p of catalogueCandidates(path)) {
+      const hit = catalogueLookup(`collections.${slug}.descriptions.${p}`)
+      if (hit) return hit
+    }
+    return undefined
+  }
+
+  const optionFor = (path: string, value: string, index: number): LocalizedLabel | undefined => {
+    for (const p of catalogueCandidates(path)) {
+      // Value-based keys are canonical; the index form is the older convention
+      // still used by `site-settings` (e.g. `options.maps.provider.0`).
+      const hit =
+        catalogueLookup(`collections.${slug}.options.${p}.${value}`) ??
+        catalogueLookup(`collections.${slug}.options.${p}.${index}`)
+      if (hit) return hit
+    }
+    return undefined
+  }
+
+  const walk = (list: any[] | undefined, prefix: string[]): void => {
+    for (const field of list ?? []) {
+      if (!field || typeof field !== 'object') continue
+      const name: string | undefined = typeof field.name === 'string' ? field.name : undefined
+      const path = [...prefix, name].filter(Boolean).join('.')
+      const childPrefix = name ? [...prefix, name] : prefix
+
+      if (name && isAutoLabel(field.label)) {
+        const hit = labelFor(path)
+        if (hit) {
+          field.label = hit
+          patched += 1
+        }
+      }
+
+      if (name && isAutoLabel(field.admin?.description)) {
+        const hit = descriptionFor(path)
+        if (hit) {
+          field.admin = { ...(field.admin ?? {}), description: hit }
+          patched += 1
+        }
+      }
+
+      if (name && Array.isArray(field.options)) {
+        field.options.forEach((option: any, index: number) => {
+          if (!option || typeof option !== 'object' || !isAutoLabel(option.label)) return
+          const value = typeof option.value === 'string' ? option.value : String(option.value ?? '')
+          const hit = optionFor(path, value, index)
+          if (hit) {
+            option.label = hit
+            patched += 1
+          }
+        })
+      }
+
+      // Recurse into every container shape that can hold sub-fields. Tabs are
+      // transparent (they do not contribute to the field path) and are named by
+      // hand, so their label is looked up by `tab.name` when one exists.
+      if (field.type === 'tabs' && Array.isArray(field.tabs)) {
+        for (const tab of field.tabs) {
+          if (!tab || typeof tab !== 'object') continue
+          if (typeof tab.name === 'string' && isAutoLabel(tab.label)) {
+            const hit = catalogueLookup(`collections.${slug}.tabs.${tab.name}`)
+            if (hit) {
+              tab.label = hit
+              patched += 1
+            }
+          }
+          walk(tab.fields, prefix)
+        }
+      } else if (field.type === 'blocks' && Array.isArray(field.blocks)) {
+        for (const block of field.blocks) {
+          if (block && typeof block === 'object') walk(block.fields, childPrefix)
+        }
+      } else if (Array.isArray(field.fields)) {
+        walk(field.fields, childPrefix)
+      }
+    }
+  }
+
+  walk(fields, [])
+  return patched
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- sanitized collection/global configs are deeply generic
+const applyCatalogScopeLabels = (scope: any, slug: string, isGlobal: boolean): number => {
+  let patched = 0
+  const set = (holder: any, prop: string, key: string) => {
+    if (!holder || isLocalizedLabel(holder[prop])) return
+    if (!isAutoLabel(holder[prop])) return
+    const hit = catalogueLookup(key)
+    if (hit) {
+      holder[prop] = hit
+      patched += 1
+    }
+  }
+  if (isGlobal) {
+    set(scope, 'label', `collections.${slug}.label`)
+  } else {
+    set(scope.labels, 'singular', `collections.${slug}.labels.singular`)
+    set(scope.labels, 'plural', `collections.${slug}.labels.plural`)
+  }
+  if (scope.admin) set(scope.admin, 'group', `collections.${slug}.group`)
+  return patched
+}
+
 // Apply admin-panel visibility gating so agents only see the collections and
 // globals their role is allowed to work with; everything else is visible to
 // admin / super_admin only. Access control itself is enforced in code via
@@ -497,6 +668,27 @@ async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfi
         'applyImageOnlyUploadGuards() keys off `validate: validateImageOnly` — if that ' +
         'validator was renamed, wrapped or replaced, update the match or image-only fields ' +
         'will accept PDFs until the user hits Save.',
+    )
+  }
+
+  // Fill in the admin labels the catalogue already knows about. Payload
+  // auto-labels any field without one, which renders English in every locale —
+  // this pass is what makes the collections' admin UI actually bilingual.
+  let localizedLabels = 0
+  for (const c of sanitized.collections || []) {
+    localizedLabels += applyCatalogScopeLabels(c, c.slug, false)
+    localizedLabels += applyCatalogLabels(c.fields, c.slug)
+  }
+  for (const g of sanitized.globals || []) {
+    localizedLabels += applyCatalogScopeLabels(g, g.slug, true)
+    localizedLabels += applyCatalogLabels(g.fields, g.slug)
+  }
+  if (localizedLabels === 0) {
+    throw new Error(
+      '[payload.config] No admin label matched for the catalogue backfill. ' +
+        'applyCatalogLabels() reads `collections.<slug>.fields|descriptions|options.…` out of ' +
+        'src/i18n/collections.{en,ar}.json — if that key convention changed, update the lookup ' +
+        'or every unlabelled field silently renders English in both locales.',
     )
   }
 

@@ -1,5 +1,5 @@
 /**
- * Applies the locale migration to a **drizzle-push managed** database.
+ * Applies a locale migration to a **drizzle-push managed** database.
  *
  * Why this exists: `payload_migrations` in the dev database holds a single
  * `dev` / batch `-1` row, which is Payload's marker for "this schema came from
@@ -8,51 +8,195 @@
  * effects are already present. Production, by contrast, is migration-managed
  * and should use `payload migrate` normally.
  *
- * So this script runs the exact same statements as
- * `src/migrations/20260915_130500_add_content_locale_tables.ts`, via `pg`,
- * without touching the migration bookkeeping.
+ * So this script runs the exact same statements as the migration module, via
+ * `pg`, without touching the migration bookkeeping.
  *
  * Usage
- *   npx tsx scripts/apply-locale-migration.ts --dry-run    # print, change nothing
- *   npx tsx scripts/apply-locale-migration.ts              # back up, then apply
- *   npx tsx scripts/apply-locale-migration.ts --rollback   # restore data + drop
+ *   npx tsx scripts/apply-locale-migration.ts --preflight          # report schema state, change nothing
+ *   npx tsx scripts/apply-locale-migration.ts --dry-run            # print statements, change nothing
+ *   npx tsx scripts/apply-locale-migration.ts                      # back up, then apply
+ *   npx tsx scripts/apply-locale-migration.ts --rollback           # restore data + drop
+ *   npx tsx scripts/apply-locale-migration.ts --target settings-review
  *
+ * `--target` selects the migration module; it defaults to `content-locale`
+ * (the original, pre-`--target` behaviour, so bare invocations still work).
  * Every statement is idempotent, so re-running is safe.
  */
 import 'dotenv/config'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from 'pg'
-import { downStatements, upStatements } from '../src/migrations/20260915_130500_add_content_locale_tables'
+import {
+  downStatements as contentLocaleDown,
+  upStatements as contentLocaleUp,
+} from '../src/migrations/20260915_130500_add_content_locale_tables'
+import {
+  downStatements as settingsReviewDown,
+  EXTEND_LOCALES,
+  NEW_LOCALES,
+  RELAX_NOT_NULL,
+  upStatements as settingsReviewUp,
+} from '../src/migrations/20260915_173000_localize_settings_and_review_fields'
 
-/** Every table this migration reads from or writes to. */
-const AFFECTED_TABLES = [
-  'developers',
-  'developers_locales',
-  'projects',
-  'projects_locales',
-  'projects_custom_highlights',
-  'projects_milestones',
-  'projects_floor_plans',
-  'properties',
-  'properties_locales',
-  'properties_property_media',
-  'properties_property_media_locales',
-  'properties_videos',
-  'properties_floor_plans',
-]
+type Target = {
+  /** One-line description shown in the banner. */
+  about: string
+  up: () => string[]
+  down: () => string[]
+  /** Every table this migration reads from or writes to (snapshotted). */
+  affectedTables: string[]
+  /** Tables whose row count must be unchanged by the migration. */
+  countChecks: string[]
+  /**
+   * Tables the migration creates. Used by `--preflight` to show whether the
+   * work is still outstanding; absent means "no new tables".
+   */
+  createdTables?: string[]
+  /**
+   * Tables the migration **extends** with `ADD COLUMN IF NOT EXISTS`. These
+   * must already exist — `IF NOT EXISTS` guards the column, not the table, so a
+   * missing table aborts mid-transaction. Checked explicitly for that reason.
+   */
+  extendTables?: Array<{
+    table: string
+    columns: string[]
+    /** Parent table whose rows are the source of the backfill. */
+    parent: string
+    /**
+     * Whether the migration may synthesise a missing `en` locale row. When
+     * `false`, preflight reports how many parent rows would be left behind.
+     */
+    backfillInsert: boolean
+  }>
+  /** `[table, column]` pairs that must stop being `NOT NULL`. */
+  relaxNotNull?: Array<[string, string]>
+  /**
+   * Data used by `--verify` to check postconditions. Sourced from the migration
+   * module itself so the check can never drift from what the migration does.
+   */
+  verifyData?: {
+    newLocales: Array<{ parent: string; parentIdType: 'integer' | 'varchar'; columns: string[] }>
+    extendLocales: Array<{ parent: string; columns: string[] }>
+    relaxNotNull: Array<[string, string]>
+  }
+}
 
-/** Tables whose row count must be unchanged by the migration. */
-const COUNT_CHECKS = [
-  'developers',
-  'projects',
-  'properties',
-  'projects_custom_highlights',
-  'properties_property_media',
-]
+const TARGETS: Record<string, Target> = {
+  'content-locale': {
+    about: '20260915_130500 — content locale tables (developers/projects/properties)',
+    up: contentLocaleUp,
+    down: contentLocaleDown,
+    affectedTables: [
+      'developers',
+      'developers_locales',
+      'projects',
+      'projects_locales',
+      'projects_custom_highlights',
+      'projects_milestones',
+      'projects_floor_plans',
+      'properties',
+      'properties_locales',
+      'properties_property_media',
+      'properties_property_media_locales',
+      'properties_videos',
+      'properties_floor_plans',
+    ],
+    countChecks: [
+      'developers',
+      'projects',
+      'properties',
+      'projects_custom_highlights',
+      'properties_property_media',
+    ],
+  },
+  'settings-review': {
+    about: '20260915_173000 — localize settings globals + reviews/notifications',
+    up: settingsReviewUp,
+    down: settingsReviewDown,
+    affectedTables: [
+      'notification_templates',
+      'notification_templates_locales',
+      'notifications',
+      'notifications_locales',
+      'reviews',
+      'reviews_locales',
+      'property_custom_fields',
+      'property_custom_fields_locales',
+      'property_custom_fields_options',
+      'property_custom_fields_options_locales',
+      'seo_settings',
+      'seo_settings_locales',
+      'site_settings',
+      'site_settings_locales',
+      'site_settings_page_seo',
+      'site_settings_page_seo_locales',
+    ],
+    countChecks: [
+      'notification_templates',
+      'notifications',
+      'reviews',
+      'property_custom_fields',
+      'property_custom_fields_options',
+      'seo_settings',
+      'site_settings',
+      'site_settings_page_seo',
+    ],
+    createdTables: [
+      'notification_templates_locales',
+      'reviews_locales',
+      'seo_settings_locales',
+      'site_settings_locales',
+      'site_settings_page_seo_locales',
+      'property_custom_fields_options_locales',
+    ],
+    extendTables: [
+      { table: 'notifications_locales', columns: ['title'], parent: 'notifications', backfillInsert: true },
+      {
+        table: 'property_custom_fields_locales',
+        columns: ['default_value', 'placeholder', 'unit'],
+        parent: 'property_custom_fields',
+        backfillInsert: false,
+      },
+    ],
+    relaxNotNull: [
+      ['notification_templates', 'name'],
+      ['notification_templates', 'body'],
+      ['notifications', 'title'],
+      ['property_custom_fields_options', 'label'],
+      ['reviews', 'comment'],
+    ],
+    verifyData: {
+      newLocales: NEW_LOCALES,
+      extendLocales: EXTEND_LOCALES,
+      relaxNotNull: RELAX_NOT_NULL,
+    },
+  },
+}
+
+const DEFAULT_TARGET = 'content-locale'
+
+/** Reads `--target x` / `--target=x`; falls back to the historical default. */
+function resolveTarget(): { name: string; target: Target } {
+  const argv = process.argv.slice(2)
+  let name = DEFAULT_TARGET
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg.startsWith('--target=')) name = arg.slice('--target='.length)
+    else if (arg === '--target') name = argv[++i] ?? ''
+  }
+  const target = TARGETS[name]
+  if (!target) {
+    console.error(`Unknown --target "${name}". Known targets:`)
+    for (const [key, value] of Object.entries(TARGETS)) console.error(`  ${key.padEnd(18)} ${value.about}`)
+    process.exit(2)
+  }
+  return { name, target }
+}
 
 const dryRun = process.argv.includes('--dry-run')
 const rollback = process.argv.includes('--rollback')
+const preflight = process.argv.includes('--preflight')
+const verify = process.argv.includes('--verify')
 
 async function tableExists(client: Client, table: string): Promise<boolean> {
   const { rows } = await client.query(
@@ -62,12 +206,31 @@ async function tableExists(client: Client, table: string): Promise<boolean> {
   return rows.length > 0
 }
 
-async function snapshot(client: Client, label: string): Promise<string> {
+/** `null` when the column or table is absent. */
+async function isNullable(client: Client, table: string, column: string): Promise<boolean | null> {
+  const { rows } = await client.query(
+    `SELECT is_nullable FROM information_schema.columns
+      WHERE table_schema='public' AND table_name=$1 AND column_name=$2`,
+    [table, column],
+  )
+  return rows.length ? rows[0].is_nullable === 'YES' : null
+}
+
+async function columnExists(client: Client, table: string, column: string): Promise<boolean> {
+  const { rows } = await client.query(
+    `SELECT 1 FROM information_schema.columns
+      WHERE table_schema='public' AND table_name=$1 AND column_name=$2`,
+    [table, column],
+  )
+  return rows.length > 0
+}
+
+async function snapshot(client: Client, target: Target, label: string): Promise<string> {
   const dir = join('.workbuddy-ai', 'backups', label)
   mkdirSync(dir, { recursive: true })
 
   let total = 0
-  for (const table of AFFECTED_TABLES) {
+  for (const table of target.affectedTables) {
     if (!(await tableExists(client, table))) continue
     const { rows } = await client.query(`SELECT * FROM "${table}"`)
     writeFileSync(join(dir, `${table}.json`), JSON.stringify(rows, null, 2), 'utf8')
@@ -78,9 +241,9 @@ async function snapshot(client: Client, label: string): Promise<string> {
   return dir
 }
 
-async function counts(client: Client): Promise<Record<string, number>> {
+async function counts(client: Client, target: Target): Promise<Record<string, number>> {
   const out: Record<string, number> = {}
-  for (const table of COUNT_CHECKS) {
+  for (const table of target.countChecks) {
     if (!(await tableExists(client, table))) continue
     const { rows } = await client.query(`SELECT count(*)::int c FROM "${table}"`)
     out[table] = rows[0].c
@@ -88,30 +251,234 @@ async function counts(client: Client): Promise<Record<string, number>> {
   return out
 }
 
+/**
+ * Reports the schema state the migration assumes, so a failed assumption shows
+ * up here rather than as a mid-transaction error.
+ */
+async function reportPreflight(client: Client, name: string, target: Target): Promise<void> {
+  console.log(`--- preflight: ${name} ---`)
+  console.log(`  ${target.about}\n`)
+
+  let fatal = 0
+
+  if (target.createdTables?.length) {
+    console.log('  tables the migration creates:')
+    for (const table of target.createdTables) {
+      const exists = await tableExists(client, table)
+      console.log(`    ${exists ? 'present (idempotent re-run)' : 'absent  (will create)'}  ${table}`)
+    }
+    console.log('')
+  }
+
+  if (target.extendTables?.length) {
+    console.log('  tables the migration extends (MUST already exist):')
+    for (const { table, columns, parent, backfillInsert } of target.extendTables) {
+      if (!(await tableExists(client, table))) {
+        console.log(`    MISSING TABLE — would abort  ${table}`)
+        fatal++
+        continue
+      }
+      for (const column of columns) {
+        const exists = await columnExists(client, table, column)
+        console.log(`    ${exists ? 'column present (no-op)' : 'will add column   '}  ${table}.${column}`)
+      }
+
+      // Rows with no `en` locale row. Only recoverable when `backfillInsert`.
+      if (await tableExists(client, parent)) {
+        const { rows } = await client.query(
+          `SELECT count(*)::int c FROM "${parent}" p
+            WHERE NOT EXISTS (
+              SELECT 1 FROM "${table}" l
+               WHERE l."_parent_id" = p."id" AND l."_locale" = 'en'
+            )`,
+        )
+        const orphans = rows[0].c
+        const note = backfillInsert
+          ? 'will be created from the parent'
+          : 'WILL BE LEFT BEHIND (no source for NOT NULL siblings)'
+        console.log(`    ${String(orphans).padStart(5)} ${parent} rows without an 'en' locale row — ${note}`)
+      }
+    }
+    console.log('')
+  }
+
+  if (target.relaxNotNull?.length) {
+    console.log('  columns to relax from NOT NULL:')
+    for (const [table, column] of target.relaxNotNull) {
+      const nullable = await isNullable(client, table, column)
+      const state =
+        nullable === null ? 'column/table MISSING' : nullable ? 'already nullable (no-op)' : 'NOT NULL (will relax)'
+      console.log(`    ${state.padEnd(26)}  ${table}.${column}`)
+    }
+    console.log('')
+  }
+
+  console.log('  row counts (must be unchanged by the migration):')
+  for (const [table, count] of Object.entries(await counts(client, target))) {
+    console.log(`    ${String(count).padStart(5)}  ${table}`)
+  }
+  console.log('')
+
+  if (fatal) {
+    console.error(`  ${fatal} blocking problem(s) above — do NOT apply until resolved.`)
+    process.exitCode = 1
+  } else {
+    console.log('  all assumptions hold — safe to apply.')
+  }
+}
+
+/**
+ * Checks the migration's postconditions against the live schema and data.
+ * Deliberately separate from the apply step: "the transaction committed" is not
+ * evidence that the intended shape or content is there.
+ */
+async function reportVerify(client: Client, name: string, target: Target): Promise<void> {
+  console.log(`--- verify: ${name} ---`)
+  console.log(`  ${target.about}\n`)
+
+  const data = target.verifyData
+  if (!data) {
+    console.log('  no verification metadata for this target — nothing to check.')
+    return
+  }
+
+  let failures = 0
+  const ok = (msg: string) => console.log(`    ok    ${msg}`)
+  const fail = (msg: string) => {
+    console.log(`    FAIL  ${msg}`)
+    failures++
+  }
+
+  // ── created `_locales` tables: shape, constraints, backfill ──────────────
+  for (const { parent, parentIdType, columns } of data.newLocales) {
+    const locales = `${parent}_locales`
+    console.log(`  ${locales}`)
+
+    if (!(await tableExists(client, locales))) {
+      fail('table missing')
+      continue
+    }
+
+    for (const column of columns) {
+      if (await columnExists(client, locales, column)) ok(`column ${column}`)
+      else fail(`column ${column} missing`)
+    }
+
+    const { rows: pid } = await client.query(
+      `SELECT data_type FROM information_schema.columns
+        WHERE table_schema='public' AND table_name=$1 AND column_name='_parent_id'`,
+      [locales],
+    )
+    const expected = parentIdType === 'integer' ? 'integer' : 'character varying'
+    const actual = pid[0]?.data_type ?? 'MISSING'
+    if (actual === expected) ok(`_parent_id ${actual}`)
+    else fail(`_parent_id is ${actual}, expected ${expected}`)
+
+    const { rows: fk } = await client.query(
+      `SELECT 1 FROM information_schema.table_constraints
+        WHERE table_schema='public' AND table_name=$1 AND constraint_type='FOREIGN KEY'`,
+      [locales],
+    )
+    if (fk.length) ok('foreign key present')
+    else fail('foreign key missing')
+
+    const { rows: indexes } = await client.query(
+      `SELECT indexdef FROM pg_indexes WHERE schemaname='public' AND tablename=$1`,
+      [locales],
+    )
+    const unique = indexes.some(
+      (r) => /UNIQUE/i.test(r.indexdef) && /_locale/.test(r.indexdef) && /_parent_id/.test(r.indexdef),
+    )
+    if (unique) ok('unique index on (_locale, _parent_id)')
+    else fail('unique index on (_locale, _parent_id) missing')
+
+    if (!(await tableExists(client, parent))) continue
+
+    const { rows: pair } = await client.query(
+      `SELECT (SELECT count(*)::int FROM "${parent}") AS parents,
+              (SELECT count(*)::int FROM "${locales}" WHERE "_locale" = 'en') AS en`,
+    )
+    const { parents, en } = pair[0]
+    if (parents === en) ok(`one 'en' row per parent row (${parents})`)
+    else fail(`${en} 'en' row(s) for ${parents} parent row(s)`)
+
+    // Every non-NULL parent value must have made it into the locale row.
+    const { rows: stranded } = await client.query(
+      `SELECT count(*)::int c FROM "${parent}" p
+         JOIN "${locales}" l ON l."_parent_id" = p."id" AND l."_locale" = 'en'
+        WHERE ${columns.map((c) => `(p."${c}" IS NOT NULL AND l."${c}" IS NULL)`).join(' OR ')}`,
+    )
+    if (stranded[0].c === 0) ok('every non-NULL parent value backfilled')
+    else fail(`${stranded[0].c} non-NULL parent value(s) left un-backfilled`)
+
+    console.log('')
+  }
+
+  // ── extended tables ──────────────────────────────────────────────────────
+  for (const { parent, columns } of data.extendLocales) {
+    const locales = `${parent}_locales`
+    console.log(`  ${locales} (extended)`)
+    for (const column of columns) {
+      if (await columnExists(client, locales, column)) ok(`column ${column}`)
+      else fail(`column ${column} missing`)
+    }
+    console.log('')
+  }
+
+  // ── relaxed NOT NULL columns ─────────────────────────────────────────────
+  console.log('  relaxed NOT NULL columns')
+  for (const [table, column] of data.relaxNotNull) {
+    const nullable = await isNullable(client, table, column)
+    if (nullable === true) ok(`${table}.${column} nullable`)
+    else if (nullable === false) fail(`${table}.${column} is still NOT NULL`)
+    else fail(`${table}.${column} missing`)
+  }
+  console.log('')
+
+  if (failures) {
+    console.error(`  ${failures} check(s) FAILED.`)
+    process.exitCode = 1
+  } else {
+    console.log('  all postconditions hold.')
+  }
+}
+
 async function main() {
+  const { name, target } = resolveTarget()
+
   const client = new Client({
     connectionString: process.env.DATABASE_URL || process.env.DATABASE_URI,
   })
   await client.connect()
 
   try {
-    const statements = rollback ? downStatements() : upStatements()
+    if (preflight) {
+      await reportPreflight(client, name, target)
+      return
+    }
+
+    if (verify) {
+      await reportVerify(client, name, target)
+      return
+    }
+
+    const statements = rollback ? target.down() : target.up()
 
     if (dryRun) {
-      console.log(`--- DRY RUN: ${statements.length} statements (${rollback ? 'down' : 'up'}) ---\n`)
+      console.log(`--- DRY RUN: ${name} — ${statements.length} statements (${rollback ? 'down' : 'up'}) ---\n`)
       statements.forEach((s, i) => console.log(`[${i + 1}]${s}`))
       return
     }
 
     const label = new Date().toISOString().replace(/[:.]/g, '-')
     console.log(`--- backup (${label}) ---`)
-    const dir = await snapshot(client, label)
+    const dir = await snapshot(client, target, label)
 
-    const before = await counts(client)
+    const before = await counts(client, target)
     console.log('\n--- before ---')
     console.log('   ', JSON.stringify(before))
 
-    console.log(`\n--- applying ${statements.length} statements (${rollback ? 'down' : 'up'}) ---`)
+    console.log(`\n--- applying ${statements.length} statements (${name}, ${rollback ? 'down' : 'up'}) ---`)
     await client.query('BEGIN')
     try {
       for (let i = 0; i < statements.length; i++) {
@@ -127,11 +494,11 @@ async function main() {
       return
     }
 
-    const after = await counts(client)
+    const after = await counts(client, target)
     console.log('\n--- after ---')
     console.log('   ', JSON.stringify(after))
 
-    const drifted = COUNT_CHECKS.filter((t) => before[t] !== undefined && before[t] !== after[t])
+    const drifted = target.countChecks.filter((t) => before[t] !== undefined && before[t] !== after[t])
     if (drifted.length) {
       console.error(`\n  ROW COUNT CHANGED in: ${drifted.join(', ')} — investigate before continuing`)
       process.exitCode = 1

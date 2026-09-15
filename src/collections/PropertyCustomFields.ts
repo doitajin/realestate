@@ -79,12 +79,12 @@ export const PropertyCustomFields: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'defaultValue', type: 'text', admin: { width: '50%' }, label: labels['property-custom-fields'].fields.defaultValue },
-                { name: 'placeholder', type: 'text', admin: { width: '50%' }, label: labels['property-custom-fields'].fields.placeholder },
+                { name: 'defaultValue', type: 'text', localized: true, admin: { width: '50%' }, label: labels['property-custom-fields'].fields.defaultValue },
+                { name: 'placeholder', type: 'text', localized: true, admin: { width: '50%' }, label: labels['property-custom-fields'].fields.placeholder },
               ],
             },
             { name: 'helpText', type: 'text', localized: true, label: labels['property-custom-fields'].fields.helpText },
-            { name: 'unit', type: 'text', admin: { description: labels['property-custom-fields'].descriptions['unit'] }, label: labels['property-custom-fields'].fields.unit },
+            { name: 'unit', type: 'text', localized: true, admin: { description: labels['property-custom-fields'].descriptions['unit'] }, label: labels['property-custom-fields'].fields.unit },
             { name: 'visibility', type: 'select',
               label: labels['property-custom-fields'].fields.visibility,
               options: [
@@ -102,7 +102,7 @@ export const PropertyCustomFields: CollectionConfig = {
               label: labels['property-custom-fields'].tabs.options,
               admin: { description: labels['property-custom-fields'].descriptions['options'] },
               fields: [
-                { name: 'label', type: 'text', required: true, label: labels['property-custom-fields'].fields['options.label'] },
+                { name: 'label', type: 'text', required: true, localized: true, label: labels['property-custom-fields'].fields['options.label'] },
                 { name: 'value', type: 'text', required: true, label: labels['property-custom-fields'].fields['options.value'] },
               ] },
             { name: 'validationRules', type: 'json',

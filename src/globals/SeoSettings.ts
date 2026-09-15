@@ -15,11 +15,13 @@ export const SeoSettings: GlobalConfig = {
     {
       name: 'defaultTitle',
       type: 'text',
+      localized: true,
       label: { en: 'Default title', ar: 'العنوان الافتراضي' },
     },
     {
       name: 'defaultDescription',
       type: 'textarea',
+      localized: true,
       label: { en: 'Default description', ar: 'الوصف الافتراضي' },
     },
     {

@@ -44,6 +44,7 @@ export const NotificationTemplates: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
+      localized: true,
       label: labels['notification-templates'].fields.name,
     },
     {
@@ -87,6 +88,7 @@ export const NotificationTemplates: CollectionConfig = {
     {
       name: 'subject',
       type: 'text',
+      localized: true,
       label: labels['notification-templates'].fields.subject,
       admin: { description: labels['notification-templates'].descriptions['subject'] },
     },
@@ -94,6 +96,7 @@ export const NotificationTemplates: CollectionConfig = {
       name: 'body',
       type: 'textarea',
       required: true,
+      localized: true,
       label: labels['notification-templates'].fields.body,
       admin: { description: labels['notification-templates'].descriptions['body'] },
     },

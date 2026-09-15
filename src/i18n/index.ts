@@ -105,66 +105,21 @@ function unflattenCollections(
 
 export const collections = unflattenCollections(enCollections, arCollections)
 
+/**
+ * Flat dotted-key lookup used by `t()` below. Note this is the **only** admin
+ * translation surface that is actually consumed: `payload.config.ts` feeds the
+ * flat `enCollections` / `arCollections` straight into
+ * `i18n.supportedLanguages.<lang>.translations`, and Payload's `t()` splits a key
+ * on `:` then does a literal flat lookup — which is why these dotted keys resolve.
+ *
+ * A nested rebuild of the same catalogue (`payloadAdminTranslations` +
+ * `buildNestedAdminTranslations` + `setNestedValue`) used to live here. It was
+ * removed as dead code: nothing imported it, and nesting is the wrong shape for
+ * Payload's lookup anyway.
+ */
 export const payloadI18n: Record<'en' | 'ar', Record<string, string>> = {
   en: { ...enCollections, ...enMessages },
   ar: { ...arCollections, ...arMessages },
-}
-
-export function buildNestedAdminTranslations(
-  flat: Record<string, string>,
-): Record<string, any> {
-  const nested: Record<string, any> = {}
-
-  for (const key of Object.keys(flat)) {
-    const match = key.match(/^collections\.([^.]+)\.(.+)$/)
-    if (!match) continue
-
-    const [, slug, path] = match
-    if (!nested.collections) {
-      nested.collections = {}
-    }
-    if (!nested.collections[slug]) {
-      nested.collections[slug] = {}
-    }
-
-    setNestedValue(nested.collections[slug], path, flat[key])
-  }
-
-  return nested
-}
-
-function setNestedValue(obj: Record<string, any>, path: string, value: string): void {
-  const parts = path.split('.')
-  let current = obj
-
-  for (let i = 0; i < parts.length - 1; i++) {
-    const part = parts[i]
-    if (!(part in current)) {
-      current[part] = {}
-    } else if (typeof current[part] !== 'object' || current[part] === null) {
-      // Leaf/group label already occupies this path (e.g. fields.theme alongside
-      // fields.theme.primary): children win so deep lookups keep working.
-      current[part] = {}
-    }
-    current = current[part]
-  }
-
-  const leaf = parts[parts.length - 1]
-  // Never overwrite an existing subtree with a leaf (e.g. group label arriving
-  // after its fields).
-  if (typeof current[leaf] === 'object' && current[leaf] !== null) return
-  current[leaf] = value
-}
-
-export const payloadAdminTranslations = {
-  en: {
-    ...buildNestedAdminTranslations(enCollections),
-    ...enMessages,
-  },
-  ar: {
-    ...buildNestedAdminTranslations(arCollections),
-    ...arMessages,
-  },
 }
 
 export function t(key: string, lang: 'en' | 'ar' = 'en'): string {

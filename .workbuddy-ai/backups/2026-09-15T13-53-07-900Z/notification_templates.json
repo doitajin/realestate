@@ -1,0 +1,115 @@
+[
+  {
+    "id": 1,
+    "key": "enquiry_received",
+    "name": "Enquiry received (agent)",
+    "category": "enquiry",
+    "channel": "both",
+    "enabled": true,
+    "subject": "New enquiry from {{customerName}}",
+    "body": "{{customerName}} submitted a new {{enquiryType}} enquiry about {{propertyTitle}}.",
+    "sample_data": {
+      "enquiryType": "general",
+      "customerName": "Aisha",
+      "propertyTitle": "Marina Heights"
+    },
+    "updated_at": "2026-09-14T17:47:09.872Z",
+    "created_at": "2026-09-14T17:47:09.872Z"
+  },
+  {
+    "id": 2,
+    "key": "viewing_request_received",
+    "name": "Viewing requested (agent)",
+    "category": "viewing",
+    "channel": "both",
+    "enabled": true,
+    "subject": "New viewing request — {{propertyTitle}}",
+    "body": "{{customerName}} requested a viewing of {{propertyTitle}} on {{requestedDate}}.",
+    "sample_data": {
+      "customerName": "Aisha",
+      "propertyTitle": "Marina Heights",
+      "requestedDate": "2026-09-12 10:00"
+    },
+    "updated_at": "2026-09-14T17:47:09.892Z",
+    "created_at": "2026-09-14T17:47:09.892Z"
+  },
+  {
+    "id": 3,
+    "key": "viewing_status_updated",
+    "name": "Viewing status changed (customer)",
+    "category": "viewing",
+    "channel": "both",
+    "enabled": true,
+    "subject": "Viewing update — {{propertyTitle}}",
+    "body": "Your viewing of {{propertyTitle}} has been {{status}}.",
+    "sample_data": {
+      "status": "confirmed",
+      "propertyTitle": "Marina Heights"
+    },
+    "updated_at": "2026-09-14T17:47:09.905Z",
+    "created_at": "2026-09-14T17:47:09.905Z"
+  },
+  {
+    "id": 4,
+    "key": "viewing_agent_cancelled",
+    "name": "Viewing cancelled by customer (agent)",
+    "category": "viewing",
+    "channel": "both",
+    "enabled": true,
+    "subject": "Viewing cancelled — {{propertyTitle}}",
+    "body": "{{customerName}} cancelled their viewing of {{propertyTitle}}.",
+    "sample_data": {
+      "customerName": "Aisha",
+      "propertyTitle": "Marina Heights"
+    },
+    "updated_at": "2026-09-14T17:47:09.917Z",
+    "created_at": "2026-09-14T17:47:09.917Z"
+  },
+  {
+    "id": 5,
+    "key": "viewing_agent_rescheduled",
+    "name": "Viewing reschedule requested (agent)",
+    "category": "viewing",
+    "channel": "both",
+    "enabled": true,
+    "subject": "Reschedule requested — {{propertyTitle}}",
+    "body": "{{customerName}} asked to reschedule their viewing of {{propertyTitle}}.",
+    "sample_data": {
+      "customerName": "Aisha",
+      "propertyTitle": "Marina Heights"
+    },
+    "updated_at": "2026-09-14T17:47:09.929Z",
+    "created_at": "2026-09-14T17:47:09.929Z"
+  },
+  {
+    "id": 6,
+    "key": "viewing_completed",
+    "name": "Rate your experience (customer)",
+    "category": "viewing",
+    "channel": "both",
+    "enabled": true,
+    "subject": "How was your viewing?",
+    "body": "Your viewing of {{propertyTitle}} is complete. Share your experience with others.",
+    "sample_data": {
+      "propertyTitle": "Marina Heights"
+    },
+    "updated_at": "2026-09-14T17:47:09.940Z",
+    "created_at": "2026-09-14T17:47:09.940Z"
+  },
+  {
+    "id": 7,
+    "key": "saved_search_match",
+    "name": "Saved search match (customer)",
+    "category": "property",
+    "channel": "both",
+    "enabled": true,
+    "subject": "New match for {{searchName}}",
+    "body": "A new {{purpose}} property matching {{searchName}} is now available.",
+    "sample_data": {
+      "purpose": "sale",
+      "searchName": "2BR in Muscat"
+    },
+    "updated_at": "2026-09-14T17:47:09.950Z",
+    "created_at": "2026-09-14T17:47:09.949Z"
+  }
+]
