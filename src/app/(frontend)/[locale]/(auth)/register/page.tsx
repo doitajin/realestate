@@ -1,13 +1,14 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { makeRegisterSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
 import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { getLocalizedPath } from '@/i18n/path'
+import { hardNavigate } from '@/lib/sessionNav'
 
 export default function RegisterPage() {
   const t = useTranslations('auth')
@@ -15,7 +16,7 @@ export default function RegisterPage() {
   const tErrors = useTranslations('errors')
   const tConsent = useTranslations('consent')
   const tValidation = useTranslations('validation')
-  const router = useRouter()
+  const locale = useLocale()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [consent, setConsent] = useState<ConsentValues>(emptyConsent)
@@ -67,10 +68,11 @@ export default function RegisterPage() {
         body: JSON.stringify({ email: parsed.data.email, password: parsed.data.password }),
       })
       if (loginRes.ok) {
-        router.push('/dashboard')
-        router.refresh()
+        // Full page load: the Router Cache still holds the signed-out layout
+        // payload from this very page. See src/lib/sessionNav.ts.
+        hardNavigate(getLocalizedPath(locale, '/dashboard'))
       } else {
-        router.push('/login')
+        hardNavigate(getLocalizedPath(locale, '/login'))
       }
     } catch {
       setError(tCommon('tryAgain'))

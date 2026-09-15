@@ -208,6 +208,11 @@ export const Header = ({
     }
   }, [user])
 
+  // The effect bails out when `user` becomes null, so `unread` keeps the last
+  // signed-in user's count. Never render that for a signed-out header — or for
+  // the next user, until their own count arrives.
+  const unreadCount = user ? unread : 0
+
   const localize = (href: string) => getLocalizedPath(locale, href)
   const companyInitial = (companyName?.[0] || 'R').toUpperCase()
   const userInitials = avatarInitials(user?.name)
@@ -292,9 +297,9 @@ export const Header = ({
                 suppressHydrationWarning
               >
                 <Icon name="bell" size={18} />
-                {unread > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-content text-[10px] font-bold flex items-center justify-center">
-                    {unread > 99 ? '99+' : unread}
+                    {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </Link>
@@ -503,9 +508,9 @@ export const Header = ({
                           <Icon name="bell" />
                         </span>
                         <span className="nav-drawer__label">Notifications</span>
-                        {unread > 0 && (
+                        {unreadCount > 0 && (
                           <span className="badge badge-sm badge-primary ms-auto">
-                            {unread > 99 ? '99+' : unread}
+                            {unreadCount > 99 ? '99+' : unreadCount}
                           </span>
                         )}
                       </Link>

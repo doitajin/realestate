@@ -1,18 +1,19 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { loginSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { getLocalizedPath } from '@/i18n/path'
+import { currentRedirectTarget, hardNavigate } from '@/lib/sessionNav'
 
 export default function LoginPage() {
   const t = useTranslations('auth')
   const tCommon = useTranslations('common')
   const tErrors = useTranslations('errors')
-  const router = useRouter()
+  const locale = useLocale()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [values, setValues] = useState({ email: '', password: '' })
@@ -40,8 +41,13 @@ export default function LoginPage() {
         setError(data?.message || t('errorBody', { defaultValue: 'Invalid email or password' }))
         return
       }
-      router.push('/dashboard')
-      router.refresh()
+      // Full page load: a soft navigation would render the *previous* session's
+      // header from the Router Cache. See src/lib/sessionNav.ts.
+      // `?redirect=` is set by FavoriteButton / ReviewSection / ReviewForm;
+      // it used to be dropped, so those CTAs always dumped users on /dashboard.
+      hardNavigate(
+        currentRedirectTarget() ?? getLocalizedPath(locale, '/dashboard'),
+      )
     } catch {
       setError(tCommon('tryAgain'))
     } finally {
