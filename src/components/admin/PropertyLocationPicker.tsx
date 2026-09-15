@@ -9,6 +9,7 @@ import type {
 import 'leaflet/dist/leaflet.css'
 import { useForm, useFormFields } from '@payloadcms/ui'
 import type { MapSettings } from '@/lib/map/settings'
+import { useAdminT } from '@/lib/adminI18n'
 
 async function fetchMapSettings(): Promise<MapSettings | null> {
   try {
@@ -22,6 +23,7 @@ async function fetchMapSettings(): Promise<MapSettings | null> {
 }
 
 export function PropertyLocationPicker() {
+  const t = useAdminT()
   const mapElRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<LeafletMap | null>(null)
   const markerRef = useRef<LeafletMarker | null>(null)
@@ -65,10 +67,12 @@ export function PropertyLocationPicker() {
     [writeCoords],
   )
 
-  const useMyLocation = () => {
+  // Named `handleUseMyLocation`, not `useMyLocation` — a plain event handler
+  // must not look like a React hook.
+  const handleUseMyLocation = () => {
     setGeoError(null)
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setGeoError('Geolocation is not supported by this browser.')
+      setGeoError(t('admin.locationPicker.geoUnsupported'))
       return
     }
     setLocating(true)
@@ -88,12 +92,12 @@ export function PropertyLocationPicker() {
         setLocating(false)
         setGeoError(
           err.code === 1
-            ? 'Location permission denied.'
+            ? t('admin.locationPicker.permissionDenied')
             : err.code === 2
-              ? 'Location unavailable.'
+              ? t('admin.locationPicker.unavailable')
               : err.code === 3
-                ? 'Location request timed out.'
-                : 'Could not get your location.',
+                ? t('admin.locationPicker.timeout')
+                : t('admin.locationPicker.couldNotGet'),
         )
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
@@ -196,27 +200,28 @@ export function PropertyLocationPicker() {
         <button
           type="button"
           className="btn btn-sm btn-outline"
-          onClick={useMyLocation}
+          onClick={handleUseMyLocation}
           disabled={!geoSupported || locating}
-          title={geoSupported ? 'Use my current location' : 'Geolocation not available'}
+          title={
+            geoSupported
+              ? t('admin.locationPicker.useMyLocationTitle')
+              : t('admin.locationPicker.geoUnavailableTitle')
+          }
         >
-          {locating ? 'Locating…' : 'Use my location'}
+          {locating ? t('admin.locationPicker.locating') : t('admin.locationPicker.useMyLocation')}
         </button>
         <button type="button" className="btn btn-sm btn-outline" onClick={clearPin}>
-          Clear pin
+          {t('admin.locationPicker.clearPin')}
         </button>
       </div>
-      <p className="field-description">
-        Click the map to drop a pin, drag to adjust, or use your current location. Coordinates are
-        written to the Latitude / Longitude fields above.
-      </p>
+      <p className="field-description">{t('admin.locationPicker.help')}</p>
       {geoError && (
         <p className="field-error">{geoError}</p>
       )}
       <div
         ref={mapElRef}
         className="mt-1 h-[360px] w-full overflow-hidden rounded-box"
-        aria-label="Property location map"
+        aria-label={t('admin.locationPicker.mapAria')}
       />
     </div>
   )

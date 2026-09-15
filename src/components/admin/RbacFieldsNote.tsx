@@ -1,20 +1,26 @@
 'use client'
 
+import { useAdminT } from '@/lib/adminI18n'
+
 /**
  * Static info banner shown at the top of the Users editor, immediately beneath
  * the RBAC plugin's injected fields (Super Admin flag, Roles, Manager). It
  * explains those loose top controls so admins don't mistake "Roles" for the
  * platform "Primary role" further down.
+ *
+ * The original copy emphasised "Roles" and "Manager" inline with <em>. Splitting
+ * a sentence around emphasis tags forces translators to translate fragments out
+ * of order, so the emphasis is dropped in favour of one coherent sentence pair.
  */
 export const RbacFieldsNote = () => {
+  const t = useAdminT()
+
   return (
     <div role="alert" className="alert alert-info text-sm">
       <span>
-        <strong>RBAC controls</strong> — the Super Admin flag, the{' '}
-        <em>Roles</em> (permission groups) field, and <em>Manager</em> are managed by the
-        Roles &amp; Permissions system and are hidden from this form. User access here is
-        driven entirely by the platform <em>Primary role</em> below (Customer / Agent / Admin /
-        Super Admin), which routes each user to their own dashboard.
+        <strong>{t('admin.rbacNote.title')}</strong>
+        {' — '}
+        {t('admin.rbacNote.body')}
       </span>
     </div>
   )

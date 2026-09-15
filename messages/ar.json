@@ -1252,7 +1252,8 @@
     "confirmed": "مؤكّد",
     "completed": "مكتمل",
     "cancelled": "ملغى",
-    "noShow": "لم يحضر"
+    "noShow": "لم يحضر",
+    "flagged": "مُعلَّم"
   },
   "terms": {
     "pageTitle": "شروط الخدمة",
@@ -1438,5 +1439,29 @@
       "premium": "متميّز",
       "new_launch": "إطلاق جديد"
     }
+  },
+  "reviewsQueue": {
+    "selected": "تم تحديد {count}",
+    "approveSelected": "اعتماد المحدد",
+    "rejectSelected": "رفض المحدد",
+    "flagSelected": "وضع علامة على المحدد",
+    "colSelect": "تحديد",
+    "colTarget": "الهدف",
+    "colCustomer": "العميل",
+    "colRating": "التقييم",
+    "colReview": "المراجعة",
+    "colSubmitted": "تاريخ الإرسال",
+    "colModerate": "الإشراف",
+    "notePlaceholder": "ملاحظة (اختياري)",
+    "approve": "اعتماد",
+    "reject": "رفض",
+    "flag": "وضع علامة",
+    "pageOf": "صفحة {page} من {totalPages} ({totalDocs} إجمالاً)",
+    "prev": "السابق →",
+    "next": "← التالي",
+    "fallbackProperty": "عقار",
+    "fallbackAgent": "وسيط",
+    "fallbackProject": "مشروع",
+    "fallbackCustomer": "عميل"
   }
 }

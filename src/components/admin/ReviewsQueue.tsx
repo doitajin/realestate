@@ -1,14 +1,17 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { RatingStars } from '@/components/reviews/RatingStars'
 
 const REVIEW_STATUSES = ['pending', 'approved', 'rejected', 'flagged'] as const
 type ReviewStatus = (typeof REVIEW_STATUSES)[number]
 
-const STATUS_BADGE: Record<string, string> = {
+const isReviewStatus = (value: unknown): value is ReviewStatus =>
+  typeof value === 'string' && (REVIEW_STATUSES as readonly string[]).includes(value)
+
+const STATUS_BADGE: Record<ReviewStatus, string> = {
   pending: 'text-warning',
   approved: 'text-success',
   rejected: 'text-error',
@@ -29,21 +32,24 @@ type ReviewRow = {
   createdAt?: string
 }
 
-function targetInfo(review: any, locale: string) {
+/** Fallback labels are injected so this stays free of hardcoded English. */
+type Fallbacks = { property: string; agent: string; project: string }
+
+function targetInfo(review: any, locale: string, fallback: Fallbacks) {
   const type = review.targetType
   let label = '—'
   let collection = ''
   let id: number | string | undefined
   if (type === 'property' && review.property) {
-    label = locTextFallback(review.property.title, locale) || 'Property'
+    label = locTextFallback(review.property.title, locale) || fallback.property
     collection = 'properties'
     id = review.property.id
   } else if (type === 'agent' && review.agent) {
-    label = locTextFallback(review.agent.name, locale) || 'Agent'
+    label = locTextFallback(review.agent.name, locale) || fallback.agent
     collection = 'users'
     id = review.agent.id
   } else if (type === 'project' && review.project) {
-    label = locTextFallback(review.project.name, locale) || 'Project'
+    label = locTextFallback(review.project.name, locale) || fallback.project
     collection = 'projects'
     id = review.project.id
   }
@@ -60,9 +66,9 @@ function locTextFallback(value: any, locale: string): string {
   return value.en || value.ar || ''
 }
 
-function customerLabel(review: any, locale: string) {
+function customerLabel(review: any, locale: string, fallback: string) {
   if (!review.customer) return '—'
-  return locTextFallback(review.customer.name, locale) || review.customer.email || 'Customer'
+  return locTextFallback(review.customer.name, locale) || review.customer.email || fallback
 }
 
 export function ReviewsQueue({
@@ -85,19 +91,25 @@ export function ReviewsQueue({
   onBulk: (ids: number[], status: ReviewStatus) => Promise<void>
 }) {
   const locale = useLocale()
+  const t = useTranslations('reviewsQueue')
+  const tStatus = useTranslations('status')
   const router = useRouter()
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [notes, setNotes] = useState<Record<number, string>>({})
   const [pending, startTransition] = useTransition()
 
   const rows: ReviewRow[] = reviews.map((r: any) => {
-    const tInfo = targetInfo(r, locale)
+    const tInfo = targetInfo(r, locale, {
+      property: t('fallbackProperty'),
+      agent: t('fallbackAgent'),
+      project: t('fallbackProject'),
+    })
     return {
       id: Number(r.id),
       targetType: r.targetType,
       targetLabel: tInfo.label,
       targetHref: tInfo.href,
-      customerLabel: customerLabel(r, locale),
+      customerLabel: customerLabel(r, locale, t('fallbackCustomer')),
       overall: Number(r.overall) || 0,
       title: r.title || '',
       comment: r.comment || '',
@@ -143,7 +155,7 @@ export function ReviewsQueue({
       {/* Bulk action bar */}
       <div className="flex flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-100 p-3">
         <span className="text-sm text-base-content/70">
-          {selected.size} selected
+          {t('selected', { count: selected.size })}
         </span>
         <button
           type="button"
@@ -151,7 +163,7 @@ export function ReviewsQueue({
           onClick={() => bulk('approved')}
           className="btn btn-success btn-xs"
         >
-          Approve selected
+          {t('approveSelected')}
         </button>
         <button
           type="button"
@@ -159,7 +171,7 @@ export function ReviewsQueue({
           onClick={() => bulk('rejected')}
           className="btn btn-error btn-xs"
         >
-          Reject selected
+          {t('rejectSelected')}
         </button>
         <button
           type="button"
@@ -167,7 +179,7 @@ export function ReviewsQueue({
           onClick={() => bulk('flagged')}
           className="btn btn-info btn-xs"
         >
-          Flag selected
+          {t('flagSelected')}
         </button>
       </div>
 
@@ -176,14 +188,14 @@ export function ReviewsQueue({
           <thead>
             <tr>
               <th>
-                <span className="sr-only">select</span>
+                <span className="sr-only">{t('colSelect')}</span>
               </th>
-              <th>Target</th>
-              <th>Customer</th>
-              <th>Rating</th>
-              <th>Review</th>
-              <th>Submitted</th>
-              <th className="text-right">Moderate</th>
+              <th>{t('colTarget')}</th>
+              <th>{t('colCustomer')}</th>
+              <th>{t('colRating')}</th>
+              <th>{t('colReview')}</th>
+              <th>{t('colSubmitted')}</th>
+              <th className="text-right">{t('colModerate')}</th>
             </tr>
           </thead>
           <tbody>
@@ -221,15 +233,17 @@ export function ReviewsQueue({
                 <td className="max-w-sm">
                   <div className="text-sm text-base-content">{r.title}</div>
                   <p className="text-xs text-base-content/60">{r.comment.slice(0, 140)}</p>
-                  {r.status && r.status !== 'pending' && (
-                    <span className={`badge ${STATUS_BADGE[r.status]} badge-sm mt-1`}>{r.status}</span>
+                  {isReviewStatus(r.status) && r.status !== 'pending' && (
+                    <span className={`badge ${STATUS_BADGE[r.status]} badge-sm mt-1`}>
+                      {tStatus(r.status)}
+                    </span>
                   )}
                   {r.moderationNote && (
                     <p className="mt-1 text-xs italic text-base-content/50">“{r.moderationNote}”</p>
                   )}
                 </td>
                 <td className="whitespace-nowrap text-xs text-base-content/60">
-                  {r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '—'}
+                  {r.createdAt ? new Date(r.createdAt).toLocaleDateString(locale) : '—'}
                 </td>
                 <td className="text-right">
                   <div className="flex flex-col items-end gap-1.5">
@@ -237,7 +251,7 @@ export function ReviewsQueue({
                       type="text"
                       value={notes[r.id] ?? ''}
                       onChange={(e) => setNote(r.id, e.target.value)}
-                      placeholder="Note (optional)"
+                      placeholder={t('notePlaceholder')}
                       className="input input-bordered input-xs w-40"
                     />
                     <div className="flex gap-1">
@@ -247,7 +261,7 @@ export function ReviewsQueue({
                         onClick={() => moderate(r.id, 'approved')}
                         className="btn btn-success btn-xs"
                       >
-                        Approve
+                        {t('approve')}
                       </button>
                       <button
                         type="button"
@@ -255,7 +269,7 @@ export function ReviewsQueue({
                         onClick={() => moderate(r.id, 'rejected')}
                         className="btn btn-error btn-xs"
                       >
-                        Reject
+                        {t('reject')}
                       </button>
                       <button
                         type="button"
@@ -263,7 +277,7 @@ export function ReviewsQueue({
                         onClick={() => moderate(r.id, 'flagged')}
                         className="btn btn-info btn-xs"
                       >
-                        Flag
+                        {t('flag')}
                       </button>
                     </div>
                   </div>
@@ -277,20 +291,20 @@ export function ReviewsQueue({
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-4 border-t border-base-300 pt-4">
           <span className="text-sm text-base-content/70">
-            Page {page} of {totalPages} ({totalDocs} total)
+            {t('pageOf', { page, totalPages, totalDocs })}
           </span>
           <div className="flex gap-2">
             <a
               href={`${baseHref}?status=${activeStatus}&page=${page - 1}`}
               className={`btn btn-ghost btn-sm ${page <= 1 ? 'btn-disabled' : ''}`}
             >
-              ← Prev
+              {t('prev')}
             </a>
             <a
               href={`${baseHref}?status=${activeStatus}&page=${page + 1}`}
               className={`btn btn-ghost btn-sm ${page >= totalPages ? 'btn-disabled' : ''}`}
             >
-              Next →
+              {t('next')}
             </a>
           </div>
         </div>

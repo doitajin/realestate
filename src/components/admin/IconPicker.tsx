@@ -7,6 +7,7 @@ import type { IconType } from 'react-icons'
 import { iconRegistry, getIconEntry } from '@/lib/icons/registry'
 import { Icon } from '@/components/Icon'
 import { toLabelString } from '@/lib/adminLabel'
+import { useAdminT } from '@/lib/adminI18n'
 
 /**
  * Searchable Font Awesome 6 icon picker for the Payload admin. Stores the
@@ -30,8 +31,11 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
   const [query, setQuery] = useState('')
 
   const locale = useLocale()
+  const t = useAdminT()
   const localeCode = (locale as { code?: string } | undefined)?.code
-  const labelText = toLabelString((field as { label?: unknown })?.label, localeCode) || 'Icon'
+  const labelText =
+    toLabelString((field as { label?: unknown })?.label, localeCode) ||
+    t('admin.iconPicker.fallbackLabel')
 
   const current = getIconEntry(currentValue)
   const q = query.trim().toLowerCase()
@@ -90,12 +94,12 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
           <Icon name={currentValue} fallback="circle-check" />
         </span>
         <span className="icon-picker__meta">
-          <span className="icon-picker__name">{current ? current.label : (currentValue || 'No icon selected')}</span>
+          <span className="icon-picker__name">{current ? current.label : (currentValue || t('admin.iconPicker.noIconSelected'))}</span>
           <span className="icon-picker__key">{current ? current.key : '—'}</span>
         </span>
         {!readOnly && currentValue ? (
           <Button buttonStyle="subtle" size="small" onClick={() => setValue('')}>
-            Clear
+            {t('admin.iconPicker.clear')}
           </Button>
         ) : null}
       </div>
@@ -107,8 +111,8 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search icons (e.g. pool, wifi, security)…"
-            aria-label="Search icons"
+            placeholder={t('admin.iconPicker.searchPlaceholder')}
+            aria-label={t('admin.iconPicker.searchAria')}
           />
           <span className="icon-picker__count">
             {filtered.length} / {pool.length}
@@ -142,9 +146,9 @@ export const IconPicker: FieldClientComponent = ({ path, field, readOnly }) => {
         })}
         {filtered.length === 0 && (
           <div className="icon-picker__empty">
-            <span>No icons match “{query}”.</span>
+            <span>{t('admin.iconPicker.noMatch', { query })}</span>
             <Button buttonStyle="subtle" size="small" onClick={() => setQuery('')}>
-              Clear search
+              {t('admin.iconPicker.clearSearch')}
             </Button>
           </div>
         )}

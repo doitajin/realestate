@@ -1252,7 +1252,8 @@
     "confirmed": "Confirmed",
     "completed": "Completed",
     "cancelled": "Cancelled",
-    "noShow": "No show"
+    "noShow": "No show",
+    "flagged": "Flagged"
   },
   "terms": {
     "pageTitle": "Terms of Service",
@@ -1438,5 +1439,29 @@
       "premium": "Premium",
       "new_launch": "New Launch"
     }
+  },
+  "reviewsQueue": {
+    "selected": "{count} selected",
+    "approveSelected": "Approve selected",
+    "rejectSelected": "Reject selected",
+    "flagSelected": "Flag selected",
+    "colSelect": "select",
+    "colTarget": "Target",
+    "colCustomer": "Customer",
+    "colRating": "Rating",
+    "colReview": "Review",
+    "colSubmitted": "Submitted",
+    "colModerate": "Moderate",
+    "notePlaceholder": "Note (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "flag": "Flag",
+    "pageOf": "Page {page} of {totalPages} ({totalDocs} total)",
+    "prev": "← Prev",
+    "next": "Next →",
+    "fallbackProperty": "Property",
+    "fallbackAgent": "Agent",
+    "fallbackProject": "Project",
+    "fallbackCustomer": "Customer"
   }
 }

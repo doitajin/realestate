@@ -12,6 +12,7 @@ import {
 } from '@payloadcms/ui'
 import type { FieldClientComponent } from 'payload'
 import { toLabelString } from '@/lib/adminLabel'
+import { useAdminT } from '@/lib/adminI18n'
 
 /**
  * Dynamic model picker for Site Settings → AI → Model.
@@ -44,10 +45,12 @@ const AUTO = ''
 const AIModelSelect: FieldClientComponent = ({ path, field, readOnly }) => {
   const { value, setValue } = useField<string>({ path: (path ?? '') as string })
   const locale = useLocale()
+  const t = useAdminT()
   const localeCode = (locale as { code?: string } | undefined)?.code
 
   const fieldMeta = field as unknown as { label?: unknown; required?: boolean }
-  const labelText = toLabelString(fieldMeta?.label, localeCode) || 'Model'
+  const labelText =
+    toLabelString(fieldMeta?.label, localeCode) || t('admin.aiModel.fallbackLabel')
 
   // Sibling field inside the `ai` group; the picker reloads when it changes.
   const provider = useFormFields(([fields]) => {
@@ -117,29 +120,29 @@ const AIModelSelect: FieldClientComponent = ({ path, field, readOnly }) => {
 
   const options = useMemo(() => {
     const list = models.map((m) => ({
-      label: `${m.label}${m.free ? ' · free' : ''}`,
+      label: `${m.label}${m.free ? t('admin.aiModel.freeSuffix') : ''}`,
       value: m.value,
     }))
     // Never drop a value missing from the fetched list (a custom or previously
     // saved model) — keep it selectable so it cannot be silently lost.
     if (currentValue && !list.some((o) => o.value === currentValue)) {
-      list.unshift({ label: `${currentValue} (current)`, value: currentValue })
+      list.unshift({
+        label: t('admin.aiModel.currentSuffix', { value: currentValue }),
+        value: currentValue,
+      })
     }
-    return [{ label: '(automatic default)', value: AUTO }, ...list]
-  }, [models, currentValue])
+    return [{ label: t('admin.aiModel.autoDefault'), value: AUTO }, ...list]
+  }, [models, currentValue, t])
 
   const message = (() => {
-    if (!provider) return 'Select a provider to load its models.'
-    if (busy) return 'Loading models…'
-    if (failed) return `Could not load models for ${provider}.`
-    if (live) return `Live models loaded from ${provider}.`
-    if (reason === 'no_key')
-      return `No API key configured for ${provider}. Add a key above and click Refresh to load live models.`
-    if (reason === 'fetch_failed')
-      return `Could not reach ${provider}. Check the API key and click Refresh to try again.`
-    if (reason === 'unsupported')
-      return 'Live model loading is not supported for this provider.'
-    return 'No models loaded yet.'
+    if (!provider) return t('admin.aiModel.selectProvider')
+    if (busy) return t('admin.aiModel.loading')
+    if (failed) return t('admin.aiModel.loadFailed', { provider })
+    if (live) return t('admin.aiModel.liveLoaded', { provider })
+    if (reason === 'no_key') return t('admin.aiModel.noKey', { provider })
+    if (reason === 'fetch_failed') return t('admin.aiModel.unreachable', { provider })
+    if (reason === 'unsupported') return t('admin.aiModel.unsupported')
+    return t('admin.aiModel.noneLoaded')
   })()
 
   return (
@@ -167,7 +170,7 @@ const AIModelSelect: FieldClientComponent = ({ path, field, readOnly }) => {
           onClick={() => void onRefresh()}
           disabled={busy || !provider}
         >
-          {busy ? 'Loading…' : 'Refresh'}
+          {busy ? t('admin.aiModel.loadingShort') : t('admin.aiModel.refresh')}
         </Button>
       </div>
       <FieldDescription path={(path ?? '') as string} description={message} />
