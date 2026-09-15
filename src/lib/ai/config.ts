@@ -15,6 +15,7 @@
  */
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { AI_KEY_MASK, decryptSecret } from './crypto'
 import {
   AI_PROVIDERS,
   DEFAULT_MODELS,
@@ -45,14 +46,34 @@ export function invalidateAICache() {
 }
 
 /**
+ * Why a stored key could not be used, so the admin gets a diagnosis instead of
+ * an opaque provider error. `null` means the key is fine (or genuinely absent).
+ */
+export type StoredKeyProblem = 'mask' | 'unreadable' | null
+
+/**
  * Read the `site-settings.ai` group from the DB. Returns null on any failure
  * (so we fall through to env). Never throws.
+ *
+ * The stored value is AES-256-GCM ciphertext, so it MUST be decrypted here —
+ * this is the only place a key enters the app, and passing the ciphertext on
+ * would send `iv:tag:ct` to the provider as the credential. Two failure modes
+ * are normalised to "no key" and reported through `keyProblem` rather than
+ * being sent:
+ *
+ *   • the admin display mask (`AI_KEY_MASK`) — a bullet is U+2022, which `fetch`
+ *     refuses as a header value ("Cannot convert argument to a ByteString …
+ *     value of 8226"). It reached the column through a re-save bug in the
+ *     global's beforeChange hook; it must never be read as a credential.
+ *   • an undecryptable value — PAYLOAD_SECRET was rotated, or the value was
+ *     written by something other than `encryptSecret`.
  */
 async function readDBAIConfig(payloadArg?: any): Promise<{
   enabled: boolean
   provider: AIProvider
   apiKey: string
   model?: string
+  keyProblem: StoredKeyProblem
 } | null> {
   try {
     const payload = payloadArg ?? (await getPayload({ config: await config }))
@@ -61,11 +82,26 @@ async function readDBAIConfig(payloadArg?: any): Promise<{
       .catch(() => null)
     const ai = settings?.ai
     if (!ai || typeof ai !== 'object') return null
+
+    const stored = typeof ai.aiApiKey === 'string' ? ai.aiApiKey : ''
+    let apiKey = ''
+    let keyProblem: StoredKeyProblem = null
+    if (stored === AI_KEY_MASK) {
+      keyProblem = 'mask'
+    } else if (stored) {
+      try {
+        apiKey = decryptSecret(stored)
+      } catch {
+        keyProblem = 'unreadable'
+      }
+    }
+
     return {
       enabled: ai.enabled !== false,
       provider: ai.provider,
-      apiKey: ai.aiApiKey ?? '',
+      apiKey,
       model: ai.model || undefined,
+      keyProblem,
     }
   } catch {
     return null
@@ -260,7 +296,12 @@ export async function getAIStatus(): Promise<{
       return {
         status: 'incomplete',
         provider: db.provider,
-        message: 'API key is missing. Set one below or add AI_API_KEY to the .env file.',
+        message:
+          db.keyProblem === 'mask'
+            ? 'The stored API key is the admin display mask, not a real key. Re-enter the key below.'
+            : db.keyProblem === 'unreadable'
+              ? 'The stored API key cannot be decrypted (PAYLOAD_SECRET may have changed). Re-enter the key below.'
+              : 'API key is missing. Set one below or add AI_API_KEY to the .env file.',
       }
     }
     return { status: 'not_configured' }

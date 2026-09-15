@@ -13,6 +13,39 @@ import crypto from 'crypto'
 const ALGO = 'aes-256-gcm'
 const SEP = ':'
 
+/**
+ * The value the admin field shows in place of a stored key.
+ *
+ * It lives here, not in the global's config, because **three** places must agree
+ * on the exact string and they cannot import each other:
+ *   • `src/globals/SiteSettings.ts` — the field's `afterRead` returns it, and
+ *     `beforeChange` must recognise it to avoid overwriting the real key;
+ *   • `src/lib/ai/config.ts` — must treat it as "no key", never as a credential
+ *     (a bullet is U+2022, which `fetch` rejects as a header value: "Cannot
+ *     convert argument to a ByteString … value of 8226").
+ * A copy that drifts by one character silently disables both guards, so it is
+ * defined once and imported.
+ */
+export const AI_KEY_MASK = '••••••••••••••••'
+
+/**
+ * True when `value` is already the encrypted form this field stores.
+ *
+ * Guards against double encryption when a Local API caller reads the global
+ * (no user ⇒ no mask) and writes the same document straight back: the
+ * ciphertext would otherwise be encrypted a second time and become undecryptable.
+ * Decryption is the test — a value that decrypts *is* ciphertext.
+ */
+export function isEncryptedSecret(value: string): boolean {
+  if (!value.includes(SEP)) return false
+  try {
+    decryptSecret(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 function deriveKey(): Buffer {
   const secret = process.env.PAYLOAD_SECRET
   if (!secret) {

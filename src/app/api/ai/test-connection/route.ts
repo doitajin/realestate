@@ -29,10 +29,14 @@ export async function POST(req: NextRequest) {
         ok: false,
         status: status.status,
         provider: status.provider,
+        // `status.message` is the specific diagnosis (missing key, the admin
+        // display mask stored as the key, undecryptable value); fall back to
+        // the generic copy only when it has nothing more to say.
         message:
-          status.status === 'incomplete'
+          status.message ??
+          (status.status === 'incomplete'
             ? 'The AI configuration is incomplete (provider set but no API key). Set a key below or add AI_API_KEY to the .env file.'
-            : 'AI is not configured. Set a provider and API key under Site Settings → AI.',
+            : 'AI is not configured. Set a provider and API key under Site Settings → AI.'),
       },
       { status: 400 },
     )

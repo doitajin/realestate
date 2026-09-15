@@ -19,6 +19,23 @@ export interface ResolvedAIKey {
 }
 
 /**
+ * API keys travel in HTTP headers, which are Latin-1. A key holding anything
+ * else — the admin display mask is sixteen `•` (U+2022) — makes `fetch` throw
+ *   TypeError: Cannot convert argument to a ByteString because the character at
+ *   index 0 has a value of 8226 which is greater than 255
+ * which says nothing about the real problem. Fail here instead, with a message
+ * that names the cause and never echoes the key itself.
+ */
+function assertHeaderSafeKey(apiKey: string): void {
+  if (/[^\u0000-\u00ff]/.test(apiKey)) {
+    throw new AIError(
+      'AI_AUTHENTICATION_FAILED',
+      'The configured API key contains characters that cannot be sent in an HTTP header (it looks like the admin display mask rather than a key). Re-enter the API key.',
+    )
+  }
+}
+
+/**
  * Build a LanguageModel for the given provider + key.
  * Throws AIError(AI_PROVIDER_SDK_MISSING) if the SDK cannot be imported.
  */
@@ -27,6 +44,7 @@ export async function createProviderModel({
   apiKey,
   model,
 }: ResolvedAIKey): Promise<LanguageModel> {
+  assertHeaderSafeKey(apiKey)
   switch (provider) {
     case 'google': {
       const mod = await import('@ai-sdk/google').catch(() => null)

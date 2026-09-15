@@ -4,7 +4,7 @@ import { validateThemeField } from '@/lib/themeValidation'
 import { STORAGE_PROVIDER_OPTIONS } from '@/lib/storageProviders'
 import { invalidateStorageConfig } from '@/lib/storageConfig'
 import { invalidateCurrencyConfig } from '@/lib/format'
-import { encryptSecret } from '@/lib/ai/crypto'
+import { AI_KEY_MASK, encryptSecret, isEncryptedSecret } from '@/lib/ai/crypto'
 import { isAIProvider } from '@/lib/ai/models'
 import { invalidateAICache, syncAIEnv } from '@/lib/ai/config'
 import { collections as labels } from '@/i18n'
@@ -28,10 +28,10 @@ const aiConfigWrite: FieldAccess = ({ req: { user } }) => user?.role === 'super_
 // The API key field is readable only by super_admin (never exposed to agents/clients).
 const aiSecretRead: FieldAccess = ({ req: { user } }) => user?.role === 'super_admin'
 
-// Placeholder rendered in the admin instead of the stored AES-256-GCM
-// ciphertext. Authenticated (browser) reads get the mask; server-side reads
-// made through the Local API have no user and still receive the real value.
-const AI_KEY_MASK = '••••••••••••••••'
+// The placeholder rendered in the admin instead of the stored AES-256-GCM
+// ciphertext (`AI_KEY_MASK` in `@/lib/ai/crypto`). Authenticated (browser) reads
+// get the mask; server-side reads made through the Local API have no user and
+// still receive the real value.
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -80,17 +80,31 @@ export const SiteSettings: GlobalConfig = {
             if (ai.provider !== prevProvider) ai.model = ''
           }
           // The field is a plain Payload text input, so aiApiKey arrives as:
-          //  - the mask / the unchanged stored value -> keep what is stored
-          //  - '' (cleared)                          -> remove the key
+          //  - the mask (admin did not touch the key) -> LEAVE IT ALONE
+          //  - '__CLEAR__'                           -> remove the key
+          //  - '' (emptied)                          -> remove the key
+          //  - an already-encrypted value            -> store as-is
           //  - a plaintext string                    -> encrypt and store
           if (typeof ai.aiApiKey === 'string') {
-            if (ai.aiApiKey === '__CLEAR__') ai.aiApiKey = ''
-            const prev = (originalDoc as any)?.ai?.aiApiKey
-            if (ai.aiApiKey === AI_KEY_MASK || ai.aiApiKey === prev) {
-              // Unchanged: copy the stored (encrypted) value back so it is
-              // never re-encrypted (double encryption) nor wiped.
-              ai.aiApiKey = typeof prev === 'string' ? prev : ''
-            } else if (ai.aiApiKey.length > 0) {
+            if (ai.aiApiKey === AI_KEY_MASK) {
+              // Dropping the key from `data` makes Payload omit the column, so
+              // the stored ciphertext survives untouched.
+              //
+              // It must NOT be "restored" from `originalDoc`: that document has
+              // been through this field's own `afterRead` above, so it carries
+              // the MASK, not the key. Copying it back overwrote the real key
+              // with sixteen bullets — every AI call then failed with
+              //   TypeError: Cannot convert argument to a ByteString because
+              //   the character at index 0 has a value of 8226
+              // (reproduced against the live DB; the previous guard had exactly
+              // that bug, because `prev` was the mask too).
+              delete (ai as Record<string, unknown>).aiApiKey
+            } else if (ai.aiApiKey === '__CLEAR__' || ai.aiApiKey.length === 0) {
+              ai.aiApiKey = ''
+            } else if (!isEncryptedSecret(ai.aiApiKey)) {
+              // A Local API caller can legitimately hand back the ciphertext it
+              // just read (no user ⇒ no mask); re-encrypting it would make the
+              // key undecryptable.
               ai.aiApiKey = encryptSecret(ai.aiApiKey)
             }
           }
