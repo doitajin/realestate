@@ -57,7 +57,25 @@ Repair (working tree is never at risk — `rm -rf .git` does not touch it):
 - `npx tsc --noEmit` is the fast correctness gate. Playwright probes must wait for
   hydration (poll `__reactProps$` / `__reactFiber$`) or the first click is a no-op.
 
-## e2e suite (`npm run test:e2e`) — green as of 2026-09-14
+## Test suites — ⚠️ CURRENTLY ABSENT (re-verified 2026-09-15)
+
+**There is no `tests/` directory in this working tree.** All three test configs
+point at it and therefore find nothing:
+- `playwright.config.ts` → `testDir: './tests/e2e'`, `globalSetup: './tests/global-setup.ts'`
+- `vitest.config.mts` → `include: ['tests/int/**/*.int.spec.ts']`
+- `vitest.unit.config.mts` → `tests/unit/**/*.test.ts` + 4 `tests/int/*.spec.ts`
+
+`npx vitest run --config ./vitest.unit.config.mts` prints **"No test files found,
+exiting with code 1"** — that is an empty-tree artefact, NOT a config problem.
+The specs appear to live in another worktree (`.kilo/worktrees/spiral-table/tests`).
+
+⇒ **The only available gates right now are `npx tsc --noEmit` and
+`npx eslint <files>`.** Do not claim a change is "tested" via the suites.
+
+The notes below are retained for when the tests are restored — they were accurate
+as of 2026-09-14 and describe non-obvious setup that will be needed again.
+
+### (historical) e2e suite (`npm run test:e2e`) — green as of 2026-09-14
 
 - **Run it via `npm run test:e2e`, never bare `npx playwright test`.** The specs
   import `.json` through `src/i18n/index.ts`, which needs the tsx ESM loader; the
@@ -79,8 +97,12 @@ Repair (working tree is never at risk — `rm -rf .git` does not touch it):
 - Dark-mode tests must drive the app's real mechanism — set `localStorage.theme`
   then reload — not `addInitScript` (it accumulates and races the inline theme
   script). Wait on `<html data-theme="dark">` before measuring the canvas.
-- **The dev DB is empty** (`properties`/`projects`/`developers` = 0). The
-  property-detail dark-mode test `test.skip()`s until `npm run seed` is run.
+- **The dev DB is NOT empty** (re-checked 2026-09-15: `users` = 9, `media` = 103;
+  `properties`/`projects`/`developers` were 0 as of 2026-09-14). A bare `tsx`
+  script does **not** pick up `.env` — prefix with `set -a && . ./.env && set +a`
+  or `payload.count()` throws "missing secret key". `payload.count()` returns
+  `totalDocs`, not `totalCount`. The property-detail dark-mode test `test.skip()`s
+  until `npm run seed` is run.
 
 ## Known pre-existing test failures (NOT caused by new work)
 
@@ -114,5 +136,28 @@ recent changes and are unrelated:
 - i18n: `messages/{en,ar}.json` is what next-intl actually loads;
   `src/i18n/messages.{en,ar}.json` is a legacy secondary copy — keep both in sync.
   Collection labels live in `src/i18n/collections.{en,ar}.json`.
-- Verify work with: `npx tsc --noEmit`, `npx eslint <changed files>`, and
-  `npx vitest run --config ./vitest.unit.config.mts`.
+- **Image-only upload fields are guarded on the client.** `filterOptions` on an
+  upload field only filters the *"choose from existing" drawer list* — Payload
+  derives the file picker's `accept` and the server mime check from the
+  **collection's** `upload.mimeTypes` (`image/*`, `application/pdf`, `video/*`),
+  so a PDF picked in an image-only field gets stored in Media and is only
+  rejected on save by `validateImageOnly`. That gap is now closed by
+  `src/components/admin/ImageOnlyUploadField.tsx`, injected automatically into
+  **every** upload field whose `validate === validateImageOnly` by
+  `applyImageOnlyUploadGuards()` in `src/payload.config.ts` (inside the existing
+  `buildConfigWithRbacTweaks` post-processing step — it throws at boot if it
+  matches 0 fields). So: **new image-only field = add `filterOptions:
+  imageOnlyFilterOptions, validate: validateImageOnly` and the guard follows for
+  free.** The same post-sanitize pattern is the place for other cross-cutting
+  field config tweaks.
+- Wrapping a default Payload field component in a custom `admin.components.Field`
+  is safe: `RenderField` renders the custom component *instead of* the built-in
+  one and hands it `{ field, path, permissions, readOnly, schemaPath }`. The
+  default `UploadField` reads everything else off `props.field`, so forwarding
+  those props reproduces the stock UI. `validate` is absent either way, so client
+  validation is unchanged. There is no `forceRender` in that path.
+- Verify work with: `npx tsc --noEmit` and `npx eslint <changed files>`. For a
+  config-wiring change, `npm run generate:importmap` is a good smoke test — it
+  boots the real config, so a broken invariant or an unresolvable component path
+  fails loudly. (The vitest/playwright suites are currently unavailable — see the
+  test-suites section above.)

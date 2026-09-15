@@ -56,6 +56,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
 import { getServerUrl } from './lib/serverUrl'
 import { validateFatalEnv } from './lib/env'
+import { validateImageOnly } from './lib/uploadConstraints'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -380,6 +381,58 @@ export default buildConfigWithRbacTweaks({
   plugins: plugins as any,
 })
 
+// ─────────────────────────────────────────────────────────────
+// Image-only upload fields: early client-side guard
+// ─────────────────────────────────────────────────────────────
+// `filterOptions` on an upload field only narrows the "choose from existing"
+// drawer. Payload derives the file picker's `accept` attribute from the
+// COLLECTION's `upload.mimeTypes` — and `media` deliberately allows
+// `application/pdf` (floor plans, brochures, legal documents). So a PDF picked
+// in an image-only field (logo, favicon, avatar…) is uploaded to Media and only
+// rejected later, on save, by `validateImageOnly` — leaving a stray PDF in the
+// library and surfacing the error far too late.
+//
+// Attach the client guard to every field that uses `validateImageOnly` so the
+// picker and dropzones refuse non-images up front. `validateImageOnly` stays in
+// place as the enforcement layer for direct API writes.
+//
+// Applied here, after sanitize, so all current and future image-only fields are
+// covered by one rule instead of a component path repeated at 16 call sites.
+const IMAGE_ONLY_UPLOAD_FIELD =
+  '@/components/admin/ImageOnlyUploadField#ImageOnlyUploadField'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- sanitized field configs are deeply generic
+const applyImageOnlyUploadGuards = (fields: any[] | undefined): number => {
+  let patched = 0
+  for (const field of fields ?? []) {
+    if (field?.type === 'upload' && field.validate === validateImageOnly) {
+      field.admin = {
+        ...(field.admin ?? {}),
+        components: {
+          ...(field.admin?.components ?? {}),
+          Field: IMAGE_ONLY_UPLOAD_FIELD,
+        },
+      }
+      patched += 1
+    }
+    // Recurse into every container shape that can hold sub-fields.
+    if (Array.isArray(field?.fields)) {
+      patched += applyImageOnlyUploadGuards(field.fields)
+    }
+    if (field?.type === 'tabs' && Array.isArray(field.tabs)) {
+      for (const tab of field.tabs) patched += applyImageOnlyUploadGuards(tab?.fields)
+    }
+    if (field?.type === 'blocks' && Array.isArray(field.blocks)) {
+      for (const block of field.blocks) {
+        if (block && typeof block === 'object' && Array.isArray(block.fields)) {
+          patched += applyImageOnlyUploadGuards(block.fields)
+        }
+      }
+    }
+  }
+  return patched
+}
+
 // Apply admin-panel visibility gating so agents only see the collections and
 // globals their role is allowed to work with; everything else is visible to
 // admin / super_admin only. Access control itself is enforced in code via
@@ -426,6 +479,25 @@ async function buildConfigWithRbacTweaks(config: Config): Promise<SanitizedConfi
         hidden: hideForAgents,
       }
     }
+  }
+
+  // Attach the client-side guard to every image-only upload field. This keys
+  // off the `validateImageOnly` reference, so if that validator is ever renamed
+  // or wrapped the guard would silently stop applying — fail loudly instead.
+  let guardedFields = 0
+  for (const c of sanitized.collections || []) {
+    guardedFields += applyImageOnlyUploadGuards(c.fields)
+  }
+  for (const g of sanitized.globals || []) {
+    guardedFields += applyImageOnlyUploadGuards(g.fields)
+  }
+  if (guardedFields === 0) {
+    throw new Error(
+      '[payload.config] No image-only upload field matched for the client upload guard. ' +
+        'applyImageOnlyUploadGuards() keys off `validate: validateImageOnly` — if that ' +
+        'validator was renamed, wrapped or replaced, update the match or image-only fields ' +
+        'will accept PDFs until the user hits Save.',
+    )
   }
 
   return sanitized

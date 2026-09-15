@@ -1,4 +1,5 @@
 import { RbacFieldsNote as RbacFieldsNote_9185b5bd58b23dda95f0973d11d6ebcb } from '@/components/admin/RbacFieldsNote'
+import { ImageOnlyUploadField as ImageOnlyUploadField_82431215920680dafd8fe885d4d600e2 } from '@/components/admin/ImageOnlyUploadField'
 import { CollectionStatusChart as CollectionStatusChart_8d8421ba9ffec40c9ac4fa23a4c12335 } from '@/components/admin/CollectionStatusChart'
 import { IconPicker as IconPicker_bd0ae5956302eca83f799992f4a1fc25 } from '@/components/admin/IconPicker'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -47,6 +48,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 /** @type import('payload').ImportMap */
 export const importMap = {
   "@/components/admin/RbacFieldsNote#RbacFieldsNote": RbacFieldsNote_9185b5bd58b23dda95f0973d11d6ebcb,
+  "@/components/admin/ImageOnlyUploadField#ImageOnlyUploadField": ImageOnlyUploadField_82431215920680dafd8fe885d4d600e2,
   "@/components/admin/CollectionStatusChart#CollectionStatusChart": CollectionStatusChart_8d8421ba9ffec40c9ac4fa23a4c12335,
   "@/components/admin/IconPicker#IconPicker": IconPicker_bd0ae5956302eca83f799992f4a1fc25,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
