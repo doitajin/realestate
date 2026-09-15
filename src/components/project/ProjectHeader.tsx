@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import React from 'react'
+import { getTranslations } from 'next-intl/server'
 import { FaFilePdf, FaLocationDot } from 'react-icons/fa6'
 import { ShareButtons } from '@/components/ShareButtons'
 
-export function ProjectHeader({
+export async function ProjectHeader({
   name,
   locationName,
   locationSlug,
@@ -28,22 +29,24 @@ export function ProjectHeader({
   shareUrl: string
   shareTitle: string
 }) {
+  const t = await getTranslations('projects')
+
   return (
     <header className="flex flex-col gap-6 border-b border-base-200 pb-6 md:flex-row md:items-end md:justify-between">
       <div className="flex max-w-3xl flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             <span className="h-px w-6 bg-primary/60" />
-            Master Development
+            {t('masterDevelopment')}
           </span>
           {reference && (
             <span className="badge badge-sm badge-ghost font-mono text-[11px] text-base-content/60">
-              Ref: {reference}
+              {t('refLabel')} {reference}
             </span>
           )}
           {expectedCompletionDate && (
             <span className="badge badge-sm badge-outline text-[11px] font-semibold text-primary">
-              Handover: {expectedCompletionDate}
+              {t('handoverLabel', { date: expectedCompletionDate })}
             </span>
           )}
         </div>
@@ -68,7 +71,7 @@ export function ProjectHeader({
             {developerName && (
               <>
                 <span className="text-base-300">•</span>
-                <span>By {developerName}</span>
+                <span>{t('byDeveloperInline', { name: developerName })}</span>
               </>
             )}
           </div>
@@ -80,7 +83,7 @@ export function ProjectHeader({
         {startingPriceLabel && (
           <div className="flex flex-col md:items-end">
             <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
-              {priceRangeMaxLabel ? 'Price Range' : 'Starting Price'}
+              {priceRangeMaxLabel ? t('priceRangeLabel') : t('startingPriceLabel')}
             </span>
             <span className="font-display text-2xl font-bold text-primary sm:text-3xl">
               {startingPriceLabel}
@@ -103,7 +106,7 @@ export function ProjectHeader({
               className="btn btn-sm btn-outline gap-1.5 rounded-xl text-xs font-semibold"
             >
               <FaFilePdf className="text-sm text-error" />
-              <span>Download Brochure</span>
+              <span>{t('downloadBrochure')}</span>
             </a>
           )}
           <ShareButtons url={shareUrl} title={shareTitle} />

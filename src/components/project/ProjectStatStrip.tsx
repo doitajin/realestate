@@ -1,7 +1,8 @@
 import React from 'react'
+import { getTranslations } from 'next-intl/server'
 import { FaBuilding, FaLayerGroup, FaCompass, FaShieldHalved } from 'react-icons/fa6'
 
-export function ProjectStatStrip({
+export async function ProjectStatStrip({
   completionStatusLabel,
   expectedCompletionDate,
   unitCount,
@@ -18,21 +19,25 @@ export function ProjectStatStrip({
   ownershipTypeLabel: string
   ownershipLabel: string
 }) {
+  const t = await getTranslations('projects')
+
   return (
-    <section aria-label="Project Quick Metrics" className="w-full">
+    <section aria-label={t('quickMetricsAria')} className="w-full">
       <div className="stats stats-vertical w-full rounded-2xl border border-base-200 bg-base-100 shadow-soft sm:stats-horizontal">
         <div className="stat px-6 py-4">
           <div className="stat-figure text-primary">
             <FaBuilding className="text-2xl opacity-80" />
           </div>
           <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-            Development Phase
+            {t('statDevelopmentPhase')}
           </div>
           <div className="stat-value font-display text-xl capitalize text-base-content">
             {completionStatusLabel}
           </div>
           <div className="stat-desc text-xs font-medium text-base-content/60">
-            {expectedCompletionDate ? `Est. ${expectedCompletionDate}` : 'Verified Masterplan'}
+            {expectedCompletionDate
+              ? t('statEstDate', { date: expectedCompletionDate })
+              : t('statVerifiedMasterplan')}
           </div>
         </div>
 
@@ -41,7 +46,7 @@ export function ProjectStatStrip({
             <FaLayerGroup className="text-2xl opacity-80" />
           </div>
           <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-            Unit Collection
+            {t('statUnitCollection')}
           </div>
           <div className="stat-value font-display text-xl text-base-content">{unitCount}</div>
           <div className="stat-desc text-xs font-medium text-base-content/60">{bedRangeLabel}</div>
@@ -52,10 +57,12 @@ export function ProjectStatStrip({
             <FaCompass className="text-2xl opacity-80" />
           </div>
           <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-            Prime Location
+            {t('statPrimeLocation')}
           </div>
           <div className="stat-value font-display text-xl text-base-content">{locationName}</div>
-          <div className="stat-desc text-xs font-medium text-base-content/60">Sultanate of Oman</div>
+          <div className="stat-desc text-xs font-medium text-base-content/60">
+            {t('statSultanateOfOman')}
+          </div>
         </div>
 
         <div className="stat px-6 py-4">
@@ -63,7 +70,7 @@ export function ProjectStatStrip({
             <FaShieldHalved className="text-2xl opacity-80" />
           </div>
           <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-            Ownership
+            {t('statOwnership')}
           </div>
           <div className="stat-value font-display text-xl capitalize text-base-content">
             {ownershipTypeLabel}

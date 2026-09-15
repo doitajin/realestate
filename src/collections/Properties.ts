@@ -512,7 +512,7 @@ export const Properties: CollectionConfig = {
                     { name: 'floorNumber', type: 'text', label: labels['properties'].fields['address.floorNumber'], admin: { description: labels['properties'].descriptions['address.floorNumber'] } },
                     { name: 'unitNumber', type: 'text', label: labels['properties'].fields['address.unitNumber'], admin: { description: labels['properties'].descriptions['address.unitNumber'] } },
                     { name: 'postalCode', type: 'text', label: labels['properties'].fields['address.postalCode'], admin: { description: labels['properties'].descriptions['address.postalCode'] } },
-                    { name: 'landmark', type: 'text', label: labels['properties'].fields['address.landmark'], admin: { description: labels['properties'].descriptions['address.landmark'] } },
+                    { name: 'landmark', type: 'text', label: labels['properties'].fields['address.landmark'], localized: true, admin: { description: labels['properties'].descriptions['address.landmark'] } },
                     { name: 'addressLine', type: 'text', label: labels['properties'].fields['address.addressLine'], localized: true, admin: { description: labels['properties'].descriptions['address.addressLine'] } },
                   ],
                 },
@@ -1182,7 +1182,7 @@ export const Properties: CollectionConfig = {
                 { name: 'isPrimary', type: 'checkbox', label: labels['properties'].fields['propertyMedia.isPrimary'], defaultValue: false, admin: { description: labels['properties'].descriptions['propertyMedia.isPrimary'] } },
                 { name: 'sortOrder', type: 'number', label: labels['properties'].fields['propertyMedia.sortOrder'], defaultValue: 0, admin: { description: labels['properties'].descriptions['propertyMedia.sortOrder'] } },
                 { name: 'caption', type: 'text', label: labels['properties'].fields['propertyMedia.caption'], localized: true, admin: { description: labels['properties'].descriptions['propertyMedia.caption'] } },
-                { name: 'altText', type: 'text', label: labels['properties'].fields['propertyMedia.altText'], admin: { description: labels['properties'].descriptions['propertyMedia.altText'] } },
+                { name: 'altText', type: 'text', label: labels['properties'].fields['propertyMedia.altText'], localized: true, admin: { description: labels['properties'].descriptions['propertyMedia.altText'] } },
               ],
             },
             {
@@ -1216,7 +1216,7 @@ export const Properties: CollectionConfig = {
                   },
                 },
                 { name: 'duration', type: 'text', label: labels['properties'].fields['videos.duration'], admin: { description: labels['properties'].descriptions['videos.duration'] } },
-                { name: 'caption', type: 'text', label: labels['properties'].fields['videos.caption'], admin: { description: labels['properties'].descriptions['videos.caption'] } },
+                { name: 'caption', type: 'text', label: labels['properties'].fields['videos.caption'], localized: true, admin: { description: labels['properties'].descriptions['videos.caption'] } },
               ],
             },
             {
@@ -1246,7 +1246,7 @@ export const Properties: CollectionConfig = {
               label: labels['properties'].tabs.floorPlanFiles,
               admin: { description: labels['properties'].descriptions['floorPlans'] },
               fields: [
-                { name: 'title', type: 'text', label: labels['properties'].fields['floorPlans.title'], required: true, admin: { description: labels['properties'].descriptions['floorPlans.title'] } },
+                { name: 'title', type: 'text', label: labels['properties'].fields['floorPlans.title'], required: true, localized: true, admin: { description: labels['properties'].descriptions['floorPlans.title'] } },
                 {
                   name: 'file',
                   type: 'upload',
@@ -1259,7 +1259,7 @@ export const Properties: CollectionConfig = {
                     description: labels['properties'].descriptions['floorPlans.file'],
                   },
                 },
-                { name: 'floor', type: 'text', label: labels['properties'].fields['floorPlans.floor'], admin: { description: labels['properties'].descriptions['floorPlans.floor'] } },
+                { name: 'floor', type: 'text', label: labels['properties'].fields['floorPlans.floor'], localized: true, admin: { description: labels['properties'].descriptions['floorPlans.floor'] } },
                 { name: 'area', type: 'number', label: labels['properties'].fields['floorPlans.area'], min: 0, admin: { description: labels['properties'].descriptions['floorPlans.area'] } },
                 { name: 'bedrooms', type: 'number', label: labels['properties'].fields['floorPlans.bedrooms'], min: 0, admin: { description: labels['properties'].descriptions['floorPlans.bedrooms'] } },
                 { name: 'bathrooms', type: 'number', label: labels['properties'].fields['floorPlans.bathrooms'], min: 0, admin: { description: labels['properties'].descriptions['floorPlans.bathrooms'] } },

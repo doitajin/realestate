@@ -1,16 +1,22 @@
 import React from 'react'
+import { getTranslations } from 'next-intl/server'
 import { Eyebrow } from '@/components/primitives/Eyebrow'
 import { getEmbedVideoUrl } from '@/lib/embed'
 
 export type VirtualTour = { id?: string | number; tourUrl?: string }
 export type VideoItem = { id?: string | number; videoUrl?: string; caption?: string; provider?: string }
 
-export function MediaEmbedList({
+/**
+ * Shared by the property and project detail pages. `eyebrow`/`heading` are
+ * overridden by the project page; the defaults come from the catalog so an
+ * untranslated English literal can never ship onto `/ar`.
+ */
+export async function MediaEmbedList({
   virtualTours,
   videos,
   title,
-  eyebrow = 'Media Walkthrough',
-  heading = 'Virtual Tour & Video Walkthrough',
+  eyebrow,
+  heading,
 }: {
   virtualTours: VirtualTour[]
   videos: VideoItem[]
@@ -19,14 +25,15 @@ export function MediaEmbedList({
   heading?: string
 }) {
   if (virtualTours.length === 0 && videos.length === 0) return null
+  const t = await getTranslations('properties')
+  const resolvedEyebrow = eyebrow ?? t('mediaEyebrow')
+  const resolvedHeading = heading ?? t('mediaHeading')
   return (
     <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2>{heading}</h2>
-        <p className="text-sm text-base-content/70">
-          Explore the interior and walkthrough media for this property.
-        </p>
+        <Eyebrow>{resolvedEyebrow}</Eyebrow>
+        <h2>{resolvedHeading}</h2>
+        <p className="text-sm text-base-content/70">{t('mediaBody')}</p>
       </div>
 
       <div className="flex flex-col gap-6">
@@ -38,7 +45,7 @@ export function MediaEmbedList({
             <div className="aspect-[16/9] w-full overflow-hidden rounded-[calc(1.5rem-0.375rem)] bg-black">
               <iframe
                 src={vt.tourUrl}
-                title={`${title} 360 Virtual Tour`}
+                title={t('tour360Title', { name: title })}
                 className="h-full w-full border-0"
                 allowFullScreen
               />
@@ -57,14 +64,14 @@ export function MediaEmbedList({
                 {embedUrl ? (
                   <iframe
                     src={embedUrl}
-                    title={vid.caption || `${title} Video`}
+                    title={vid.caption || t('videoTitle', { name: title })}
                     className="h-full w-full border-0"
                     allowFullScreen
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-xs text-white">
                     <a href={vid.videoUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">
-                      Watch Video ↗
+                      {t('watchVideo')} ↗
                     </a>
                   </div>
                 )}

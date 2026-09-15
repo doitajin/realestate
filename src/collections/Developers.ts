@@ -40,6 +40,7 @@ export const Developers: CollectionConfig = {
           name: 'name',
           type: 'text',
           required: true,
+          localized: true,
           admin: { width: '50%' },
           label: labels['developers'].fields.name,
         },

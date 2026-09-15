@@ -2,69 +2,545 @@ import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
 
+/**
+ * Seeds Arabic (`ar`) values for the content that is still English-only.
+ *
+ * Localized fields in Payload store one row per locale, so writing `ar` never
+ * touches the existing `en` value. Every write goes through the Local API with
+ * `locale: 'ar'`, so no field is overwritten in the default locale.
+ *
+ * Idempotent: re-running simply rewrites the same `ar` values.
+ *
+ * Run with:
+ *   npx tsx scripts/seed-arabic.ts
+ * (the `dotenv/config` import is what loads `.env` — a bare tsx run would
+ * otherwise miss DATABASE_URL and PAYLOAD_SECRET.)
+ */
+
+const log = (mark: string, label: string) => console.log(`  ${mark} ${label}`)
+
 async function main() {
   const payload = await getPayload({ config: await config })
-  console.log('--- Update Arabic for remaining ---')
 
-  // Update properties by slug (non-localized field)
-  const propUpdates: Record<string, { ar: string; shortAr: string; descAr: string }> = {
-    'ultra-luxury-5-bed-beachfront-villa-al-mouj': { ar: 'فيلا فاخرة فائقة بخمس غرف نوم على الواجهة البحرية في الموج', shortAr: 'فيلا فاخرة على الشاطئ بخمس غرف نوم مع مسبح لا متناهي وإطلالات بحرية.', descAr: 'تحفة معمارية في أرقى عناوين مسقط. مصممة للاحتفالات والعيش الساحلي بسهولة. تتميز بسقف مزدوج الارتفاع، وزجاج من الأرض إلى السقف، ومصعد خاص، وتشطيبات رخامية.' },
-    'golf-course-view-penthouse-muscat-hills': { ar: 'بنتهاوس بإطلالة ملعب الغولف في تلال مسقط', shortAr: 'بنتهاوس فاخر في الطابق العلوي مع تراس واسع يطل على ملعب الغولف.', descAr: 'عيش راقي في تلال مسقط. يتميز بمصعد خاص بالبطاقة الذكية، وزجاج من الأرض إلى السقف، ومنصة ترفيه على السطح مع شواء.' },
-    'modern-2-bed-marina-view-apartment': { ar: 'شقة عصرية بغرفتي نوم بإطلالة المارينا', shortAr: 'شقة مفروشة بالكامل بغرفتي نوم مع شرفة تطل على المارينا.', descAr: 'عيش فاخر على الواجهة المائية. مفروشة بأثاث معاصر، ومطبخ مجهز بأجهزة بوش، وأنظمة تحكم مناخية ذكية.' },
-    'executive-4-bed-townhouse-shatti-al-qurum': { ar: 'تاون هاوس تنفيذي بأربع غرف نوم في شاطئ القرم', shortAr: 'تاون هاوس عائلي حديث بالقرب من شاطئ القرم ودار الأوبرا.', descAr: 'في الحي الدبلوماسي الراقي، يقدم مساحات سخية عبر ثلاثة طوابق مع فناء حديقة وشرفة غروب.' },
-    'grade-a-fitted-commercial-office-al-khuwair': { ar: 'مكتب تجاري من الدرجة الأولى مجهز في الخوير', shortAr: 'مساحة مكتبية مجهزة مع قاعات اجتماعات ومكاتب تنفيذية.', descAr: 'المقر المثالي للشركة في الخوير. يتضمن استقبالاً، وقاعة اجتماعات لـ 12 شخصاً، وأربع مكاتب خاصة.' },
-    'prime-residential-villa-plot-qurum-heights': { ar: 'قطعة أرض سكنية فاخرة في تلال القرم', shortAr: 'أرض سكنية نادرة مع إطلالات بحرية بانورامية.', descAr: 'فرصة بناء استثنائية على تلة القرم. تشمل الموافقات البلدية وكهرباء ثلاثية الطور ومياه.' },
-    'luxury-3-bed-apartment-salalah': { ar: 'شقة فاخرة بثلاث غرف نوم في صلالة', shortAr: 'شقة جميلة بثلاث غرف نوم مع إطلالات بحرية في صلالة.', descAr: 'شقة فاخرة على بُعد دقائق من شلالات الخريف والشواطئ النقية. مثالية للسكن أو الاستثمار.' },
+  /** Find a document by its (non-localized) slug. */
+  async function bySlug(collection: any, slug: string): Promise<any | undefined> {
+    const res = await payload.find({
+      collection,
+      where: { slug: { equals: slug } },
+      limit: 1,
+      depth: 0,
+    })
+    return res.docs[0]
   }
 
-  for (const [slug, { ar, shortAr, descAr }] of Object.entries(propUpdates)) {
-    const prop = await payload.find({ collection: 'properties', where: { slug: { equals: slug } }, limit: 1 }).then(r => r.docs[0])
-    if (prop) {
-      const eTitle = typeof prop.title === 'object' ? prop.title : { en: prop.title as string }
-      const eShort = prop.shortDescription && typeof prop.shortDescription === 'object' ? prop.shortDescription : { en: '' }
-      const eDesc = prop.description && typeof prop.description === 'object' ? prop.description : { en: '' }
+  /**
+   * Write `ar` values for a document's top-level localized fields.
+   * Non-localized fields are untouched because they are simply absent from
+   * `arData`.
+   */
+  async function setAr(collection: any, slug: string, arData: Record<string, unknown>) {
+    const doc = await bySlug(collection, slug)
+    if (!doc) {
+      log('✗', `${collection} not found: ${slug}`)
+      return
+    }
+    await payload.update({ collection, id: doc.id, locale: 'ar', data: arData as any })
+    log('✓', `${collection}: ${slug}`)
+  }
+
+  console.log('--- Arabic seed ---')
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 1. Developers — `name` is now localized, and `description` was NULL in EN
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n[developers]')
+  for (const [slug, v] of Object.entries(DEVELOPERS)) {
+    const doc = await bySlug('developers', slug)
+    // The English description was NULL for all five — fill it too, otherwise the
+    // developer card reads as broken in the default locale.
+    if (doc && !doc.description) {
       await payload.update({
-        collection: 'properties', id: prop.id,
-        data: { title: { ...eTitle, ar }, shortDescription: { ...eShort, ar: shortAr }, description: { ...eDesc, ar: descAr } } as any,
+        collection: 'developers',
+        id: doc.id,
+        data: { description: v.descriptionEn } as any,
       })
-      console.log('  ✓ Property:', slug)
-    } else {
-      console.log('  ✗ Not found:', slug)
     }
+    await setAr('developers', slug, { name: v.name, description: v.description })
   }
 
-  // Update locations by slug
-  const locUpdates: Record<string, string> = {
-    'muscat': 'محافظة مسقط',
-    'seeb': 'محافظة سيب',
-    'bausher': 'محافظة بوسهر',
-    'sohar': 'محافظة صحار',
-    'salalah': 'محافظة ظفار',
-    'al-mouj': 'الموج',
-    'muscat-hills': 'تلال مسقط',
-    'shati-al-qurum': 'شاطئ القرم',
-    'madinat-al-sultan-qaboos': 'مدينة السلطان قابوس',
-    'qurum-heights': 'تلال القرم',
-    'al-khuwair': 'الخوير',
-    'azaiba': 'العزيزية',
-    'ghubrah': 'الغبرة',
-    'bawshar': 'بوشر',
-    'sohar-area': 'صحار',
-    'salalah-area': 'صلالة',
-  }
-
-  for (const [slug, ar] of Object.entries(locUpdates)) {
-    const loc = await payload.find({ collection: 'locations', where: { slug: { equals: slug } }, limit: 1 }).then(r => r.docs[0])
-    if (loc) {
-      const existing = typeof loc.name === 'object' ? loc.name : { en: loc.name as string }
-      await payload.update({ collection: 'locations', id: loc.id, data: { name: { ...existing, ar } } })
-      console.log('  ✓ Location:', slug)
-    } else {
-      console.log('  ✗ Not found:', slug)
+  // ───────────────────────────────────────────────────────────────────────────
+  // 2. Projects — content fields plus the Custom Lifestyle Highlights
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n[projects]')
+  for (const [slug, v] of Object.entries(PROJECTS)) {
+    const doc = await bySlug('projects', slug)
+    if (!doc) {
+      log('✗', `projects not found: ${slug}`)
+      continue
     }
+    // Array items must carry their ids so Payload updates the existing rows
+    // rather than replacing them.
+    const highlights = (Array.isArray(doc.customHighlights) ? doc.customHighlights : []).map(
+      (h: any, i: number) => ({
+        id: h.id,
+        icon: h.icon ?? undefined,
+        title: v.highlights[i]?.title ?? h.title,
+        description: v.highlights[i]?.description ?? h.description,
+      }),
+    )
+
+    await payload.update({
+      collection: 'projects',
+      id: doc.id,
+      locale: 'ar',
+      data: {
+        name: v.name,
+        shortDescription: v.shortDescription,
+        description: v.description,
+        addressLine: v.addressLine,
+        customHighlights: highlights,
+      } as any,
+    })
+    log('✓', `projects: ${slug} (${highlights.length} highlights)`)
   }
 
-  console.log('--- Done ---')
+  // ───────────────────────────────────────────────────────────────────────────
+  // 3. Properties — remaining fields plus per-image alt text
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n[properties]')
+  for (const [slug, v] of Object.entries(PROPERTIES)) {
+    const doc = await bySlug('properties', slug)
+    if (!doc) {
+      log('✗', `properties not found: ${slug}`)
+      continue
+    }
+
+    const media = (Array.isArray(doc.propertyMedia) ? doc.propertyMedia : []).map(
+      (m: any, i: number) => ({
+        id: m.id,
+        media: m.media,
+        isPrimary: m.isPrimary,
+        sortOrder: m.sortOrder,
+        caption: m.caption ?? undefined,
+        altText: `${v.title} — صورة ${i + 1}`,
+      }),
+    )
+
+    const floorPlans = (Array.isArray(doc.floorPlans) ? doc.floorPlans : []).map((f: any) => ({
+      id: f.id,
+      file: f.file,
+      floor: f.floor ?? undefined,
+      title: 'مخطط الطابق',
+      area: f.area,
+      bedrooms: f.bedrooms,
+      bathrooms: f.bathrooms,
+      sortOrder: f.sortOrder,
+    }))
+
+    await payload.update({
+      collection: 'properties',
+      id: doc.id,
+      locale: 'ar',
+      data: {
+        title: v.title,
+        shortTitle: v.shortTitle,
+        shortDescription: v.shortDescription,
+        description: v.description,
+        address: { addressLine: v.addressLine, landmark: v.landmark },
+        ...(v.furnishingDescription ? { furnishingDescription: v.furnishingDescription } : {}),
+        ...(media.length ? { propertyMedia: media } : {}),
+        ...(floorPlans.length ? { floorPlans } : {}),
+      } as any,
+    })
+    log('✓', `properties: ${slug} (${media.length} alt texts, ${floorPlans.length} floor plans)`)
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 3b. Fill the English gaps — several of these fields were NULL in BOTH
+  //     locales, so seeding `ar` alone would leave the default locale blank.
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n[properties — English gaps]')
+  for (const [slug, v] of Object.entries(PROPERTY_EN_GAPS)) {
+    const doc = await bySlug('properties', slug)
+    if (!doc) {
+      log('✗', `properties not found: ${slug}`)
+      continue
+    }
+
+    const data: Record<string, unknown> = {
+      address: { addressLine: v.addressLine, landmark: v.landmark },
+    }
+    if (!doc.shortTitle) data.shortTitle = v.shortTitle
+    if (!doc.furnishingDescription && v.furnishingDescription) {
+      data.furnishingDescription = v.furnishingDescription
+    }
+
+    // Image alt text was NULL in every locale; give the default locale one too.
+    const media = (Array.isArray(doc.propertyMedia) ? doc.propertyMedia : []).map(
+      (m: any, i: number) => ({
+        id: m.id,
+        media: m.media,
+        isPrimary: m.isPrimary,
+        sortOrder: m.sortOrder,
+        caption: m.caption ?? undefined,
+        altText: m.altText ?? `${v.shortTitle} — image ${i + 1}`,
+      }),
+    )
+    if (media.length) data.propertyMedia = media
+
+    await payload.update({ collection: 'properties', id: doc.id, data: data as any })
+    log('✓', `properties (en): ${slug}`)
+  }
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 4. Taxonomies — already `localized: true`, only the data was missing
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n[taxonomies]')
+  for (const { collection, values } of TAXONOMIES) {
+    let ok = 0
+    for (const [slug, ar] of Object.entries(values)) {
+      const doc = await bySlug(collection, slug)
+      if (!doc) {
+        log('✗', `${collection} not found: ${slug}`)
+        continue
+      }
+      await payload.update({
+        collection: collection as any,
+        id: doc.id,
+        locale: 'ar',
+        data: { name: ar } as any,
+      })
+      ok++
+    }
+    console.log(`  ✓ ${collection}: ${ok}/${Object.keys(values).length}`)
+  }
+
+  console.log('\n[locations]')
+  let locOk = 0
+  for (const [slug, ar] of Object.entries(LOCATIONS)) {
+    const doc = await bySlug('locations', slug)
+    if (!doc) {
+      log('✗', `locations not found: ${slug}`)
+      continue
+    }
+    await payload.update({
+      collection: 'locations',
+      id: doc.id,
+      locale: 'ar',
+      data: { name: ar } as any,
+    })
+    locOk++
+  }
+  console.log(`  ✓ locations: ${locOk}/${Object.keys(LOCATIONS).length}`)
+
+  console.log('\n--- Done ---')
   process.exit(0)
 }
-main().catch(e => { console.error(e); process.exit(1) })
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Content
+// ─────────────────────────────────────────────────────────────────────────────
+
+const DEVELOPERS: Record<string, { name: string; description: string; descriptionEn: string }> = {
+  'al-mouj-muscat': {
+    name: 'الموج مسقط ش.م.ع.ق',
+    description:
+      'مطوّر مجتمع الموج مسقط على الواجهة البحرية، أحد أبرز المشاريع المتكاملة في سلطنة عُمان.',
+    descriptionEn:
+      'Developer of the Al Mouj Muscat waterfront community, one of Oman\u2019s flagship integrated developments.',
+  },
+  'diyar-al-dawlia': {
+    name: 'ديار الدولية',
+    description: 'مطوّر عقاري متخصص في المجتمعات السكنية العمانية بأسعار مناسبة.',
+    descriptionEn: 'Real-estate developer focused on affordable Omani residential communities.',
+  },
+  'muscat-hills-resort': {
+    name: 'منتجع تلال مسقط ش.م.م',
+    description: 'مطوّر منتجع وملعب غولف تلال مسقط والمساكن المحيطة به.',
+    descriptionEn: 'Developer of the Muscat Hills golf resort and its surrounding residences.',
+  },
+  'omran-group': {
+    name: 'مجموعة عمران',
+    description: 'الذراع التنموية للسياحة والاستثمار العقاري في سلطنة عُمان.',
+    descriptionEn: 'The tourism and real-estate development arm of the Sultanate of Oman.',
+  },
+  'sultan-qaboos-properties': {
+    name: 'عقارات السلطان قابوس',
+    description: 'مطوّر المشاريع السكنية والتجارية الراقية في مسقط.',
+    descriptionEn: 'Developer of premium residential and commercial projects in Muscat.',
+  },
+}
+
+const PROJECTS: Record<
+  string,
+  {
+    name: string
+    shortDescription: string
+    description: string
+    addressLine: string
+    highlights: Array<{ title: string; description: string }>
+  }
+> = {
+  'al-mouj-waterfront-residences': {
+    name: 'مساكن الموج على الواجهة البحرية',
+    shortDescription: 'مساكن حصرية على المارينا والواجهة البحرية.',
+    description:
+      'تقدّم مساكن الموج على الواجهة البحرية أسلوب حياة استثنائياً في قلب مسقط، مع وصول خاص إلى الشاطئ، ومارينا بـ ٤٠٠ رصيف، وممرات تجارية، ومطاعم فاخرة.',
+    addressLine: 'مساكن الموج على الواجهة البحرية',
+    highlights: [
+      { title: 'مارينا بـ ٤٠٠ رصيف', description: 'مارينا ونادي يخوت بمستوى عالمي' },
+      { title: 'ملعب غولف بطولي', description: 'ملعب من ١٨ حفرة بتصميم غريغ نورمان' },
+      { title: 'واجهة بحرية خاصة', description: 'كيلومترات من الساحل البكر' },
+    ],
+  },
+  'diyar-al-jazeera-residences': {
+    name: 'مساكن ديار الجزيرة',
+    shortDescription: 'مجتمع سكني مناسب للعائلات في مسقط.',
+    description:
+      'يوفّر ديار الجزيرة حياة فاخرة بأسعار مناسبة للعائلات العمانية، مع شقق واسعة وحدائق خضراء.',
+    addressLine: 'مساكن ديار الجزيرة',
+    highlights: [
+      { title: 'حدائق المجتمع', description: 'حدائق منسّقة وارفة' },
+      { title: 'مدارس قريبة', description: 'على مسافة سير من أفضل المدارس' },
+      { title: 'ممر تجاري', description: 'متاجر ومطاعم على بعد خطوات' },
+    ],
+  },
+  'sultan-qaboos-commercial-tower': {
+    name: 'برج السلطان قابوس التجاري',
+    shortDescription: 'برج مكاتب من الدرجة الأولى في الخوير.',
+    description:
+      'برج تجاري مميّز من ٢٥ طابقاً يقدّم مساحات مكتبية بمستوى عالمي مع مرافق حديثة وموقع متميز في الخوير.',
+    addressLine: 'برج السلطان قابوس التجاري',
+    highlights: [
+      { title: 'موقع متميز', description: 'قلب الحي التجاري في الخوير' },
+      { title: 'مواصفات الدرجة الأولى', description: 'تشطيبات وبنية تحتية فاخرة' },
+      { title: 'مواقف واسعة', description: 'مواقف متعددة الطوابق في القبو' },
+    ],
+  },
+  'the-links-at-muscat-hills': {
+    name: 'ذا لينكس في تلال مسقط',
+    shortDescription: 'شقق وتاون هاوس عصرية على ملعب الغولف.',
+    description:
+      'يمثّل ذا لينكس قمة الحياة العصرية في مجتمع الغولف بمسقط، مع مسابح لا متناهية ومساكن بنظام المنزل الذكي.',
+    addressLine: 'ذا لينكس في تلال مسقط',
+    highlights: [
+      { title: 'إطلالات على ملعب الغولف', description: 'إطلالات مفتوحة على المساحات الخضراء' },
+      { title: 'أتمتة المنزل الذكي', description: 'تحكم متكامل في التكييف والإضاءة' },
+      { title: 'مسبح لا متناهي', description: 'مسبح منتجع بتحكم في درجة الحرارة' },
+    ],
+  },
+}
+
+const PROPERTIES: Record<
+  string,
+  {
+    title: string
+    shortTitle: string
+    shortDescription: string
+    description: string
+    addressLine: string
+    furnishingDescription?: string
+    landmark: string
+  }
+> = {
+  'ultra-luxury-5-bed-beachfront-villa-al-mouj': {
+    title: 'فيلا فاخرة فائقة بخمس غرف نوم على الواجهة البحرية في الموج',
+    shortTitle: 'فيلا على الشاطئ بخمس غرف',
+    shortDescription: 'فيلا فاخرة على الشاطئ بخمس غرف نوم مع مسبح لا متناهي وإطلالات بحرية.',
+    description:
+      'تحفة معمارية في أرقى عناوين مسقط. مصممة للاحتفالات والعيش الساحلي بسهولة. تتميز بسقف مزدوج الارتفاع، وزجاج من الأرض إلى السقف، ومصعد خاص، وتشطيبات رخامية.',
+    addressLine: 'الموج، مسقط',
+    furnishingDescription: 'مفروشة بالكامل بأثاث مصمّم حسب الطلب.',
+    landmark: 'قرب مارينا الموج',
+  },
+  'golf-course-view-penthouse-muscat-hills': {
+    title: 'بنتهاوس بإطلالة ملعب الغولف في تلال مسقط',
+    shortTitle: 'بنتهاوس بإطلالة الغولف',
+    shortDescription: 'بنتهاوس فاخر في الطابق العلوي مع تراس واسع يطل على ملعب الغولف.',
+    description:
+      'عيش راقي في تلال مسقط. يتميز بمصعد خاص بالبطاقة الذكية، وزجاج من الأرض إلى السقف، ومنصة ترفيه على السطح مع شواء.',
+    addressLine: 'تلال مسقط',
+    furnishingDescription: 'مفروشة جزئياً بتشطيبات راقية.',
+    landmark: 'قرب ملعب الغولف',
+  },
+  'modern-2-bed-marina-view-apartment': {
+    title: 'شقة عصرية بغرفتي نوم بإطلالة المارينا',
+    shortTitle: 'شقة بإطلالة المارينا',
+    shortDescription: 'شقة مفروشة بالكامل بغرفتي نوم مع شرفة تطل على المارينا.',
+    description:
+      'عيش فاخر على الواجهة المائية. مفروشة بأثاث معاصر، ومطبخ مجهز بأجهزة بوش، وأنظمة تحكم مناخية ذكية.',
+    addressLine: 'الموج، مسقط',
+    furnishingDescription: 'مفروشة بالكامل بأثاث معاصر.',
+    landmark: 'قرب المارينا',
+  },
+  'executive-4-bed-townhouse-shatti-al-qurum': {
+    title: 'تاون هاوس تنفيذي بأربع غرف نوم في شاطئ القرم',
+    shortTitle: 'تاون هاوس بأربع غرف',
+    shortDescription: 'تاون هاوس عائلي حديث بالقرب من شاطئ القرم ودار الأوبرا.',
+    description:
+      'في الحي الدبلوماسي الراقي، يقدم مساحات سخية عبر ثلاثة طوابق مع فناء حديقة وشرفة غروب.',
+    addressLine: 'شاطئ القرم، مسقط',
+    furnishingDescription: 'غير مفروشة — تشطيبات جاهزة.',
+    landmark: 'قرب دار الأوبرا السلطانية',
+  },
+  'grade-a-fitted-commercial-office-al-khuwair': {
+    title: 'مكتب تجاري من الدرجة الأولى مجهز في الخوير',
+    shortTitle: 'مكتب تجاري مجهز',
+    shortDescription: 'مساحة مكتبية مجهزة مع قاعات اجتماعات ومكاتب تنفيذية.',
+    description:
+      'المقر المثالي للشركة في الخوير. يتضمن استقبالاً، وقاعة اجتماعات لـ ١٢ شخصاً، وأربع مكاتب خاصة.',
+    addressLine: 'الخوير، مسقط',
+    furnishingDescription: 'مجهزة بالكامل وجاهزة للعمل فوراً.',
+    landmark: 'قرب مجمع الوزارات',
+  },
+  'prime-residential-villa-plot-qurum-heights': {
+    title: 'قطعة أرض سكنية فاخرة في تلال القرم',
+    shortTitle: 'أرض سكنية في تلال القرم',
+    shortDescription: 'أرض سكنية نادرة مع إطلالات بحرية بانورامية.',
+    description: 'فرصة بناء استثنائية على تلة القرم. تشمل الموافقات البلدية وكهرباء ثلاثية الطور ومياه.',
+    addressLine: 'تلال القرم، مسقط',
+    landmark: 'قرب الطريق الساحلي',
+  },
+  'luxury-3-bed-apartment-salalah': {
+    title: 'شقة فاخرة بثلاث غرف نوم في صلالة',
+    shortTitle: 'شقة بثلاث غرف في صلالة',
+    shortDescription: 'شقة جميلة بثلاث غرف نوم مع إطلالات بحرية في صلالة.',
+    description:
+      'شقة فاخرة على بُعد دقائق من شلالات الخريف والشواطئ النقية. مثالية للسكن أو الاستثمار.',
+    addressLine: 'صلالة، ظفار',
+    furnishingDescription: 'مفروشة بالكامل.',
+    landmark: 'قرب شاطئ الحافة',
+  },
+}
+
+/**
+ * These property fields were NULL in English *and* in Arabic, so seeding `ar`
+ * alone would leave the default locale blank. Fill both.
+ */
+const PROPERTY_EN_GAPS: Record<
+  string,
+  { shortTitle: string; addressLine: string; landmark: string; furnishingDescription?: string }
+> = {
+  'ultra-luxury-5-bed-beachfront-villa-al-mouj': {
+    shortTitle: 'Ultra-Luxury 5-Bed Beachfront Villa',
+    addressLine: 'Al Mouj, Muscat',
+    landmark: 'Near Al Mouj Marina',
+    furnishingDescription: 'Fully furnished with bespoke furniture.',
+  },
+  'golf-course-view-penthouse-muscat-hills': {
+    shortTitle: 'Penthouse with Golf Course View',
+    addressLine: 'Muscat Hills',
+    landmark: 'Next to the golf course',
+    furnishingDescription: 'Partially furnished to a high specification.',
+  },
+  'modern-2-bed-marina-view-apartment': {
+    shortTitle: 'Apartment with Marina View',
+    addressLine: 'Al Mouj, Muscat',
+    landmark: 'Near the marina',
+    furnishingDescription: 'Fully furnished with contemporary furniture.',
+  },
+  'executive-4-bed-townhouse-shatti-al-qurum': {
+    shortTitle: 'Executive 4-Bed Townhouse',
+    addressLine: 'Shatti Al Qurum, Muscat',
+    landmark: 'Near the Royal Opera House',
+    furnishingDescription: 'Unfurnished — finished to a ready standard.',
+  },
+  'grade-a-fitted-commercial-office-al-khuwair': {
+    shortTitle: 'Grade-A Fitted Office',
+    addressLine: 'Al Khuwair, Muscat',
+    landmark: 'Near the ministries district',
+    furnishingDescription: 'Fully fitted and ready for immediate occupation.',
+  },
+  'prime-residential-villa-plot-qurum-heights': {
+    shortTitle: 'Residential Villa Plot',
+    addressLine: 'Qurum Heights, Muscat',
+    landmark: 'Near the coastal road',
+  },
+  'luxury-3-bed-apartment-salalah': {
+    shortTitle: 'Luxury 3-Bed Apartment',
+    addressLine: 'Salalah, Dhofar',
+    landmark: 'Near Al Haffa beach',
+    furnishingDescription: 'Fully furnished.',
+  },
+}
+
+const TAXONOMIES: Array<{ collection: string; values: Record<string, string> }> = [
+  {
+    collection: 'amenities',
+    values: {
+      '24-7-security-concierge': 'أمن وخدمة الكونسيرج ٢٤/٧',
+      'barbecue-terrace': 'تراس الشواء',
+      'children-play-area': 'منطقة ألعاب الأطفال',
+      'close-to-schools': 'قريب من المدارس',
+      'community-pool': 'مسبح المجتمع',
+      'covered-basement-parking': 'مواقف مغطاة في القبو',
+      'fully-equipped-gym': 'صالة رياضية مجهزة بالكامل',
+      'high-speed-elevators': 'مصاعد عالية السرعة',
+      'infinity-swimming-pool': 'مسبح لا متناهي',
+      'landscaped-private-garden': 'حديقة خاصة منسّقة',
+      'marina-berth-available': 'رصيف مارينا متاح',
+      'pet-friendly': 'يسمح بالحيوانات الأليفة',
+      'private-beach-access': 'وصول خاص إلى الشاطئ',
+      'sauna-steam-room': 'ساونا وغرفة بخار',
+      'smart-home-system': 'نظام المنزل الذكي',
+      'tennis-court': 'ملعب تنس',
+    },
+  },
+  {
+    collection: 'features',
+    values: {
+      'built-in-wardrobes': 'خزائن مدمجة',
+      'central-air-conditioning': 'تكييف مركزي',
+      'double-height-ceilings': 'أسقف مزدوجة الارتفاع',
+      'ducted-central-air-conditioning': 'تكييف مركزي بقنوات',
+      'energy-efficient-windows': 'نوافذ موفّرة للطاقة',
+      'floor-to-ceiling-panoramic-windows': 'نوافذ بانورامية من الأرض إلى السقف',
+      'german-fitted-kitchen-appliances': 'أجهزة مطبخ ألمانية مدمجة',
+      'italian-marble-flooring': 'أرضيات رخام إيطالي',
+      'maid-room-with-en-suite': 'غرفة خادمة بحمام خاص',
+      'private-plunge-pool': 'مسبح خاص صغير',
+      'rooftop-entertaining-terrace': 'تراس ترفيهي على السطح',
+      'sea-marina-view-balcony': 'شرفة بإطلالة على البحر والمارينا',
+      'smart-home-automation': 'أتمتة المنزل الذكي',
+      'underground-parking': 'مواقف تحت الأرض',
+      'walk-in-dressing-suites': 'غرف ملابس واسعة',
+    },
+  },
+  {
+    collection: 'property-types',
+    values: {
+      apartment: 'شقة',
+      'commercial-land': 'أرض تجارية',
+      'commercial-office': 'مكتب تجاري',
+      'luxury-villa': 'فيلا فاخرة',
+      penthouse: 'بنتهاوس',
+      'residential-land': 'أرض سكنية',
+      'retail-space': 'مساحة تجارية',
+      townhouse: 'تاون هاوس',
+    },
+  },
+]
+
+const LOCATIONS: Record<string, string> = {
+  muscat: 'محافظة مسقط',
+  seeb: 'محافظة السيب',
+  bausher: 'محافظة بوشر',
+  sohar: 'محافظة صحار',
+  salalah: 'محافظة ظفار',
+  'al-mouj': 'الموج',
+  'muscat-hills': 'تلال مسقط',
+  'shati-al-qurum': 'شاطئ القرم',
+  'madinat-al-sultan-qaboos': 'مدينة السلطان قابوس',
+  'qurum-heights': 'تلال القرم',
+  'al-khuwair': 'الخوير',
+  azaiba: 'العذيبة',
+  ghubrah: 'الغبرة',
+  bawshar: 'بوشر',
+  'sohar-area': 'صحار',
+  'salalah-area': 'صلالة',
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

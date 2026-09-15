@@ -2,6 +2,7 @@ import React from 'react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/format'
 import { locText } from '@/lib/i18n-text'
+import { enumLabel } from '@/lib/enumLabels'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { Eyebrow } from '@/components/primitives/Eyebrow'
 import { ShareBox } from '@/components/primitives/ShareBox'
@@ -41,20 +42,21 @@ export async function ProjectDetail({
   slug: string
   payload: any
 }) {
-  const [t, locale] = await Promise.all([getTranslations('projects'), getLocale()])
+  const [t, te, locale] = await Promise.all([
+    getTranslations('projects'),
+    getTranslations('enums'),
+    getLocale(),
+  ])
   const p = project
 
-  const name = locText(p.name) || 'Exclusive Development'
-  const description = locText(p.description)
-  const shortDescription = locText(p.shortDescription)
-  const locationName = locText(p.location?.name) || 'Oman'
-  const developerName =
-    p.developer && typeof p.developer.name === 'string'
-      ? p.developer.name
-      : (p.developer?.name as any)?.en ?? ''
+  const name = locText(p.name, locale) || t('exclusiveDevelopment')
+  const description = locText(p.description, locale)
+  const shortDescription = locText(p.shortDescription, locale)
+  const locationName = locText(p.location?.name, locale) || t('oman')
+  const developerName = locText(p.developer?.name, locale)
   const developerSlug = p.developer?.slug
   const developerLogo = p.developer?.logo?.url
-  const developerBio = locText(p.developer?.description)
+  const developerBio = locText(p.developer?.description, locale)
   const developerWebsite = p.developer?.website
   const developerPhone = p.developer?.phone
   const developerEmail = p.developer?.email
@@ -62,7 +64,7 @@ export async function ProjectDetail({
   const brochureUrl = p.brochure?.url
   const masterPlanUrl = p.masterPlan?.url
   const virtualTourUrl = p.virtualTourUrl
-  const addressLine = locText(p.addressLine)
+  const addressLine = locText(p.addressLine, locale)
 
   const { docs: properties } = await searchProperties(
     payload,
@@ -91,19 +93,27 @@ export async function ProjectDetail({
   const bedRangeLabel =
     minBeds && maxBeds
       ? minBeds === maxBeds
-        ? `${minBeds} Bed Residences`
-        : `${minBeds} to ${maxBeds} Bed Residences`
-      : 'Luxury Residential Units'
+        ? t('bedResidencesExact', { count: minBeds })
+        : t('bedResidencesRange', { min: minBeds, max: maxBeds })
+      : t('luxuryResidentialUnits')
 
-  const completionStatusLabel = p.completionStatus ? p.completionStatus.replace(/_/g, ' ') : 'Under Development'
+  // Payload stores these as locale-independent slugs — never render them raw.
+  const completionStatusLabel = enumLabel(
+    te,
+    'constructionStatus',
+    p.completionStatus,
+    t('underDevelopment'),
+  )
+  const projectTypeLabel = enumLabel(te, 'projectType', p.projectType) || null
+  const ownershipTypeLabel = enumLabel(te, 'ownershipType', p.ownershipType || 'freehold')
 
   const ownershipLabels: Record<string, string> = {
-    freehold: 'Freehold (All Nationalities)',
-    gcc_only: 'GCC Nationals Only',
-    citizen_only: 'Omani Citizens Only',
-    leasehold: 'Leasehold (Usufruct)',
+    freehold: t('ownershipFreehold'),
+    gcc_only: t('ownershipGccOnly'),
+    citizen_only: t('ownershipCitizenOnly'),
+    leasehold: t('ownershipLeasehold'),
   }
-  const ownershipLabel = ownershipLabels[p.ownershipType] || 'Freehold Ownership'
+  const ownershipLabel = ownershipLabels[p.ownershipType] || t('ownershipFreehold')
 
   const amenitiesList = (Array.isArray(p.amenities) ? p.amenities : []) as BadgeItem[]
   const featuresList = (Array.isArray(p.features) ? p.features : []) as BadgeItem[]
@@ -112,14 +122,14 @@ export async function ProjectDetail({
 
   const floorPlanItems: FloorPlanItem[] = floorPlansList.map((plan: any) => ({
     id: plan.id,
-    title: plan.title,
+    title: locText(plan.title, locale),
     imageUrl: plan.planImage?.url ?? null,
     isPdf:
       plan.planImage?.mimeType === 'application/pdf' || /\.pdf(\?|$)/i.test(plan.planImage?.url ?? ''),
     beds: typeof plan.bedrooms === 'number' ? plan.bedrooms : undefined,
     baths: typeof plan.bathrooms === 'number' ? plan.bathrooms : undefined,
     areaText: typeof plan.builtUpArea === 'number' ? `${plan.builtUpArea} m²` : undefined,
-    floor: plan.floor,
+    floor: locText(plan.floor, locale) || undefined,
     priceLabel:
       typeof plan.startingPrice === 'number'
         ? formatPrice(plan.startingPrice, p.currency)
@@ -127,14 +137,14 @@ export async function ProjectDetail({
   }))
 
   const unitCount = p.totalUnits
-    ? `${p.totalUnits} Units`
+    ? `${p.totalUnits} ${t('units')}`
     : propertyDocs.length > 0
-      ? `${propertyDocs.length} Available`
-      : 'VIP Release'
+      ? `${propertyDocs.length} ${t('available')}`
+      : t('vipRelease')
 
   const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Projects', href: '/projects' },
+    { label: t('breadcrumbHome'), href: '/' },
+    { label: t('breadcrumbProjects'), href: '/projects' },
     ...(p.location?.slug ? [{ label: locationName, href: `/locations/${p.location.slug}` }] : []),
     { label: name },
   ]
@@ -192,7 +202,7 @@ export async function ProjectDetail({
         unitCount={unitCount}
         bedRangeLabel={bedRangeLabel}
         locationName={locationName}
-        ownershipTypeLabel={p.ownershipType ? p.ownershipType.replace(/_/g, ' ') : 'Freehold'}
+        ownershipTypeLabel={ownershipTypeLabel}
         ownershipLabel={ownershipLabel}
       />
 
@@ -219,9 +229,9 @@ export async function ProjectDetail({
             amenities={amenitiesList}
             features={featuresList}
             customHighlights={customHighlights}
-            eyebrow="Lifestyle & Amenities"
-            heading="Community Features & Specifications"
-            combinedHeading="Included Amenities & Master Features"
+            eyebrow={t('lifestyleEyebrow')}
+            heading={t('lifestyleHeading')}
+            combinedHeading={t('lifestyleCombinedHeading')}
           />
 
           {masterPlanUrl && <ProjectSitePlanSection masterPlanUrl={masterPlanUrl} name={name} />}
@@ -231,20 +241,18 @@ export async function ProjectDetail({
               virtualTours={[{ tourUrl: virtualTourUrl }]}
               videos={[]}
               title={name}
-              eyebrow="Immersive Experience"
-              heading="360° Virtual Walkthrough"
+              eyebrow={t('virtualWalkthroughEyebrow')}
+              heading={t('virtualWalkthroughHeading')}
             />
           )}
 
           <section className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
-              <Eyebrow>Development Status</Eyebrow>
+              <Eyebrow>{t('developmentStatusEyebrow')}</Eyebrow>
               <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                Construction Timeline &amp; Progress
+                {t('constructionTimelineHeading')}
               </h2>
-              <p className="text-sm text-base-content/70">
-                Track engineering milestones from ground breaking to scheduled key handover.
-              </p>
+              <p className="text-sm text-base-content/70">{t('constructionTimelineBody')}</p>
             </div>
 
             <ProjectTimeline
@@ -263,9 +271,9 @@ export async function ProjectDetail({
               lat={p.latitude}
               lng={p.longitude}
               mapSettings={mapSettings}
-              eyebrow="Location & Connectivity"
-              heading="Masterplan Coordinates"
-              description={`Situated in the heart of ${locationName}, offering seamless arterial highway connectivity.`}
+              eyebrow={t('locationEyebrow')}
+              heading={t('locationHeading')}
+              description={t('locationDescription', { location: locationName })}
               zoom={p.mapZoom || 14}
             />
           )}
@@ -274,12 +282,12 @@ export async function ProjectDetail({
             <div className="flex flex-col gap-1">
               <span className="mb-1 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
                 <span className="h-px w-6 bg-primary/60" />
-                Inventory Collection
+                {t('inventoryEyebrow')}
               </span>
-              <h2 className="font-display text-2xl font-semibold sm:text-3xl">Available Residences in {name}</h2>
-              <p className="text-sm text-base-content/70">
-                Select your preferred floor plan, orientation, and unit configuration.
-              </p>
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+                {t('inventoryHeading', { name })}
+              </h2>
+              <p className="text-sm text-base-content/70">{t('inventoryBody')}</p>
             </div>
 
             <PropertyGrid
@@ -335,7 +343,7 @@ export async function ProjectDetail({
 
           <ProjectFactSheet
             reference={p.reference}
-            projectType={p.projectType}
+            projectTypeLabel={projectTypeLabel}
             completionStatusLabel={completionStatusLabel}
             expectedCompletionDate={p.expectedCompletionDate}
             availableUnits={p.availableUnits}
@@ -344,7 +352,7 @@ export async function ProjectDetail({
             addressLine={addressLine}
           />
 
-          <ShareBox url={shareUrl} title={name} label="Share Development:" />
+          <ShareBox url={shareUrl} title={name} label={t('shareLabel')} />
         </aside>
       </div>
 

@@ -1,7 +1,8 @@
 import React from 'react'
+import { getTranslations } from 'next-intl/server'
 import { FaBed, FaBath, FaRulerCombined, FaBuilding } from 'react-icons/fa6'
 
-export function PropertyStatStrip({
+export async function PropertyStatStrip({
   beds,
   masterBeds,
   baths,
@@ -22,8 +23,10 @@ export function PropertyStatStrip({
   subtypeName: string | null
   purposeName: string
 }) {
+  const t = await getTranslations('properties')
+
   return (
-    <section aria-label="Key property facts" className="w-full">
+    <section aria-label={t('keyPropertyFacts')} className="w-full">
       <div className="stats stats-vertical w-full rounded-2xl border border-base-200 bg-base-100 shadow-soft sm:stats-horizontal">
         {beds !== null && (
           <div className="stat px-5 py-4">
@@ -31,11 +34,13 @@ export function PropertyStatStrip({
               <FaBed className="text-2xl opacity-80" />
             </div>
             <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-              Bedrooms
+              {t('statBedrooms')}
             </div>
-            <div className="stat-value font-display text-xl text-base-content">{beds} {beds === 1 ? 'Bed' : 'Beds'}</div>
+            <div className="stat-value font-display text-xl text-base-content">
+              {t('statBeds', { count: beds })}
+            </div>
             <div className="stat-desc text-xs font-medium text-base-content/60">
-              {masterBeds ? `${masterBeds} Master En-Suite` : 'Comfortable Layout'}
+              {masterBeds ? t('statMasterEnSuite', { count: masterBeds }) : t('statComfortableLayout')}
             </div>
           </div>
         )}
@@ -46,11 +51,13 @@ export function PropertyStatStrip({
               <FaBath className="text-2xl opacity-80" />
             </div>
             <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-              Bathrooms
+              {t('statBathrooms')}
             </div>
-            <div className="stat-value font-display text-xl text-base-content">{baths} {baths === 1 ? 'Bath' : 'Baths'}</div>
+            <div className="stat-value font-display text-xl text-base-content">
+              {t('statBaths', { count: baths })}
+            </div>
             <div className="stat-desc text-xs font-medium text-base-content/60">
-              {guestBaths ? `+${guestBaths} Guest WC` : 'Fitted Sanitary'}
+              {guestBaths ? t('statGuestWc', { count: guestBaths }) : t('statFittedSanitary')}
             </div>
           </div>
         )}
@@ -61,11 +68,11 @@ export function PropertyStatStrip({
               <FaRulerCombined className="text-2xl opacity-80" />
             </div>
             <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-              Total Area
+              {t('statTotalArea')}
             </div>
             <div className="stat-value font-display text-xl text-base-content">{area}</div>
             <div className="stat-desc text-xs font-medium text-base-content/60">
-              {plotArea ? `Plot: ${plotArea}` : 'Built-Up Area (BUA)'}
+              {plotArea ? t('statPlot', { area: plotArea }) : t('statBuiltUpArea')}
             </div>
           </div>
         )}
@@ -76,7 +83,7 @@ export function PropertyStatStrip({
               <FaBuilding className="text-2xl opacity-80" />
             </div>
             <div className="stat-title text-xs font-bold uppercase tracking-wider text-base-content/60">
-              Property Type
+              {t('statPropertyType')}
             </div>
             <div className="stat-value font-display text-xl capitalize text-base-content">{typeName}</div>
             <div className="stat-desc text-xs font-medium text-base-content/60">{subtypeName ?? purposeName}</div>

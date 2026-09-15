@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useTranslations } from 'next-intl'
 import { FaWhatsapp } from 'react-icons/fa6'
 
 export interface ProjectMobileBarProps {
@@ -13,12 +14,13 @@ export interface ProjectMobileBarProps {
 export function ProjectMobileBar({
   projectName,
   startingPriceLabel,
-  statusLabel = 'Active Development',
+  statusLabel,
   developerPhone,
 }: ProjectMobileBarProps) {
+  const t = useTranslations('projects')
   const phone = (developerPhone || '+96890000000').replace(/[^0-9]/g, '')
   const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(
-    `Hello, I am interested in learning more about ${projectName}.`,
+    t('mobileWhatsAppMessage', { project: projectName }),
   )}`
 
   const scrollToInquiry = () => {
@@ -33,13 +35,19 @@ export function ProjectMobileBar({
       <div className="flex flex-col min-w-0 pr-2">
         {startingPriceLabel ? (
           <>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-base-content/60">Starting from</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-base-content/60">
+              {t('mobileStartingFrom')}
+            </span>
             <span className="text-sm font-bold text-primary font-display truncate">{startingPriceLabel}</span>
           </>
         ) : (
           <>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-base-content/60">Status</span>
-            <span className="text-xs font-semibold text-base-content truncate">{statusLabel}</span>
+            <span className="text-[10px] uppercase font-bold tracking-wider text-base-content/60">
+              {t('mobileStatus')}
+            </span>
+            <span className="text-xs font-semibold text-base-content truncate">
+              {statusLabel ?? t('mobileActiveDevelopment')}
+            </span>
           </>
         )}
       </div>
@@ -60,7 +68,7 @@ export function ProjectMobileBar({
           onClick={scrollToInquiry}
           className="btn btn-primary btn-sm rounded-xl px-4 text-xs font-bold shadow-sm"
         >
-          Inquire Now
+          {t('mobileInquire')}
         </button>
       </div>
     </div>

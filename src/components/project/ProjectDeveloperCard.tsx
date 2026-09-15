@@ -28,6 +28,7 @@ export function ProjectDeveloperCard({
   licenseExpiryDate?: string | null
 }) {
   const t = useTranslations('compliance')
+  const tp = useTranslations('projects')
   const initials = developerName.slice(0, 2).toUpperCase()
   return (
     <div className="rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
@@ -44,7 +45,9 @@ export function ProjectDeveloperCard({
           )}
 
           <div className="flex min-w-0 flex-col">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Master Developer</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+              {tp('masterDeveloper')}
+            </span>
             {developerSlug ? (
               <Link
                 href={`/developers/${developerSlug}`}
@@ -55,7 +58,7 @@ export function ProjectDeveloperCard({
             ) : (
               <h3 className="truncate font-display text-base font-bold text-base-content">{developerName}</h3>
             )}
-            <span className="text-xs text-base-content/60">Verified Developer Partner</span>
+            <span className="text-xs text-base-content/60">{tp('verifiedDeveloperPartner')}</span>
           </div>
         </div>
 
@@ -104,7 +107,7 @@ export function ProjectDeveloperCard({
               className="flex items-center gap-2 text-base-content/80 transition-colors hover:text-primary"
             >
               <FaGlobe className="text-xs text-primary" />
-              <span>Visit Developer Website ↗</span>
+              <span>{tp('visitDeveloperWebsite')} ↗</span>
             </a>
           )}
         </div>
@@ -114,7 +117,7 @@ export function ProjectDeveloperCard({
             href={`/developers/${developerSlug}`}
             className="btn btn-outline btn-sm mt-1 w-full rounded-xl text-xs font-semibold"
           >
-            View Developer Portfolio
+            {tp('viewDeveloperPortfolio')}
           </Link>
         )}
       </div>

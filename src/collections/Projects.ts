@@ -326,12 +326,14 @@ export const Projects: CollectionConfig = {
                     {
                       name: 'phase',
                       type: 'text',
+                      localized: true,
                       admin: { width: '33%', description: labels['projects'].descriptions['milestones.phase'] },
                     },
                     {
                       name: 'title',
                       type: 'text',
                       required: true,
+                      localized: true,
                       admin: { width: '33%', description: labels['projects'].descriptions['milestones.title'] },
                     },
                     {
@@ -353,11 +355,13 @@ export const Projects: CollectionConfig = {
                     {
                       name: 'timeframe',
                       type: 'text',
+                      localized: true,
                       admin: { width: '50%', description: labels['projects'].descriptions['milestones.timeframe'] },
                     },
                     {
                       name: 'description',
                       type: 'textarea',
+                      localized: true,
                       admin: { width: '50%' },
                     },
                   ],
@@ -437,6 +441,7 @@ export const Projects: CollectionConfig = {
                       name: 'title',
                       type: 'text',
                       required: true,
+                      localized: true,
                       admin: { width: '50%', description: labels['projects'].descriptions['floorPlans.title'] },
                     },
                     {
@@ -513,6 +518,7 @@ export const Projects: CollectionConfig = {
                       name: 'title',
                       type: 'text',
                       required: true,
+                      localized: true,
                       admin: { width: '40%' },
                     },
                     {
@@ -529,6 +535,7 @@ export const Projects: CollectionConfig = {
                     {
                       name: 'description',
                       type: 'text',
+                      localized: true,
                       admin: { width: '40%' },
                     },
                   ],

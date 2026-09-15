@@ -1,6 +1,9 @@
 'use client'
 
 import React from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { locText } from '@/lib/i18n-text'
+import { enumLabel } from '@/lib/enumLabels'
 
 export interface ProjectMilestone {
   phase?: string
@@ -19,13 +22,18 @@ export interface ProjectTimelineProps {
 }
 
 export function ProjectTimeline({
-  completionStatus = 'under_construction',
+  completionStatus,
   status,
   milestones,
   constructionProgress,
   expectedCompletionDate,
 }: ProjectTimelineProps) {
+  const t = useTranslations('projects')
+  const te = useTranslations('enums')
+  const locale = useLocale()
   const hasCustomMilestones = Array.isArray(milestones) && milestones.length > 0
+  // Payload stores a locale-independent slug; rendering it raw ships English onto /ar.
+  const statusLabel = enumLabel(te, 'constructionStatus', completionStatus, t('active'))
 
   return (
     <div className="w-full flex flex-col gap-6 py-2">
@@ -34,7 +42,7 @@ export function ProjectTimeline({
         <div className="flex flex-col gap-2 rounded-2xl border border-base-200 bg-base-100 p-4 shadow-sm">
           <div className="flex justify-between items-center text-xs">
             <span className="font-bold text-base-content uppercase tracking-wider">
-              Overall Construction Progress
+              {t('constructionProgress')}
             </span>
             <span className="font-bold text-primary font-mono text-sm">
               {constructionProgress}%
@@ -48,7 +56,7 @@ export function ProjectTimeline({
           </div>
           {expectedCompletionDate && (
             <span className="text-[11px] text-base-content/60 mt-1">
-              Target Handover: <strong className="text-base-content">{expectedCompletionDate}</strong>
+              {t('targetHandover')}: <strong className="text-base-content">{expectedCompletionDate}</strong>
             </span>
           )}
         </div>
@@ -60,14 +68,18 @@ export function ProjectTimeline({
           {milestones.map((step, idx) => {
             const isDone = step.status === 'completed'
             const isCurrent = step.status === 'in_progress'
+            const phase = locText(step.phase, locale)
+            const title = locText(step.title, locale)
+            const timeframe = locText(step.timeframe, locale)
+            const description = locText(step.description, locale)
 
             return (
-              <li key={step.phase || step.title || idx} className="flex-1">
+              <li key={phase || title || idx} className="flex-1">
                 {idx > 0 && (
                   <hr className={isDone || isCurrent ? 'bg-primary' : 'bg-base-300'} />
                 )}
                 <div className="timeline-start text-xs font-mono text-base-content/60 font-semibold mb-1">
-                  {step.phase || `Phase ${idx + 1}`}
+                  {phase || `${t('phase')} ${idx + 1}`}
                 </div>
                 <div className="timeline-middle">
                   {isDone ? (
@@ -108,7 +120,7 @@ export function ProjectTimeline({
                     }`}
                 >
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    {step.timeframe && (
+                    {timeframe && (
                       <span
                         className={`badge badge-sm font-semibold ${isDone
                           ? 'text-success text-white'
@@ -117,16 +129,16 @@ export function ProjectTimeline({
                             : 'badge-ghost text-base-content/60'
                           }`}
                       >
-                        {step.timeframe}
+                        {timeframe}
                       </span>
                     )}
                   </div>
                   <h4 className="text-sm font-bold font-display text-base-content leading-snug">
-                    {step.title}
+                    {title}
                   </h4>
-                  {step.description && (
+                  {description && (
                     <p className="text-xs text-base-content/70 mt-1 leading-relaxed">
-                      {step.description}
+                      {description}
                     </p>
                   )}
                 </div>
@@ -140,12 +152,12 @@ export function ProjectTimeline({
       ) : (
         <div className="p-5 rounded-2xl bg-base-100 border border-base-200 text-xs text-base-content/70 flex items-center gap-3">
           <span className="badge badge-primary badge-outline font-semibold uppercase text-[10px]">
-            {completionStatus?.replace(/_/g, ' ') || 'Active'}
+            {statusLabel}
           </span>
           <span>
             {expectedCompletionDate
-              ? `Project is currently in progress with target completion by ${expectedCompletionDate}. Detailed engineering phases are updated directly by the developer.`
-              : `Project status: ${completionStatus?.replace(/_/g, ' ') || 'Active'}. Detailed milestones will be published as construction advances.`}
+              ? t('progressWithDate', { date: expectedCompletionDate })
+              : t('progressNoDate', { status: statusLabel })}
           </span>
         </div>
       )}

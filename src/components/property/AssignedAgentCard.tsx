@@ -21,6 +21,7 @@ export function AssignedAgentCard({
   licenseExpiryDate?: string | null
 }) {
   const t = useTranslations('compliance')
+  const tp = useTranslations('properties')
   const initials = typeof agentName === 'string' ? agentName.slice(0, 2).toUpperCase() : 'AG'
   const expired = isLicenceExpired(licenseExpiryDate)
   return (
@@ -37,12 +38,14 @@ export function AssignedAgentCard({
             </div>
           )}
           <div className="flex min-w-0 flex-col">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Listing Advisor</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+              {tp('listingAdvisor')}
+            </span>
             <h3 className="truncate font-display text-base font-bold text-base-content">{agentName}</h3>
             {expired ? (
               <span className="text-xs font-semibold text-error">{t('licenseExpired')}</span>
             ) : (
-              <span className="text-xs text-base-content/60">Verified Licensed Partner</span>
+              <span className="text-xs text-base-content/60">{tp('verifiedLicensedPartner')}</span>
             )}
           </div>
         </div>
@@ -58,14 +61,14 @@ export function AssignedAgentCard({
 
         {agentPhone && (
           <a
-            href={`https://api.whatsapp.com/send?phone=${agentPhone.replace(/[^0-9]/g, '')}&text=Hi%20${encodeURIComponent(
-              agentName,
-            )},%20I%20am%20interested%20in%20${encodeURIComponent(title)}%20(Ref:%20${reference || ''})`}
+            href={`https://api.whatsapp.com/send?phone=${agentPhone.replace(/[^0-9]/g, '')}&text=${encodeURIComponent(
+              tp('agentWhatsAppMessage', { agent: agentName, title, ref: reference || '' }),
+            )}`}
             target="_blank"
             rel="noreferrer"
             className="btn btn-primary btn-sm w-full gap-1.5 rounded-xl text-xs font-semibold"
           >
-            <span>Contact via WhatsApp</span>
+            <span>{tp('contactWhatsApp')}</span>
             <span>↗</span>
           </a>
         )}

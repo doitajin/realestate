@@ -1,5 +1,7 @@
 import React from 'react'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/format'
+import { enumLabel, enumLabels } from '@/lib/enumLabels'
 import { locText } from '@/lib/i18n-text'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { ShareBox } from '@/components/primitives/ShareBox'
@@ -36,13 +38,18 @@ export async function PropertyDetail({
   mapSettings: MapSettings
   slug: string
 }) {
+  const [t, te, locale] = await Promise.all([
+    getTranslations('properties'),
+    getTranslations('enums'),
+    getLocale(),
+  ])
   const p = property
 
-  const title = locText(p.title) || 'Exclusive Listing'
+  const title = locText(p.title, locale) || t('exclusiveListing')
   const aiAvailable = isAIPluginConfigured()
-  const description = locText(p.description)
-  const shortDescription = locText(p.shortDescription)
-  const locationName = locText(p.location?.name) || 'Oman'
+  const description = locText(p.description, locale)
+  const shortDescription = locText(p.shortDescription, locale)
+  const locationName = locText(p.location?.name, locale) || t('omanFallback')
   const locationSlug = p.location?.slug
 
   const galleryMedia = Array.isArray(p.propertyMedia) && p.propertyMedia.length > 0
@@ -55,7 +62,12 @@ export async function PropertyDetail({
       })
       .map((pm: any) =>
         typeof pm.media === 'object' && pm.media !== null
-          ? { ...pm.media, alt: pm.altText || pm.caption }
+          ? {
+              ...pm.media,
+              // `altText`/`caption` are localized fields — without `locText` the
+              // `alt` prop becomes a `{en,ar}` object and renders as "[object Object]".
+              alt: locText(pm.altText, locale) || locText(pm.caption, locale),
+            }
           : pm.media,
       )
       .filter(Boolean)
@@ -65,11 +77,11 @@ export async function PropertyDetail({
   const pricePeriodLabel =
     p.purpose === 'rent' || p.purpose === 'lease'
       ? p.pricePeriod === 'monthly'
-        ? '/ month'
+        ? t('pricePerMonth')
         : p.pricePeriod === 'yearly'
-          ? '/ year'
+          ? t('pricePerYear')
           : p.pricePeriod && p.pricePeriod !== 'total'
-            ? `/ ${p.pricePeriod.replace(/_/g, ' ')}`
+            ? t('pricePerPeriod', { period: enumLabel(te, 'pricePeriod', p.pricePeriod) })
             : ''
       : null
   const originalPriceLabel =
@@ -78,8 +90,10 @@ export async function PropertyDetail({
       : null
 
   const addr = p.address || {}
-  const addressLine = locText(addr.addressLine)
-  const landmark = addr.landmark
+  const addressLine = locText(addr.addressLine, locale)
+  // `landmark` is a localized field — without `locText` it would be a `{en,ar}`
+  // object and stringify to "[object Object]" inside the template literal.
+  const landmark = locText(addr.landmark, locale) || null
 
   const areaUnit = p.areaUnit || 'sqm'
   const beds = typeof p.bedrooms === 'number' && p.bedrooms > 0 ? p.bedrooms : null
@@ -99,23 +113,22 @@ export async function PropertyDetail({
   const plotArea = p.plotArea ? `${p.plotArea} ${areaUnit}` : null
   const balconyArea = p.balconyArea ? `${p.balconyArea} ${areaUnit}` : null
 
-  const typeName = locText(p.propertyType?.name) || p.propertyType?.name || null
-  const subtypeName = locText(p.propertySubtype?.name) || p.propertySubtype?.name || null
-  const purposeName = p.purpose === 'sale' ? 'For Sale' : p.purpose === 'rent' ? 'For Rent' : 'For Lease'
+  const typeName = locText(p.propertyType?.name, locale) || null
+  const subtypeName = locText(p.propertySubtype?.name, locale) || null
+  const purposeName =
+    p.purpose === 'sale' ? t('forSale') : p.purpose === 'rent' ? t('forRent') : t('forLease')
 
   const furnishingLabel =
     p.furnishing === 'fully_furnished'
-      ? 'Fully Furnished'
+      ? t('furnishingFully')
       : p.furnishing === 'semi_furnished'
-        ? 'Semi-Furnished'
+        ? t('furnishingSemi')
         : p.furnishing === 'unfurnished'
-          ? 'Unfurnished'
+          ? t('furnishingUnfurnished')
           : null
 
-  const viewsList = Array.isArray(p.viewType)
-    ? p.viewType.map((v: string) => v.replace(/_/g, ' ')).filter(Boolean)
-    : []
-  const orientationLabel = p.orientation ? p.orientation.replace(/_/g, ' ') : null
+  const viewsList = enumLabels(te, 'viewType', p.viewType)
+  const orientationLabel = enumLabel(te, 'orientation', p.orientation) || null
 
   const amenities = Array.isArray(p.amenities) ? (p.amenities as BadgeItem[]) : []
   const features = Array.isArray(p.features) ? (p.features as BadgeItem[]) : []
@@ -131,62 +144,69 @@ export async function PropertyDetail({
       })
       .map((doc: any) => ({
         id: doc.id,
-        title: locText(doc.documentType?.name) || 'Property Document',
+        title: locText(doc.documentType?.name, locale) || t('propertyDocumentFallback'),
         url: doc.file.url,
       }))
     : []
 
   const projectObj = typeof p.project === 'object' && p.project !== null ? p.project : null
-  const projectName = locText(projectObj?.name)
+  const projectName = locText(projectObj?.name, locale)
   const projectSlug = projectObj?.slug
   const developerObj = typeof p.developer === 'object' && p.developer !== null ? p.developer : null
-  const developerName = locText(developerObj?.name)
+  const developerName = locText(developerObj?.name, locale)
   const developerSlug = developerObj?.slug
 
   const assignedAgent = p.assignedAgent
-  const agentName = locText(assignedAgent?.name) || 'Property Specialist'
+  const agentName = locText(assignedAgent?.name, locale) || t('propertySpecialist')
   const agentPhone = assignedAgent?.phone
 
   const specs: FactRow[] = []
-  if (furnishingLabel) specs.push({ label: 'Furnishing', value: furnishingLabel })
+  if (furnishingLabel) specs.push({ label: t('specFurnishing'), value: furnishingLabel })
   if (typeof p.floorNumberLevel === 'number') {
-    specs.push({
-      label: 'Floor Level',
-      value: `${p.floorNumberLevel === 0 ? 'Ground Floor' : `Floor ${p.floorNumberLevel}`}${p.totalFloors ? ` of ${p.totalFloors}` : ''}`,
-    })
+    const floorValue =
+      p.floorNumberLevel === 0
+        ? t('specGroundFloor')
+        : p.totalFloors
+          ? t('specFloorNOfM', { n: p.floorNumberLevel, total: p.totalFloors })
+          : t('specFloorN', { n: p.floorNumberLevel })
+    specs.push({ label: t('specFloorLevel'), value: floorValue })
   }
-  if (orientationLabel) specs.push({ label: 'Orientation', value: orientationLabel })
-  if (viewsList.length > 0) specs.push({ label: 'View', value: viewsList.join(', ') })
-  if (parkingSpaces) specs.push({ label: 'Parking', value: `${parkingSpaces} Dedicated Bays` })
-  if (carpetArea) specs.push({ label: 'Usable Floor Area', value: carpetArea })
-  if (balconyArea) specs.push({ label: 'Balcony Space', value: balconyArea })
+  if (orientationLabel) specs.push({ label: t('specOrientation'), value: orientationLabel })
+  if (viewsList.length > 0) specs.push({ label: t('specView'), value: viewsList.join(', ') })
+  if (parkingSpaces)
+    specs.push({ label: t('specParking'), value: t('specParkingBays', { count: parkingSpaces }) })
+  if (carpetArea) specs.push({ label: t('specUsableArea'), value: carpetArea })
+  if (balconyArea) specs.push({ label: t('specBalcony'), value: balconyArea })
 
   const rooms: FactRow[] = []
-  if (livingRooms) rooms.push({ label: 'Living Rooms', value: String(livingRooms) })
-  if (diningRooms) rooms.push({ label: 'Dining Rooms', value: String(diningRooms) })
-  if (kitchens) rooms.push({ label: 'Kitchens', value: String(kitchens) })
+  if (livingRooms) rooms.push({ label: t('roomLiving'), value: String(livingRooms) })
+  if (diningRooms) rooms.push({ label: t('roomDining'), value: String(diningRooms) })
+  if (kitchens) rooms.push({ label: t('roomKitchens'), value: String(kitchens) })
   if (maidRooms)
-    rooms.push({ label: "Maid's Room", value: `Yes ${p.maidBathrooms ? '(En-Suite)' : ''}` })
-  if (studyRooms) rooms.push({ label: 'Home Study / Office', value: `${studyRooms} Room` })
-  if (p.yearBuilt) rooms.push({ label: 'Year Built', value: String(p.yearBuilt) })
+    rooms.push({ label: t('roomMaid'), value: p.maidBathrooms ? t('roomMaidEnSuite') : t('roomMaidYes') })
+  if (studyRooms) rooms.push({ label: t('roomStudy'), value: t('roomStudyCount', { count: studyRooms }) })
+  if (p.yearBuilt) rooms.push({ label: t('roomYearBuilt'), value: String(p.yearBuilt) })
   if (p.constructionStatus)
-    rooms.push({ label: 'Construction Status', value: p.constructionStatus.replace(/_/g, ' ') })
+    rooms.push({
+      label: t('roomConstructionStatus'),
+      value: enumLabel(te, 'constructionStatus', p.constructionStatus),
+    })
 
   const floorPlanItems: FloorPlanItem[] = floorPlans.map((plan: any) => ({
     id: plan.id,
-    title: plan.title,
+    title: locText(plan.title, locale),
     imageUrl: plan.file?.url ?? null,
     isPdf:
       plan.file?.mimeType === 'application/pdf' || /\.pdf(\?|$)/i.test(plan.file?.url ?? ''),
     beds: typeof plan.bedrooms === 'number' ? plan.bedrooms : undefined,
     baths: typeof plan.bathrooms === 'number' ? plan.bathrooms : undefined,
     areaText: typeof plan.area === 'number' ? `${plan.area} ${areaUnit}` : undefined,
-    floor: plan.floor,
+    floor: locText(plan.floor, locale) || undefined,
   }))
 
   const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Properties', href: '/properties' },
+    { label: t('breadcrumbHome'), href: '/' },
+    { label: t('breadcrumbProperties'), href: '/properties' },
     ...(locationSlug ? [{ label: locationName, href: `/locations/${locationSlug}` }] : []),
     ...(projectSlug && projectName ? [{ label: projectName, href: `/projects/${projectSlug}` }] : []),
     { label: title },
@@ -264,7 +284,7 @@ export async function PropertyDetail({
             videos={videos.map((vid: any) => ({
               id: vid.id,
               videoUrl: vid.videoUrl,
-              caption: vid.caption,
+              caption: locText(vid.caption, locale),
               provider: vid.provider,
             }))}
             title={title}
@@ -291,7 +311,7 @@ export async function PropertyDetail({
             <div className="flex flex-col gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-4">
               <div className="flex flex-col border-b border-base-200 pb-3">
                 <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
-                  {p.purpose === 'rent' ? 'Rental Rate' : 'Price'}
+                  {p.purpose === 'rent' ? t('rentalRate') : t('priceHeading')}
                 </span>
                 <div className="flex items-baseline gap-2">
                   <span className="font-display text-2xl font-bold text-primary sm:text-3xl">{priceLabel}</span>
@@ -327,7 +347,7 @@ export async function PropertyDetail({
             />
           )}
 
-          <ShareBox url={shareUrl} title={title} />
+          <ShareBox url={shareUrl} title={title} label={t('shareListing')} />
         </aside>
       </div>
 
