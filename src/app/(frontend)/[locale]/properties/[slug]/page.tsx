@@ -10,9 +10,11 @@ import { getMapSettings } from '@/lib/map/settings'
 import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { PropertyDetail } from '@/components/property/PropertyDetail'
-import { getLocale } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { toPublicAgent, toPublicProperty } from '@/lib/publicDto'
 import { canReadDocument, relationshipId } from '@/lib/documentAccess'
+import { formatPublicCustomFields } from '@/lib/customFields'
+import type { FactRow } from '@/components/property/PropertyFactSheet'
 
 export const dynamic = 'force-dynamic'
 
@@ -102,6 +104,7 @@ export default async function PropertyPage({
 }) {
   const { slug } = await params
   const locale = await getLocale()
+  const t = await getTranslations({ locale, namespace: 'common' })
 
   const [payload, property, mapSettings] = await Promise.all([
     getPayload({ config: await config }),
@@ -114,5 +117,34 @@ export default async function PropertyPage({
 
   const { user } = await authenticate(payload, await headers())
 
-  return <PropertyDetail property={property} user={user} mapSettings={mapSettings} slug={slug} />
+  let customFields: FactRow[] = []
+  if (property.customFieldValues && Object.keys(property.customFieldValues).length > 0) {
+    const customFieldsConfig = await payload.find({
+      collection: 'property-custom-fields',
+      where: { status: { equals: 'active' } },
+      pagination: false,
+      depth: 0,
+      locale: locale as any,
+      overrideAccess: false,
+    })
+    customFields = formatPublicCustomFields(
+      property.customFieldValues,
+      customFieldsConfig.docs as any,
+      {
+        locale,
+        role: user?.role,
+        booleanLabels: { yes: t('yes'), no: t('no') },
+      },
+    )
+  }
+
+  return (
+    <PropertyDetail
+      property={property}
+      user={user}
+      mapSettings={mapSettings}
+      slug={slug}
+      customFields={customFields}
+    />
+  )
 }

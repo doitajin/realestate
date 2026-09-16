@@ -32,11 +32,13 @@ export async function PropertyDetail({
   user,
   mapSettings,
   slug,
+  customFields = [],
 }: {
   property: ReturnType<typeof toPublicProperty>
   user?: { role?: string } | null
   mapSettings: MapSettings
   slug: string
+  customFields?: FactRow[]
 }) {
   const [t, te, locale] = await Promise.all([
     getTranslations('properties'),
@@ -275,7 +277,7 @@ export async function PropertyDetail({
         <div className="flex flex-col gap-10 lg:col-span-8">
           <PropertyOverviewSection shortDescription={shortDescription} description={description} />
 
-          <PropertyFactSheet specs={specs} rooms={rooms} />
+          <PropertyFactSheet specs={specs} rooms={rooms} customFields={customFields} />
 
           <FloorPlanList items={floorPlanItems} />
 

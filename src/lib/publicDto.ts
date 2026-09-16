@@ -95,6 +95,10 @@ export function toPublicProperty(property: RecordData, role?: string | null) {
       ...publicFields(property.meta, ['title', 'description']),
       image: toPublicMedia(property.meta?.image),
     },
+    customFieldValues:
+      property.customFieldValues && typeof property.customFieldValues === 'object'
+        ? (property.customFieldValues as Record<string, unknown>)
+        : null,
   }
 }
 

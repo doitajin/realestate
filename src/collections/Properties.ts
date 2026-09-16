@@ -8,6 +8,7 @@ import {
   fieldWriteAdmin,
   isAdminOrAgent,
 } from '@/access'
+import { redactCustomFieldValues, validatePropertyCustomFieldValues } from '@/hooks/customField.hooks'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
 import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
 import { notifySavedSearchMatches } from '@/hooks/savedSearchAlerts'
@@ -1043,6 +1044,26 @@ export const Properties: CollectionConfig = {
           ],
         },
 
+        // ─── Tab: Custom Fields ───────────────────────────────────────
+        {
+          label: labels['properties'].tabs.customFields,
+          fields: [
+            {
+              name: 'customFieldValues',
+              type: 'json',
+              label: labels['properties'].fields['customFieldValues'],
+              admin: {
+                components: {
+                  Field: {
+                    path: '@/components/admin/PropertyCustomFieldsEditor#PropertyCustomFieldsEditor',
+                  },
+                },
+                description: labels['properties'].descriptions['customFieldValues'],
+              },
+            },
+          ],
+        },
+
         // ─── Tab 8: Availability ───────────────────────────────────────
         {
           label: labels['properties'].tabs.availability,
@@ -1480,7 +1501,6 @@ export const Properties: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'verifiedAt', type: 'date', label: labels['properties'].fields['verifiedAt'], access: { create: fieldAdminOnly, update: fieldAdminOnly }, admin: { width: '50%', description: labels['properties'].descriptions['verifiedAt'] } },
-                { name: 'customFieldValues', type: 'json', label: labels['properties'].fields['customFieldValues'], admin: { hidden: true, description: labels['properties'].descriptions['customFieldValues'], width: '50%' } },
               ],
             },
             {
@@ -1501,7 +1521,8 @@ export const Properties: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeValidate: [generatePropertySlug, enforceStatusTransition],
+    afterRead: [redactCustomFieldValues],
+    beforeValidate: [generatePropertySlug, enforceStatusTransition, validatePropertyCustomFieldValues],
     beforeChange: [
       applyPropertyDefaults,
       setPropertyReferenceAndDates,

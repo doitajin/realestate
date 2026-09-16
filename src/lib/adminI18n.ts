@@ -111,6 +111,35 @@ const EN = {
   'admin.aiModel.refresh': 'Refresh',
   'admin.imageOnly.rejected':
     'Only image files can be used here (JPEG, PNG, WebP, SVG, GIF, ICO). Nothing was uploaded.',
+
+  // Property custom fields editor
+  'admin.customFields.loading': 'Loading custom fields definition…',
+  'admin.customFields.loadFailedTitle': 'Unable to load custom fields',
+  'admin.customFields.emptyTitle': 'No custom fields created yet',
+  'admin.customFields.emptyBody':
+    'Create custom fields in the Property Custom Fields collection to start capturing tailored attributes for your properties.',
+  'admin.customFields.emptyCta': 'Create custom field',
+  'admin.customFields.noMatchTitle': 'No custom fields assigned to this property type',
+  'admin.customFields.noMatchBody':
+    'This property is set to {{type}}. You have {{count}} active custom field(s), but they are restricted to specific property types.',
+  'admin.customFields.typeWithId': '{{name}} (ID #{{id}})',
+  'admin.customFields.typeIdOnly': 'Type #{{id}}',
+  'admin.customFields.typeNone': 'None',
+  'admin.customFields.restrictedTo': 'Restricted to: {{types}}',
+  'admin.customFields.allTypes': 'All types',
+  'admin.customFields.showAllCta': 'Show all custom fields on this property',
+  'admin.customFields.manageCta': 'Manage field type restrictions',
+  'admin.customFields.heading': 'Property custom specifications',
+  'admin.customFields.subheading':
+    'Dynamically configured attributes based on the Property Custom Fields definition.',
+  'admin.customFields.filledOf': '{{filled}} of {{total}} filled',
+  'admin.customFields.typeBadge': 'Type: {{name}}',
+  'admin.customFields.showAll': 'Show all fields',
+  'admin.customFields.selectPlaceholder': '— Select —',
+  'admin.customFields.yes': 'Yes',
+  'admin.customFields.no': 'No',
+  'admin.customFields.openFile': 'Open file',
+  'admin.customFields.fileUrlPlaceholder': 'https://…',
 } as const
 
 const AR: Record<keyof typeof EN, string> = {
@@ -182,6 +211,34 @@ const AR: Record<keyof typeof EN, string> = {
   'admin.aiModel.refresh': 'تحديث',
   'admin.imageOnly.rejected':
     'يُسمح فقط بملفات الصور هنا (JPEG، PNG، WebP، SVG، GIF، ICO). لم يتم رفع أي ملف.',
+
+  'admin.customFields.loading': 'جارٍ تحميل تعريف الحقول المخصصة…',
+  'admin.customFields.loadFailedTitle': 'تعذّر تحميل الحقول المخصصة',
+  'admin.customFields.emptyTitle': 'لم يتم إنشاء حقول مخصصة بعد',
+  'admin.customFields.emptyBody':
+    'أنشئ حقولاً مخصصة في مجموعة حقول العقار المخصصة لبدء تسجيل سمات مخصصة لعقاراتك.',
+  'admin.customFields.emptyCta': 'إنشاء حقل مخصص',
+  'admin.customFields.noMatchTitle': 'لا توجد حقول مخصصة مرتبطة بنوع العقار هذا',
+  'admin.customFields.noMatchBody':
+    'هذا العقار مضبوط على {{type}}. لديك {{count}} حقل مخصص نشط، لكنها مقيّدة بأنواع عقارات محددة.',
+  'admin.customFields.typeWithId': '{{name}} (المعرّف #{{id}})',
+  'admin.customFields.typeIdOnly': 'النوع #{{id}}',
+  'admin.customFields.typeNone': 'لا يوجد',
+  'admin.customFields.restrictedTo': 'مقيّد بـ: {{types}}',
+  'admin.customFields.allTypes': 'جميع الأنواع',
+  'admin.customFields.showAllCta': 'إظهار جميع الحقول المخصصة في هذا العقار',
+  'admin.customFields.manageCta': 'إدارة قيود أنواع الحقول',
+  'admin.customFields.heading': 'مواصفات العقار المخصصة',
+  'admin.customFields.subheading':
+    'سمات مُكوَّنة ديناميكياً وفقاً لتعريف حقول العقار المخصصة.',
+  'admin.customFields.filledOf': 'تمت تعبئة {{filled}} من {{total}}',
+  'admin.customFields.typeBadge': 'النوع: {{name}}',
+  'admin.customFields.showAll': 'إظهار جميع الحقول',
+  'admin.customFields.selectPlaceholder': '— اختر —',
+  'admin.customFields.yes': 'نعم',
+  'admin.customFields.no': 'لا',
+  'admin.customFields.openFile': 'فتح الملف',
+  'admin.customFields.fileUrlPlaceholder': 'https://…',
 }
 
 export const ADMIN_LABELS = { en: EN, ar: AR } as const

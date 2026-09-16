@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
-import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
+import { permCreate, deleteSuperAdminOnly } from '@/access'
+import { customFieldVisibilityWhere, isStaffRole } from '@/lib/customFields'
 import { collections as labels } from '@/i18n'
 
 export const PropertyCustomFields: CollectionConfig = {
@@ -10,9 +11,37 @@ export const PropertyCustomFields: CollectionConfig = {
     group: labels['property-custom-fields'].group,
   },
   access: {
-    read: isPublic,
+    /**
+     * Definitions describe internal fields too, so anonymous callers must not be
+     * able to enumerate the catalogue. Staff administer it and see everything.
+     */
+    read: ({ req: { user } }) => {
+      if (isStaffRole(user?.role)) return true
+      const visibility = customFieldVisibilityWhere(user?.role)
+      return {
+        and: [
+          { status: { equals: 'active' } },
+          ...(visibility ? [visibility] : []),
+        ],
+      } as any
+    },
     create: permCreate('property-custom-fields'),
-    update: permUpdate('property-custom-fields'),
+    /**
+     * `permUpdate` grants agents the feature, but an agent must never be able to
+     * edit an `internal`-visibility definition: those describe staff-only data, so
+     * changing them (or flipping their visibility) would be a privilege escalation.
+     * Admins/super admins keep full access; agents are scoped to the public/agent
+     * definitions they are allowed to read.
+     */
+    update: ({ req: { user } }) => {
+      if (!user) return false
+      if (user.role === 'super_admin' || user.role === 'admin') return true
+      if (user.role === 'agent') {
+        const visibility = customFieldVisibilityWhere('agent')
+        return (visibility ?? true) as any
+      }
+      return false
+    },
     delete: deleteSuperAdminOnly,
   },
   fields: [
@@ -25,7 +54,7 @@ export const PropertyCustomFields: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' }, label: labels['property-custom-fields'].fields.name },
+                { name: 'name', type: 'text', localized: true, admin: { width: '50%' }, label: labels['property-custom-fields'].fields.name },
                 { name: 'key', type: 'text', required: true, unique: true, index: true,
                   admin: { width: '50%', description: labels['property-custom-fields'].descriptions['key'] }, label: labels['property-custom-fields'].fields.key },
               ],
@@ -92,7 +121,7 @@ export const PropertyCustomFields: CollectionConfig = {
                 { label: labels['property-custom-fields'].options['visibility']['agent'], value: 'agent' },
                 { label: labels['property-custom-fields'].options['visibility']['internal'], value: 'internal' },
               ],
-              defaultValue: 'agent' },
+              defaultValue: 'public' },
           ],
         },
         {
@@ -102,14 +131,14 @@ export const PropertyCustomFields: CollectionConfig = {
               label: labels['property-custom-fields'].tabs.options,
               admin: { description: labels['property-custom-fields'].descriptions['options'] },
               fields: [
-                { name: 'label', type: 'text', required: true, localized: true, label: labels['property-custom-fields'].fields['options.label'] },
+                { name: 'label', type: 'text', localized: true, label: labels['property-custom-fields'].fields['options.label'] },
                 { name: 'value', type: 'text', required: true, label: labels['property-custom-fields'].fields['options.value'] },
               ] },
             { name: 'validationRules', type: 'json',
               label: labels['property-custom-fields'].fields['validationRules'],
               admin: { description: labels['property-custom-fields'].descriptions['validationRules'] } },
             { name: 'propertyTypes', type: 'relationship', relationTo: 'property-types', hasMany: true,
-              label: labels['property-custom-fields'].fields.key,
+              label: labels['property-types'].labels.plural,
               admin: { description: labels['property-custom-fields'].descriptions['propertyTypes'] } },
           ],
         },

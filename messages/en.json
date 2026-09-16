@@ -1122,6 +1122,7 @@
     "specBody": "Full technical, spatial, and building specifications for this listing.",
     "specUnitHeading": "Unit Specifications",
     "specRoomsHeading": "Rooms & Building Details",
+    "specCustomHeading": "Custom Specifications",
     "floorPlansEyebrow": "Floor Plans & Layouts",
     "floorPlansHeading": "Architectural Blueprints",
     "floorPlansBody": "Detailed spatial specifications, room configurations, and dimension layouts.",

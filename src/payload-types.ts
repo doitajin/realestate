@@ -475,7 +475,7 @@ export interface DocumentType {
  */
 export interface PropertyCustomField {
   id: number;
-  name: string;
+  name?: string | null;
   /**
    * Stable machine key used in the property customFieldValues JSON (e.g. ceiling_height).
    */
@@ -519,7 +519,7 @@ export interface PropertyCustomField {
    */
   options?:
     | {
-        label: string;
+        label?: string | null;
         value: string;
         id?: string | null;
       }[]
@@ -1210,6 +1210,18 @@ export interface Property {
       }[]
     | null;
   /**
+   * Custom field values dynamically tailored to this property's type.
+   */
+  customFieldValues?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * Is the property currently vacant and ready to move into, or is someone living/working in it?
    */
   availabilityStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
@@ -1482,18 +1494,6 @@ export interface Property {
    * Date and time this listing was officially verified by the admin team.
    */
   verifiedAt?: string | null;
-  /**
-   * Advanced: store additional custom data as key-value pairs, keyed by field names defined in Property Custom Fields. Hidden from the editor UI; only used by developers via the API.
-   */
-  customFieldValues?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * Private notes about this property for internal team use. e.g. "Owner prefers viewings on weekdays only" or "Motivated seller".
    */
@@ -2786,6 +2786,7 @@ export interface PropertiesSelect<T extends boolean = true> {
         details?: T;
         id?: T;
       };
+  customFieldValues?: T;
   availabilityStatus?: T;
   publicationStatus?: T;
   verificationStatus?: T;
@@ -2879,7 +2880,6 @@ export interface PropertiesSelect<T extends boolean = true> {
   publishedAt?: T;
   expiresAt?: T;
   verifiedAt?: T;
-  customFieldValues?: T;
   internalNotes?: T;
   rejectionReason?: T;
   ratingSummary?:
@@ -4214,7 +4214,10 @@ export interface SiteSetting {
      * Which AI service powers all AI features (content generation, translation, assistant, chatbot).
      */
     provider: 'google' | 'openai' | 'anthropic' | 'mistral' | 'openrouter';
-    model?: string;
+    /**
+     * Select a model or leave as "(automatic default)" to use the provider's built-in default. The list is fetched live from the provider — no code change or redeploy needed when new models are released.
+     */
+    model?: string | null;
     /**
      * The secret API key for the provider above. Stored encrypted at rest. If left empty, the .env file key (AI_API_KEY or <PROVIDER>_API_KEY) is used as backup. Never exposed to the browser, agents, or public APIs.
      */

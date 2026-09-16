@@ -32,6 +32,7 @@ import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { PropertyLocationPicker as PropertyLocationPicker_fe2077827b991dc147088b70acf764fd } from '@/components/admin/PropertyLocationPicker'
+import { PropertyCustomFieldsEditor as PropertyCustomFieldsEditor_e9fa32aae18ea5f38ae50cfa29da36d0 } from '@/components/admin/PropertyCustomFieldsEditor'
 import { SelectField as SelectField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { PromptEditorField as PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73 } from '@ai-stack/payloadcms/client'
 import { default as default_4793d42c9490b6c6f269c065d0447def } from '@/components/admin/CurrencyCountrySelect'
@@ -81,6 +82,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/PropertyLocationPicker#PropertyLocationPicker": PropertyLocationPicker_fe2077827b991dc147088b70acf764fd,
+  "@/components/admin/PropertyCustomFieldsEditor#PropertyCustomFieldsEditor": PropertyCustomFieldsEditor_e9fa32aae18ea5f38ae50cfa29da36d0,
   "@ai-stack/payloadcms/client#SelectField": SelectField_4490b89d4413c1ffaecdacfe72efaf73,
   "@ai-stack/payloadcms/client#PromptEditorField": PromptEditorField_4490b89d4413c1ffaecdacfe72efaf73,
   "@/components/admin/CurrencyCountrySelect#default": default_4793d42c9490b6c6f269c065d0447def,
