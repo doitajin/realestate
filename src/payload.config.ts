@@ -30,7 +30,6 @@ import { Features } from './collections/Features'
 import { FeatureCategories } from './collections/FeatureCategories'
 import { Utilities } from './collections/Utilities'
 import { DocumentTypes } from './collections/DocumentTypes'
-import { PropertyCustomFields } from './collections/PropertyCustomFields'
 import { Agents } from './collections/Agents'
 import { Developers } from './collections/Developers'
 import { Projects } from './collections/Projects'
@@ -340,7 +339,6 @@ export default buildConfigWithRbacTweaks({
     FeatureCategories,
     Utilities,
     DocumentTypes,
-    PropertyCustomFields,
     Agents,
     Developers,
     Projects,

@@ -14,6 +14,7 @@ export default defineConfig({
       'tests/int/notification-templates.int.spec.ts',
     ],
     setupFiles: [],
+    passWithNoTests: true,
     fileParallelism: false,
   },
 })

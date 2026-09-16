@@ -32,7 +32,6 @@ export const permRead = (feature: string): Access => {
         'amenity-categories',
         'document-types',
         'utilities',
-        'property-custom-fields',
         'agents',
       ])
       return agentAllowed.has(feature)
@@ -83,7 +82,6 @@ export const permCreate = (feature: string): Access => {
         'amenity-categories',
         'document-types',
         'utilities',
-        'property-custom-fields',
         'agents',
       ])
       return agentAllowed.has(feature)
@@ -124,7 +122,6 @@ export const permUpdate = (feature: string): Access => {
         'amenity-categories',
         'document-types',
         'utilities',
-        'property-custom-fields',
         'agents',
       ])
       return agentAllowed.has(feature)

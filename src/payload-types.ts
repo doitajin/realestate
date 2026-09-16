@@ -78,7 +78,6 @@ export interface Config {
     'feature-categories': FeatureCategory;
     utilities: Utility;
     'document-types': DocumentType;
-    'property-custom-fields': PropertyCustomField;
     agents: Agent;
     developers: Developer;
     projects: Project;
@@ -119,7 +118,6 @@ export interface Config {
     'feature-categories': FeatureCategoriesSelect<false> | FeatureCategoriesSelect<true>;
     utilities: UtilitiesSelect<false> | UtilitiesSelect<true>;
     'document-types': DocumentTypesSelect<false> | DocumentTypesSelect<true>;
-    'property-custom-fields': PropertyCustomFieldsSelect<false> | PropertyCustomFieldsSelect<true>;
     agents: AgentsSelect<false> | AgentsSelect<true>;
     developers: DevelopersSelect<false> | DevelopersSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
@@ -231,7 +229,7 @@ export interface User {
    */
   deletionRequestedAt?: string | null;
   /**
-   * Calculated from approved customer reviews. Recalculated automatically — do not edit.
+   * Calculated from approved customer reviews. Recalculated automatically â€” do not edit.
    */
   ratingSummary?: {
     average?: number | null;
@@ -471,80 +469,6 @@ export interface DocumentType {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "property-custom-fields".
- */
-export interface PropertyCustomField {
-  id: number;
-  name?: string | null;
-  /**
-   * Stable machine key used in the property customFieldValues JSON (e.g. ceiling_height).
-   */
-  key: string;
-  description?: string | null;
-  fieldType?:
-    | (
-        | 'text'
-        | 'textarea'
-        | 'number'
-        | 'decimal'
-        | 'boolean'
-        | 'select'
-        | 'multi_select'
-        | 'radio'
-        | 'checkbox'
-        | 'date'
-        | 'datetime'
-        | 'time'
-        | 'url'
-        | 'email'
-        | 'phone'
-        | 'measurement'
-        | 'image'
-        | 'file'
-      )
-    | null;
-  status: 'active' | 'inactive';
-  required?: boolean | null;
-  sortOrder?: number | null;
-  defaultValue?: string | null;
-  placeholder?: string | null;
-  helpText?: string | null;
-  /**
-   * Display unit, e.g. m, sqm, OMR.
-   */
-  unit?: string | null;
-  visibility?: ('public' | 'agent' | 'internal') | null;
-  /**
-   * For select / multi_select / radio field types.
-   */
-  options?:
-    | {
-        label?: string | null;
-        value: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Optional rule object, e.g. { "min": 0, "max": 100, "pattern": "..." }.
-   */
-  validationRules?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Restrict this custom field to specific property types.
-   */
-  propertyTypes?: (number | PropertyType)[] | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "agents".
  */
 export interface Agent {
@@ -553,7 +477,7 @@ export interface Agent {
   user: number | User;
   licenseNumber?: string | null;
   /**
-   * Royal Decree 79/2025 — brokerage may only be performed under a valid licence. Expired licences are flagged in the admin list view.
+   * Royal Decree 79/2025 â€” brokerage may only be performed under a valid licence. Expired licences are flagged in the admin list view.
    */
   licenseExpiryDate?: string | null;
   phone?: string | null;
@@ -572,7 +496,7 @@ export interface Developer {
   name: string;
   slug?: string | null;
   /**
-   * Royal Decree 79/2025 — a developer licence is required before any development project is initiated.
+   * Royal Decree 79/2025 â€” a developer licence is required before any development project is initiated.
    */
   developerLicenseNumber?: string | null;
   licenseExpiryDate?: string | null;
@@ -708,7 +632,7 @@ export interface Project {
   mapZoom?: number | null;
   addressLine?: string | null;
   /**
-   * Calculated from approved customer reviews. Recalculated automatically — do not edit.
+   * Calculated from approved customer reviews. Recalculated automatically â€” do not edit.
    */
   ratingSummary?: {
     average?: number | null;
@@ -741,7 +665,7 @@ export interface Project {
 export interface Property {
   id: number;
   /**
-   * The main headline shown to buyers and renters on the website. Make it descriptive — e.g. "Spacious 3-Bedroom Villa with Sea View in Muscat Hills".
+   * The main headline shown to buyers and renters on the website. Make it descriptive â€” e.g. "Spacious 3-Bedroom Villa with Sea View in Muscat Hills".
    */
   title: string;
   /**
@@ -757,7 +681,7 @@ export interface Property {
    */
   externalReference?: string | null;
   /**
-   * 1-2 sentence overview shown in search results and listing cards. This is the first text a buyer or renter reads — make it compelling.
+   * 1-2 sentence overview shown in search results and listing cards. This is the first text a buyer or renter reads â€” make it compelling.
    */
   shortDescription?: string | null;
   /**
@@ -823,7 +747,7 @@ export interface Property {
    */
   visibility: 'public' | 'private';
   /**
-   * An internal nickname or code used by staff only — never shown publicly. Useful for quick identification in the admin panel.
+   * An internal nickname or code used by staff only â€” never shown publicly. Useful for quick identification in the admin panel.
    */
   internalTitle?: string | null;
   /**
@@ -835,7 +759,7 @@ export interface Property {
    */
   priceType?: ('fixed' | 'negotiable' | 'on_request') | null;
   /**
-   * For rentals — is the price above per month, per year, etc.? For sales, keep as "Total".
+   * For rentals â€” is the price above per month, per year, etc.? For sales, keep as "Total".
    */
   pricePeriod?: ('total' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'half_yearly' | 'yearly') | null;
   /**
@@ -843,7 +767,7 @@ export interface Property {
    */
   originalPrice?: number | null;
   /**
-   * The lowest price the seller or agent will accept. This is internal — never shown publicly. Used by agents during negotiations.
+   * The lowest price the seller or agent will accept. This is internal â€” never shown publicly. Used by agents during negotiations.
    */
   minimumPrice?: number | null;
   /**
@@ -851,7 +775,7 @@ export interface Property {
    */
   depositAmount?: number | null;
   /**
-   * Yearly community or building service fee charged to the owner — covers shared area maintenance, security, landscaping etc.
+   * Yearly community or building service fee charged to the owner â€” covers shared area maintenance, security, landscaping etc.
    */
   serviceCharge?: number | null;
   /**
@@ -863,7 +787,7 @@ export interface Property {
    */
   hoaFee?: number | null;
   /**
-   * The commission earned by the agent on this listing. Visible to staff only — never shown publicly.
+   * The commission earned by the agent on this listing. Visible to staff only â€” never shown publicly.
    */
   commissionAmount?: number | null;
   /**
@@ -928,16 +852,16 @@ export interface Property {
      */
     landmark?: string | null;
     /**
-     * The complete address written as one readable line — shown on the property page.
+     * The complete address written as one readable line â€” shown on the property page.
      */
     addressLine?: string | null;
   };
   /**
-   * GPS latitude coordinate — the North/South position (e.g. 23.588). Use the map picker below to fill this automatically.
+   * GPS latitude coordinate â€” the North/South position (e.g. 23.588). Use the map picker below to fill this automatically.
    */
   latitude?: number | null;
   /**
-   * GPS longitude coordinate — the East/West position (e.g. 58.382). Use the map picker below to fill this automatically.
+   * GPS longitude coordinate â€” the East/West position (e.g. 58.382). Use the map picker below to fill this automatically.
    */
   longitude?: number | null;
   /**
@@ -949,7 +873,7 @@ export interface Property {
    */
   locationPrecision?: ('exact' | 'approximate' | 'hidden') | null;
   /**
-   * The total land area including garden, yard, and outdoor space — the overall footprint of the property.
+   * The total land area including garden, yard, and outdoor space â€” the overall footprint of the property.
    */
   area?: number | null;
   /**
@@ -957,7 +881,7 @@ export interface Property {
    */
   builtUpArea?: number | null;
   /**
-   * The actual indoor area you can walk on — excludes wall thickness. This is the usable living space.
+   * The actual indoor area you can walk on â€” excludes wall thickness. This is the usable living space.
    */
   carpetArea?: number | null;
   /**
@@ -965,7 +889,7 @@ export interface Property {
    */
   saleableArea?: number | null;
   /**
-   * The size of the land parcel only — without any buildings on it. Mainly relevant for villas, townhouses, and land listings.
+   * The size of the land parcel only â€” without any buildings on it. Mainly relevant for villas, townhouses, and land listings.
    */
   plotArea?: number | null;
   /**
@@ -1053,7 +977,7 @@ export interface Property {
    */
   loadingBays?: number | null;
   /**
-   * Clear internal ceiling height in metres — important for warehouses and showrooms.
+   * Clear internal ceiling height in metres â€” important for warehouses and showrooms.
    */
   ceilingHeight?: number | null;
   /**
@@ -1097,7 +1021,7 @@ export interface Property {
    */
   buildableArea?: number | null;
   /**
-   * The ratio of total built-up area allowed vs. the plot size — set by the municipality. e.g. FAR 2 on 500sqm = you can build 1,000sqm total.
+   * The ratio of total built-up area allowed vs. the plot size â€” set by the municipality. e.g. FAR 2 on 500sqm = you can build 1,000sqm total.
    */
   far?: number | null;
   /**
@@ -1157,11 +1081,11 @@ export interface Property {
    */
   floorNumberLevel?: number | null;
   /**
-   * Total number of storeys in the building — for quick reference on this tab.
+   * Total number of storeys in the building â€” for quick reference on this tab.
    */
   totalFloors?: number | null;
   /**
-   * For multi-tower developments — specify which tower or wing (e.g. Tower A, East Wing, Marina Tower).
+   * For multi-tower developments â€” specify which tower or wing (e.g. Tower A, East Wing, Marina Tower).
    */
   tower?: string | null;
   /**
@@ -1182,11 +1106,11 @@ export interface Property {
    */
   viewType?: ('sea' | 'mountain' | 'garden' | 'pool' | 'city' | 'street' | 'community' | 'park')[] | null;
   /**
-   * Select all shared facilities and amenities available to residents (e.g. Swimming Pool, Gym, Sauna, Concierge, Kids Play Area). Managed in Catalog → Amenities.
+   * Select all shared facilities and amenities available to residents (e.g. Swimming Pool, Gym, Sauna, Concierge, Kids Play Area). Managed in Catalog â†’ Amenities.
    */
   amenities?: (number | Amenity)[] | null;
   /**
-   * Select specific features of this individual unit that make it stand out (e.g. Private Pool, Smart Home, Marble Flooring, Sea View Balcony). Managed in Catalog → Features.
+   * Select specific features of this individual unit that make it stand out (e.g. Private Pool, Smart Home, Marble Flooring, Sea View Balcony). Managed in Catalog â†’ Features.
    */
   features?: (number | Feature)[] | null;
   /**
@@ -1210,18 +1134,6 @@ export interface Property {
       }[]
     | null;
   /**
-   * Custom field values dynamically tailored to this property's type.
-   */
-  customFieldValues?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
    * Is the property currently vacant and ready to move into, or is someone living/working in it?
    */
   availabilityStatus?: ('vacant' | 'occupied' | 'available_soon' | 'under_offer' | 'reserved') | null;
@@ -1242,7 +1154,7 @@ export interface Property {
    */
   availableFrom?: string | null;
   /**
-   * For short-term rentals or time-limited offers — the last date this property is available.
+   * For short-term rentals or time-limited offers â€” the last date this property is available.
    */
   availableTo?: string | null;
   /**
@@ -1371,7 +1283,7 @@ export interface Property {
          */
         documentType: number | DocumentType;
         /**
-         * Choose the minimum role required to view and download this document. Defaults to Public so documents appear on the listing — change to a higher role to restrict sensitive files (e.g. title deeds, NOCs).
+         * Choose the minimum role required to view and download this document. Defaults to Public so documents appear on the listing â€” change to a higher role to restrict sensitive files (e.g. title deeds, NOCs).
          */
         accessLevel?: ('public' | 'customer' | 'agent' | 'manager' | 'admin' | 'super_admin') | null;
         /**
@@ -1422,15 +1334,15 @@ export interface Property {
       }[]
     | null;
   /**
-   * Automatically populated from the "Assigned Agents" list above — always reflects the primary agent. Do not edit manually.
+   * Automatically populated from the "Assigned Agents" list above â€” always reflects the primary agent. Do not edit manually.
    */
   assignedAgent?: (number | null) | User;
   /**
-   * The user account that owns this property (the individual, company, or developer account). Internal staff tracking only — never shown publicly.
+   * The user account that owns this property (the individual, company, or developer account). Internal staff tracking only â€” never shown publicly.
    */
   ownerId?: (number | null) | User;
   /**
-   * The type of owner selected above — an individual person, a company, or a developer. This is the only "ownership type" field; do not look for a second one.
+   * The type of owner selected above â€” an individual person, a company, or a developer. This is the only "ownership type" field; do not look for a second one.
    */
   ownerType?: ('individual' | 'company' | 'developer') | null;
   /**
@@ -1462,7 +1374,7 @@ export interface Property {
    */
   propertyCondition?: ('new' | 'excellent' | 'good' | 'needs_renovation' | 'under_renovation') | null;
   /**
-   * An automatic audit trail of all listing status changes. This is filled in automatically — you cannot edit it.
+   * An automatic audit trail of all listing status changes. This is filled in automatically â€” you cannot edit it.
    */
   statusHistory?:
     | {
@@ -1479,7 +1391,7 @@ export interface Property {
    */
   featured?: boolean | null;
   /**
-   * Set an expiry date for the featured promotion — the listing will stop being featured after this date.
+   * Set an expiry date for the featured promotion â€” the listing will stop being featured after this date.
    */
   featuredUntil?: string | null;
   /**
@@ -1503,7 +1415,7 @@ export interface Property {
    */
   rejectionReason?: string | null;
   /**
-   * Calculated from approved customer reviews. Recalculated automatically — do not edit.
+   * Calculated from approved customer reviews. Recalculated automatically â€” do not edit.
    */
   ratingSummary?: {
     average?: number | null;
@@ -1554,7 +1466,7 @@ export interface Review {
    */
   title?: string | null;
   /**
-   * 20–1000 characters. Profanity, personal data and links will be rejected during moderation.
+   * 20â€“1000 characters. Profanity, personal data and links will be rejected during moderation.
    */
   comment: string;
   propertyCriteria?: {
@@ -2117,10 +2029,6 @@ export interface PayloadLockedDocument {
         value: number | DocumentType;
       } | null)
     | ({
-        relationTo: 'property-custom-fields';
-        value: number | PropertyCustomField;
-      } | null)
-    | ({
         relationTo: 'agents';
         value: number | Agent;
       } | null)
@@ -2511,35 +2419,6 @@ export interface DocumentTypesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "property-custom-fields_select".
- */
-export interface PropertyCustomFieldsSelect<T extends boolean = true> {
-  name?: T;
-  key?: T;
-  description?: T;
-  fieldType?: T;
-  status?: T;
-  required?: T;
-  sortOrder?: T;
-  defaultValue?: T;
-  placeholder?: T;
-  helpText?: T;
-  unit?: T;
-  visibility?: T;
-  options?:
-    | T
-    | {
-        label?: T;
-        value?: T;
-        id?: T;
-      };
-  validationRules?: T;
-  propertyTypes?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "agents_select".
  */
 export interface AgentsSelect<T extends boolean = true> {
@@ -2786,7 +2665,6 @@ export interface PropertiesSelect<T extends boolean = true> {
         details?: T;
         id?: T;
       };
-  customFieldValues?: T;
   availabilityStatus?: T;
   publicationStatus?: T;
   verificationStatus?: T;
@@ -3331,7 +3209,7 @@ export interface SiteSetting {
    */
   logoDark?: (number | null) | Media;
   /**
-   * Logo used as the installable app icon — automatically resized to 192/512px squares (never cropped). Falls back to the built-in icon when empty.
+   * Logo used as the installable app icon â€” automatically resized to 192/512px squares (never cropped). Falls back to the built-in icon when empty.
    */
   pwaIcon?: (number | null) | Media;
   phone?: string | null;
@@ -3372,7 +3250,7 @@ export interface SiteSetting {
     defaultZoom?: number | null;
   };
   /**
-   * Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec §17). Changing this affects all displayed prices.
+   * Global platform currency. Property prices are stored as numeric values and rendered using this configuration (spec Â§17). Changing this affects all displayed prices.
    */
   currency: {
     defaultCurrencyCode:
@@ -4215,7 +4093,7 @@ export interface SiteSetting {
      */
     provider: 'google' | 'openai' | 'anthropic' | 'mistral' | 'openrouter';
     /**
-     * Select a model or leave as "(automatic default)" to use the provider's built-in default. The list is fetched live from the provider — no code change or redeploy needed when new models are released.
+     * Select a model or leave as "(automatic default)" to use the provider's built-in default. The list is fetched live from the provider â€” no code change or redeploy needed when new models are released.
      */
     model?: string | null;
     /**

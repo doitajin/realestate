@@ -13,8 +13,6 @@ import { PropertyDetail } from '@/components/property/PropertyDetail'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { toPublicAgent, toPublicProperty } from '@/lib/publicDto'
 import { canReadDocument, relationshipId } from '@/lib/documentAccess'
-import { formatPublicCustomFields } from '@/lib/customFields'
-import type { FactRow } from '@/components/property/PropertyFactSheet'
 
 export const dynamic = 'force-dynamic'
 
@@ -104,10 +102,8 @@ export default async function PropertyPage({
 }) {
   const { slug } = await params
   const locale = await getLocale()
-  const t = await getTranslations({ locale, namespace: 'common' })
 
-  const [payload, property, mapSettings] = await Promise.all([
-    getPayload({ config: await config }),
+  const [property, mapSettings] = await Promise.all([
     getProperty(slug, locale),
     getMapSettings(),
     loadCurrencyConfig(),
@@ -115,28 +111,8 @@ export default async function PropertyPage({
 
   if (!property) notFound()
 
+  const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
-
-  let customFields: FactRow[] = []
-  if (property.customFieldValues && Object.keys(property.customFieldValues).length > 0) {
-    const customFieldsConfig = await payload.find({
-      collection: 'property-custom-fields',
-      where: { status: { equals: 'active' } },
-      pagination: false,
-      depth: 0,
-      locale: locale as any,
-      overrideAccess: false,
-    })
-    customFields = formatPublicCustomFields(
-      property.customFieldValues,
-      customFieldsConfig.docs as any,
-      {
-        locale,
-        role: user?.role,
-        booleanLabels: { yes: t('yes'), no: t('no') },
-      },
-    )
-  }
 
   return (
     <PropertyDetail
@@ -144,7 +120,6 @@ export default async function PropertyPage({
       user={user}
       mapSettings={mapSettings}
       slug={slug}
-      customFields={customFields}
     />
   )
 }

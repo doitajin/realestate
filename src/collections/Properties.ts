@@ -8,7 +8,6 @@ import {
   fieldWriteAdmin,
   isAdminOrAgent,
 } from '@/access'
-import { redactCustomFieldValues, validatePropertyCustomFieldValues } from '@/hooks/customField.hooks'
 import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
 import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
 import { notifySavedSearchMatches } from '@/hooks/savedSearchAlerts'
@@ -1044,26 +1043,6 @@ export const Properties: CollectionConfig = {
           ],
         },
 
-        // ─── Tab: Custom Fields ───────────────────────────────────────
-        {
-          label: labels['properties'].tabs.customFields,
-          fields: [
-            {
-              name: 'customFieldValues',
-              type: 'json',
-              label: labels['properties'].fields['customFieldValues'],
-              admin: {
-                components: {
-                  Field: {
-                    path: '@/components/admin/PropertyCustomFieldsEditor#PropertyCustomFieldsEditor',
-                  },
-                },
-                description: labels['properties'].descriptions['customFieldValues'],
-              },
-            },
-          ],
-        },
-
         // ─── Tab 8: Availability ───────────────────────────────────────
         {
           label: labels['properties'].tabs.availability,
@@ -1521,8 +1500,7 @@ export const Properties: CollectionConfig = {
     },
   ],
   hooks: {
-    afterRead: [redactCustomFieldValues],
-    beforeValidate: [generatePropertySlug, enforceStatusTransition, validatePropertyCustomFieldValues],
+    beforeValidate: [generatePropertySlug, enforceStatusTransition],
     beforeChange: [
       applyPropertyDefaults,
       setPropertyReferenceAndDates,
