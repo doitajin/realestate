@@ -103,6 +103,7 @@ export const Users: CollectionConfig = {
     {
       name: 'rbacFieldsNote',
       type: 'ui',
+      label: ' ',
       admin: {
         components: {
           Field: {
