@@ -40,8 +40,38 @@ const PUBLIC_API_PREFIXES = [
   '/api/agent',
 ]
 
+// Credential endpoints get a tighter bucket on top of the global window:
+// brute-forcing login or bombing forgot-password emails must burn far fewer
+// than 60 attempts/minute. Keyed separately (`auth:<ip>`) so a burst of public
+// browsing does not lock someone out of logging in.
+const AUTH_RATE_LIMIT = 10
+const AUTH_RATE_LIMITED_PATHS = [
+  '/api/users/login',
+  '/api/users/forgot-password',
+  '/api/users/reset-password',
+  '/api/register',
+  '/api/agent-applications/register',
+]
+
+function clientIp(req: NextRequest): string {
+  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+}
+
 function rateLimit(ip: string): Promise<{ ok: boolean; retryAfter: number }> {
   return hitRateLimit(ip, RATE_LIMIT)
+}
+
+function tooManyRequests(retryAfter: number): NextResponse {
+  return new NextResponse(
+    JSON.stringify({ error: 'Too many requests. Please slow down and try again.' }),
+    {
+      status: 429,
+      headers: {
+        'content-type': 'application/json',
+        'retry-after': String(retryAfter),
+      },
+    },
+  )
 }
 
 function isStaticAsset(pathname: string): boolean {
@@ -71,6 +101,82 @@ function applySecurityHeaders(res: NextResponse) {
   }
 }
 
+/* ---------- Content-Security-Policy ---------- */
+// CSP_MODE controls rollout: `off` (default in dev), `report` (default in
+// production — violations are logged by the browser but nothing is blocked),
+// `enforce`. `CSP_REPORT_URI` optionally forwards violation reports.
+//
+// Allowlist reflects what the app actually loads:
+//  - script: Next's own scripts, nonce + strict-dynamic in enforce mode
+//    (React/Next inject further scripts dynamically, which strict-dynamic
+//    permits once the initial nonced script runs).
+//  - style: 'unsafe-inline' — Next injects inline styles; Leaflet/MapLibre
+//    inject style attributes at runtime.
+//  - img: https: — media may live on an admin-configured S3/CDN host.
+//  - connect: https:/wss: — MapLibre style URLs and tile servers are
+//    admin-configured (any host), Google Maps SDK fetches googleapis.com.
+//  - frame: YouTube/Vimeo walkthrough embeds (src/lib/embed.ts) and the
+//    Google Maps embed API.
+//  - worker: blob: — MapLibre spawns a blob worker.
+const VIDEO_FRAMES = 'https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com'
+
+function buildCsp(nonce: string): string {
+  const isProd = process.env.NODE_ENV === 'production'
+  const scriptSrc = isProd
+    ? `'self' 'nonce-${nonce}' 'strict-dynamic'`
+    : `'self' 'unsafe-inline' 'unsafe-eval'`
+  const parts = [
+    `default-src 'self'`,
+    `script-src ${scriptSrc}`,
+    `style-src 'self' 'unsafe-inline'`,
+    `img-src 'self' data: blob: https:`,
+    `font-src 'self' data:`,
+    `connect-src 'self' https: wss:`,
+    `frame-src ${VIDEO_FRAMES}`,
+    `worker-src 'self' blob:`,
+    `object-src 'none'`,
+    `base-uri 'self'`,
+    `form-action 'self'`,
+    `frame-ancestors 'self'`,
+  ]
+  if (isProd) parts.push('upgrade-insecure-requests')
+  return parts.join('; ')
+}
+
+function cspMode(): 'off' | 'report' | 'enforce' {
+  const mode = (process.env.CSP_MODE || '').toLowerCase()
+  if (mode === 'enforce' || mode === 'report' || mode === 'off') return mode
+  return process.env.NODE_ENV === 'production' ? 'report' : 'off'
+}
+
+/** Fresh nonce + policy for one request, or null when CSP is off. */
+function newCsp(): { nonce: string; policy: string; header: string } | null {
+  const mode = cspMode()
+  if (mode === 'off') return null
+  const nonce = crypto.randomUUID()
+  return {
+    nonce,
+    policy: buildCsp(nonce),
+    header:
+      mode === 'enforce'
+        ? 'Content-Security-Policy'
+        : 'Content-Security-Policy-Report-Only',
+  }
+}
+
+/** Set the policy on the RESPONSE. In enforce mode also set it (and the nonce)
+ *  on the REQUEST headers first — Next reads the request-header policy to
+ *  extract the nonce and apply it to its own scripts (documented pattern). */
+function primeRequest(csp: NonNullable<ReturnType<typeof newCsp>>, headers: Headers) {
+  headers.set('x-nonce', csp.nonce)
+  if (csp.header === 'Content-Security-Policy') headers.set(csp.header, csp.policy)
+}
+
+function respondWithCsp(res: NextResponse, csp: NonNullable<ReturnType<typeof newCsp>>) {
+  res.headers.set(csp.header, csp.policy)
+  if (process.env.CSP_REPORT_URI) res.headers.append(csp.header, `report-uri ${process.env.CSP_REPORT_URI}`)
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
 
@@ -82,22 +188,16 @@ export async function proxy(req: NextRequest) {
   const headers = authHeaders(req.headers)
 
   if (pathname.startsWith('/api')) {
+    const ip = clientIp(req)
+    // Credential endpoints: strict per-IP bucket first.
+    if (AUTH_RATE_LIMITED_PATHS.some((p) => pathname === p)) {
+      const { ok, retryAfter } = await hitRateLimit(`auth:${ip}`, AUTH_RATE_LIMIT)
+      if (!ok) return tooManyRequests(retryAfter)
+    }
     // Rate-limit public API surface only.
     if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) {
-      const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
       const { ok, retryAfter } = await rateLimit(ip)
-      if (!ok) {
-        return new NextResponse(
-          JSON.stringify({ error: 'Too many requests. Please slow down and try again.' }),
-          {
-            status: 429,
-            headers: {
-              'content-type': 'application/json',
-              'retry-after': String(retryAfter),
-            },
-          },
-        )
-      }
+      if (!ok) return tooManyRequests(retryAfter)
     }
     const res = NextResponse.next({ request: { headers } })
     applySecurityHeaders(res)
@@ -125,7 +225,10 @@ export async function proxy(req: NextRequest) {
           applySecurityHeaders(res)
           return res
         }
+        const csp = newCsp()
+        if (csp) primeRequest(csp, headers)
         const res = NextResponse.next({ request: { headers } })
+        if (csp) respondWithCsp(res, csp)
         applySecurityHeaders(res)
         return res
       }
@@ -149,7 +252,10 @@ export async function proxy(req: NextRequest) {
   // next-intl copies request headers into its rewrite/next response overrides.
   // Never put the session token in an ordinary outgoing response header.
   headers.forEach((value, name) => req.headers.set(name, value))
+  const csp = newCsp()
+  if (csp) primeRequest(csp, req.headers)
   const intlResponse = intl(req)
+  if (csp) respondWithCsp(intlResponse, csp)
   applySecurityHeaders(intlResponse)
   return intlResponse
 }

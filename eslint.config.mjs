@@ -31,7 +31,25 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['.next/', 'src/payload-types.ts', 'src/payload-generated-schema.ts'],
+    ignores: [
+      '.next/',
+      'src/payload-types.ts',
+      'src/payload-generated-schema.ts',
+      // AI-tooling / agent-workspace folders ship their own scripts; they are
+      // not part of the app and would otherwise dominate the lint output.
+      '.agents/',
+      '.claude/',
+      '.hermes/',
+      '.impeccable/',
+      '.kilo/',
+      '.playwright/',
+      '.playwright-cli/',
+      '.playwright-mcp/',
+      '.scripts/',
+      '.vscode/',
+      '.workbuddy-ai/',
+      'skills/',
+    ],
   },
 ]
 

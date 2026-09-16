@@ -1,5 +1,5 @@
 import type { Payload } from 'payload'
-import { dispatchChannels, type Channel, type OutboundMessage } from '@/lib/channels'
+import { dispatchChannels, isSmsConfigured, isWhatsAppConfigured, type Channel, type OutboundMessage } from '@/lib/channels'
 import { resolveTemplate, type TemplateResolution } from '@/lib/notificationTemplates'
 
 export type NotificationType = 'system' | 'lead' | 'viewing' | 'property' | 'enquiry'
@@ -112,7 +112,10 @@ export async function notifyUser(input: NotifyInput): Promise<void> {
   if (sendExternal) {
     const channels: Channel[] = ['email']
     if (phone) {
-      channels.push('whatsapp', 'sms')
+      // Prefer WhatsApp when a provider is configured; SMS is the fallback for
+      // deployments without WhatsApp. Sending both would double-message.
+      if (isWhatsAppConfigured()) channels.push('whatsapp')
+      else if (isSmsConfigured()) channels.push('sms')
     }
     const outbound: OutboundMessage = {
       to: { email, phone, userId },

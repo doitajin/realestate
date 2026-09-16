@@ -1485,5 +1485,21 @@
   "collections.viewing-requests.labels.singular": "طلب معاينة",
   "collections.viewing-requests.tabs.customer": "العميل",
   "collections.viewing-requests.tabs.internal": "داخلي",
-  "collections.viewing-requests.tabs.request": "الطلب"
+  "collections.viewing-requests.tabs.request": "الطلب",
+  "collections.enquiries.fields.convertedAt": "تاريخ التحويل",
+  "collections.enquiries.fields.duplicateOf": "نسخة مكررة من",
+  "collections.enquiries.fields.lostAt": "تاريخ الفقدان",
+  "collections.enquiries.fields.lostReason": "سبب الفقدان",
+  "collections.enquiries.fields.reasonPrice": "السعر",
+  "collections.enquiries.fields.reasonFinancing": "التمويل",
+  "collections.enquiries.fields.reasonBoughtElsewhere": "اشترى من مكان آخر",
+  "collections.enquiries.fields.reasonRentedElsewhere": "استأجر من مكان آخر",
+  "collections.enquiries.fields.reasonUnresponsive": "لا يستجيب",
+  "collections.enquiries.fields.reasonOther": "أخرى",
+  "collections.follow-ups.fields.type": "نوع المتابعة",
+  "collections.follow-ups.options.type.call": "مكالمة",
+  "collections.follow-ups.options.type.email": "بريد إلكتروني",
+  "collections.follow-ups.options.type.whatsapp": "واتساب",
+  "collections.follow-ups.options.type.visit": "زيارة",
+  "collections.follow-ups.options.type.other": "أخرى"
 }

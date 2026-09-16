@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { profileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
@@ -43,9 +43,14 @@ export const ProfileForm = ({
   const [avatarError, setAvatarError] = useState('')
   const [avatarLoading, setAvatarLoading] = useState(false)
 
-  useEffect(() => {
+  // Re-sync the preview when the server prop changes (e.g. after router.refresh()
+  // following an avatar upload elsewhere). Adjusting state during render, not in
+  // an effect, so the UI updates in the same pass without a cascading render.
+  const [syncedInitialUrl, setSyncedInitialUrl] = useState(initial.avatarUrl)
+  if (syncedInitialUrl !== initial.avatarUrl) {
+    setSyncedInitialUrl(initial.avatarUrl)
     setAvatarPreview(initial.avatarUrl ?? null)
-  }, [initial.avatarUrl])
+  }
 
   const getValues = () => ({ name, phone, preferredLanguage, password })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(

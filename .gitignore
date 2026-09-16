@@ -59,5 +59,16 @@ src/payload-generated-schema.ts
 
 # Curl / scraping scratch output
 home.html
+cookies.txt
+response.html
+*.check.html
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Local debugging scratch files (db dumps, XML snapshots, ad-hoc checks)
+dbcheck*.cjs
+ss.json
+child.xml
+sm.xml
+backups/
+
