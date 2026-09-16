@@ -1,6 +1,0 @@
-
-Running 3 tests using 1 worker
-
-  ok 1 [chromium] › tests\e2e\search.e2e.spec.ts:14:3 › Property search › hero search bar submits the chosen filters (2.5s)
-  ok 2 [chromium] › tests\e2e\search.e2e.spec.ts:35:3 › Property search › sidebar filters update the query string and accumulate (3.8s)
-  ok 3 [chromium] › tests\e2e\search.e2e.spec.ts:62:3 › Property search › results page reflects the query string and explains an empty result set (1.4s)

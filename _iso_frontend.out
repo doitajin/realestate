@@ -1,9 +1,0 @@
-
-> realestate@1.0.0 test:e2e
-> cross-env NODE_OPTIONS="--no-deprecation --import=tsx/esm" playwright test --config=playwright.config.ts tests/e2e/frontend.e2e.spec.ts
-
-
-Running 2 tests using 1 worker
-
-[1A[2K[1/2] [chromium] › tests\e2e\frontend.e2e.spec.ts:4:3 › Frontend › homepage renders hero and search
-[1A[2K[2/2] [chromium] › tests\e2e\frontend.e2e.spec.ts:19:3 › Frontend › can navigate to property listing
