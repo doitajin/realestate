@@ -10,6 +10,7 @@ import {
   setProjectReferenceAndDates,
   enforceProjectStatusTransition,
 } from '@/hooks/project.hooks'
+import { revalidateProjectCaches } from '@/hooks/entityCaches.hooks'
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
 import { collections as labels } from '@/i18n'
@@ -54,6 +55,8 @@ export const Projects: CollectionConfig = {
       setProjectReferenceAndDates,
       enforceProjectStatusTransition,
     ],
+    afterChange: [revalidateProjectCaches],
+    afterDelete: [revalidateProjectCaches],
   },
   fields: [
     {

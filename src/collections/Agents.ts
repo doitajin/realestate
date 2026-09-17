@@ -3,6 +3,7 @@ import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access
 import { collections as labels } from '@/i18n'
 import { t } from '@/i18n'
 import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
+import { revalidateAgentCaches } from '@/hooks/entityCaches.hooks'
 
 export const Agents: CollectionConfig = {
   slug: 'agents',
@@ -33,6 +34,8 @@ export const Agents: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [revalidateAgentCaches],
+    afterDelete: [revalidateAgentCaches],
   },
   fields: [
     {

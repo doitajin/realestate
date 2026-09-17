@@ -31,6 +31,10 @@
   "notification.agentViewingRescheduledBody": "أعاد العميل جدولة طلب معاينة.",
   "notification.rateExperienceTitle": "كيف كانت تجربتك؟",
   "notification.rateExperienceBody": "اكتملت معاينتك. نودّ سماع رأيك — فهو يساعد الآخرين ويحسّن خدمتنا.",
+  "notification.duplicateLeadTitle": "استفسار مكرر",
+  "notification.duplicateLeadBody": "أرسل العميل استفسارًا جديدًا حول عقار سبق أن سأل عنه.",
+  "notification.unassignedLeadTitle": "عميل محتمل بدون تعيين",
+  "notification.unassignedLeadBody": "استفسار جديد بدون وكيل معيّن. يرجى تعيينه من لوحة الإدارة.",
 
   "rbac.title": "مصفوفة الصلاحيات",
   "rbac.featuresLabel": "الميزات",

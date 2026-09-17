@@ -1566,6 +1566,9 @@ export interface Enquiry {
     | 'converted'
     | 'lost';
   priority?: ('low' | 'normal' | 'high' | 'urgent') | null;
+  lostReason?: ('price' | 'financing' | 'bought_elsewhere' | 'rented_elsewhere' | 'unresponsive' | 'other') | null;
+  lostAt?: string | null;
+  convertedAt?: string | null;
   consent?: {
     privacyAccepted?: boolean | null;
     shareWithPartners?: boolean | null;
@@ -1576,6 +1579,7 @@ export interface Enquiry {
   };
   reference?: string | null;
   internalNotes?: string | null;
+  duplicateOf?: (number | null) | Enquiry;
   updatedAt: string;
   createdAt: string;
 }
@@ -1678,6 +1682,7 @@ export interface FollowUp {
   dueDate: string;
   dueTime?: string | null;
   notes?: string | null;
+  type?: ('call' | 'email' | 'whatsapp' | 'visit' | 'other') | null;
   status: 'pending' | 'in_progress' | 'completed' | 'cancelled' | 'overdue';
   completedAt?: string | null;
   updatedAt: string;
@@ -2849,6 +2854,9 @@ export interface EnquiriesSelect<T extends boolean = true> {
   assignedAgent?: T;
   status?: T;
   priority?: T;
+  lostReason?: T;
+  lostAt?: T;
+  convertedAt?: T;
   consent?:
     | T
     | {
@@ -2861,6 +2869,7 @@ export interface EnquiriesSelect<T extends boolean = true> {
       };
   reference?: T;
   internalNotes?: T;
+  duplicateOf?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2977,6 +2986,7 @@ export interface FollowUpsSelect<T extends boolean = true> {
   dueDate?: T;
   dueTime?: T;
   notes?: T;
+  type?: T;
   status?: T;
   completedAt?: T;
   updatedAt?: T;

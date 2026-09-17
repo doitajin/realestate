@@ -1,5 +1,3 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { DeveloperCard } from '@/components/DeveloperCard'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
@@ -8,12 +6,11 @@ import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaBuilding } from 'react-icons/fa6'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { cachedDevelopersList, cachedActiveProjectDeveloperIds } from '@/lib/cachedQueries'
 
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
-
-const PAGE_SIZE = 12
 
 export async function generateMetadata({
   params,
@@ -29,8 +26,7 @@ export default async function DevelopersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale, t, tNav] = await Promise.all([
-    getPayload({ config: await config }),
+  const [locale, t, tNav] = await Promise.all([
     getLocale(),
     getTranslations('developers'),
     getTranslations('nav'),
@@ -39,21 +35,10 @@ export default async function DevelopersPage({
   const sp = await searchParams
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
-  const [result, { docs: projects }] = await Promise.all([
-    payload
-      .find({ collection: 'developers', limit: PAGE_SIZE, page, depth: 1, locale: locale as any })
-      .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1, totalDocs: 0 })),
-    payload
-      .find({ collection: 'projects', where: { status: { equals: 'active' } }, limit: 500, depth: 0, locale: locale as any })
-      .catch(() => ({ docs: [] as any[] })),
+  const [result, counts] = await Promise.all([
+    cachedDevelopersList(locale, page),
+    cachedActiveProjectDeveloperIds(locale),
   ])
-
-  const counts = new Map<string, number>()
-  for (const proj of projects) {
-    if (!proj.developer) continue
-    const key = String((proj.developer as any).id ?? proj.developer)
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">
@@ -84,7 +69,7 @@ export default async function DevelopersPage({
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {result.docs.map((d: any) => (
-            <DeveloperCard key={d.id} developer={{ ...d, projectCount: counts.get(String(d.id)) ?? 0 }} />
+            <DeveloperCard key={d.id} developer={{ ...d, projectCount: counts[String(d.id)] ?? 0 }} />
           ))}
         </div>
       )}

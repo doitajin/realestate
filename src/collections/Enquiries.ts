@@ -15,39 +15,123 @@ import { setEnquiryReference } from '@/hooks/crm.hooks'
 
 // Notify the assigned agent when a brand-new lead/enquiry is created.
 // Skips updates (previousDoc present) so agents aren't spammed on status changes.
+// When the lead has NO assigned agent, admins are notified instead (spec §56)
+// so unassigned leads are never invisible.
 const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
   if (previousDoc?.id) return doc
   const raw = (doc as any).assignedAgent
   const agentId = raw && typeof raw === 'object' ? raw.id : raw
-  if (!agentId) return doc
-  const agent = await req.payload
-    .findByID({ collection: 'users', id: Number(agentId), depth: 0, overrideAccess: true })
-    .catch(() => null)
-  const lang: 'en' | 'ar' = (agent as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
-  // Values for the `enquiry_received` template; best-effort so a missing
-  // property never blocks the notification.
   const propertyTitle = await resolvePropertyTitle(req.payload, (doc as any).property)
-  // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
-  await notifyUser({
-    payload: req.payload,
-    userId: Number(agentId),
-    title: t('notification.newLeadTitle', lang),
-    message: {
-      en: t('notification.newLeadBody', 'en'),
-      ar: t('notification.newLeadBody', 'ar'),
-    },
-    type: 'lead',
-    link: '/dashboard/agent',
-    email: (agent as any)?.email,
-    phone: (agent as any)?.phone,
-    templateKey: 'enquiry_received',
-    templateData: {
-      customerName: localizedValue((doc as any).guestName) ?? '',
-      propertyTitle,
-      enquiryType: (doc as any).enquiryType ?? '',
-    },
-  })
+  const isDuplicate = Boolean((doc as any).duplicateOf)
+
+  if (agentId) {
+    const agent = await req.payload
+      .findByID({ collection: 'users', id: Number(agentId), depth: 0, overrideAccess: true })
+      .catch(() => null)
+    const lang: 'en' | 'ar' = (agent as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
+    // Values for the `enquiry_received` template; best-effort so a missing
+    // property never blocks the notification.
+    // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
+    await notifyUser({
+      payload: req.payload,
+      userId: Number(agentId),
+      title: isDuplicate
+        ? t('notification.duplicateLeadTitle', lang)
+        : t('notification.newLeadTitle', lang),
+      message: {
+        en: isDuplicate ? t('notification.duplicateLeadBody', 'en') : t('notification.newLeadBody', 'en'),
+        ar: isDuplicate ? t('notification.duplicateLeadBody', 'ar') : t('notification.newLeadBody', 'ar'),
+      },
+      type: 'lead',
+      link: '/dashboard/agent',
+      email: (agent as any)?.email,
+      phone: (agent as any)?.phone,
+      templateKey: 'enquiry_received',
+      templateData: {
+        customerName: localizedValue((doc as any).guestName) ?? '',
+        propertyTitle,
+        enquiryType: (doc as any).enquiryType ?? '',
+      },
+    })
+    return doc
+  }
+
+  // No assigned agent — put the lead on the admins' radar (spec §56).
+  const admins = await req.payload
+    .find({
+      collection: 'users',
+      where: { and: [{ role: { in: ['admin', 'super_admin'] } }, { status: { equals: 'active' } }] },
+      limit: 10,
+      depth: 0,
+      overrideAccess: true,
+    })
+    .catch(() => ({ docs: [] as any[] }))
+  for (const admin of admins.docs) {
+    const lang: 'en' | 'ar' = (admin as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
+    await notifyUser({
+      payload: req.payload,
+      userId: Number(admin.id),
+      title: t('notification.unassignedLeadTitle', lang),
+      message: {
+        en: t('notification.unassignedLeadBody', 'en'),
+        ar: t('notification.unassignedLeadBody', 'ar'),
+      },
+      type: 'lead',
+      link: '/dashboard/agent/leads',
+      email: (admin as any)?.email,
+      templateKey: 'enquiry_received',
+      templateData: {
+        customerName: localizedValue((doc as any).guestName) ?? '',
+        propertyTitle,
+        enquiryType: (doc as any).enquiryType ?? '',
+      },
+    })
+  }
   return doc
+}
+
+/* ---------------- Lead pipeline outcome stamps + duplicates ---------------- */
+
+// Stamp the timestamp fields when the pipeline reaches a terminal status
+// (spec §60/§63). Stamps only on the transition itself so a later edit of an
+// unrelated field never moves the date.
+const stampOutcomeFields = ({ data, previousDoc }: any) => {
+  const prev = previousDoc?.status
+  if (data.status === 'lost' && prev !== 'lost' && !data.lostAt) {
+    data.lostAt = new Date().toISOString()
+  }
+  if (data.status === 'converted' && prev !== 'converted' && !data.convertedAt) {
+    data.convertedAt = new Date().toISOString()
+  }
+  return data
+}
+
+// Duplicate-enquiry detection (spec §46-49): same contact asking about the same
+// property/project within the window is linked to the original lead instead of
+// becoming an orphan repeat.
+const DUPLICATE_WINDOW_DAYS = 30
+const detectDuplicateEnquiry = async ({ data, req, operation }: any) => {
+  if (operation !== 'create') return data
+  const contact: any[] = []
+  if (data.guestEmail) contact.push({ guestEmail: { equals: data.guestEmail } })
+  if (data.customer) {
+    contact.push({ customer: { equals: typeof data.customer === 'object' ? data.customer.id : data.customer } })
+  }
+  if (!contact.length) return data
+
+  const target: any[] = []
+  if (data.property) target.push({ property: { equals: typeof data.property === 'object' ? data.property.id : data.property } })
+  if (data.project) target.push({ project: { equals: typeof data.project === 'object' ? data.project.id : data.project } })
+
+  const since = new Date(Date.now() - DUPLICATE_WINDOW_DAYS * 24 * 60 * 60 * 1000).toISOString()
+  const where: any = {
+    and: [{ or: contact }, { createdAt: { greater_than_equal: since } }, ...(target.length ? [{ or: target }] : [])],
+  }
+  const { docs } = await req.payload
+    .find({ collection: 'enquiries', where, sort: '-createdAt', limit: 1, depth: 0, overrideAccess: true })
+    .catch(() => ({ docs: [] as any[] }))
+  if (docs[0]) data.duplicateOf = docs[0].id
+  return data
 }
 
 export const Enquiries: CollectionConfig = {
@@ -93,6 +177,8 @@ export const Enquiries: CollectionConfig = {
         return data
       },
       setEnquiryReference,
+      detectDuplicateEnquiry,
+      stampOutcomeFields,
     ],
     afterChange: [notifyAgentOnNewLead],
   },
@@ -245,6 +331,55 @@ export const Enquiries: CollectionConfig = {
                     },
                   ],
                 },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'lostReason',
+                      type: 'select',
+                      label: labels['enquiries'].fields.lostReason,
+                      options: [
+                        { label: labels['enquiries'].fields['reasonPrice'], value: 'price' },
+                        { label: labels['enquiries'].fields['reasonFinancing'], value: 'financing' },
+                        { label: labels['enquiries'].fields['reasonBoughtElsewhere'], value: 'bought_elsewhere' },
+                        { label: labels['enquiries'].fields['reasonRentedElsewhere'], value: 'rented_elsewhere' },
+                        { label: labels['enquiries'].fields['reasonUnresponsive'], value: 'unresponsive' },
+                        { label: labels['enquiries'].fields['reasonOther'], value: 'other' },
+                      ],
+                      admin: {
+                        width: '50%',
+                        condition: (data: { status?: string }) => data?.status === 'lost',
+                      },
+                    },
+                    {
+                      name: 'lostAt',
+                      type: 'date',
+                      label: labels['enquiries'].fields.lostAt,
+                      admin: {
+                        readOnly: true,
+                        width: '50%',
+                        date: { pickerAppearance: 'dayAndTime' },
+                        condition: (data: { status?: string }) => data?.status === 'lost',
+                      },
+                    },
+                  ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'convertedAt',
+                      type: 'date',
+                      label: labels['enquiries'].fields.convertedAt,
+                      admin: {
+                        readOnly: true,
+                        width: '50%',
+                        date: { pickerAppearance: 'dayAndTime' },
+                        condition: (data: { status?: string }) => data?.status === 'converted',
+                      },
+                    },
+                  ],
+                },
               ],
             },
           ],
@@ -334,6 +469,7 @@ export const Enquiries: CollectionConfig = {
               fields: [
                 { name: 'reference', type: 'text', unique: true, admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['enquiries'].fields.reference },
                 { name: 'internalNotes', type: 'textarea', access: { read: fieldInternalOnly, update: fieldInternalOnly }, localized: true, label: labels['enquiries'].fields.internalNotes },
+                { name: 'duplicateOf', type: 'relationship', relationTo: 'enquiries', admin: { readOnly: true }, access: { update: fieldInternalOnly }, label: labels['enquiries'].fields.duplicateOf },
               ],
             },
           ],

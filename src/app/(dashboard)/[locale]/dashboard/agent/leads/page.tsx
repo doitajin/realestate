@@ -51,6 +51,7 @@ export default async function AgentLeadsPage({
   const sp = await searchParams
   const status = typeof sp.status === 'string' ? sp.status : ''
   const priority = typeof sp.priority === 'string' ? sp.priority : ''
+  const assigned = typeof sp.assigned === 'string' ? sp.assigned : ''
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
   const sortParam = typeof sp.sort === 'string' ? sp.sort : '-createdAt'
 
@@ -66,6 +67,12 @@ export default async function AgentLeadsPage({
   if (user.role === 'agent') where.assignedAgent = { equals: user.id }
   if (status) where.status = { equals: status }
   if (priority) where.priority = { equals: priority }
+  // Admin/super_admin only: work the unassigned-leads queue or filter by
+  // assignment state. Agents are already scoped to their own leads.
+  if (user.role !== 'agent') {
+    if (assigned === 'unassigned') where.assignedAgent = { exists: false }
+    else if (assigned === 'assigned') where.assignedAgent = { exists: true }
+  }
 
   const result = await payload
     .find({ collection: 'enquiries', where, depth: 1, limit: PAGE_SIZE, page, sort: sortParam, user, locale: locale as any })
@@ -212,6 +219,18 @@ export default async function AgentLeadsPage({
                 ))}
               </select>
             </fieldset>
+            {user.role !== 'agent' && (
+              <fieldset className="w-full sm:w-48">
+                <legend className="fieldset-legend">
+                  {t('agentLead.assignedAgent', { defaultValue: 'Assigned agent' })}
+                </legend>
+                <select name="assigned" defaultValue={assigned} className="select select-sm select-bordered w-full">
+                  <option value="">{t('common.all', { defaultValue: 'All' })}</option>
+                  <option value="unassigned">{t('agentLead.unassigned', { defaultValue: 'Unassigned' })}</option>
+                  <option value="assigned">{t('agentLead.assigned', { defaultValue: 'Assigned' })}</option>
+                </select>
+              </fieldset>
+            )}
             <button type="submit" className="btn btn-sm btn-primary">
               {t('common.filter')}
             </button>

@@ -106,6 +106,22 @@ export const FollowUps: CollectionConfig = {
     {
       type: 'row',
       fields: [
+        { name: 'type', type: 'select',
+          label: labels['follow-ups'].fields.type,
+          options: [
+            { label: labels['follow-ups'].options['type']['call'], value: 'call' },
+            { label: labels['follow-ups'].options['type']['email'], value: 'email' },
+            { label: labels['follow-ups'].options['type']['whatsapp'], value: 'whatsapp' },
+            { label: labels['follow-ups'].options['type']['visit'], value: 'visit' },
+            { label: labels['follow-ups'].options['type']['other'], value: 'other' },
+          ],
+          defaultValue: 'call',
+          admin: { width: '50%' } },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
         { name: 'status', type: 'select',
           label: labels['follow-ups'].fields.status,
           options: [

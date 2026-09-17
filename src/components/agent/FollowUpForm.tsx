@@ -30,6 +30,7 @@ export const FollowUpForm = ({
   const [leadId, setLeadId] = useState(initialLeadId)
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState('normal')
+  const [type, setType] = useState('call')
   const [dueDate, setDueDate] = useState('')
   const [dueTime, setDueTime] = useState('')
   const [notes, setNotes] = useState('')
@@ -49,6 +50,7 @@ export const FollowUpForm = ({
           lead: leadId ? Number(leadId) : undefined,
           title,
           priority,
+          type,
           dueDate,
           dueTime: dueTime || undefined,
           notes: notes || undefined,
@@ -62,6 +64,7 @@ export const FollowUpForm = ({
       setTitle('')
       setLeadId(initialLeadId)
       setPriority('normal')
+      setType('call')
       setDueDate('')
       setDueTime('')
       setNotes('')
@@ -120,6 +123,16 @@ export const FollowUpForm = ({
             <option value="normal">Normal</option>
             <option value="high">High</option>
             <option value="urgent">Urgent</option>
+          </select>
+        </fieldset>
+        <fieldset className="fieldset">
+          <legend className="fieldset-legend font-semibold">{t('type')}</legend>
+          <select className="select select-bordered w-full" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="call">{t('typeCall')}</option>
+            <option value="email">{t('typeEmail')}</option>
+            <option value="whatsapp">{t('typeWhatsapp')}</option>
+            <option value="visit">{t('typeVisit')}</option>
+            <option value="other">{t('typeOther')}</option>
           </select>
         </fieldset>
         <fieldset className="fieldset">

@@ -1,4 +1,3 @@
-import { cache } from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { notFound } from 'next/navigation'
@@ -11,20 +10,9 @@ import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { ProjectDetail } from '@/components/project/ProjectDetail'
 import { getLocale } from 'next-intl/server'
+import { cachedProjectDetail } from '@/lib/cachedQueries'
 
 export const dynamic = 'force-dynamic'
-
-const getProject = cache(async (slug: string, locale: string) => {
-  const payload = await getPayload({ config: await config })
-  const { docs } = await payload.find({
-    collection: 'projects',
-    where: { slug: { equals: slug }, status: { equals: 'active' } },
-    limit: 1,
-    depth: 2,
-    locale: locale as any,
-  })
-  return docs[0] ?? null
-})
 
 export async function generateMetadata({
   params,
@@ -33,7 +21,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const locale = await getLocale()
-  const project = await getProject(slug, locale)
+  const project = await cachedProjectDetail(slug, locale)
   if (!project) return buildPageMetadata({ title: 'Project not found' })
   const seo = extractEntitySeo(project)
   const fallbackTitle = locText((project as any).name, locale) || 'Project'
@@ -60,15 +48,15 @@ export default async function ProjectPage({
   const { slug } = await params
   const locale = await getLocale()
 
-  const [payload, project, mapSettings] = await Promise.all([
-    getPayload({ config: await config }),
-    getProject(slug, locale),
+  const [project, mapSettings] = await Promise.all([
+    cachedProjectDetail(slug, locale),
     getMapSettings(),
     loadCurrencyConfig(),
   ])
 
   if (!project) notFound()
 
+  const payload = await getPayload({ config: await config })
   const { user } = await authenticate(payload, await headers())
 
   return (

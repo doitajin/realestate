@@ -1,16 +1,13 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { ProjectGrid } from '@/components/primitives/ProjectGrid'
 import { EmptyState } from '@/components/EmptyState'
 import { Pagination } from '@/components/Pagination'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { cachedProjectsList } from '@/lib/cachedQueries'
 
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
-
-const PAGE_SIZE = 12
 
 export async function generateMetadata({
   params,
@@ -26,8 +23,7 @@ export default async function ProjectsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale, t] = await Promise.all([
-    getPayload({ config: await config }),
+  const [locale, t] = await Promise.all([
     getLocale(),
     getTranslations('projects'),
   ])
@@ -35,17 +31,7 @@ export default async function ProjectsPage({
   const sp = await searchParams
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
-  const result = await payload
-    .find({
-      collection: 'projects',
-      where: { status: { equals: 'active' } },
-      sort: '-featured,-publishedAt',
-      limit: PAGE_SIZE,
-      page,
-      depth: 1,
-      locale: locale as any,
-    })
-    .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1 }))
+  const result = await cachedProjectsList(locale, page)
 
   return (
     <div className="bg-base-100">

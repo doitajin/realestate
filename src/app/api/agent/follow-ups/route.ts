@@ -20,13 +20,17 @@ export const POST = async (request: Request) => {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
   }
 
-  const { title, priority, dueDate, dueTime, notes, lead } = body
+  const { title, priority, dueDate, dueTime, notes, lead, type } = body
   if (!title || !dueDate) {
     return NextResponse.json({ error: 'Title and due date are required.' }, { status: 400 })
   }
   const allowedPriority = ['low', 'normal', 'high', 'urgent']
   if (priority && !allowedPriority.includes(priority)) {
     return NextResponse.json({ error: 'Invalid priority.' }, { status: 400 })
+  }
+  const allowedType = ['call', 'email', 'whatsapp', 'visit', 'other']
+  if (type && !allowedType.includes(type)) {
+    return NextResponse.json({ error: 'Invalid type.' }, { status: 400 })
   }
 
   try {
@@ -53,6 +57,7 @@ export const POST = async (request: Request) => {
         dueDate,
         dueTime: dueTime || undefined,
         notes: notes || undefined,
+        type: type ?? 'call',
       },
       user,
       overrideAccess: false,

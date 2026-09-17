@@ -1,5 +1,3 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ProjectGrid } from '@/components/primitives/ProjectGrid'
@@ -10,23 +8,14 @@ import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { FaBuilding } from 'react-icons/fa6'
 import { getLocale } from 'next-intl/server'
+import { cachedDeveloperBySlug, cachedDeveloperProjects } from '@/lib/cachedQueries'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
-  const [payload, locale] = await Promise.all([
-    getPayload({ config: await config }),
-    getLocale(),
-  ])
-  const { docs } = await payload.find({
-    collection: 'developers',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 2,
-    locale: locale as any,
-  })
-  const developer = docs[0]
+  const locale = await getLocale()
+  const developer = await cachedDeveloperBySlug(slug, locale)
   if (!developer) return buildPageMetadata({ title: 'Developer not found' })
   const seo = extractEntitySeo(developer)
   const fallbackTitle = locText((developer as any).name, locale) || 'Developer'
@@ -46,33 +35,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function DeveloperPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const [payload, locale] = await Promise.all([
-    getPayload({ config: await config }),
-    getLocale(),
-  ])
+  const locale = await getLocale()
 
-  const { docs } = await payload.find({
-    collection: 'developers',
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 1,
-    locale: locale as any,
-  })
-  const developer = docs[0] as any
+  const developer = (await cachedDeveloperBySlug(slug, locale)) as any
   if (!developer) notFound()
 
   const description = locText(developer.description, locale)
   const logoUrl = developer.logo?.url
 
-  const { docs: projects } = await payload
-    .find({
-      collection: 'projects',
-      where: { developer: { equals: developer.id }, status: { equals: 'active' } },
-      limit: 50,
-      depth: 1,
-      locale: locale as any,
-    })
-    .catch(() => ({ docs: [] as any[] }))
+  const projects = await cachedDeveloperProjects(developer.id, locale)
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">

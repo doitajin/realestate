@@ -10,6 +10,7 @@ import { writeAudit } from '@/lib/audit'
 import { sessionAuthStrategy } from '@/lib/auth'
 import { relationshipId } from '@/lib/documentAccess'
 import { deleteReplacedAvatar } from '@/lib/avatarCleanup'
+import { revalidateAgentCaches } from '@/hooks/entityCaches.hooks'
 import { getServerUrl } from '@/lib/serverUrl'
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
@@ -443,6 +444,7 @@ export const Users: CollectionConfig = {
         })
         return doc
       },
+      revalidateAgentCaches,
     ],
     afterDelete: [
       async ({ doc, req }) => {

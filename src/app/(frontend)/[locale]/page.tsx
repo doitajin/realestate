@@ -1,6 +1,11 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import { searchProperties, getSearchFilterData } from '@/services/property.service'
+import {
+  cachedHomeLocations,
+  cachedLatestProperties,
+  cachedPublishedCount,
+  cachedSearchFilterData,
+} from '@/lib/cachedQueries'
 import { getSiteSettings, getSiteBrand, buildPageMetadata } from '@/lib/siteSettings'
 import type { PublicPropertyDTO } from '@/services/property.types'
 import type { Metadata } from 'next'
@@ -25,48 +30,28 @@ export async function generateMetadata({
   return buildPageMetadata({ key: 'home', path: '/', locale })
 }
 
-const emptyResult = { docs: [] as PublicPropertyDTO[], totalDocs: 0 }
-
 export default async function HomePage() {
-  const [payload, locale] = await Promise.all([
-    getPayload({ config: await config }),
-    getLocale(),
-  ])
+  const locale = await getLocale()
 
-  const propertiesResP = searchProperties(payload, { sort: 'newest', limit: 18 }, locale).catch(() => emptyResult)
-  const locationsResP = payload
-    .find({
-      collection: 'locations',
-      where: { isActive: { equals: true }, type: { in: ['area', 'city', 'neighborhood', 'governorate'] } },
-      limit: 8,
-      depth: 1,
-      sort: 'sortOrder',
-      locale: locale as any,
-      select: { id: true, name: true, slug: true, type: true, image: true },
-    })
-    .catch(() => ({ docs: [] as any[] }))
-  const countResP = payload
-    .count({ collection: 'properties', where: { status: { equals: 'published' } } })
-    .then((r) => r.totalDocs)
-    .catch(() => 0)
-  const filterDataP = getSearchFilterData(payload, locale)
+  const propertiesResP = cachedLatestProperties(locale)
+  const locationsResP = cachedHomeLocations(locale)
+  const countResP = cachedPublishedCount()
+  const filterDataP = cachedSearchFilterData(locale)
   const siteSettingsP = getSiteSettings()
   const brandP = getSiteBrand()
 
-  const [propertiesRes, locationsRes, countRes, filterData, siteSettings, brand] = await Promise.all([
+  const [propertiesRes, areas, countRes, filterData, siteSettings, brand] = await Promise.all([
     propertiesResP, locationsResP, countResP, filterDataP, siteSettingsP, brandP,
   ])
 
-  const featured = propertiesRes.docs.filter((p) => p.featured).slice(0, 6)
+  const docs: PublicPropertyDTO[] = propertiesRes.docs ?? []
+  const featured = docs.filter((p) => p.featured).slice(0, 6)
   const featuredIds = new Set(featured.map((p) => p.id))
-  const latest = propertiesRes.docs.filter((p) => !featuredIds.has(p.id)).slice(0, 6)
-  const searchLocations = filterData.locations.map((loc: any) => ({
+  const latest = docs.filter((p) => !featuredIds.has(p.id)).slice(0, 6)
+  const searchLocations = (filterData?.locations ?? []).map((loc: any) => ({
     id: loc.id,
     name: pickLocalized(loc.name, locale),
   }))
-  const areas = locationsRes.docs.filter((loc: any) =>
-    ['area', 'city', 'neighborhood', 'governorate'].includes(loc.type),
-  )
   const totalListings: number = countRes
 
   // Currency code from site settings, so the search bar shows the configured
@@ -77,8 +62,8 @@ export default async function HomePage() {
     <div className="bg-base-100">
       <HeroSection
         searchLocations={searchLocations}
-        purposeOptions={filterData.purposeOptions}
-        bedroomOptions={filterData.bedroomOptions}
+        purposeOptions={filterData?.purposeOptions ?? []}
+        bedroomOptions={filterData?.bedroomOptions ?? []}
         currencyCode={currencyCode}
       />
       <BrowseLocationsSection areas={areas} />

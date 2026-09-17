@@ -83,6 +83,12 @@ const emailAdapter = smtpConfigured
           user: process.env.SMTP_USER,
           pass: process.env.SMTP_PASSWORD,
         },
+        // Payload's own emails (password reset, verification) ride this
+        // transport; an unreachable SMTP server must fail fast rather than
+        // hold the request for minutes on the default socket timeout.
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 30_000,
       })
       return {
         name: 'smtp',

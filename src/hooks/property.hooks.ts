@@ -89,3 +89,21 @@ export const enforceStatusTransition = async ({ data, originalDoc, req }: any) =
   }
   return data
 }
+
+/**
+ * Invalidate the Next data-cache tags used by the public cached queries
+ * (src/lib/cachedQueries.ts: home listings, search filter data, published
+ * count). Runs on every property change; a TTL (≤120s) bounds staleness even
+ * when this hook cannot run (e.g. seed scripts outside the Next runtime, where
+ * revalidateTag is unavailable and the import fails gracefully).
+ */
+export const revalidatePropertyCaches = async () => {
+  try {
+    const { revalidateTag } = await import('next/cache')
+    // Next 16: the profile sets how long stale content may still be served.
+    // 'max' = serve stale while fresh data revalidates in the background.
+    revalidateTag('properties', 'max')
+  } catch {
+    // Not inside a Next request context (scripts/seed CLI) — TTL handles it.
+  }
+}

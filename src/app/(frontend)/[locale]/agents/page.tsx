@@ -1,5 +1,3 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { AgentCard } from '@/components/AgentCard'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
@@ -9,12 +7,11 @@ import { buildPageMetadata } from '@/lib/siteSettings'
 import { FaUserTie, FaHandshake } from 'react-icons/fa6'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { cachedAgentsList } from '@/lib/cachedQueries'
 
 import type { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
-
-const PAGE_SIZE = 12
 
 export async function generateMetadata({
   params,
@@ -30,8 +27,7 @@ export default async function AgentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [payload, locale, t, tNav] = await Promise.all([
-    getPayload({ config: await config }),
+  const [locale, t, tNav] = await Promise.all([
     getLocale(),
     getTranslations('agents'),
     getTranslations('nav'),
@@ -40,17 +36,7 @@ export default async function AgentsPage({
   const sp = await searchParams
   const page = typeof sp.page === 'string' ? Math.max(1, Number(sp.page) || 1) : 1
 
-  const result = await payload
-    .find({
-      collection: 'users',
-      where: { role: { equals: 'agent' }, status: { equals: 'active' } },
-      limit: PAGE_SIZE,
-      page,
-      depth: 1,
-      locale: locale as any,
-      overrideAccess: true,
-    })
-    .catch(() => ({ docs: [] as any[], totalPages: 0, page: 1, totalDocs: 0 }))
+  const result = await cachedAgentsList(locale, page)
 
   return (
     <article className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8 md:py-12 sm:px-6 lg:px-8">
@@ -89,7 +75,7 @@ export default async function AgentsPage({
         />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {result.docs.map((agent) => (
+          {result.docs.map((agent: any) => (
             <AgentCard key={agent.id} agent={agent} />
           ))}
         </div>

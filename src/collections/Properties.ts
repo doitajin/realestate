@@ -8,7 +8,7 @@ import {
   fieldWriteAdmin,
   isAdminOrAgent,
 } from '@/access'
-import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults } from '@/hooks/property.hooks'
+import { generatePropertySlug, setPropertyReferenceAndDates, enforceStatusTransition, syncPrimaryAgent, applyPropertyDefaults, revalidatePropertyCaches } from '@/hooks/property.hooks'
 import { syncPropertyToQdrant } from '@/hooks/qdrant.hooks'
 import { notifySavedSearchMatches } from '@/hooks/savedSearchAlerts'
 import { writeAudit } from '@/lib/audit'
@@ -1515,6 +1515,7 @@ export const Properties: CollectionConfig = {
     afterChange: [
       syncPropertyToQdrant,
       notifySavedSearchMatches,
+      revalidatePropertyCaches,
       async ({ doc, previousDoc, req, operation }) => {
         if (operation === 'update') {
           if (previousDoc?.status !== doc.status) {

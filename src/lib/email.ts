@@ -40,6 +40,12 @@ function getTransporter(): Transporter | null {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASSWORD,
     },
+    // Notification sends happen inside create/update hooks (leads, viewings,
+    // saved-search alerts). An unreachable SMTP server must fail fast instead
+    // of blocking every request for minutes on the default socket timeout.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 30_000,
   })
   return transporter
 }

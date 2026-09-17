@@ -31,6 +31,10 @@
   "notification.agentViewingRescheduledBody": "The customer has rescheduled a viewing request.",
   "notification.rateExperienceTitle": "How was your experience?",
   "notification.rateExperienceBody": "Your viewing is complete. We'd love to hear your feedback — it helps others and improves our service.",
+  "notification.duplicateLeadTitle": "Repeat enquiry",
+  "notification.duplicateLeadBody": "A customer has enquired again about a property they previously asked about.",
+  "notification.unassignedLeadTitle": "Unassigned lead",
+  "notification.unassignedLeadBody": "A new enquiry has no assigned agent. Please assign it from the admin dashboard.",
 
   "rbac.title": "Permission Matrix",
   "rbac.featuresLabel": "Features",

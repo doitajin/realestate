@@ -19,6 +19,12 @@
     "teamBody": "A multidisciplinary team of agents, brokers, technologists and compliance specialists based in Muscat."
   },
   "agentLead": {
+    "type": "Type",
+    "typeCall": "Call",
+    "typeEmail": "Email",
+    "typeWhatsapp": "WhatsApp",
+    "typeVisit": "Visit",
+    "typeOther": "Other",
     "addActivity": "Add activity",
     "activityType": "Type",
     "activityNote": "Note",
@@ -509,6 +515,9 @@
       "viewResults": "View results"
     },
     "agentLead": {
+      "assignedAgent": "Assigned agent",
+      "unassigned": "Unassigned",
+      "assigned": "Assigned",
       "daySunday": "Sunday",
       "dayMonday": "Monday",
       "dayTuesday": "Tuesday",

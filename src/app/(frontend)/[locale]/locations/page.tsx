@@ -1,11 +1,10 @@
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { LocationCard } from '@/components/LocationCard'
 import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { SectionHeader } from '@/components/primitives/SectionHeader'
 import { buildPageMetadata } from '@/lib/siteSettings'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { cachedAllActiveLocations, cachedPublishedLocationIds } from '@/lib/cachedQueries'
 
 import type { Metadata } from 'next'
 
@@ -21,43 +20,21 @@ export async function generateMetadata({
 }
 
 export default async function LocationsPage() {
-  const [payload, locale, t, tNav] = await Promise.all([
-    getPayload({ config: await config }),
+  const [locale, t, tNav] = await Promise.all([
     getLocale(),
     getTranslations('locations'),
     getTranslations('nav'),
   ])
 
-  const { docs: locations } = await payload
-    .find({
-      collection: 'locations',
-      where: { isActive: { equals: true } },
-      sort: 'sortOrder',
-      limit: 200,
-      depth: 0,
-      locale: locale as any,
-    })
-    .catch(() => ({ docs: [] as any[] }))
-
-  const { docs: properties } = await payload
-    .find({
-      collection: 'properties',
-      where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
-      limit: 500,
-      depth: 0,
-    })
-    .catch(() => ({ docs: [] as any[] }))
-  const counts = new Map<string, number>()
-  for (const prop of properties) {
-    if (!prop.location) continue
-    const key = String((prop.location as any).id ?? prop.location)
-    counts.set(key, (counts.get(key) ?? 0) + 1)
-  }
+  const [locations, counts] = await Promise.all([
+    cachedAllActiveLocations(locale),
+    cachedPublishedLocationIds(),
+  ])
 
   const grouped: Record<string, any[]> = {}
   for (const loc of locations) {
     if (!grouped[loc.type]) grouped[loc.type] = []
-    grouped[loc.type].push({ ...loc, propertyCount: counts.get(String(loc.id)) ?? 0 })
+    grouped[loc.type].push({ ...loc, propertyCount: counts[String(loc.id)] ?? 0 })
   }
 
   const order = ['governorate', 'wilayat', 'city', 'area', 'neighborhood', 'landmark']

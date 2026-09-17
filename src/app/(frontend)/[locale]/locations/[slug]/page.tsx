@@ -1,6 +1,3 @@
-import { cache } from 'react'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -10,10 +7,14 @@ import { Breadcrumbs } from '@/components/primitives/Breadcrumbs'
 import { PageHeader } from '@/components/primitives/PageHeader'
 import { SectionHeader } from '@/components/primitives/SectionHeader'
 import { PropertyGrid } from '@/components/primitives/PropertyGrid'
-import { searchProperties } from '@/services/property.service'
 import { buildPageMetadata, extractEntitySeo } from '@/lib/siteSettings'
 import { locText } from '@/lib/i18n-text'
 import { getLocale } from 'next-intl/server'
+import {
+  cachedLocationBySlug,
+  cachedChildLocations,
+  cachedLocationProperties,
+} from '@/lib/cachedQueries'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,22 +27,10 @@ const TYPE_LABELS: Record<string, string> = {
   landmark: 'Landmark',
 }
 
-const getLocation = cache(async (slug: string, locale: string) => {
-  const payload = await getPayload({ config: await config })
-  const { docs } = await payload.find({
-    collection: 'locations',
-    where: { slug: { equals: slug }, isActive: { equals: true } },
-    limit: 1,
-    depth: 2,
-    locale: locale as any,
-  })
-  return docs[0] ?? null
-})
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const locale = await getLocale()
-  const location = await getLocation(slug, locale)
+  const location = await cachedLocationBySlug(slug, locale)
   if (!location) return buildPageMetadata({ title: 'Location not found' })
   const seo = extractEntitySeo(location)
   const name = locText((location as any).name, locale) || 'Location'
@@ -60,20 +49,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LocationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const locale = await getLocale()
-  const [payload, location] = await Promise.all([
-    getPayload({ config: await config }),
-    getLocation(slug, locale),
-  ])
+  const location = (await cachedLocationBySlug(slug, locale)) as any
 
   if (!location) notFound()
 
-  const loc = location as any
-  const name = locText(loc.name, locale)
-  const description = locText(loc.description, locale)
+  const name = locText(location.name, locale)
+  const description = locText(location.description, locale)
 
   // Resolve parent chain for the breadcrumb.
   const chain: any[] = []
-  let node = loc
+  let node = location
   let guard = 0
   while (node.parent && guard < 5) {
     chain.unshift(node.parent)
@@ -82,22 +67,9 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
   }
 
   // Fetch child locations and properties in parallel.
-  const [{ docs: children }, { docs: properties }] = await Promise.all([
-    payload
-      .find({
-        collection: 'locations',
-        where: { parent: { equals: loc.id }, isActive: { equals: true } },
-        sort: 'sortOrder',
-        limit: 100,
-        depth: 0,
-        locale: locale as any,
-      })
-      .catch(() => ({ docs: [] as any[] })),
-    searchProperties(
-      payload,
-      { location: loc.id, sort: 'newest', limit: 12 },
-      locale,
-    ).catch(() => ({ docs: [] as any[], totalDocs: 0, totalPages: 1, page: 1, limit: 12 })),
+  const [children, properties] = await Promise.all([
+    cachedChildLocations(location.id, locale),
+    cachedLocationProperties(location.id, locale),
   ])
 
   const breadcrumbItems = [
@@ -122,7 +94,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
                 Listings
               </div>
               <div className="stat-value font-display text-2xl font-bold text-primary">
-                {properties.length}
+                {properties.docs.length}
               </div>
             </div>
           </div>
@@ -156,7 +128,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
           }
         />
         <PropertyGrid
-          properties={properties as any[]}
+          properties={properties.docs as any[]}
           empty={
             <EmptyState
               title="No listings yet"

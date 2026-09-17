@@ -19,6 +19,12 @@
     "teamBody": "فريق متعدد التخصصات من الوكلاء والوسطاء والمختصين في التقنية والامتثال، مقره مسقط."
   },
   "agentLead": {
+    "type": "النوع",
+    "typeCall": "مكالمة",
+    "typeEmail": "بريد إلكتروني",
+    "typeWhatsapp": "واتساب",
+    "typeVisit": "زيارة",
+    "typeOther": "أخرى",
     "addActivity": "إضافة نشاط",
     "activityType": "النوع",
     "activityNote": "ملاحظة",
@@ -509,6 +515,9 @@
       "viewResults": "عرض النتائج"
     },
     "agentLead": {
+      "assignedAgent": "الوكيل المعيّن",
+      "unassigned": "غير معيّن",
+      "assigned": "معيّن",
       "daySunday": "الأحد",
       "dayMonday": "الاثنين",
       "dayTuesday": "الثلاثاء",

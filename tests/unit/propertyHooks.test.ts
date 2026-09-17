@@ -1,0 +1,174 @@
+import { describe, expect, it, vi } from 'vitest'
+import {
+  applyPropertyDefaults,
+  enforceStatusTransition,
+  generatePropertySlug,
+  setPropertyReferenceAndDates,
+  syncPrimaryAgent,
+} from '@/hooks/property.hooks'
+
+describe('enforceStatusTransition', () => {
+  it('allows the documented happy-path transitions', async () => {
+    const cases: Array<[string, string]> = [
+      ['draft', 'pending_review'],
+      ['pending_review', 'approved'],
+      ['approved', 'published'],
+      ['published', 'sold'],
+      ['published', 'rented'],
+      ['withdrawn', 'draft'],
+      ['archived', 'draft'],
+    ]
+    for (const [prev, next] of cases) {
+      const data = { status: next }
+      await expect(
+        enforceStatusTransition({ data, originalDoc: { status: prev }, req: { user: { role: 'agent' } } }),
+      ).resolves.toBe(data)
+    }
+  })
+
+  it('rejects skipped transitions (e.g. draft → published)', async () => {
+    await expect(
+      enforceStatusTransition({
+        data: { status: 'published' },
+        originalDoc: { status: 'draft' },
+        req: { user: { role: 'agent' } },
+      }),
+    ).rejects.toThrow(/Invalid status transition/)
+  })
+
+  it('rejects a non-agent forcing sold from draft', async () => {
+    await expect(
+      enforceStatusTransition({
+        data: { status: 'sold' },
+        originalDoc: { status: 'draft' },
+        req: { user: { role: 'admin' } },
+      }),
+    ).rejects.toThrow(/Invalid status transition/)
+  })
+
+  it('lets super_admin bypass the state machine for corrections', async () => {
+    const data = { status: 'published' }
+    await expect(
+      enforceStatusTransition({
+        data,
+        originalDoc: { status: 'draft' },
+        req: { user: { role: 'super_admin' } },
+      }),
+    ).resolves.toBe(data)
+  })
+
+  it('ignores requests without a status change (create, same status)', async () => {
+    const noChange = { data: { status: 'draft' }, originalDoc: { status: 'draft' }, req: {} }
+    await expect(enforceStatusTransition(noChange)).resolves.toBe(noChange.data)
+
+    const create = { data: { status: 'draft' }, originalDoc: undefined, req: {} }
+    await expect(enforceStatusTransition(create)).resolves.toBe(create.data)
+
+    const noStatus = { data: { title: 'x' }, originalDoc: { status: 'draft' }, req: {} }
+    await expect(enforceStatusTransition(noStatus)).resolves.toBe(noStatus.data)
+  })
+})
+
+describe('applyPropertyDefaults', () => {
+  it('seeds a valid draft state on create when agent-locked fields are absent', async () => {
+    const data: any = {}
+    await applyPropertyDefaults({ data, operation: 'create' })
+    expect(data).toMatchObject({
+      status: 'draft',
+      publicationStatus: 'draft',
+      verificationStatus: 'unverified',
+      currency: 'OMR',
+      featured: false,
+    })
+  })
+
+  it('keeps values the caller was allowed to set', async () => {
+    const data: any = { status: 'approved', currency: 'USD', featured: true }
+    await applyPropertyDefaults({ data, operation: 'create' })
+    expect(data.status).toBe('approved')
+    expect(data.currency).toBe('USD')
+    expect(data.featured).toBe(true)
+  })
+
+  it('does nothing on update', async () => {
+    const data: any = {}
+    await applyPropertyDefaults({ data, operation: 'update' })
+    expect(data).toEqual({})
+  })
+})
+
+describe('generatePropertySlug', () => {
+  it('slugifies a string title when no slug was provided', async () => {
+    const data: any = { title: 'Luxury Villa Al Mouj' }
+    await generatePropertySlug({ data, originalDoc: undefined })
+    expect(data.slug).toBe('luxury-villa-al-mouj')
+  })
+
+  it('falls back to the English value of a localized title', async () => {
+    const data: any = { title: { en: 'Sea View Flat', ar: 'شقة بسياء البحر' } }
+    await generatePropertySlug({ data, originalDoc: undefined })
+    expect(data.slug).toBe('sea-view-flat')
+  })
+
+  it('never overwrites an explicit slug', async () => {
+    const data: any = { title: 'Luxury Villa', slug: 'custom-slug' }
+    await generatePropertySlug({ data, originalDoc: undefined })
+    expect(data.slug).toBe('custom-slug')
+  })
+})
+
+describe('syncPrimaryAgent', () => {
+  it('copies the primary assignment into assignedAgent', async () => {
+    const data: any = {
+      agentAssignments: [
+        { agent: 2, assignmentType: 'secondary' },
+        { agent: 5, assignmentType: 'primary' },
+      ],
+    }
+    await syncPrimaryAgent({ data })
+    expect(data.assignedAgent).toBe(5)
+  })
+
+  it('falls back to the first assignment when none is marked primary', async () => {
+    const data: any = { agentAssignments: [{ agent: 9 }] }
+    await syncPrimaryAgent({ data })
+    expect(data.assignedAgent).toBe(9)
+  })
+
+  it('unwraps a populated agent relation', async () => {
+    const data: any = { agentAssignments: [{ agent: { id: 12 } }] }
+    await syncPrimaryAgent({ data })
+    expect(data.assignedAgent).toBe(12)
+  })
+})
+
+describe('setPropertyReferenceAndDates', () => {
+  it('stamps a PROP reference derived from the collection count', async () => {
+    const req = { payload: { count: vi.fn().mockResolvedValue({ totalDocs: 41 }) } }
+    const data: any = {}
+    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req })
+    expect(req.payload.count).toHaveBeenCalledWith({ collection: 'properties' })
+    expect(data.reference).toMatch(/^PROP/)
+    expect(data.reference).toContain('42')
+  })
+
+  it('sets publishedAt when transitioning into published', async () => {
+    const before = Date.now()
+    const data: any = { status: 'published' }
+    await setPropertyReferenceAndDates({
+      data,
+      originalDoc: { status: 'approved', reference: 'PROP-000001' },
+      req: { payload: { count: vi.fn().mockResolvedValue({ totalDocs: 1 }) } },
+    })
+    expect(data.publishedAt).toBeDefined()
+    expect(new Date(data.publishedAt).getTime()).toBeGreaterThanOrEqual(before)
+  })
+
+  it('keeps an existing reference and publishedAt', async () => {
+    const req = { payload: { count: vi.fn().mockResolvedValue({ totalDocs: 5 }) } }
+    const data: any = { reference: 'PROP-000001', status: 'published', publishedAt: '2026-01-01T00:00:00.000Z' }
+    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req })
+    expect(data.reference).toBe('PROP-000001')
+    expect(data.publishedAt).toBe('2026-01-01T00:00:00.000Z')
+  })
+})

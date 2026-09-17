@@ -7,6 +7,7 @@ import {
 } from '@/access'
 import { collections as labels } from '@/i18n'
 import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
+import { revalidateDeveloperCaches } from '@/hooks/entityCaches.hooks'
 
 export const Developers: CollectionConfig = {
   slug: 'developers',
@@ -31,6 +32,8 @@ export const Developers: CollectionConfig = {
         return data
       },
     ],
+    afterChange: [revalidateDeveloperCaches],
+    afterDelete: [revalidateDeveloperCaches],
   },
   fields: [
     {

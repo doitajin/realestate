@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isPublic, permCreate, permUpdate, deleteSuperAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
 import { imageOnlyFilterOptions, validateImageOnly } from '@/lib/uploadConstraints'
+import { revalidateLocationCaches } from '@/hooks/entityCaches.hooks'
 
 export const Locations: CollectionConfig = {
   slug: 'locations',
@@ -15,6 +16,10 @@ export const Locations: CollectionConfig = {
     create: permCreate('locations'),
     update: permUpdate('locations'),
     delete: deleteSuperAdminOnly,
+  },
+  hooks: {
+    afterChange: [revalidateLocationCaches],
+    afterDelete: [revalidateLocationCaches],
   },
   fields: [
     {

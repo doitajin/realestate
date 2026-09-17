@@ -111,13 +111,22 @@ export default async function AgentCustomersPage({
     }
   }
 
-  const customers = await Promise.all(
-    Array.from(customerIds).map((cid) =>
-      payload
-        .findByID({ collection: 'users', id: cid, depth: 0, user, locale: locale as any })
-        .catch(() => null),
-    ),
-  ).then((arr) => arr.filter(Boolean)) as any[]
+  // One batched query for all lead customers (avoids a findByID per customer).
+  const customers = customerIds.size
+    ? (
+        await payload
+          .find({
+            collection: 'users',
+            where: { id: { in: Array.from(customerIds) } },
+            limit: customerIds.size,
+            depth: 0,
+            pagination: false,
+            user,
+            locale: locale as any,
+          })
+          .catch(() => ({ docs: [] as any[] }))
+      ).docs
+    : []
 
   // Build virtual guest customers keyed by normalized email.
   const guestMap = new Map<string, any>()
