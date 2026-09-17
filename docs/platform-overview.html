@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Platform Overview — Features &amp; Technology</title>
+<meta name="description" content="A complete feature list and technology overview of the real estate portal: what it does today and the stack behind it." />
+<!--
+  Platform overview — bilingual (English / Arabic), self-contained single file.
+  Shares its design system with docs/customer-guide.html.
+
+  Language switching uses data-en / data-ar span pairs. Strings that are identical
+  in both languages (technology names, versions, code) use data-both instead, which
+  marks them as deliberately untranslated rather than accidentally so.
+
+  Verify with:  node scripts/verify-bilingual-docs.mjs
+-->
+<style>
+  /* ============ tokens (shared with customer-guide.html) ============ */
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --surface-2: #f5f2ec;
+    --ink: #14211d;
+    --ink-soft: #46534e;
+    --muted: #6d7a74;
+    --brand: #0e6b57;
+    --brand-ink: #0a5142;
+    --brand-soft: #e7f2ee;
+    --accent: #b8862f;
+    --accent-soft: #fbf1de;
+    --border: #e5e0d6;
+    --border-strong: #d3ccbe;
+    --shadow: 0 1px 2px rgba(20,33,29,.05), 0 8px 24px -12px rgba(20,33,29,.14);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+    --arabic: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1512; --surface: #151f1b; --surface-2: #1b2723;
+    --ink: #e9f1ed; --ink-soft: #b3c2bb; --muted: #8b9a93;
+    --brand: #56c2a3; --brand-ink: #7ad4b8; --brand-soft: #16332b;
+    --accent: #e0b061; --accent-soft: #33290f;
+    --border: #26332d; --border-strong: #33443c;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1512; --surface: #151f1b; --surface-2: #1b2723;
+      --ink: #e9f1ed; --ink-soft: #b3c2bb; --muted: #8b9a93;
+      --brand: #56c2a3; --brand-ink: #7ad4b8; --brand-soft: #16332b;
+      --accent: #e0b061; --accent-soft: #33290f;
+      --border: #26332d; --border-strong: #33443c;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-block-start: 84px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 17px; line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="ar"] body { font-family: var(--arabic); font-size: 17.5px; line-height: 1.9; }
+  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.018em; margin: 0; font-weight: 700; }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4 { letter-spacing: 0; line-height: 1.45; }
+  p { margin: 0 0 16px; }
+  a { color: var(--brand); }
+  strong { font-weight: 650; color: var(--ink); }
+  code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+
+  /* language switching */
+  html[lang="en"] [data-ar] { display: none !important; }
+  html[lang="ar"] [data-en] { display: none !important; }
+
+  /* ============ header ============ */
+  .topbar {
+    position: sticky; inset-block-start: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.6) blur(12px);
+    border-block-end: 1px solid var(--border);
+  }
+  .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 11px 24px; display: flex; align-items: center; gap: 14px; }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+  .mark svg { flex: none; }
+  .mark .mark-sub { font-weight: 500; color: var(--muted); font-size: 13px; letter-spacing: 0; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
+  .seg button { border: 0; background: none; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); padding: 5px 13px; border-radius: 999px; }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .icon-btn { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; cursor: pointer; color: var(--ink-soft); }
+  .icon-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+
+  /* ============ hero ============ */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(1100px 420px at 88% -12%, var(--brand-soft), transparent 62%),
+      radial-gradient(760px 320px at 4% 4%, var(--accent-soft), transparent 58%);
+    border-block-end: 1px solid var(--border);
+  }
+  .hero-inner { max-width: 1180px; margin: 0 auto; padding: 62px 24px 56px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--brand); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 13px; margin-block-end: 20px;
+  }
+  html[lang="ar"] .eyebrow { letter-spacing: 0; text-transform: none; }
+  .hero h1 { font-size: clamp(30px, 4.3vw, 48px); margin-block-end: 18px; max-width: 22ch; }
+  html[lang="ar"] .hero h1 { max-width: 26ch; }
+  .hero .lede { font-size: 18.5px; color: var(--ink-soft); max-width: 62ch; margin-block-end: 26px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 14px; font-size: 14px; font-weight: 550; color: var(--ink-soft); box-shadow: var(--shadow);
+  }
+  .pill svg { color: var(--brand); flex: none; }
+
+  /* ============ layout ============ */
+  .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; align-items: start; }
+  .toc { position: sticky; inset-block-start: 76px; padding-block: 44px 80px; }
+  .toc h2 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-block-end: 14px; }
+  html[lang="ar"] .toc h2 { letter-spacing: 0; text-transform: none; font-size: 13px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; }
+  .toc a { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; color: var(--ink-soft); text-decoration: none; font-size: 14.5px; line-height: 1.45; }
+  .toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; padding-block-start: 2px; }
+  .toc a:hover, .toc a.active { color: var(--brand); }
+  .toc a.active { font-weight: 650; }
+  .doc { padding-block: 44px 40px; min-width: 0; }
+
+  /* ============ sections ============ */
+  .sec { padding-block-end: 46px; margin-block-end: 46px; border-block-end: 1px solid var(--border); }
+  .sec:last-of-type { border-block-end: 0; }
+  .sec-head { display: flex; align-items: flex-start; gap: 16px; margin-block-end: 20px; }
+  .num {
+    flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--brand); color: #fff; font-family: var(--mono); font-size: 16px; font-weight: 700; box-shadow: var(--shadow);
+  }
+  html[data-theme="dark"] .num { color: #06231b; }
+  .sec-head h2 { font-size: clamp(22px, 2.6vw, 28px); }
+  .sec-head .sub { margin: 5px 0 0; color: var(--muted); font-size: 15.5px; }
+  h3 { font-size: 17.5px; margin-block: 32px 14px; }
+  .lead-in { font-size: 18px; color: var(--ink-soft); }
+
+  /* ============ stats ============ */
+  .stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); margin-block: 26px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 18px; box-shadow: var(--shadow); }
+  .stat .val { font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--brand); line-height: 1.1; }
+  .stat .lbl { font-size: 13.8px; color: var(--muted); margin-block-start: 7px; line-height: 1.5; }
+
+  /* ============ cards ============ */
+  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); margin-block: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 19px 18px; box-shadow: var(--shadow); }
+  .card .ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-ink); margin-block-end: 13px; }
+  .card h4 { font-size: 15.5px; margin-block-end: 6px; }
+  .card p { margin: 0; font-size: 14.3px; color: var(--muted); line-height: 1.62; }
+
+  /* ============ feature checklists ============ */
+  ul.checks { list-style: none; margin: 18px 0 6px; padding: 0; display: grid; gap: 2px 30px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  ul.checks li { position: relative; padding-inline-start: 27px; padding-block: 6px; font-size: 15.6px; color: var(--ink-soft); line-height: 1.62; }
+  ul.checks li::before {
+    content: ""; position: absolute; inset-inline-start: 3px; inset-block-start: 13px;
+    width: 12px; height: 7px; border-inline-start: 2.2px solid var(--brand); border-block-end: 2.2px solid var(--brand);
+    transform: rotate(-45deg); border-radius: 1px;
+  }
+  ul.checks li strong { color: var(--ink); }
+
+  /* ============ notes ============ */
+  .note { display: flex; gap: 13px; align-items: flex-start; border-radius: var(--radius); padding: 16px 18px; margin-block: 22px; border: 1px solid var(--border); background: var(--surface); font-size: 15.3px; }
+  .note svg { flex: none; margin-block-start: 2px; }
+  .note p { margin: 0; }
+  .note p + p { margin-block-start: 8px; }
+  .note.tip { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 24%, transparent); }
+  .note.tip svg { color: var(--brand); }
+  .note.warn { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+  .note.warn svg { color: var(--accent); }
+  .note .note-label { display: block; font-weight: 700; margin-block-end: 3px; }
+
+  /* ============ tables ============ */
+  .table-wrap { overflow-x: auto; margin: 22px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.4px; }
+  th, td { text-align: start; padding: 11px 15px; border-block-end: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 650; font-size: 13.2px; letter-spacing: .02em; white-space: nowrap; }
+  tbody tr:last-child td { border-block-end: 0; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  table .yes { color: var(--brand); font-weight: 700; }
+  table .no { color: var(--muted); }
+  table.matrix td:not(:first-child), table.matrix th:not(:first-child) { text-align: center; white-space: nowrap; }
+  .tech { font-family: var(--mono); font-size: .93em; }
+
+  /* ============ layers diagram ============ */
+  .layers { display: grid; gap: 10px; margin: 26px 0; }
+  .layer {
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 18px;
+    background: var(--surface); box-shadow: var(--shadow);
+    display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline;
+  }
+  .layer .lbl { font-weight: 700; font-size: 14.6px; min-width: 128px; }
+  .layer .items { color: var(--muted); font-size: 14.2px; flex: 1; min-width: 200px; }
+  .layer.hi { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 26%, transparent); }
+
+  /* ============ footer ============ */
+  .foot { margin-block-start: 40px; border-block-start: 1px solid var(--border); background: var(--surface); }
+  .foot-inner { max-width: 1180px; margin: 0 auto; padding: 34px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 14px; color: var(--muted); }
+  .foot-inner .spacer { flex: 1; }
+
+  @media (max-width: 960px) {
+    .hero-inner { padding-block: 44px 40px; }
+    .shell { grid-template-columns: 1fr; gap: 0; }
+    .toc { display: none; }
+    .doc { padding-block: 30px 24px; }
+    .mark .mark-sub { display: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16.3px; }
+    .topbar-inner, .hero-inner, .shell, .foot-inner { padding-inline: 17px; }
+    .sec-head { gap: 12px; }
+    .num { width: 36px; height: 36px; font-size: 14px; }
+    ul.checks { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    :root { --bg:#fff; --surface:#fff; --surface-2:#fff; --ink:#000; --ink-soft:#222; --muted:#555; --border:#ccc; --border-strong:#bbb; --shadow:none; --brand-soft:#f2f7f5; --accent-soft:#fdf6e9; }
+    body { font-size: 11pt; }
+    .topbar, .toc, .foot { display: none !important; }
+    .shell { display: block; max-width: none; }
+    .doc { padding: 0; }
+    .sec { break-inside: avoid; }
+    .card, .note, .stat, .layer { break-inside: avoid; box-shadow: none; }
+    a { color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="mark">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2" stroke="var(--brand)" stroke-width="2"/>
+        <rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2" stroke="var(--brand)" stroke-width="2"/>
+        <rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2" stroke="var(--brand)" stroke-width="2"/>
+        <rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2" stroke="var(--accent)" stroke-width="2"/>
+      </svg>
+      <span>
+        <span data-en>Platform Overview</span><span data-ar>نظرة عامة على المنصة</span>
+        <span class="mark-sub" data-en>Features &amp; technology</span>
+        <span class="mark-sub" data-ar>المزايا والتقنيات</span>
+      </span>
+    </span>
+    <span class="spacer"></span>
+    <span class="seg" role="group" aria-label="Language">
+      <button type="button" id="btn-en" aria-pressed="true">English</button>
+      <button type="button" id="btn-ar" aria-pressed="false">العربية</button>
+    </span>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch light / dark">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+      </svg>
+    </button>
+    <button type="button" class="icon-btn" id="printBtn" aria-label="Print or save as PDF" title="Print / save as PDF">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7 9V3.5h10V9" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <rect x="3.5" y="9" width="17" height="7.5" rx="1.5" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M7 14h10v6.5H7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-en>Product &amp; technology overview</span>
+      <span data-ar>نظرة عامة على المنتج والتقنية</span>
+    </span>
+
+    <h1>
+      <span data-en>Everything the platform does, and what it's built with</span>
+      <span data-ar>كل ما تقدّمه المنصة، وما بُنيت به</span>
+    </h1>
+
+    <p class="lede">
+      <span data-en>A complete feature list and technology overview of the real estate portal — the capabilities it ships today, the roles it serves, and the stack underneath.</span>
+      <span data-ar>قائمة كاملة بمزايا بوابة العقارات ونظرة عامة على تقنياتها — الإمكانات المتاحة اليوم، والأدوار التي تخدمها، والتقنيات التي تقف خلفها.</span>
+    </p>
+
+    <div class="pill-row">
+      <span class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-en>Modular monolith</span><span data-ar>بنية أحادية معيارية</span>
+      </span>
+      <span class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-en>Bilingual English &amp; Arabic</span><span data-ar>بالعربية والإنجليزية</span>
+      </span>
+      <span class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-en>PDPL-aligned</span><span data-ar>متوافقة مع قانون حماية البيانات</span>
+      </span>
+      <span class="pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-en>Optional integrations, off by default</span><span data-ar>تكاملات اختيارية معطّلة افتراضيًا</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <h2><span data-en>On this page</span><span data-ar>محتويات الصفحة</span></h2>
+    <ol>
+      <li><a href="#glance"><span data-en>At a glance</span><span data-ar>لمحة سريعة</span></a></li>
+      <li><a href="#public"><span data-en>Public website</span><span data-ar>الموقع العام</span></a></li>
+      <li><a href="#customer"><span data-en>Customer features</span><span data-ar>مزايا العملاء</span></a></li>
+      <li><a href="#agent"><span data-en>Agent features</span><span data-ar>مزايا الوسطاء</span></a></li>
+      <li><a href="#admin"><span data-en>Admin &amp; content</span><span data-ar>الإدارة والمحتوى</span></a></li>
+      <li><a href="#platform"><span data-en>Platform capabilities</span><span data-ar>قدرات المنصة</span></a></li>
+      <li><a href="#roles"><span data-en>Roles &amp; access</span><span data-ar>الأدوار والصلاحيات</span></a></li>
+      <li><a href="#stack"><span data-en>Technology stack</span><span data-ar>التقنيات المستخدمة</span></a></li>
+      <li><a href="#architecture"><span data-en>Architecture</span><span data-ar>البنية المعمارية</span></a></li>
+      <li><a href="#quality"><span data-en>Quality &amp; security</span><span data-ar>الجودة والأمان</span></a></li>
+      <li><a href="#next"><span data-en>What's next</span><span data-ar>الخطوات القادمة</span></a></li>
+    </ol>
+  </nav>
+
+  <main class="doc">
+
+    <!-- ============ 01 ============ -->
+    <section class="sec" id="glance">
+      <div class="sec-head">
+        <span class="num">01</span>
+        <div>
+          <h2><span data-en>At a glance</span><span data-ar>لمحة سريعة</span></h2>
+          <p class="sub"><span data-en>One codebase, three audiences, two languages.</span><span data-ar>قاعدة برمجية واحدة، ثلاثة جماهير، لغتان.</span></p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="val" data-both>32</div>
+          <div class="lbl"><span data-en>Content collections, plus 2 settings groups</span><span data-ar>مجموعة محتوى، إضافة إلى مجموعتَي إعدادات</span></div>
+        </div>
+        <div class="stat">
+          <div class="val" data-both>3</div>
+          <div class="lbl"><span data-en>Role-based dashboards — agent, customer, admin</span><span data-ar>لوحات تحكم حسب الدور — الوسيط والعميل والمدير</span></div>
+        </div>
+        <div class="stat">
+          <div class="val" data-both>22</div>
+          <div class="lbl"><span data-en>Public pages, each in English and Arabic</span><span data-ar>صفحة عامة، كل منها بالإنجليزية والعربية</span></div>
+        </div>
+        <div class="stat">
+          <div class="val" data-both>36</div>
+          <div class="lbl"><span data-en>Dedicated REST endpoints</span><span data-ar>نقطة وصول مخصّصة</span></div>
+        </div>
+        <div class="stat">
+          <div class="val" data-both>27</div>
+          <div class="lbl"><span data-en>Schema migrations, hand-written and idempotent</span><span data-ar>ترحيلًا لقاعدة البيانات، مكتوبة يدويًا وقابلة لإعادة التنفيذ</span></div>
+        </div>
+        <div class="stat">
+          <div class="val" data-both>60k</div>
+          <div class="lbl"><span data-en>Lines of TypeScript across the application</span><span data-ar>سطرًا من TypeScript في التطبيق</span></div>
+        </div>
+      </div>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+        <p>
+          <span data-en>The portal models <strong>one company's own inventory</strong>. There is no agency tenancy: no independent agencies, no agency subscriptions, no agency billing. That is a deliberate product boundary, and it is what keeps the permission model simple enough to reason about.</span>
+          <span data-ar>تمثّل البوابة <strong>مخزون شركة واحدة</strong>. لا يوجد نموذج لوكالات مستقلة: لا وكالات منفصلة، ولا اشتراكات وكالات، ولا فوترة للوكالات. وهذا حدّ منتجي مقصود، وهو ما يُبقي نموذج الصلاحيات بسيطًا وقابلًا للفهم.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 02 ============ -->
+    <section class="sec" id="public">
+      <div class="sec-head">
+        <span class="num">02</span>
+        <div>
+          <h2><span data-en>Public website</span><span data-ar>الموقع العام</span></h2>
+          <p class="sub"><span data-en>What an anonymous visitor can do without signing in.</span><span data-ar>ما يمكن للزائر غير المسجّل فعله دون تسجيل الدخول.</span></p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.9"/><path d="m16.2 16.2 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Search &amp; filters</span><span data-ar>البحث والتصفية</span></h4>
+          <p><span data-en>Filter by purpose, type, location, price, rooms, area, furnishing and amenities. Sort by price, size, newest or relevance.</span><span data-ar>صفِّ حسب الغرض والنوع والموقع والسعر والغرف والمساحة والفرش والمرافق. ورتّب حسب السعر أو المساحة أو الأحدث أو الأكثر صلة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Map search</span><span data-ar>البحث على الخريطة</span></h4>
+          <p><span data-en>Search by area or draw a radius, then sort results by distance. Map provider is configurable.</span><span data-ar>ابحث حسب المنطقة أو ارسم نطاقًا دائريًا، ثم رتّب النتائج حسب المسافة. مزوّد الخرائط قابل للتغيير.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Property detail</span><span data-ar>تفاصيل العقار</span></h4>
+          <p><span data-en>Gallery, floor plans, documents, amenities, location, agent card and a built-in listing assistant.</span><span data-ar>معرض الصور، والمخططات، والمستندات، والمرافق، والموقع، وبطاقة الوسيط، ومساعد ذكي للإعلان.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9.5h17M9 9.5V20" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Projects &amp; developers</span><span data-ar>المشاريع والمطوّرون</span></h4>
+          <p><span data-en>Off-plan projects with construction milestones and floor plans; developer profiles with their portfolios.</span><span data-ar>مشاريع على الخارطة مع مراحل الإنشاء والمخططات؛ وصفحات تعريفية للمطوّرين مع مشاريعهم.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Locations &amp; agents</span><span data-ar>المواقع والوسطاء</span></h4>
+          <p><span data-en>Browse by governorate, wilayat, city or neighbourhood, with listing counts; plus the public agent directory.</span><span data-ar>تصفّح حسب المحافظة أو الولاية أو المدينة أو الحي، مع عدد الإعلانات؛ إضافة إلى دليل الوسطاء العام.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.9 9.4 9 12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Reviews</span><span data-ar>التقييمات</span></h4>
+          <p><span data-en>Verified-customer reviews on properties, agents and projects, with aggregate ratings and search-engine markup.</span><span data-ar>تقييمات من عملاء موثّقين على العقارات والوسطاء والمشاريع، مع متوسطات التقييم وبيانات منظّمة لمحركات البحث.</span></p>
+        </div>
+      </div>
+
+      <h3><span data-en>Also included</span><span data-ar>يشمل أيضًا</span></h3>
+      <ul class="checks">
+        <li><span data-en><strong>Bilingual routing</strong> — every URL is locale-prefixed, with full right-to-left support.</span><span data-ar><strong>توجيه ثنائي اللغة</strong> — كل رابط يحمل رمز اللغة، مع دعم كامل للكتابة من اليمين إلى اليسار.</span></li>
+        <li><span data-en><strong>SEO built in</strong> — per-entity metadata, canonical URLs, hreflang, a sitemap index and structured data.</span><span data-ar><strong>تحسين محركات البحث</strong> — بيانات وصفية لكل عنصر، وروابط أساسية، ووسوم hreflang، وفهرس خرائط الموقع، وبيانات منظّمة.</span></li>
+        <li><span data-en><strong>Installable as an app</strong> — PWA icon generated from the configured brand upload.</span><span data-ar><strong>قابلة للتثبيت كتطبيق</strong> — أيقونة تُولَّد تلقائيًا من شعار العلامة المرفوع.</span></li>
+        <li><span data-en><strong>Maintenance mode</strong> — a switch in settings takes the public site down gracefully.</span><span data-ar><strong>وضع الصيانة</strong> — مفتاح في الإعدادات يوقف الموقع العام بشكل منظّم.</span></li>
+        <li><span data-en><strong>Cookie consent</strong> — shown before any non-essential processing.</span><span data-ar><strong>موافقة ملفات تعريف الارتباط</strong> — تُعرض قبل أي معالجة غير أساسية.</span></li>
+        <li><span data-en><strong>Accessibility &amp; responsive layout</strong> — semantic HTML, logical CSS properties, keyboard-reachable controls.</span><span data-ar><strong>إمكانية الوصول والتصميم المتجاوب</strong> — HTML دلالي، وخصائص CSS منطقية، وعناصر تحكم يمكن الوصول إليها بلوحة المفاتيح.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 03 ============ -->
+    <section class="sec" id="customer">
+      <div class="sec-head">
+        <span class="num">03</span>
+        <div>
+          <h2><span data-en>Customer features</span><span data-ar>مزايا العملاء</span></h2>
+          <p class="sub"><span data-en>For people looking for a property to buy or rent.</span><span data-ar>لمن يبحث عن عقار للشراء أو الإيجار.</span></p>
+        </div>
+      </div>
+
+      <ul class="checks">
+        <li><span data-en><strong>Self-service registration</strong> with email verification and mandatory privacy consent.</span><span data-ar><strong>تسجيل ذاتي</strong> مع التحقق من البريد الإلكتروني وموافقة إلزامية على الخصوصية.</span></li>
+        <li><span data-en><strong>Favourites</strong> — a saved shortlist across devices.</span><span data-ar><strong>المفضلة</strong> — قائمة مختصرة محفوظة على جميع الأجهزة.</span></li>
+        <li><span data-en><strong>Saved searches with alerts</strong> — notified when a matching property is published, switchable per search.</span><span data-ar><strong>بحوث محفوظة مع تنبيهات</strong> — إشعار عند نشر عقار مطابق، مع إمكانية إيقاف التنبيه لكل بحث.</span></li>
+        <li><span data-en><strong>Enquiry tracking</strong> — every enquiry gets a reference number, the assigned agent and the full thread.</span><span data-ar><strong>متابعة الاستفسارات</strong> — لكل استفسار رقم مرجعي، والوسيط المسؤول، والمحادثة كاملة.</span></li>
+        <li><span data-en><strong>Viewing requests</strong> — request, reschedule or cancel from the dashboard.</span><span data-ar><strong>طلبات المعاينة</strong> — اطلب أو أعد الجدولة أو ألغِ من لوحة التحكم.</span></li>
+        <li><span data-en><strong>Verified reviews</strong> — write, edit and delete your own; mark others as helpful.</span><span data-ar><strong>تقييمات موثّقة</strong> — اكتب تقييمك وعدّله واحذفه؛ وأشِر إلى تقييمات الآخرين بأنها مفيدة.</span></li>
+        <li><span data-en><strong>Preference matching</strong> — set a budget, buy-or-rent and preferred areas; matching listings surface on the dashboard.</span><span data-ar><strong>مطابقة التفضيلات</strong> — حدّد الميزانية ونوع المعاملة والمناطق المفضلة؛ وتظهر العقارات المطابقة في لوحة التحكم.</span></li>
+        <li><span data-en><strong>Notification centre</strong> — in-app, plus email and WhatsApp where consented.</span><span data-ar><strong>مركز الإشعارات</strong> — داخل التطبيق، إضافة إلى البريد وواتساب عند الموافقة.</span></li>
+        <li><span data-en><strong>Two-factor authentication</strong> — available to any account; mandatory for administrators.</span><span data-ar><strong>المصادقة الثنائية</strong> — متاحة لأي حساب، وإلزامية للمديرين.</span></li>
+        <li><span data-en><strong>Data export</strong> — download everything held about you in one file.</span><span data-ar><strong>تصدير البيانات</strong> — نزّل كل ما نحتفظ به عنك في ملف واحد.</span></li>
+        <li><span data-en><strong>Account deletion</strong> — immediate closure with a 30-day grace period before erasure.</span><span data-ar><strong>حذف الحساب</strong> — إغلاق فوري مع فترة سماح 30 يومًا قبل المحو النهائي.</span></li>
+        <li><span data-en><strong>Become an agent</strong> — apply with a licence number and experience; approval creates an agent account and public profile.</span><span data-ar><strong>التقدّم كوسيط</strong> — قدّم برقم الترخيص وسنوات الخبرة؛ وعند الموافقة يُنشأ حساب وسيط وصفحة تعريفية عامة.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 04 ============ -->
+    <section class="sec" id="agent">
+      <div class="sec-head">
+        <span class="num">04</span>
+        <div>
+          <h2><span data-en>Agent features</span><span data-ar>مزايا الوسطاء</span></h2>
+          <p class="sub"><span data-en>The working CRM — every agent sees only their own book of business.</span><span data-ar>نظام إدارة العلاقات الفعلي — كل وسيط يرى أعماله فقط.</span></p>
+        </div>
+      </div>
+
+      <ul class="checks">
+        <li><span data-en><strong>Lead pipeline</strong> — status transitions enforced server-side, with a full activity timeline per lead.</span><span data-ar><strong>مسار العملاء المحتملين</strong> — انتقالات الحالة مفروضة من الخادم، مع سجل كامل للأنشطة لكل عميل.</span></li>
+        <li><span data-en><strong>Lead assignment</strong> — reassignment is admin-only; unassigned leads route to the admin team automatically.</span><span data-ar><strong>إسناد العملاء</strong> — إعادة الإسناد للمديرين فقط؛ والعملاء غير المسندين يصلون تلقائيًا لفريق الإدارة.</span></li>
+        <li><span data-en><strong>Follow-up tasks</strong> — overdue, today, upcoming and done, each independently paginated.</span><span data-ar><strong>مهام المتابعة</strong> — متأخرة واليوم والقادمة والمنجزة، كل منها بترقيم صفحات مستقل.</span></li>
+        <li><span data-en><strong>Viewing calendar</strong> — appointments grouped by date with a today / history toggle.</span><span data-ar><strong>تقويم المعاينات</strong> — المواعيد مجمّعة حسب التاريخ مع تبديل بين اليوم والسجل.</span></li>
+        <li><span data-en><strong>Availability management</strong> — recurring working hours plus blocked periods.</span><span data-ar><strong>إدارة التوفر</strong> — ساعات عمل متكررة إضافة إلى فترات محجوبة.</span></li>
+        <li><span data-en><strong>Listing management</strong> — create and edit own listings, then submit them for review.</span><span data-ar><strong>إدارة الإعلانات</strong> — أنشئ إعلاناتك وعدّلها، ثم أرسلها للمراجعة.</span></li>
+        <li><span data-en><strong>Client list</strong> — derived automatically from the agent's own leads, with requirement summaries.</span><span data-ar><strong>قائمة العملاء</strong> — مستخرجة تلقائيًا من عملاء الوسيط، مع ملخّص المتطلبات.</span></li>
+        <li><span data-en><strong>Performance metrics</strong> — leads, contact rate, viewings, conversions, overdue follow-ups and more.</span><span data-ar><strong>مؤشرات الأداء</strong> — العملاء المحتملون، ونسبة التواصل، والمعاينات، والتحويلات، والمتابعات المتأخرة وغيرها.</span></li>
+        <li><span data-en><strong>Licence monitoring</strong> — expiry warnings at 30 days, surfaced in the admin list views.</span><span data-ar><strong>متابعة التراخيص</strong> — تنبيهات انتهاء قبل 30 يومًا، تظهر في قوائم الإدارة.</span></li>
+        <li><span data-en><strong>CSV and PDF export</strong> — for leads and listings.</span><span data-ar><strong>تصدير CSV و PDF</strong> — للعملاء المحتملين والإعلانات.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 05 ============ -->
+    <section class="sec" id="admin">
+      <div class="sec-head">
+        <span class="num">05</span>
+        <div>
+          <h2><span data-en>Admin &amp; content management</span><span data-ar>الإدارة وإدارة المحتوى</span></h2>
+          <p class="sub"><span data-en>Running the business, and running the CMS.</span><span data-ar>إدارة الأعمال، وإدارة نظام المحتوى.</span></p>
+        </div>
+      </div>
+
+      <ul class="checks">
+        <li><span data-en><strong>Property approval queue</strong> — approve, publish or reject with a reason; incomplete listings cannot be published.</span><span data-ar><strong>قائمة اعتماد العقارات</strong> — اعتمد أو انشر أو ارفض مع ذكر السبب؛ ولا يمكن نشر الإعلانات غير المكتملة.</span></li>
+        <li><span data-en><strong>Review moderation</strong> — single and bulk actions, with status tabs and counts.</span><span data-ar><strong>إدارة التقييمات</strong> — إجراءات فردية وجماعية، مع تبويبات الحالة وعددها.</span></li>
+        <li><span data-en><strong>Reports</strong> — aggregate counts by status across properties, leads, viewings and users, with CSV and PDF export.</span><span data-ar><strong>التقارير</strong> — إحصاءات مجمّعة حسب الحالة للعقارات والعملاء والمعاينات والمستخدمين، مع تصدير CSV و PDF.</span></li>
+        <li><span data-en><strong>Notification templates</strong> — editable bilingual copy per event, with live preview and token substitution.</span><span data-ar><strong>قوالب الإشعارات</strong> — نصوص ثنائية اللغة قابلة للتحرير لكل حدث، مع معاينة فورية واستبدال الرموز.</span></li>
+        <li><span data-en><strong>User administration</strong> — role and status management, with protection against removing the last super-admin.</span><span data-ar><strong>إدارة المستخدمين</strong> — إدارة الأدوار والحالات، مع حماية من إزالة آخر مدير عام.</span></li>
+        <li><span data-en><strong>Full CMS admin</strong> — all 32 collections and 2 globals, with bilingual field labels and role-gated visibility.</span><span data-ar><strong>لوحة تحكم كاملة</strong> — جميع المجموعات الـ32 ومجموعتَي الإعدادات، مع تسميات حقول ثنائية اللغة وواجهة محجوبة حسب الدور.</span></li>
+        <li><span data-en><strong>Site settings</strong> — branding, contact details, maintenance mode, map provider, currency, storage provider, theme colours, AI configuration and legal/DPO details, all editable at runtime.</span><span data-ar><strong>إعدادات الموقع</strong> — العلامة التجارية وبيانات التواصل ووضع الصيانة ومزوّد الخرائط والعملة ومزوّد التخزين وألوان الواجهة وإعدادات الذكاء الاصطناعي وبيانات الخصوصية، وكلها قابلة للتعديل أثناء التشغيل.</span></li>
+        <li><span data-en><strong>Theming without a deploy</strong> — colour tokens validated for contrast and saturation, emitted as CSS variables for light and dark.</span><span data-ar><strong>تغيير الهوية دون إعادة نشر</strong> — ألوان مُتحقَّق من تباينها وتشبّعها، تُصدر كمتغيّرات CSS للوضعين الفاتح والداكن.</span></li>
+        <li><span data-en><strong>Audit log</strong> — append-only trail with redacted values, plus a security-events feed.</span><span data-ar><strong>سجل التدقيق</strong> — سجل غير قابل للتعديل بقيم محجوبة، إضافة إلى موجز بالأحداث الأمنية.</span></li>
+        <li><span data-en><strong>MFA administration</strong> — enrolment and reset for staff accounts.</span><span data-ar><strong>إدارة المصادقة الثنائية</strong> — التسجيل وإعادة الضبط لحسابات الموظفين.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 06 ============ -->
+    <section class="sec" id="platform">
+      <div class="sec-head">
+        <span class="num">06</span>
+        <div>
+          <h2><span data-en>Platform capabilities</span><span data-ar>قدرات المنصة</span></h2>
+          <p class="sub"><span data-en>The cross-cutting systems that serve every surface.</span><span data-ar>الأنظمة الشاملة التي تخدم كل الواجهات.</span></p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Notifications</span><span data-ar>الإشعارات</span></h4>
+          <p><span data-en>In-app, email, WhatsApp and SMS behind one dispatch layer. Editable bilingual templates per event, each with its own channel and on/off switch.</span><span data-ar>إشعارات داخل التطبيق والبريد وواتساب والرسائل النصية عبر طبقة إرسال واحدة. قوالب ثنائية اللغة قابلة للتحرير لكل حدث، ولكل منها قناته ومفتاح تشغيله.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6.5" width="16" height="12" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>AI assistant</span><span data-ar>المساعد الذكي</span></h4>
+          <p><span data-en>Answers listing questions grounded only in published properties, with per-user daily quotas and booking tools. Provider, model and key are configured centrally.</span><span data-ar>يجيب عن أسئلة الإعلانات استنادًا إلى العقارات المنشورة فقط، مع حصص يومية لكل مستخدم وأدوات حجز. والمزوّد والطراز والمفتاح تُضبط مركزيًا.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.9"/><path d="M3.4 12h17.2M12 3.4c2.4 2.5 3.6 5.4 3.6 8.6S14.4 18.1 12 20.6c-2.4-2.5-3.6-5.4-3.6-8.6S9.6 5.9 12 3.4Z" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Localization</span><span data-ar>التعريب والترجمة</span></h4>
+          <p><span data-en>Field-level content localization across the whole data model, not just interface strings. English and Arabic are stored per locale, with English as the fallback.</span><span data-ar>تعريب المحتوى على مستوى الحقول في نموذج البيانات بالكامل، وليس نصوص الواجهة فقط. تُخزَّن العربية والإنجليزية لكل لغة على حدة، مع الإنجليزية كلغة احتياطية.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.2 12 2 2 3.6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Privacy &amp; compliance</span><span data-ar>الخصوصية والامتثال</span></h4>
+          <p><span data-en>Immutable consent records, data-subject export and erasure requests, a breach register with a 72-hour clock and a 45-day response deadline.</span><span data-ar>سجلات موافقة غير قابلة للتعديل، وطلبات تصدير ومحو البيانات، وسجل خروقات بمهلة 72 ساعة ومهلة ردّ 45 يومًا.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Caching &amp; performance</span><span data-ar>التخزين المؤقت والأداء</span></h4>
+          <p><span data-en>Tagged server-side caches invalidated by CMS hooks, so an admin edit appears without a redeploy. Media re-encoded to WebP with responsive variants.</span><span data-ar>ذاكرة مؤقتة موسومة على الخادم تُبطَل تلقائيًا عند تعديل المحتوى، فيظهر التغيير دون إعادة نشر. وتُعاد تهيئة الوسائط إلى WebP بأحجام متعددة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9h17M8 4v5M15 13h3M15 16.5h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Audit &amp; observability</span><span data-ar>التدقيق والمراقبة</span></h4>
+          <p><span data-en>Every security-relevant action recorded with redacted values, plus error and performance reporting, a health endpoint and a container health check.</span><span data-ar>كل إجراء أمني يُسجَّل بقيم محجوبة، إضافة إلى تقارير الأخطاء والأداء، ونقطة فحص للحالة، وفحص صحة للحاوية.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 07 ============ -->
+    <section class="sec" id="roles">
+      <div class="sec-head">
+        <span class="num">07</span>
+        <div>
+          <h2><span data-en>Roles &amp; access</span><span data-ar>الأدوار والصلاحيات</span></h2>
+          <p class="sub"><span data-en>Four roles. Permissions are enforced on the server, never by hiding buttons.</span><span data-ar>أربعة أدوار. الصلاحيات مفروضة من الخادم، وليس بإخفاء الأزرار.</span></p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th><span data-en>Capability</span><span data-ar>القدرة</span></th>
+              <th><span data-en>Customer</span><span data-ar>عميل</span></th>
+              <th><span data-en>Agent</span><span data-ar>وسيط</span></th>
+              <th><span data-en>Admin</span><span data-ar>مدير</span></th>
+              <th><span data-en>Super admin</span><span data-ar>مدير عام</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-en>Browse published listings</span><span data-ar>تصفّح الإعلانات المنشورة</span></td>
+              <td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Save favourites &amp; searches</span><span data-ar>حفظ المفضلة والبحوث</span></td>
+              <td class="yes">&#10003;</td><td class="no">&#8212;</td><td class="no">&#8212;</td><td class="no">&#8212;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Enquire &amp; book viewings</span><span data-ar>الاستفسار وحجز المعاينات</span></td>
+              <td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Write reviews</span><span data-ar>كتابة التقييمات</span></td>
+              <td class="yes">&#10003;</td><td class="no">&#8212;</td><td class="no">&#8212;</td><td class="no">&#8212;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Own listings &amp; lead pipeline</span><span data-ar>إعلاناته ومسار عملائه</span></td>
+              <td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>All listings &amp; all leads</span><span data-ar>جميع الإعلانات والعملاء</span></td>
+              <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Approve &amp; publish listings</span><span data-ar>اعتماد الإعلانات ونشرها</span></td>
+              <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Moderate reviews &amp; manage users</span><span data-ar>إدارة التقييمات والمستخدمين</span></td>
+              <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Configure site &amp; AI settings</span><span data-ar>ضبط إعدادات الموقع والذكاء الاصطناعي</span></td>
+              <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Grant the super-admin role</span><span data-ar>منح صلاحية المدير العام</span></td>
+              <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td>
+            </tr>
+            <tr>
+              <td><span data-en>Delete records</span><span data-ar>حذف السجلات</span></td>
+              <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.5v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8.4" r="1.1" fill="currentColor"/></svg>
+        <p>
+          <span data-en><strong>Row-level, not just role-level.</strong> An agent query returns only records assigned to them — enforced by a database-level filter, not by hiding a menu. Field-level rules go further: commission, internal notes and legal references are invisible to anyone outside the admin team, on every API.</span>
+          <span data-ar><strong>الصلاحيات على مستوى السجل، وليست على مستوى الدور فقط.</strong> استعلام الوسيط لا يعيد إلا السجلات المسندة إليه — بفلترة على مستوى قاعدة البيانات، لا بإخفاء قائمة. وتذهب قواعد الحقول أبعد: العمولة والملاحظات الداخلية والمراجع القانونية غير ظاهرة لأي جهة خارج فريق الإدارة، في كل واجهات البرمجة.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 08 ============ -->
+    <section class="sec" id="stack">
+      <div class="sec-head">
+        <span class="num">08</span>
+        <div>
+          <h2><span data-en>Technology stack</span><span data-ar>التقنيات المستخدمة</span></h2>
+          <p class="sub"><span data-en>What it is built with, and why each choice was made.</span><span data-ar>ما بُنيت به المنصة، وسبب اختيار كل تقنية.</span></p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>Technology</span><span data-ar>التقنية</span></th>
+              <th><span data-en>Role</span><span data-ar>الدور</span></th>
+              <th><span data-en>Why this choice</span><span data-ar>سبب الاختيار</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tech" data-both>Next.js 16</td>
+              <td><span data-en>Application framework</span><span data-ar>إطار التطبيق</span></td>
+              <td><span data-en>Server Components render SEO-critical pages on the server, and route groups keep the public site, dashboards and CMS cleanly separated in one app.</span><span data-ar>مكوّنات الخادم تعرض الصفحات المهمة لمحركات البحث على الخادم، ومجموعات المسارات تُبقي الموقع العام ولوحات التحكم ونظام إدارة المحتوى منفصلة بوضوح في تطبيق واحد.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>React 19</td>
+              <td><span data-en>UI runtime</span><span data-ar>محرّك الواجهة</span></td>
+              <td><span data-en>Client Components are used only where interaction genuinely requires them; everything else stays on the server.</span><span data-ar>تُستخدم مكوّنات العميل فقط حيث تتطلب التفاعل فعلًا؛ ويبقى ما عداها على الخادم.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>TypeScript 5.7</td>
+              <td><span data-en>Language</span><span data-ar>لغة البرمجة</span></td>
+              <td><span data-en>Strict mode, with types generated from the CMS config so a schema change that breaks code becomes a build error rather than a runtime surprise.</span><span data-ar>الوضع الصارم، مع أنواع مُولَّدة من إعدادات نظام المحتوى، فأي تغيير في البنية يكسر الشيفرة يظهر كخطأ في البناء لا كمفاجأة أثناء التشغيل.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Payload CMS 3.88</td>
+              <td><span data-en>Content model, admin panel, REST &amp; GraphQL</span><span data-ar>نموذج المحتوى ولوحة التحكم وواجهات REST و GraphQL</span></td>
+              <td><span data-en>One definition produces the database schema, the admin UI, the API and the types — so the four can never drift apart.</span><span data-ar>تعريف واحد يُنتج بنية قاعدة البيانات وواجهة الإدارة وواجهة البرمجة والأنواع — فلا يمكن أن تتباعد هذه الأربعة.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>PostgreSQL</td>
+              <td><span data-en>Primary datastore</span><span data-ar>قاعدة البيانات الأساسية</span></td>
+              <td><span data-en>The source of truth for all business data, with relational integrity behind the CRM.</span><span data-ar>المصدر الموثوق لكل بيانات الأعمال، مع تكامل علائقي يدعم نظام إدارة العملاء.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Drizzle</td>
+              <td><span data-en>Schema &amp; migrations</span><span data-ar>البنية والترحيلات</span></td>
+              <td><span data-en>Used through Payload's Postgres adapter; migrations are hand-written and idempotent so they can be re-run safely.</span><span data-ar>يُستخدم عبر محوّل Postgres الخاص بـ Payload؛ والترحيلات مكتوبة يدويًا وقابلة لإعادة التنفيذ بأمان.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Tailwind CSS 4 + daisyUI 5</td>
+              <td><span data-en>Styling</span><span data-ar>التنسيق</span></td>
+              <td><span data-en>Theme tokens are admin-editable at runtime and validated for contrast, so branding changes need no redeploy.</span><span data-ar>ألوان الهوية قابلة للتعديل من لوحة الإدارة أثناء التشغيل ومُتحقَّق من تباينها، فتغيير الهوية لا يحتاج إعادة نشر.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>next-intl</td>
+              <td><span data-en>Bilingual routing</span><span data-ar>التوجيه ثنائي اللغة</span></td>
+              <td><span data-en>Locale-prefixed URLs with a shared catalogue and full right-to-left support.</span><span data-ar>روابط تحمل رمز اللغة مع كتالوج مشترك ودعم كامل للكتابة من اليمين إلى اليسار.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Zod</td>
+              <td><span data-en>Input validation</span><span data-ar>التحقق من المدخلات</span></td>
+              <td><span data-en>One schema drives both the inline form feedback and the authoritative server-side check.</span><span data-ar>مخطّط واحد يشغّل تنبيهات النموذج والتحقق النهائي على الخادم معًا.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Lexical</td>
+              <td><span data-en>Rich text</span><span data-ar>النص المنسّق</span></td>
+              <td><span data-en>Structured content rather than raw HTML, so rich text stays portable and safe.</span><span data-ar>محتوى مُهيكل بدل HTML خام، فيبقى النص المنسّق آمنًا وقابلًا للنقل.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Leaflet / MapLibre / Google Maps</td>
+              <td><span data-en>Maps</span><span data-ar>الخرائط</span></td>
+              <td><span data-en>Three providers behind one interface, chosen in settings — no lock-in to a single vendor.</span><span data-ar>ثلاثة مزوّدين خلف واجهة واحدة، يُختار أحدها من الإعدادات — دون ارتباط بمزوّد واحد.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Recharts</td>
+              <td><span data-en>Dashboards &amp; reports</span><span data-ar>لوحات التحكم والتقارير</span></td>
+              <td><span data-en>Charts for agent performance and admin reporting, rendered from server-aggregated data.</span><span data-ar>رسوم بيانية لأداء الوسطاء وتقارير الإدارة، تُبنى من بيانات مجمّعة على الخادم.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Qdrant</td>
+              <td><span data-en>Vector search</span><span data-ar>البحث المتجهي</span></td>
+              <td><span data-en>Grounds the AI assistant in real listings so answers cite actual inventory rather than inventing it.</span><span data-ar>يُرسي إجابات المساعد الذكي على إعلانات حقيقية، فيستشهد بالمخزون الفعلي بدل اختلاقه.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Redis</td>
+              <td><span data-en>Rate limiting</span><span data-ar>تحديد معدّل الطلبات</span></td>
+              <td><span data-en>A shared counter across instances; falls back to an in-process limiter when unset.</span><span data-ar>عدّاد مشترك بين النسخ؛ ويعود إلى محدّد داخلي عند عدم تهيئته.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>S3-compatible storage</td>
+              <td><span data-en>Media</span><span data-ar>الوسائط</span></td>
+              <td><span data-en>Provider-agnostic — AWS, Cloudflare R2, MinIO, Wasabi, Backblaze B2, Linode or DigitalOcean, all from settings.</span><span data-ar>لا ترتبط بمزوّد — AWS أو Cloudflare R2 أو MinIO أو Wasabi أو Backblaze B2 أو Linode أو DigitalOcean، وكلها من الإعدادات.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Nodemailer + WhatsApp / SMS</td>
+              <td><span data-en>Message delivery</span><span data-ar>إرسال الرسائل</span></td>
+              <td><span data-en>Email, WhatsApp and SMS sit behind one dispatch layer, so a new channel is added in one place.</span><span data-ar>البريد وواتساب والرسائل النصية خلف طبقة إرسال واحدة، فتُضاف أي قناة جديدة في مكان واحد.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Sentry</td>
+              <td><span data-en>Observability</span><span data-ar>المراقبة</span></td>
+              <td><span data-en>Error and performance reporting, completely inert unless a DSN is configured.</span><span data-ar>تقارير الأخطاء والأداء، ومعطّلة تمامًا ما لم يُضبط مفتاح الربط.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Vitest + Playwright</td>
+              <td><span data-en>Testing</span><span data-ar>الاختبارات</span></td>
+              <td><span data-en>Unit and integration suites run without a browser; Playwright covers end-to-end flows.</span><span data-ar>مجموعات اختبار الوحدة والتكامل تعمل دون متصفح؛ و Playwright يغطي المسارات الكاملة.</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>Docker</td>
+              <td><span data-en>Deployment</span><span data-ar>النشر</span></td>
+              <td><span data-en>Reproducible builds with a container health check that probes the application endpoint.</span><span data-ar>بناء قابل للتكرار مع فحص صحة للحاوية يستعلم من نقطة فحص التطبيق.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ 09 ============ -->
+    <section class="sec" id="architecture">
+      <div class="sec-head">
+        <span class="num">09</span>
+        <div>
+          <h2><span data-en>Architecture</span><span data-ar>البنية المعمارية</span></h2>
+          <p class="sub"><span data-en>A modular monolith — one deployable, clearly separated layers.</span><span data-ar>بنية أحادية معيارية — وحدة نشر واحدة بطبقات منفصلة بوضوح.</span></p>
+        </div>
+      </div>
+
+      <p class="lead-in">
+        <span data-en>The application is deliberately not split into services. It is a single Next.js process containing the public site, three dashboards, the CMS admin panel and the API — with strict internal layering so it can be separated later if it ever needs to be.</span>
+        <span data-ar>لم يُقسَّم التطبيق إلى خدمات مصغّرة عن قصد. فهو عملية Next.js واحدة تضم الموقع العام ولوحات التحكم الثلاث ولوحة إدارة المحتوى وواجهة البرمجة — مع طبقات داخلية صارمة تتيح فصله لاحقًا إن اقتضت الحاجة.</span>
+      </p>
+
+      <div class="layers">
+        <div class="layer">
+          <span class="lbl"><span data-en>Presentation</span><span data-ar>العرض</span></span>
+          <span class="items"><span data-en>Public site · agent, customer and admin dashboards · Payload CMS admin</span><span data-ar>الموقع العام · لوحات الوسيط والعميل والمدير · لوحة إدارة المحتوى</span></span>
+        </div>
+        <div class="layer hi">
+          <span class="lbl"><span data-en>Application</span><span data-ar>التطبيق</span></span>
+          <span class="items"><span data-en>Domain services · hand-written REST endpoints · server-side authorization</span><span data-ar>خدمات المجال · نقاط وصول مكتوبة يدويًا · تخويل من الخادم</span></span>
+        </div>
+        <div class="layer">
+          <span class="lbl"><span data-en>Content &amp; data</span><span data-ar>المحتوى والبيانات</span></span>
+          <span class="items"><span data-en>Payload collections and globals · access rules · lifecycle hooks</span><span data-ar>مجموعات وإعدادات Payload · قواعد الوصول · خطافات دورة الحياة</span></span>
+        </div>
+        <div class="layer">
+          <span class="lbl"><span data-en>Infrastructure</span><span data-ar>البنية التحتية</span></span>
+          <span class="items"><span data-en>PostgreSQL · object storage · Redis · vector index · mail and messaging</span><span data-ar>PostgreSQL · تخزين كائنات · Redis · فهرس متجهي · البريد والرسائل</span></span>
+        </div>
+      </div>
+
+      <h3><span data-en>Design principles</span><span data-ar>مبادئ التصميم</span></h3>
+      <ul class="checks">
+        <li><span data-en><strong>Explicit public contracts.</strong> Public responses are built by whitelist serializers, so a new internal field can never leak by default.</span><span data-ar><strong>عقود عامة صريحة.</strong> الردود العامة تُبنى بقوائم بيضاء، فلا يمكن لحقل داخلي جديد أن يتسرّب افتراضيًا.</span></li>
+        <li><span data-en><strong>Server-side authorization only.</strong> Hiding a button is not security; every rule is enforced where the data is read or written.</span><span data-ar><strong>التخويل من الخادم فقط.</strong> إخفاء زر ليس حماية؛ كل قاعدة تُفرض عند قراءة البيانات أو كتابتها.</span></li>
+        <li><span data-en><strong>Business logic outside the CMS.</strong> Complex workflows live in services, keeping CMS hooks focused on lifecycle concerns.</span><span data-ar><strong>منطق الأعمال خارج نظام المحتوى.</strong> المسارات المعقّدة تعيش في خدمات مستقلة، لتبقى خطافات نظام المحتوى مختصة بدورة الحياة.</span></li>
+        <li><span data-en><strong>Optional by default.</strong> Every external integration disables itself when unconfigured, so the system runs with no third-party accounts at all.</span><span data-ar><strong>اختياري افتراضيًا.</strong> كل تكامل خارجي يعطّل نفسه عند عدم تهيئته، فيعمل النظام دون أي حسابات خارجية إطلاقًا.</span></li>
+        <li><span data-en><strong>No premature splitting.</strong> Modular monolith until there is a demonstrated reason to separate a service.</span><span data-ar><strong>لا فصل قبل الحاجة.</strong> بنية أحادية معيارية إلى أن يظهر سبب واضح لفصل خدمة.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 10 ============ -->
+    <section class="sec" id="quality">
+      <div class="sec-head">
+        <span class="num">10</span>
+        <div>
+          <h2><span data-en>Quality &amp; security</span><span data-ar>الجودة والأمان</span></h2>
+          <p class="sub"><span data-en>How correctness is demonstrated rather than assumed.</span><span data-ar>كيف نُثبت الصحة بدل افتراضها.</span></p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Automated tests</span><span data-ar>اختبارات آلية</span></h4>
+          <p><span data-en>Six unit suites covering the permission matrix, notification channels, document access, licence rules, property hooks and public serialization; two integration suites against a real database.</span><span data-ar>ست مجموعات اختبار وحدة تغطي مصفوفة الصلاحيات وقنوات الإشعارات والوصول للمستندات وقواعد التراخيص وخطافات العقارات والتصدير العام؛ ومجموعتا تكامل على قاعدة بيانات حقيقية.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Nine verification gates</span><span data-ar>تسع بوابات تحقق</span></h4>
+          <p><span data-en>Purpose-built scripts that check types, lint, localization completeness, label coverage, locale parity, rendered output, secret handling and every notification path.</span><span data-ar>سكربتات مخصّصة تتحقق من الأنواع والتنميق واكتمال التعريب وتغطية التسميات وتكافؤ اللغات والمخرجات المعروضة ومعالجة الأسرار وكل مسارات الإشعارات.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5v5l3.2 2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Gates are break-tested</span><span data-ar>البوابات مُختبرة بالإفشال</span></h4>
+          <p><span data-en>A passing gate is not trusted until it has been shown to fail on the defect it claims to catch — because a check that recognises only some spellings validates only those.</span><span data-ar>لا نثق ببوابة ناجحة حتى نُثبت أنها تفشل عند وجود الخلل الذي تدّعي كشفه — لأن الفحص الذي يعرف صيغًا بعينها لا يتحقق إلا منها.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Secrets handled once</span><span data-ar>الأسرار في مكان واحد</span></h4>
+          <p><span data-en>The AI key is encrypted at rest, returned only masked, and has exactly one decrypt site. A gate proves the stored value is never plaintext or the mask.</span><span data-ar>مفتاح الذكاء الاصطناعي مشفّر عند التخزين، ولا يُعاد إلا محجوبًا، وله موقع فك تشفير واحد فقط. وتبوّنة تُثبت أن القيمة المخزّنة ليست نصًا صريحًا ولا القناع نفسه.</span></p>
+        </div>
+      </div>
+
+      <h3><span data-en>Security posture</span><span data-ar>الوضع الأمني</span></h3>
+      <ul class="checks">
+        <li><span data-en>Two-factor authentication enforced for administrators, with session-bound verification.</span><span data-ar>مصادقة ثنائية إلزامية للمديرين، مع تحقق مرتبط بالجلسة.</span></li>
+        <li><span data-en>Content security policy and hardened response headers on every request.</span><span data-ar>سياسة أمان المحتوى وترويسات استجابة مُقوّاة على كل طلب.</span></li>
+        <li><span data-en>Rate limiting on public endpoints, plus per-user daily quotas for AI usage.</span><span data-ar>تحديد معدّل الطلبات على الواجهات العامة، مع حصص يومية لكل مستخدم لاستخدام الذكاء الاصطناعي.</span></li>
+        <li><span data-en>Append-only audit trail with automatic redaction of passwords, tokens and hashes.</span><span data-ar>سجل تدقيق غير قابل للتعديل مع حجب تلقائي لكلمات المرور والرموز والبصمات.</span></li>
+        <li><span data-en>Document-level access control on legal files, respecting the strictest restriction across every property that references them.</span><span data-ar>تحكم في الوصول على مستوى المستند للملفات القانونية، يراعي أشدّ القيود بين كل العقارات التي تشير إليها.</span></li>
+        <li><span data-en>Fail-fast startup: a missing database URL or a weak secret stops the build, not the first customer request.</span><span data-ar>فشل مبكر عند الإقلاع: غياب رابط قاعدة البيانات أو ضعف المفتاح السري يوقف البناء، لا أول طلب من عميل.</span></li>
+      </ul>
+    </section>
+
+    <!-- ============ 11 ============ -->
+    <section class="sec" id="next">
+      <div class="sec-head">
+        <span class="num">11</span>
+        <div>
+          <h2><span data-en>What's next</span><span data-ar>الخطوات القادمة</span></h2>
+          <p class="sub"><span data-en>Stated plainly, because a feature list that hides its gaps isn't trustworthy.</span><span data-ar>بصراحة تامة، لأن قائمة مزايا تُخفي نقصها لا تستحق الثقة.</span></p>
+        </div>
+      </div>
+
+      <ul class="checks">
+        <li><span data-en><strong>Data retention and permanent erasure.</strong> The policy is published and account closure works, but the scheduled job that performs permanent erasure after the 30-day grace period is not built yet. This is the highest-priority item.</span><span data-ar><strong>الاحتفاظ بالبيانات والمحو النهائي.</strong> السياسة منشورة وإغلاق الحساب يعمل، لكن المهمة المجدولة التي تنفّذ المحو النهائي بعد فترة السماح (30 يومًا) لم تُبنَ بعد. وهذه أعلى أولوية.</span></li>
+        <li><span data-en><strong>Feature flags.</strong> Flags can be created and edited in the admin panel, but no runtime code reads them yet — gating is currently done by role rules in code.</span><span data-ar><strong>مفاتيح المزايا.</strong> يمكن إنشاء المفاتيح وتعديلها من لوحة الإدارة، لكن لا توجد شيفرة تشغيلية تقرأها بعد — والتحكم حاليًا يتم بقواعد الأدوار في الشيفرة.</span></li>
+        <li><span data-en><strong>End-to-end test coverage.</strong> The test runner is configured but no end-to-end scenarios are written, so that stage currently passes without exercising anything.</span><span data-ar><strong>تغطية الاختبارات الشاملة.</strong> أداة الاختبار مهيَّأة لكن لا توجد سيناريوهات شاملة مكتوبة، فتمرّ تلك المرحلة دون اختبار أي شيء فعليًا.</span></li>
+        <li><span data-en><strong>Geospatial indexing.</strong> Location search is accurate but computed in application code. At national inventory scale it will want a spatial index.</span><span data-ar><strong>الفهرسة الجغرافية.</strong> البحث بالموقع دقيق لكنه يُحسب في شيفرة التطبيق. وعند الوصول إلى مخزون بحجم وطني سيحتاج إلى فهرس مكاني.</span></li>
+      </ul>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+        <p>
+          <span data-en>Technical detail for each of these — and the full data model, API surface and runbooks — is in the implementation reference under <code data-both>docs/reference/</code>.</span>
+          <span data-ar>التفاصيل التقنية لكل بند من هذه البنود — إضافة إلى نموذج البيانات الكامل وواجهات البرمجة وأدلة التشغيل — موجودة في المرجع التنفيذي داخل <code data-both>docs/reference/</code>.</span>
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>
+      <span data-en>Platform overview · September 2026</span>
+      <span data-ar>نظرة عامة على المنصة · سبتمبر 2026</span>
+    </span>
+    <span class="spacer"></span>
+    <span>
+      <span data-en>Companion document: the customer guide, for property seekers.</span>
+      <span data-ar>مستند مرافق: دليل العملاء، للباحثين عن عقار.</span>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  var btnEn = document.getElementById('btn-en');
+  var btnAr = document.getElementById('btn-ar');
+
+  function setLang(lang) {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+    btnAr.setAttribute('aria-pressed', String(lang === 'ar'));
+    try { localStorage.setItem('guide-lang', lang); } catch (e) {}
+  }
+  btnEn.addEventListener('click', function () { setLang('en'); });
+  btnAr.addEventListener('click', function () { setLang('ar'); });
+
+  var savedLang = null;
+  try { savedLang = localStorage.getItem('guide-lang'); } catch (e) {}
+  if (savedLang === 'ar' || savedLang === 'en') setLang(savedLang);
+
+  var themeBtn = document.getElementById('themeBtn');
+  function currentTheme() {
+    var explicit = root.getAttribute('data-theme');
+    if (explicit) return explicit;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('guide-theme', next); } catch (e) {}
+  });
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('guide-theme'); } catch (e) {}
+  if (savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme);
+
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links
+    .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+    .filter(Boolean);
+
+  if ('IntersectionObserver' in window && targets.length) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.id] = en.isIntersecting; });
+      var activeId = null;
+      for (var i = 0; i < targets.length; i++) {
+        if (visible[targets[i].id]) { activeId = targets[i].id; break; }
+      }
+      links.forEach(function (a) {
+        a.classList.toggle('active', activeId !== null && a.getAttribute('href') === '#' + activeId);
+      });
+    }, { rootMargin: '-84px 0px -68% 0px', threshold: 0 });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+})();
+</script>
+</body>
+</html>

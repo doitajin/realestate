@@ -19,32 +19,58 @@ with the numbered specifications, these are correct.
 | [08-operations.md](reference/08-operations.md) | Every environment variable, local development, migrations and the poisoned dev history, media storage, health, testing, verification gates, deployment, runbooks |
 | [09-known-gaps.md](reference/09-known-gaps.md) | What is unfinished, not wired, or knowingly fragile — with a suggested order of work |
 
-## Customer-facing — `docs/customer-guide.html`
+## Audience-facing guides
+
+Designed HTML documents, not Markdown. Both share one design system, are bilingual English / Arabic
+with a language toggle and full RTL, and are single self-contained files — no build step, no
+dependencies, no network access. Open them directly, or copy to `public/guide/index.html` to serve at
+`/guide`.
 
 | Document | Audience |
 |---|---|
 | [customer-guide.html](customer-guide.html) | **Property seekers.** A plain-language, visual guide to using the portal: creating an account, searching and filtering, the map, favourites and saved searches, sending an enquiry, booking a viewing, writing a review, account settings, privacy rights under the PDPL, becoming an agent, and a FAQ. |
+| [platform-overview.html](platform-overview.html) | **Stakeholders and evaluators.** The complete feature list by area and by role, the role × access matrix, the technology stack with the reason for each choice, the architecture and its design principles, the quality and security posture, and an honest "what's next". |
 
-Written to be read by someone who has never seen the product — no jargon, no internal terminology, no
-reference to collections or endpoints. Bilingual English / Arabic with a language toggle and full RTL.
+Both are written for someone who has never seen the product — no jargon, no internal terminology, no
+reference to collections or endpoints.
 
-It is a single self-contained file: no build step, no dependencies, no network access. Open it
-directly, or copy it to `public/guide/index.html` to serve it at `/guide`. The contact block in the
-footer is a placeholder — replace it with the live values from **Admin → Site Settings → Brand &
-Contact** before publishing.
+The customer guide's contact block in the footer is a **placeholder**: it points at the site's Contact
+page rather than inventing a phone number. Replace it with the live values from **Admin → Site
+Settings → Brand & Contact** before publishing.
 
-A gate keeps it honest. Because the guide is bilingual, any customer-visible string that escapes its
-`data-en` / `data-ar` pair would render in both languages at once, and that is not something you can
-spot by eye at this size:
+### The gate that keeps them honest
+
+Because these documents are bilingual, any visible string that escapes its `data-en` / `data-ar` pair
+renders in **both languages at once** — the exact failure a bilingual document exists to prevent, and
+not something you can spot by eye in a 70 KB file:
 
 ```bash
-node scripts/verify-customer-guide.mjs
+node scripts/verify-bilingual-docs.mjs
 ```
 
-It checks that every visible string is localized, that the English and Arabic halves are the same
-size, that every anchor resolves, that no remote resource is loaded, and that the toggles exist.
-Point it at a mutated copy (`node scripts/verify-customer-guide.mjs path/to/copy.html`) to confirm it
-still catches what it claims to.
+It checks that every visible string is localized or explicitly declared language-neutral, that the
+English and Arabic halves are the same size, that every anchor resolves, that no remote resource is
+loaded, and that the toggles exist.
+
+**Writing one.** Wrap translated copy in a pair:
+
+```html
+<span data-en>Your privacy</span><span data-ar>خصوصيتك</span>
+```
+
+Use `data-both` for strings that are deliberately identical in both languages — technology names,
+versions, code identifiers. It is exempt from translation but still has to be declared, so
+"untranslated" is always a decision rather than an oversight:
+
+```html
+<td class="tech" data-both>Next.js 16</td>
+```
+
+The language switcher's own buttons are exempt by design: "English" and "العربية" are each labelled
+in their own language. `<title>`, `<style>` and `<script>` are skipped.
+
+Point the gate at a mutated copy (`node scripts/verify-bilingual-docs.mjs path/to/copy.html`) to
+confirm it still catches what it claims to.
 
 ## Specifications — `docs/01`–`17`
 
