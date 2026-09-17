@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Your Guide to Finding a Property</title>
+<meta name="description" content="A plain-language guide for customers: how to search, save, enquire, book a viewing and manage your account on our property portal." />
+<!--
+  Customer guide — bilingual (English / Arabic), self-contained single file.
+
+  TO CUSTOMISE
+  1. Contact details: replace the placeholder block in the footer marked
+     "CONTACT DETAILS" with the real phone / WhatsApp / email from
+     Admin -> Site Settings -> Brand & Contact. Keeping the /contact link
+     is fine, but customers expect a number they can tap.
+  2. Brand name: search for "the portal" and the <title> tag.
+  3. To publish it: copy this file to public/guide/index.html so the app
+     serves it at /guide. It has no build step and no dependencies.
+-->
+<style>
+  /* ============ tokens ============ */
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --surface-2: #f5f2ec;
+    --ink: #14211d;
+    --ink-soft: #46534e;
+    --muted: #6d7a74;
+    --brand: #0e6b57;
+    --brand-ink: #0a5142;
+    --brand-soft: #e7f2ee;
+    --accent: #b8862f;
+    --accent-soft: #fbf1de;
+    --border: #e5e0d6;
+    --border-strong: #d3ccbe;
+    --shadow: 0 1px 2px rgba(20,33,29,.05), 0 8px 24px -12px rgba(20,33,29,.14);
+    --shadow-lg: 0 2px 4px rgba(20,33,29,.05), 0 24px 48px -20px rgba(20,33,29,.22);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+    --arabic: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1512;
+    --surface: #151f1b;
+    --surface-2: #1b2723;
+    --ink: #e9f1ed;
+    --ink-soft: #b3c2bb;
+    --muted: #8b9a93;
+    --brand: #56c2a3;
+    --brand-ink: #7ad4b8;
+    --brand-soft: #16332b;
+    --accent: #e0b061;
+    --accent-soft: #33290f;
+    --border: #26332d;
+    --border-strong: #33443c;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    --shadow-lg: 0 2px 4px rgba(0,0,0,.35), 0 24px 48px -20px rgba(0,0,0,.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1512;
+      --surface: #151f1b;
+      --surface-2: #1b2723;
+      --ink: #e9f1ed;
+      --ink-soft: #b3c2bb;
+      --muted: #8b9a93;
+      --brand: #56c2a3;
+      --brand-ink: #7ad4b8;
+      --brand-soft: #16332b;
+      --accent: #e0b061;
+      --accent-soft: #33290f;
+      --border: #26332d;
+      --border-strong: #33443c;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+      --shadow-lg: 0 2px 4px rgba(0,0,0,.35), 0 24px 48px -20px rgba(0,0,0,.6);
+    }
+  }
+
+  /* ============ base ============ */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-block-start: 84px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+  html[lang="ar"] body { font-family: var(--arabic); font-size: 17.5px; line-height: 1.9; }
+  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.018em; margin: 0; font-weight: 700; }
+  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4 { letter-spacing: 0; line-height: 1.45; }
+  p { margin: 0 0 16px; }
+  a { color: var(--brand); }
+  strong { font-weight: 650; color: var(--ink); }
+
+  /* language switching — the whole mechanism */
+  html[lang="en"] [data-ar] { display: none !important; }
+  html[lang="ar"] [data-en] { display: none !important; }
+
+  /* ============ header ============ */
+  .topbar {
+    position: sticky; inset-block-start: 0; z-index: 50;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.6) blur(12px);
+    border-block-end: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px; margin: 0 auto;
+    padding: 11px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+  .mark svg { flex: none; }
+  .mark .mark-sub { font-weight: 500; color: var(--muted); font-size: 13px; letter-spacing: 0; }
+  .spacer { flex: 1; }
+
+  .seg {
+    display: inline-flex; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px;
+  }
+  .seg button {
+    border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    color: var(--muted); padding: 5px 13px; border-radius: 999px;
+  }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .icon-btn {
+    width: 36px; height: 36px; flex: none;
+    display: grid; place-items: center;
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: 999px; cursor: pointer; color: var(--ink-soft);
+  }
+  .icon-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+
+  /* ============ hero ============ */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(1100px 420px at 88% -12%, var(--brand-soft), transparent 62%),
+      radial-gradient(760px 320px at 4% 4%, var(--accent-soft), transparent 58%);
+    border-block-end: 1px solid var(--border);
+  }
+  .hero-inner {
+    max-width: 1180px; margin: 0 auto; padding: 62px 24px 58px;
+    display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+    gap: 52px; align-items: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--brand); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 13px; margin-block-end: 20px;
+  }
+  html[lang="ar"] .eyebrow { letter-spacing: 0; text-transform: none; }
+  .hero h1 { font-size: clamp(31px, 4.4vw, 50px); margin-block-end: 18px; }
+  .hero .lede { font-size: 18.5px; color: var(--ink-soft); max-width: 46ch; margin-block-end: 26px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 9px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 7px 14px;
+    font-size: 14px; font-weight: 550; color: var(--ink-soft);
+    box-shadow: var(--shadow);
+  }
+  .pill svg { color: var(--brand); flex: none; }
+
+  /* hero illustration */
+  .hero-art { position: relative; }
+  .hero-art svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 26px 40px rgba(20,33,29,.16)); }
+
+  /* ============ layout ============ */
+  .shell {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: 250px minmax(0, 1fr);
+    gap: 56px; align-items: start;
+  }
+  .toc { position: sticky; inset-block-start: 76px; padding-block: 44px 80px; }
+  .toc h2 {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-block-end: 14px;
+  }
+  html[lang="ar"] .toc h2 { letter-spacing: 0; text-transform: none; font-size: 13px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; }
+  .toc a {
+    display: flex; gap: 10px; align-items: baseline;
+    padding: 6px 0; color: var(--ink-soft); text-decoration: none;
+    font-size: 14.5px; line-height: 1.45; border: 0;
+  }
+  .toc a::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    flex: none; padding-block-start: 2px;
+  }
+  .toc a:hover { color: var(--brand); }
+  .toc a.active { color: var(--brand); font-weight: 650; }
+
+  .doc { padding-block: 44px 40px; min-width: 0; }
+
+  /* ============ sections ============ */
+  .sec { padding-block-end: 46px; margin-block-end: 46px; border-block-end: 1px solid var(--border); }
+  .sec:last-of-type { border-block-end: 0; }
+  .sec-head { display: flex; align-items: flex-start; gap: 16px; margin-block-end: 20px; }
+  .num {
+    flex: none; width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--brand); color: #fff;
+    font-family: var(--mono); font-size: 16px; font-weight: 700;
+    box-shadow: var(--shadow);
+  }
+  html[data-theme="dark"] .num { color: #06231b; }
+  .sec-head h2 { font-size: clamp(22px, 2.6vw, 28px); }
+  .sec-head .sub { margin: 5px 0 0; color: var(--muted); font-size: 15.5px; }
+
+  h3 { font-size: 18px; margin-block: 30px 12px; }
+  .lead-in { font-size: 18px; color: var(--ink-soft); }
+
+  /* steps */
+  ol.steps { list-style: none; counter-reset: step; margin: 20px 0 0; padding: 0; }
+  ol.steps > li {
+    counter-increment: step; position: relative;
+    padding-inline-start: 46px; padding-block-end: 18px;
+  }
+  ol.steps > li::before {
+    content: counter(step);
+    position: absolute; inset-inline-start: 0; inset-block-start: 1px;
+    width: 29px; height: 29px; border-radius: 999px;
+    display: grid; place-items: center;
+    background: var(--brand-soft); color: var(--brand-ink);
+    border: 1px solid color-mix(in srgb, var(--brand) 26%, transparent);
+    font-size: 13.5px; font-weight: 700; font-family: var(--mono);
+  }
+  ol.steps > li::after {
+    content: ""; position: absolute;
+    inset-inline-start: 14px; inset-block-start: 33px; inset-block-end: 4px;
+    width: 1px; background: var(--border);
+  }
+  ol.steps > li:last-child { padding-block-end: 0; }
+  ol.steps > li:last-child::after { display: none; }
+
+  ul.plain { margin: 0 0 18px; padding-inline-start: 20px; }
+  ul.plain li { margin-block-end: 8px; }
+
+  /* cards */
+  .cards {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(216px, 1fr));
+    margin-block: 26px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 19px 18px;
+    box-shadow: var(--shadow);
+  }
+  .card .ico {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: grid; place-items: center;
+    background: var(--brand-soft); color: var(--brand-ink); margin-block-end: 13px;
+  }
+  .card h4 { font-size: 15.5px; margin-block-end: 6px; }
+  .card p { margin: 0; font-size: 14.3px; color: var(--muted); line-height: 1.6; }
+
+  /* callouts */
+  .note {
+    display: flex; gap: 13px; align-items: flex-start;
+    border-radius: var(--radius); padding: 16px 18px; margin-block: 22px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 15.3px;
+  }
+  .note svg { flex: none; margin-block-start: 2px; }
+  .note p { margin: 0; }
+  .note p + p { margin-block-start: 8px; }
+  .note.tip { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 24%, transparent); color: var(--ink); }
+  .note.tip svg { color: var(--brand); }
+  .note.warn { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+  .note.warn svg { color: var(--accent); }
+  .note .note-label { display: block; font-weight: 700; margin-block-end: 3px; }
+
+  /* figure / mockups */
+  figure { margin: 26px 0; }
+  .mock {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+  }
+  .mock svg { width: 100%; height: auto; display: block; }
+  figcaption { margin-block-start: 11px; font-size: 13.8px; color: var(--muted); text-align: center; }
+
+  /* faq */
+  .faq { margin-block-start: 22px; }
+  .faq details {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); margin-block-end: 9px; overflow: hidden;
+  }
+  .faq summary {
+    cursor: pointer; list-style: none;
+    padding: 14px 17px; font-weight: 600; font-size: 15.8px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ""; margin-inline-start: auto; flex: none;
+    width: 8px; height: 8px; border-inline-end: 2px solid var(--muted); border-block-end: 2px solid var(--muted);
+    transform: rotate(45deg); transition: transform .18s; margin-block-start: -4px;
+  }
+  .faq details[open] summary::after { transform: rotate(-135deg); margin-block-start: 2px; }
+  .faq details[open] summary { color: var(--brand); }
+  .faq .answer { padding: 0 17px 16px; color: var(--ink-soft); font-size: 15.4px; }
+  .faq .answer p:last-child { margin-block-end: 0; }
+
+  /* contact */
+  .contact {
+    display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    margin-block-start: 22px;
+  }
+  .contact .card { text-align: center; }
+  .contact .card .ico { margin-inline: auto; }
+
+  /* footer */
+  .foot {
+    margin-block-start: 40px; border-block-start: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .foot-inner {
+    max-width: 1180px; margin: 0 auto; padding: 34px 24px;
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+    font-size: 14px; color: var(--muted);
+  }
+  .foot-inner .spacer { flex: 1; }
+  .foot a { color: var(--brand); text-decoration: none; }
+
+  /* mobile */
+  .jump { display: none; }
+  @media (max-width: 960px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 34px; padding-block: 44px 40px; }
+    .hero-art { order: -1; max-width: 460px; }
+    .shell { grid-template-columns: 1fr; gap: 0; }
+    .toc { display: none; }
+    .doc { padding-block: 30px 24px; }
+    .mark .mark-sub { display: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16.3px; }
+    .topbar-inner, .hero-inner, .shell, .foot-inner { padding-inline: 17px; }
+    .sec-head { gap: 12px; }
+    .num { width: 36px; height: 36px; font-size: 14px; }
+  }
+
+  @media print {
+    :root { --bg: #fff; --surface: #fff; --surface-2: #fff; --ink: #000; --ink-soft: #222; --muted: #555; --border: #ccc; --shadow: none; --shadow-lg: none; --brand-soft: #f2f7f5; --accent-soft: #fdf6e9; }
+    body { font-size: 11.5pt; }
+    .topbar, .toc, .hero-art, .foot { display: none !important; }
+    .shell { display: block; max-width: none; }
+    .doc { padding: 0; }
+    .sec { break-inside: avoid; }
+    .card, .note, .faq details, .mock { break-inside: avoid; box-shadow: none; }
+    .faq details { border: 1px solid #ccc; }
+    .faq details > .answer { display: block !important; }
+    a { color: #000; text-decoration: underline; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="mark">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 11.2 12 4l9 7.2" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M5.5 10.2V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.8" stroke="var(--brand)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M10 20v-5h4v5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>
+        <span data-en>Property Guide</span><span data-ar>دليل العقارات</span>
+        <span class="mark-sub" data-en>For property seekers</span>
+        <span class="mark-sub" data-ar>للباحثين عن عقار</span>
+      </span>
+    </span>
+    <span class="spacer"></span>
+    <span class="seg" role="group" aria-label="Language">
+      <button type="button" id="btn-en" aria-pressed="true">English</button>
+      <button type="button" id="btn-ar" aria-pressed="false">العربية</button>
+    </span>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch light / dark">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
+      </svg>
+    </button>
+    <button type="button" class="icon-btn" id="printBtn" aria-label="Print or save as PDF" title="Print / save as PDF">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M7 9V3.5h10V9" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <rect x="3.5" y="9" width="17" height="7.5" rx="1.5" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M7 14h10v6.5H7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 8.2v4.6l3 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span data-en>About 6 minutes to read</span>
+        <span data-ar>قراءة تستغرق نحو ٦ دقائق</span>
+      </span>
+
+      <h1>
+        <span data-en>Finding your next home, made simple</span>
+        <span data-ar>ابحث عن منزلك القادم ببساطة</span>
+      </h1>
+
+      <p class="lede">
+        <span data-en>Everything you can do on our property portal, explained in plain language — from your first search to booking a viewing and leaving a review.</span>
+        <span data-ar>كل ما يمكنك فعله على بوابة العقارات لدينا، مشروحًا بلغة مبسّطة — من أول بحث تقوم به، إلى حجز موعد للمعاينة وكتابة تقييم.</span>
+      </p>
+
+      <div class="pill-row">
+        <span class="pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-en>Free to use</span><span data-ar>مجاني بالكامل</span>
+        </span>
+        <span class="pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-en>No account needed to browse</span><span data-ar>التصفح لا يحتاج إلى حساب</span>
+        </span>
+        <span class="pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-en>English &amp; Arabic</span><span data-ar>بالعربية والإنجليزية</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 520 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="24" y="30" width="472" height="340" rx="18" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5"/>
+        <rect x="24" y="30" width="472" height="46" rx="18" fill="var(--surface-2)"/>
+        <rect x="24" y="58" width="472" height="18" fill="var(--surface-2)"/>
+        <circle cx="52" cy="53" r="5" fill="var(--border-strong)"/>
+        <circle cx="70" cy="53" r="5" fill="var(--border-strong)"/>
+        <circle cx="88" cy="53" r="5" fill="var(--border-strong)"/>
+
+        <rect x="48" y="96" width="424" height="42" rx="10" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5"/>
+        <circle cx="74" cy="117" r="7.5" stroke="var(--brand)" stroke-width="2.4" fill="none"/>
+        <path d="m79.5 122.5 5 5" stroke="var(--brand)" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="96" y="112" width="180" height="9" rx="4.5" fill="var(--border-strong)"/>
+        <rect x="404" y="104" width="56" height="26" rx="8" fill="var(--brand)"/>
+
+        <rect x="48" y="154" width="88" height="26" rx="13" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.4"/>
+        <rect x="146" y="154" width="76" height="26" rx="13" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.4"/>
+        <rect x="232" y="154" width="94" height="26" rx="13" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.4"/>
+        <rect x="336" y="154" width="70" height="26" rx="13" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.4"/>
+
+        <rect x="48" y="200" width="200" height="146" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5"/>
+        <path d="M48 268h200" stroke="var(--border)" stroke-width="1.5"/>
+        <path d="M74 296l30-26 24 20 22-18 30 26" stroke="var(--brand)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M104 270c0 12-14 26-14 26s-14-14-14-26a14 14 0 0 1 28 0Z" fill="var(--accent)"/>
+        <circle cx="90" cy="270" r="4.5" fill="var(--surface)"/>
+
+        <rect x="264" y="200" width="208" height="146" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-width="1.5"/>
+        <rect x="282" y="218" width="76" height="10" rx="5" fill="var(--border-strong)"/>
+        <rect x="282" y="238" width="120" height="8" rx="4" fill="var(--border)"/>
+        <rect x="282" y="254" width="96" height="8" rx="4" fill="var(--border)"/>
+        <rect x="282" y="284" width="64" height="24" rx="7" fill="var(--brand)"/>
+        <rect x="356" y="284" width="64" height="24" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+        <circle cx="440" cy="240" r="15" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+        <path d="M440 233.5c3.6 0 6.5 2.9 6.5 6.5 0 4.6-6.5 9.5-6.5 9.5s-6.5-4.9-6.5-9.5c0-3.6 2.9-6.5 6.5-6.5Z" fill="var(--accent)"/>
+
+        <rect x="282" y="318" width="150" height="8" rx="4" fill="var(--border)"/>
+        <rect x="282" y="332" width="110" height="8" rx="4" fill="var(--border)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <h2><span data-en>On this page</span><span data-ar>محتويات الصفحة</span></h2>
+    <ol>
+      <li><a href="#start"><span data-en>Getting started</span><span data-ar>البداية</span></a></li>
+      <li><a href="#search"><span data-en>Finding a property</span><span data-ar>البحث عن عقار</span></a></li>
+      <li><a href="#save"><span data-en>Saving what you like</span><span data-ar>حفظ ما يعجبك</span></a></li>
+      <li><a href="#enquire"><span data-en>Talking to an agent</span><span data-ar>التواصل مع الوسيط</span></a></li>
+      <li><a href="#viewing"><span data-en>Booking a viewing</span><span data-ar>حجز موعد معاينة</span></a></li>
+      <li><a href="#review"><span data-en>Leaving a review</span><span data-ar>كتابة تقييم</span></a></li>
+      <li><a href="#account"><span data-en>Your account</span><span data-ar>حسابك</span></a></li>
+      <li><a href="#privacy"><span data-en>Your privacy</span><span data-ar>خصوصيتك</span></a></li>
+      <li><a href="#agent"><span data-en>Becoming an agent</span><span data-ar>الانضمام كوسيط</span></a></li>
+      <li><a href="#faq"><span data-en>Common questions</span><span data-ar>أسئلة شائعة</span></a></li>
+      <li><a href="#help"><span data-en>Need help?</span><span data-ar>تحتاج مساعدة؟</span></a></li>
+    </ol>
+  </nav>
+
+  <main class="doc">
+
+    <!-- ================= 1 ================= -->
+    <section class="sec" id="start">
+      <div class="sec-head">
+        <span class="num">01</span>
+        <div>
+          <h2><span data-en>Getting started</span><span data-ar>البداية</span></h2>
+          <p class="sub"><span data-en>You can look around right away — no sign-up needed.</span><span data-ar>يمكنك التصفح فورًا دون الحاجة إلى التسجيل.</span></p>
+        </div>
+      </div>
+
+      <p class="lead-in">
+        <span data-en>Searching, opening listings, looking at photos and using the map are open to everyone. You only need an account when you want to save something, send an enquiry or book a viewing.</span>
+        <span data-ar>البحث وفتح الإعلانات ومشاهدة الصور واستخدام الخريطة متاح للجميع. لا تحتاج إلى حساب إلا عندما ترغب في حفظ شيء ما أو إرسال استفسار أو حجز موعد معاينة.</span>
+      </p>
+
+      <h3><span data-en>Creating your account</span><span data-ar>إنشاء حسابك</span></h3>
+      <ol class="steps">
+        <li>
+          <span data-en>Open the <strong>Register</strong> page and enter your name, email address and phone number.</span>
+          <span data-ar>افتح صفحة <strong>التسجيل</strong> وأدخل اسمك وبريدك الإلكتروني ورقم هاتفك.</span>
+        </li>
+        <li>
+          <span data-en>Choose a password.</span>
+          <span data-ar>اختر كلمة مرور.</span>
+        </li>
+        <li>
+          <span data-en>Tick the box to agree to our <strong>Privacy Policy</strong>. We need your permission before we can hold your details — this is required by law, and we ask for it separately from anything else.</span>
+          <span data-ar>ضع علامة في المربع للموافقة على <strong>سياسة الخصوصية</strong>. نحتاج إلى موافقتك قبل الاحتفاظ ببياناتك — وهذا مطلب قانوني، ونطلبه بشكل منفصل عن أي استخدام آخر.</span>
+        </li>
+        <li>
+          <span data-en>Look for a verification email and click the link inside. The link works for 24 hours.</span>
+          <span data-ar>ابحث عن رسالة التحقق في بريدك الإلكتروني واضغط على الرابط الموجود فيها. يظل الرابط صالحًا لمدة ٢٤ ساعة.</span>
+        </li>
+        <li>
+          <span data-en>Sign in. That's it — you're ready.</span>
+          <span data-ar>سجّل الدخول. انتهى الأمر — أصبحت جاهزًا.</span>
+        </li>
+      </ol>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+        <p>
+          <span class="note-label" data-en>Why we ask for your phone number</span>
+          <span class="note-label" data-ar>لماذا نطلب رقم هاتفك</span>
+          <span data-en>So the agent handling your enquiry can reach you the way you prefer. You choose whether they call you, message you on WhatsApp, or email.</span>
+          <span data-ar>ليتمكن الوسيط المسؤول عن استفسارك من التواصل معك بالطريقة التي تفضلها. أنت من يختار: الاتصال أو المراسلة عبر واتساب أو البريد الإلكتروني.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section class="sec" id="search">
+      <div class="sec-head">
+        <span class="num">02</span>
+        <div>
+          <h2><span data-en>Finding a property</span><span data-ar>البحث عن عقار</span></h2>
+          <p class="sub"><span data-en>Narrow thousands of listings down to the few that fit you.</span><span data-ar>ضيّق آلاف الإعلانات لتصل إلى القليل الذي يناسبك.</span></p>
+        </div>
+      </div>
+
+      <p>
+        <span data-en>Start with the search bar at the top of any page, then use the filters to be specific. Every filter you add updates the results immediately, and the address in your browser bar updates too — so you can bookmark a search or send the link to someone else.</span>
+        <span data-ar>ابدأ من شريط البحث أعلى أي صفحة، ثم استخدم عوامل التصفية لتحديد ما تريد. كل عامل تصفية تضيفه يُحدّث النتائج فورًا، ويتحدّث أيضًا العنوان في شريط المتصفح — ما يعني أنه يمكنك حفظ البحث أو إرسال الرابط لشخص آخر.</span>
+      </p>
+
+      <figure>
+        <div class="mock">
+          <svg viewBox="0 0 720 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Search bar with filters">
+            <rect x="1" y="1" width="718" height="56" rx="12" fill="var(--bg)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <circle cx="34" cy="29" r="8.5" stroke="var(--brand)" stroke-width="2.6" fill="none"/>
+            <path d="m40.5 35.5 5.5 5.5" stroke="var(--brand)" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="60" y="23" width="230" height="12" rx="6" fill="var(--border-strong)"/>
+            <rect x="600" y="10" width="104" height="38" rx="10" fill="var(--brand)"/>
+            <rect x="626" y="26" width="52" height="7" rx="3.5" fill="var(--surface)"/>
+
+            <rect x="1" y="78" width="112" height="34" rx="17" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/>
+            <rect x="26" y="91" width="62" height="8" rx="4" fill="var(--brand)"/>
+            <rect x="125" y="78" width="96" height="34" rx="17" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="146" y="91" width="54" height="8" rx="4" fill="var(--border-strong)"/>
+            <rect x="233" y="78" width="118" height="34" rx="17" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="254" y="91" width="76" height="8" rx="4" fill="var(--border-strong)"/>
+            <rect x="363" y="78" width="88" height="34" rx="17" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="384" y="91" width="46" height="8" rx="4" fill="var(--border-strong)"/>
+            <rect x="463" y="78" width="104" height="34" rx="17" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="484" y="91" width="62" height="8" rx="4" fill="var(--border-strong)"/>
+
+            <rect x="1" y="136" width="222" height="112" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6"/>
+            <rect x="1" y="136" width="222" height="60" rx="12" fill="var(--surface-2)"/>
+            <rect x="18" y="208" width="86" height="9" rx="4.5" fill="var(--border-strong)"/>
+            <rect x="18" y="225" width="60" height="8" rx="4" fill="var(--border)"/>
+            <circle cx="192" cy="152" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+
+            <rect x="249" y="136" width="222" height="112" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6"/>
+            <rect x="249" y="136" width="222" height="60" rx="12" fill="var(--surface-2)"/>
+            <rect x="266" y="208" width="86" height="9" rx="4.5" fill="var(--border-strong)"/>
+            <rect x="266" y="225" width="60" height="8" rx="4" fill="var(--border)"/>
+            <circle cx="440" cy="152" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+
+            <rect x="497" y="136" width="222" height="112" rx="12" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6"/>
+            <rect x="497" y="136" width="222" height="60" rx="12" fill="var(--surface-2)"/>
+            <rect x="514" y="208" width="86" height="9" rx="4.5" fill="var(--border-strong)"/>
+            <rect x="514" y="225" width="60" height="8" rx="4" fill="var(--border)"/>
+            <circle cx="688" cy="152" r="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+          </svg>
+        </div>
+        <figcaption>
+          <span data-en>Search bar, filter chips and result cards</span>
+          <span data-ar>شريط البحث وعوامل التصفية وبطاقات النتائج</span>
+        </figcaption>
+      </figure>
+
+      <h3><span data-en>What you can filter by</span><span data-ar>ما يمكنك التصفية به</span></h3>
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Buy or rent</span><span data-ar>شراء أو إيجار</span></h4>
+          <p><span data-en>Switch between properties for sale and properties to rent.</span><span data-ar>بدّل بين العقارات المعروضة للبيع والمعروضة للإيجار.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9.5h17M9 9.5V20" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Property type</span><span data-ar>نوع العقار</span></h4>
+          <p><span data-en>Apartment, villa, land, commercial, and more.</span><span data-ar>شقة، فيلا، أرض، عقار تجاري، وغيرها.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Location</span><span data-ar>الموقع</span></h4>
+          <p><span data-en>Governorate, city, district or neighbourhood.</span><span data-ar>المحافظة أو المدينة أو الولاية أو الحي.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M15 9.2 13.4 13.4 9.2 15l1.6-4.2L15 9.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Price range</span><span data-ar>نطاق السعر</span></h4>
+          <p><span data-en>Set a minimum and maximum in Omani Rial.</span><span data-ar>حدّد حدًا أدنى وأقصى بالريال العماني.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3 18h18M6 10V7.5A2.5 2.5 0 0 1 8.5 5h7A2.5 2.5 0 0 1 18 7.5V10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Bedrooms &amp; bathrooms</span><span data-ar>غرف النوم والحمّامات</span></h4>
+          <p><span data-en>From a studio up to large family homes.</span><span data-ar>من الاستوديو إلى المنازل العائلية الكبيرة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M8 4v16M4 9h16" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Size &amp; amenities</span><span data-ar>المساحة والمرافق</span></h4>
+          <p><span data-en>Minimum area, furnishing, pool, parking and more.</span><span data-ar>الحد الأدنى للمساحة، الفرش، المسبح، المواقف وغيرها.</span></p>
+        </div>
+      </div>
+
+      <h3><span data-en>Using the map</span><span data-ar>استخدام الخريطة</span></h3>
+      <p>
+        <span data-en>Switch to the map view to see where listings actually are. You can search by area or draw a radius around a point and see only what falls inside it. Results sort by distance when you're in map view.</span>
+        <span data-ar>انتقل إلى عرض الخريطة لترى مواقع العقارات فعليًا. يمكنك البحث حسب المنطقة أو تحديد نطاق دائري حول نقطة معينة لعرض ما يقع داخله فقط. عند استخدام الخريطة، تُرتَّب النتائج حسب المسافة.</span>
+      </p>
+
+      <div class="note warn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5 21 19.5H3L12 4.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor"/></svg>
+        <p>
+          <span class="note-label" data-en>Why some map pins are approximate</span>
+          <span class="note-label" data-ar>لماذا تكون بعض علامات الخريطة تقريبية</span>
+          <span data-en>Some owners prefer not to publish an exact address. When that happens you'll see the general area instead of a precise point. The details of the property itself — size, rooms, price, photos — are always accurate.</span>
+          <span data-ar>يفضّل بعض المالكين عدم نشر العنوان الدقيق. في هذه الحالة ستظهر لك المنطقة العامة بدلًا من موقع محدد بدقة. أما تفاصيل العقار نفسه — المساحة والغرف والسعر والصور — فهي دقيقة دائمًا.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section class="sec" id="save">
+      <div class="sec-head">
+        <span class="num">03</span>
+        <div>
+          <h2><span data-en>Saving what you like</span><span data-ar>حفظ ما يعجبك</span></h2>
+          <p class="sub"><span data-en>Build a shortlist, and let us tell you when something new matches.</span><span data-ar>أنشئ قائمة مختصرة، ودعنا نخبرك عند ظهور ما يطابق بحثك.</span></p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7.5-4.7-7.5-9.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8C19.5 15.3 12 20 12 20Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Favourites</span><span data-ar>المفضلة</span></h4>
+          <p><span data-en>Tap the heart on any listing to save it. Find everything you've saved under <strong>Dashboard → Favourites</strong>.</span><span data-ar>اضغط على القلب في أي إعلان لحفظه. تجد كل ما حفظته في <strong>لوحة التحكم ← المفضلة</strong>.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Saved searches</span><span data-ar>عمليات البحث المحفوظة</span></h4>
+          <p><span data-en>Save the filters you use most. We'll alert you when a matching property is published.</span><span data-ar>احفظ عوامل التصفية التي تستخدمها أكثر. سننبّهك عند نشر عقار مطابق.</span></p>
+        </div>
+      </div>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.9 9.4 9 12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <p>
+          <span data-en>You stay in control of alerts. Every saved search has a switch, so you can turn notifications on or off whenever you like — and delete a saved search entirely.</span>
+          <span data-ar>أنت تتحكم في التنبيهات. لكل بحث محفوظ مفتاح تشغيل وإيقاف، فيمكنك تفعيل الإشعارات أو إيقافها وقتما تشاء — وحذف البحث المحفوظ بالكامل.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section class="sec" id="enquire">
+      <div class="sec-head">
+        <span class="num">04</span>
+        <div>
+          <h2><span data-en>Talking to an agent</span><span data-ar>التواصل مع الوسيط</span></h2>
+          <p class="sub"><span data-en>Ask a question about any listing and get a reference number to track it.</span><span data-ar>اطرح سؤالك عن أي إعلان واحصل على رقم مرجعي لمتابعته.</span></p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <span data-en>Open the listing you're interested in and choose <strong>Enquire</strong>.</span>
+          <span data-ar>افتح الإعلان الذي يهمك واختر <strong>استفسار</strong>.</span>
+        </li>
+        <li>
+          <span data-en>Write your message and tell us how you'd like to be contacted — phone call, WhatsApp or email.</span>
+          <span data-ar>اكتب رسالتك وأخبرنا كيف تفضّل أن نتواصل معك — مكالمة هاتفية أو واتساب أو بريد إلكتروني.</span>
+        </li>
+        <li>
+          <span data-en>Send it. You'll get a <strong>reference number</strong> starting with <span style="font-family:var(--mono);font-size:.92em">LEAD-</span> — keep it, it's the quickest way for us to find your enquiry.</span>
+          <span data-ar>أرسل الرسالة. ستحصل على <strong>رقم مرجعي</strong> يبدأ بـ <span style="font-family:var(--mono);font-size:.92em">LEAD-</span> — احتفظ به، فهو أسرع طريقة لنا للعثور على استفسارك.</span>
+        </li>
+        <li>
+          <span data-en>The agent responsible for that property gets in touch using the method you chose. If nobody is assigned to the listing yet, our team picks it up.</span>
+          <span data-ar>يتواصل معك الوسيط المسؤول عن ذلك العقار بالطريقة التي اخترتها. وإذا لم يكن هناك وسيط مسؤول بعد، يتولى فريقنا الأمر.</span>
+        </li>
+        <li>
+          <span data-en>Follow the whole conversation under <strong>Dashboard → Enquiries</strong>, where you'll also see your agent's name and contact details.</span>
+          <span data-ar>تابع المحادثة كاملة في <strong>لوحة التحكم ← الاستفسارات</strong>، حيث ستجد أيضًا اسم الوسيط وبيانات التواصل معه.</span>
+        </li>
+      </ol>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <p>
+          <span data-en>You can enquire about several properties — each one becomes a separate enquiry with its own agent and reference number, so nothing gets mixed up.</span>
+          <span data-ar>يمكنك الاستفسار عن عدة عقارات — يتحول كل استفسار إلى طلب منفصل بوسيط ورقم مرجعي خاص به، فلا يختلط أي شيء.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section class="sec" id="viewing">
+      <div class="sec-head">
+        <span class="num">05</span>
+        <div>
+          <h2><span data-en>Booking a viewing</span><span data-ar>حجز موعد معاينة</span></h2>
+          <p class="sub"><span data-en>Pick a time that suits you and see the property in person.</span><span data-ar>اختر الوقت الذي يناسبك وشاهد العقار على الطبيعة.</span></p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <span data-en>On the listing, choose <strong>Request a viewing</strong>.</span>
+          <span data-ar>في صفحة الإعلان، اختر <strong>طلب معاينة</strong>.</span>
+        </li>
+        <li>
+          <span data-en>Choose a date and time. It has to be a future date, and you can have one active request per property per day.</span>
+          <span data-ar>اختر التاريخ والوقت. يجب أن يكون التاريخ في المستقبل، ويمكنك تقديم طلب واحد نشط لكل عقار في اليوم الواحد.</span>
+        </li>
+        <li>
+          <span data-en>Add any notes — for example if you'd like to see the parking or the kitchen.</span>
+          <span data-ar>أضف أي ملاحظات — مثل رغبتك في مشاهدة المواقف أو المطبخ.</span>
+        </li>
+        <li>
+          <span data-en>The agent confirms the appointment, and you'll be notified.</span>
+          <span data-ar>يؤكد الوسيط الموعد، وسيتم إشعارك بذلك.</span>
+        </li>
+        <li>
+          <span data-en>Need to change it? Open <strong>Dashboard → Viewings</strong> to reschedule or cancel.</span>
+          <span data-ar>هل تحتاج إلى تغيير الموعد؟ افتح <strong>لوحة التحكم ← المعاينات</strong> لإعادة الجدولة أو الإلغاء.</span>
+        </li>
+      </ol>
+
+      <figure>
+        <div class="mock">
+          <svg viewBox="0 0 720 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Booking a viewing">
+            <rect x="1" y="1" width="330" height="198" rx="13" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6"/>
+            <rect x="22" y="22" width="126" height="11" rx="5.5" fill="var(--border-strong)"/>
+            <rect x="22" y="52" width="288" height="1.5" fill="var(--border)"/>
+            <rect x="22" y="72" width="46" height="46" rx="10" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/>
+            <rect x="33" y="83" width="24" height="9" rx="3" fill="var(--brand)"/>
+            <rect x="35" y="99" width="20" height="7" rx="3" fill="var(--brand)" opacity=".5"/>
+            <rect x="84" y="76" width="150" height="10" rx="5" fill="var(--border-strong)"/>
+            <rect x="84" y="95" width="104" height="9" rx="4.5" fill="var(--border)"/>
+            <rect x="22" y="138" width="92" height="34" rx="10" fill="var(--brand)"/>
+            <rect x="45" y="151" width="46" height="8" rx="4" fill="var(--surface)"/>
+            <rect x="126" y="138" width="92" height="34" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="149" y="151" width="46" height="8" rx="4" fill="var(--border-strong)"/>
+
+            <rect x="355" y="1" width="364" height="198" rx="13" fill="var(--surface)" stroke="var(--border)" stroke-width="1.6"/>
+            <rect x="377" y="22" width="150" height="11" rx="5.5" fill="var(--border-strong)"/>
+            <g stroke="var(--border-strong)" stroke-width="1.6">
+              <rect x="377" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+              <rect x="420" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+              <rect x="463" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+              <rect x="506" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+              <rect x="549" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+              <rect x="592" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+              <rect x="635" y="52" width="36" height="34" rx="8" fill="var(--surface-2)"/>
+            </g>
+            <rect x="463" y="52" width="36" height="34" rx="8" fill="var(--brand)" stroke="var(--brand)"/>
+            <rect x="377" y="98" width="36" height="34" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="420" y="98" width="36" height="34" rx="8" fill="var(--brand-soft)" stroke="var(--brand)" stroke-width="1.6"/>
+            <rect x="463" y="98" width="36" height="34" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="506" y="98" width="36" height="34" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="549" y="98" width="36" height="34" rx="8" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="1.6"/>
+            <rect x="377" y="152" width="200" height="9" rx="4.5" fill="var(--border)"/>
+            <rect x="377" y="170" width="140" height="9" rx="4.5" fill="var(--border)"/>
+          </svg>
+        </div>
+        <figcaption>
+          <span data-en>Pick a date, then a time — the agent confirms</span>
+          <span data-ar>اختر التاريخ ثم الوقت — ويؤكد الوسيط الموعد</span>
+        </figcaption>
+      </figure>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p>
+          <span data-en>After the viewing we'll ask how it went. Your answer is what makes you eligible to leave a review — see the next section.</span>
+          <span data-ar>بعد المعاينة سنسألك عن انطباعك. إجابتك هي ما يؤهلك لكتابة تقييم — راجع القسم التالي.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 6 ================= -->
+    <section class="sec" id="review">
+      <div class="sec-head">
+        <span class="num">06</span>
+        <div>
+          <h2><span data-en>Leaving a review</span><span data-ar>كتابة تقييم</span></h2>
+          <p class="sub"><span data-en>Help the next person — and only if you really visited.</span><span data-ar>ساعد من يأتي بعدك — وفقط إذا قمت بزيارة فعلية.</span></p>
+        </div>
+      </div>
+
+      <p>
+        <span data-en>Reviews are written by verified customers only. That keeps them useful: everyone reading a review knows the person actually saw the property.</span>
+        <span data-ar>التقييمات يكتبها عملاء موثّقون فقط. وهذا ما يجعلها مفيدة: فكل من يقرأ تقييمًا يعرف أن صاحبه شاهد العقار فعليًا.</span>
+      </p>
+
+      <h3><span data-en>Who can write one</span><span data-ar>من يمكنه كتابة تقييم</span></h3>
+      <ul class="plain">
+        <li><span data-en>You completed a viewing of the property, or</span><span data-ar>أكملت معاينة العقار، أو</span></li>
+        <li><span data-en>You sent an enquiry and the conversation progressed.</span><span data-ar>أرسلت استفسارًا وتقدّمت المحادثة.</span></li>
+      </ul>
+      <p>
+        <span data-en>You can review each property once. If you're not eligible, the review page tells you why.</span>
+        <span data-ar>يمكنك تقييم كل عقار مرة واحدة. وإذا لم تكن مؤهلًا، ستوضح لك صفحة التقييم السبب.</span>
+      </p>
+
+      <h3><span data-en>How it works</span><span data-ar>كيف تسير الأمور</span></h3>
+      <ol class="steps">
+        <li>
+          <span data-en>Give an overall rating and rate a few specific things — for a property that's value, location, condition and how accurate the listing was.</span>
+          <span data-ar>امنح تقييمًا عامًا وقيّم بعض الجوانب المحددة — للعقار تكون: القيمة، الموقع، الحالة، ومدى دقة الإعلان.</span>
+        </li>
+        <li>
+          <span data-en>Add a title and write your comment.</span>
+          <span data-ar>أضف عنوانًا واكتب تعليقك.</span>
+        </li>
+        <li>
+          <span data-en>Submit. Your review goes to our team for a quick check — it isn't published straight away.</span>
+          <span data-ar>أرسل التقييم. يمرّ تقييمك على فريقنا لمراجعة سريعة — ولا يُنشر مباشرة.</span>
+        </li>
+        <li>
+          <span data-en>Once approved, it appears on the listing. You can edit or delete your own review at any time.</span>
+          <span data-ar>بعد الموافقة يظهر التقييم على الإعلان. ويمكنك تعديل تقييمك أو حذفه في أي وقت.</span>
+        </li>
+      </ol>
+
+      <div class="note warn">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.2 12 2 2 3.6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p>
+          <span data-en>Reviews can't be bought or written by staff. Only verified customers can submit one, and a moderator checks every review before it appears. You can also mark other people's reviews as helpful — one vote each.</span>
+          <span data-ar>لا يمكن شراء التقييمات ولا كتابتها من قبل الموظفين. لا يقدّمها إلا عملاء موثّقون، ويراجع مشرف كل تقييم قبل ظهوره. ويمكنك أيضًا الإشارة إلى تقييمات الآخرين بأنها مفيدة — بصوت واحد لكل تقييم.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 7 ================= -->
+    <section class="sec" id="account">
+      <div class="sec-head">
+        <span class="num">07</span>
+        <div>
+          <h2><span data-en>Your account</span><span data-ar>حسابك</span></h2>
+          <p class="sub"><span data-en>Notifications, preferences and your details, all in one place.</span><span data-ar>الإشعارات والتفضيلات وبياناتك، في مكان واحد.</span></p>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Notifications</span><span data-ar>الإشعارات</span></h4>
+          <p><span data-en>Updates about your enquiries and viewings, plus alerts for your saved searches. You'll see them in your dashboard, and by email or WhatsApp where you've agreed.</span><span data-ar>تحديثات حول استفساراتك ومعايناتك، وتنبيهات لعمليات البحث المحفوظة. تظهر في لوحة التحكم، وعبر البريد الإلكتروني أو واتساب حيث وافقت على ذلك.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Your preferences</span><span data-ar>تفضيلاتك</span></h4>
+          <p><span data-en>Tell us your budget, whether you're buying or renting, and the areas you like. We'll show matching properties on your dashboard.</span><span data-ar>أخبرنا بميزانيتك، وما إذا كنت تشتري أم تستأجر، والمناطق التي تفضلها. سنعرض العقارات المطابقة في لوحة التحكم.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.6" r="3.8" stroke="currentColor" stroke-width="1.9"/><path d="M4.8 20c.7-3.6 3.7-5.6 7.2-5.6s6.5 2 7.2 5.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Your details</span><span data-ar>بياناتك</span></h4>
+          <p><span data-en>Change your name, phone number, profile photo and password whenever you need to.</span><span data-ar>غيّر اسمك ورقم هاتفك وصورتك الشخصية وكلمة المرور وقتما تحتاج.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.9"/><path d="M3.4 12h17.2M12 3.4c2.4 2.5 3.6 5.4 3.6 8.6S14.4 18.1 12 20.6c-2.4-2.5-3.6-5.4-3.6-8.6S9.6 5.9 12 3.4Z" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <h4><span data-en>Language</span><span data-ar>اللغة</span></h4>
+          <p><span data-en>Switch between English and Arabic at any time — the whole site follows your choice, including right-to-left layout.</span><span data-ar>بدّل بين العربية والإنجليزية في أي وقت — يتبع الموقع بأكمله اختيارك، بما في ذلك اتجاه الكتابة من اليمين إلى اليسار.</span></p>
+        </div>
+      </div>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+        <p>
+          <span data-en>Forgotten your password? Use <strong>Forgot password</strong> on the sign-in page and we'll email you a reset link. If your email doesn't arrive, check your spam folder before trying again.</span>
+          <span data-ar>نسيت كلمة المرور؟ استخدم <strong>نسيت كلمة المرور</strong> في صفحة تسجيل الدخول وسنرسل إليك رابط إعادة التعيين بالبريد. وإذا لم تصلك الرسالة، تحقق من مجلد البريد غير المرغوب فيه قبل المحاولة مرة أخرى.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 8 ================= -->
+    <section class="sec" id="privacy">
+      <div class="sec-head">
+        <span class="num">08</span>
+        <div>
+          <h2><span data-en>Your privacy</span><span data-ar>خصوصيتك</span></h2>
+          <p class="sub"><span data-en>What we hold, why, and how to take it back.</span><span data-ar>ما نحتفظ به، ولماذا، وكيف تستعيده.</span></p>
+        </div>
+      </div>
+
+      <p>
+        <span data-en>We're required to protect your personal data under Oman's Personal Data Protection Law. In plain terms, here's what that means for you.</span>
+        <span data-ar>نحن ملزمون بحماية بياناتك الشخصية بموجب قانون حماية البيانات الشخصية في سلطنة عمان. وبعبارة مبسّطة، هذا ما يعنيه ذلك بالنسبة لك.</span>
+      </p>
+
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>We ask first</span><span data-ar>نطلب موافقتك أولًا</span></h4>
+          <p><span data-en>We need your permission before holding your details, and we ask separately for marketing. Essential messages about your own enquiry or viewing are not marketing.</span><span data-ar>نحتاج إلى موافقتك قبل الاحتفاظ ببياناتك، ونطلب موافقة منفصلة للتسويق. أما الرسائل الأساسية المتعلقة باستفسارك أو معاينتك فهي ليست تسويقًا.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>You can change your mind</span><span data-ar>يمكنك تغيير رأيك</span></h4>
+          <p><span data-en>Withdraw any permission at any time. We record the change, and we stop using your data for that purpose.</span><span data-ar>يمكنك سحب أي موافقة في أي وقت. نسجّل التغيير، ونتوقف عن استخدام بياناتك لذلك الغرض.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M4.5 17.5v1a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Take your data with you</span><span data-ar>خُذ بياناتك معك</span></h4>
+          <p><span data-en>Download everything we hold about you in one file, straight from your dashboard.</span><span data-ar>نزّل كل ما نحتفظ به عنك في ملف واحد، مباشرة من لوحة التحكم.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7h12l-.9 12.1a2 2 0 0 1-2 1.9H8.9a2 2 0 0 1-2-1.9L6 7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 7V5.4A1.4 1.4 0 0 1 10.9 4h2.2a1.4 1.4 0 0 1 1.4 1.4V7M4.5 7h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <h4><span data-en>Ask us to delete it</span><span data-ar>اطلب حذفها</span></h4>
+          <p><span data-en>Request deletion from your dashboard. Your account is closed immediately and permanently erased after a 30-day grace period, in case you change your mind.</span><span data-ar>اطلب الحذف من لوحة التحكم. يُغلق حسابك فورًا ويُحذف نهائيًا بعد فترة سماح مدتها ٣٠ يومًا، تحسّبًا لتغيير رأيك.</span></p>
+        </div>
+      </div>
+
+      <h3><span data-en>Your rights</span><span data-ar>حقوقك</span></h3>
+      <ul class="plain">
+        <li><span data-en><strong>To know</strong> what we hold about you and why.</span><span data-ar><strong>أن تعرف</strong> ما نحتفظ به عنك ولماذا.</span></li>
+        <li><span data-en><strong>To correct</strong> anything that's wrong.</span><span data-ar><strong>أن تصحّح</strong> أي معلومة خاطئة.</span></li>
+        <li><span data-en><strong>To delete</strong> your data, subject to legal record-keeping duties.</span><span data-ar><strong>أن تحذف</strong> بياناتك، مع مراعاة الالتزامات القانونية بحفظ السجلات.</span></li>
+        <li><span data-en><strong>To move</strong> your data to another provider.</span><span data-ar><strong>أن تنقل</strong> بياناتك إلى مزوّد آخر.</span></li>
+        <li><span data-en><strong>To restrict</strong> how we use it.</span><span data-ar><strong>أن تقيّد</strong> كيفية استخدامنا لها.</span></li>
+        <li><span data-en><strong>To complain</strong> — to us first, and to the regulator if you're not satisfied.</span><span data-ar><strong>أن تقدّم شكوى</strong> — إلينا أولًا، وإلى الجهة التنظيمية إذا لم تكن راضيًا.</span></li>
+      </ul>
+
+      <p>
+        <span data-en>We respond to requests within 45 days. Our Data Protection Officer's contact details are published on our <strong>Privacy</strong> page, along with the full policy, the retention periods we apply and how to complain to the regulator.</span>
+        <span data-ar>نستجيب للطلبات خلال ٤٥ يومًا. بيانات التواصل مع مسؤول حماية البيانات منشورة على صفحة <strong>الخصوصية</strong>، إلى جانب السياسة الكاملة ومدد الاحتفاظ المطبَّقة وكيفية تقديم شكوى إلى الجهة التنظيمية.</span>
+      </p>
+
+      <div class="note tip">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+        <p>
+          <span data-en>When you send an enquiry, we share your details with the agent handling it — that's the whole point of the enquiry, and we tell you so before you send it. We don't sell your data to anyone.</span>
+          <span data-ar>عند إرسال استفسار، نشارك بياناتك مع الوسيط المسؤول عنه — وهذا هو الغرض من الاستفسار، ونوضّح ذلك لك قبل الإرسال. نحن لا نبيع بياناتك لأي جهة.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ================= 9 ================= -->
+    <section class="sec" id="agent">
+      <div class="sec-head">
+        <span class="num">09</span>
+        <div>
+          <h2><span data-en>Becoming an agent</span><span data-ar>الانضمام كوسيط</span></h2>
+          <p class="sub"><span data-en>If you'd like to work with us, here's how it starts.</span><span data-ar>إذا رغبت في العمل معنا، فهكذا تبدأ الخطوة.</span></p>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <span data-en>Open the <strong>Become an Agent</strong> page. If you're already signed in as an agent you'll see a shortcut instead.</span>
+          <span data-ar>افتح صفحة <strong>انضم كوسيط</strong>. وإذا كنت مسجّلًا بالفعل كوسيط، ستظهر لك اختصار بدلًا من النموذج.</span>
+        </li>
+        <li>
+          <span data-en>Fill in your name, contact details, licence number and years of experience.</span>
+          <span data-ar>أدخل اسمك وبيانات التواصل ورقم الترخيص وعدد سنوات الخبرة.</span>
+        </li>
+        <li>
+          <span data-en>Submit. Our team reviews the application.</span>
+          <span data-ar>أرسل الطلب. يراجع فريقنا الطلب.</span>
+        </li>
+        <li>
+          <span data-en>If approved, you'll receive an agent account with access to the agent dashboard and your own public profile. If not, nothing changes on any existing account — you simply stay a customer.</span>
+          <span data-ar>عند الموافقة، ستحصل على حساب وسيط مع صلاحية الدخول إلى لوحة تحكم الوسطاء وصفحة تعريفية عامة خاصة بك. وفي حال عدم الموافقة، لا يتغير شيء في أي حساب قائم — وتبقى عميلًا كما أنت.</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ================= 10 ================= -->
+    <section class="sec" id="faq">
+      <div class="sec-head">
+        <span class="num">10</span>
+        <div>
+          <h2><span data-en>Common questions</span><span data-ar>أسئلة شائعة</span></h2>
+        </div>
+      </div>
+
+      <div class="faq">
+        <details open>
+          <summary><span data-en>Do I need an account to look at properties?</span><span data-ar>هل أحتاج إلى حساب لمشاهدة العقارات؟</span></summary>
+          <div class="answer">
+            <p><span data-en>No. Searching, opening listings, viewing photos and using the map are all open to everyone. You'll be asked to sign in when you save a favourite, save a search, send an enquiry or book a viewing.</span><span data-ar>لا. البحث وفتح الإعلانات ومشاهدة الصور واستخدام الخريطة متاحة للجميع. سيُطلب منك تسجيل الدخول عند حفظ مفضلة أو بحث، أو إرسال استفسار، أو حجز موعد معاينة.</span></p>
+          </div>
+        </details>
+
+        <details>
+          <summary><span data-en>Is it really free?</span><span data-ar>هل الخدمة مجانية فعلًا؟</span></summary>
+          <div class="answer">
+            <p><span data-en>Yes. The portal is free for property seekers. We never charge you to view a property, and we never ask for payment details to arrange a viewing.</span><span data-ar>نعم. البوابة مجانية للباحثين عن عقار. لا نطلب منك أي مبلغ لمشاهدة عقار، ولا نطلب بيانات دفع لترتيب موعد معاينة.</span></p>
+          </div>
+        </details>
+
+        <details>
+          <summary><span data-en>Can I change or cancel a viewing?</span><span data-ar>هل يمكنني تغيير موعد المعاينة أو إلغاؤه؟</span></summary>
+          <div class="answer">
+            <p><span data-en>Yes. Open <strong>Dashboard → Viewings</strong>, choose the appointment and reschedule or cancel it. The agent is notified automatically.</span><span data-ar>نعم. افتح <strong>لوحة التحكم ← المعاينات</strong>، واختر الموعد ثم أعد جدولته أو ألغِه. وسيتم إشعار الوسيط تلقائيًا.</span></p>
+          </div>
+        </details>
+
+        <details>
+          <summary><span data-en>How do I stop marketing messages?</span><span data-ar>كيف أوقف الرسائل التسويقية؟</span></summary>
+          <div class="answer">
+            <p><span data-en>Withdraw your marketing permission from your profile, or ask us. You'll still receive essential messages about your own enquiries and viewings — those aren't marketing and we can't switch them off while your request is active.</span><span data-ar>اسحب موافقتك على التسويق من صفحتك الشخصية، أو اطلب منا ذلك. وستظل تصلك الرسائل الأساسية المتعلقة باستفساراتك ومعايناتك — فهي ليست تسويقًا ولا يمكن إيقافها أثناء سريان طلبك.</span></p>
+          </div>
+        </details>
+
+        <details>
+          <summary><span data-en>How do I delete my account?</span><span data-ar>كيف أحذف حسابي؟</span></summary>
+          <div class="answer">
+            <p><span data-en>Go to your profile, open <strong>Data &amp; Privacy</strong>, and choose delete. Your account closes immediately and is permanently erased after 30 days. You can also download a copy of your data first.</span><span data-ar>انتقل إلى صفحتك الشخصية، وافتح <strong>البيانات والخصوصية</strong>، ثم اختر الحذف. يُغلق حسابك فورًا ويُحذف نهائيًا بعد ٣٠ يومًا. ويمكنك أيضًا تنزيل نسخة من بياناتك أولًا.</span></p>
+          </div>
+        </details>
+
+        <details>
+          <summary><span data-en>Something in a listing looks wrong. What should I do?</span><span data-ar>هناك معلومة تبدو غير صحيحة في أحد الإعلانات. ماذا أفعل؟</span></summary>
+          <div class="answer">
+            <p><span data-en>Send an enquiry on that listing and mention what you spotted, or contact our team directly. It reaches the agent responsible, and it's the fastest way to get it corrected.</span><span data-ar>أرسل استفسارًا على ذلك الإعلان واذكر ما لاحظته، أو تواصل مع فريقنا مباشرة. سيصل الأمر إلى الوسيط المسؤول، وهذه أسرع طريقة لتصحيحه.</span></p>
+          </div>
+        </details>
+
+        <details>
+          <summary><span data-en>Do you share my details with other companies?</span><span data-ar>هل تشاركون بياناتي مع شركات أخرى؟</span></summary>
+          <div class="answer">
+            <p><span data-en>We share your details with the agent handling your enquiry, because that's what an enquiry is for. Anything beyond that — marketing, analytics, sharing with partners — needs your separate permission, which you can withdraw at any time. We don't sell your data.</span><span data-ar>نشارك بياناتك مع الوسيط المسؤول عن استفسارك، لأن هذا هو الغرض من الاستفسار. وأي استخدام يتجاوز ذلك — التسويق أو التحليلات أو المشاركة مع شركاء — يحتاج إلى موافقتك المنفصلة، ويمكنك سحبها في أي وقت. نحن لا نبيع بياناتك.</span></p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 11 ================= -->
+    <section class="sec" id="help">
+      <div class="sec-head">
+        <span class="num">11</span>
+        <div>
+          <h2><span data-en>Need help?</span><span data-ar>تحتاج مساعدة؟</span></h2>
+          <p class="sub"><span data-en>We'd rather answer a question than have you guess.</span><span data-ar>يسعدنا الإجابة عن سؤالك أكثر من أن تتحيّر في الأمر.</span></p>
+        </div>
+      </div>
+
+      <!-- CONTACT DETAILS: replace these three cards with the live values from
+           Admin -> Site Settings -> Brand & Contact (phone, whatsapp, email). -->
+      <div class="contact">
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 3.5h3l1.6 4-2 1.5a12 12 0 0 0 5.9 5.9l1.5-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Call or WhatsApp</span><span data-ar>اتصال أو واتساب</span></h4>
+          <p><span data-en>Our number is on the <strong>Contact</strong> page of the website.</span><span data-ar>رقمنا موجود في صفحة <strong>اتصل بنا</strong> على الموقع.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="m4.5 7 7.5 5.5L19.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Email us</span><span data-ar>راسلنا بالبريد</span></h4>
+          <p><span data-en>Prefer to write? Send us a message and we'll reply.</span><span data-ar>تفضّل الكتابة؟ أرسل إلينا رسالة وسنرد عليك.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <h4><span data-en>Already enquired?</span><span data-ar>أرسلت استفسارًا بالفعل؟</span></h4>
+          <p><span data-en>Quote your <span style="font-family:var(--mono);font-size:.92em">LEAD-</span> reference and we'll find it straight away.</span><span data-ar>اذكر رقمك المرجعي <span style="font-family:var(--mono);font-size:.92em">LEAD-</span> وسنجده فورًا.</span></p>
+        </div>
+      </div>
+
+      <div class="note tip" style="margin-block-start:26px">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.5v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8.4" r="1.1" fill="currentColor"/></svg>
+        <p>
+          <span data-en><strong>We will never ask for your password, a deposit, or payment by message to arrange a viewing.</strong> If someone does, stop and contact us through the website.</span>
+          <span data-ar><strong>لن نطلب منك كلمة المرور أو أي مبلغ مقدم أو دفعًا عبر الرسائل لترتيب موعد معاينة.</strong> إذا طلب منك أحد ذلك، فتوقف وتواصل معنا عبر الموقع.</span>
+        </p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span>
+      <span data-en>Customer guide · Last updated September 2026</span>
+      <span data-ar>دليل العملاء · آخر تحديث: سبتمبر ٢٠٢٦</span>
+    </span>
+    <span class="spacer"></span>
+    <span>
+      <span data-en>This guide explains how the portal works. For the legal detail, see our Privacy Policy and Terms.</span>
+      <span data-ar>يوضّح هذا الدليل كيفية عمل البوابة. للتفاصيل القانونية، راجع سياسة الخصوصية والشروط.</span>
+    </span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // ---------- language ----------
+  var btnEn = document.getElementById('btn-en');
+  var btnAr = document.getElementById('btn-ar');
+
+  function setLang(lang) {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+    btnAr.setAttribute('aria-pressed', String(lang === 'ar'));
+    try { localStorage.setItem('guide-lang', lang); } catch (e) {}
+  }
+
+  btnEn.addEventListener('click', function () { setLang('en'); });
+  btnAr.addEventListener('click', function () { setLang('ar'); });
+
+  var savedLang = null;
+  try { savedLang = localStorage.getItem('guide-lang'); } catch (e) {}
+  if (savedLang === 'ar' || savedLang === 'en') setLang(savedLang);
+
+  // ---------- theme ----------
+  var themeBtn = document.getElementById('themeBtn');
+  function currentTheme() {
+    var explicit = root.getAttribute('data-theme');
+    if (explicit) return explicit;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  themeBtn.addEventListener('click', function () {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('guide-theme', next); } catch (e) {}
+  });
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('guide-theme'); } catch (e) {}
+  if (savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme);
+
+  // ---------- print ----------
+  document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+  // ---------- scroll spy for the contents list ----------
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var targets = links
+    .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+    .filter(Boolean);
+
+  if ('IntersectionObserver' in window && targets.length) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { visible[en.target.id] = en.isIntersecting; });
+      var activeId = null;
+      for (var i = 0; i < targets.length; i++) {
+        if (visible[targets[i].id]) { activeId = targets[i].id; break; }
+      }
+      links.forEach(function (a) {
+        a.classList.toggle('active', activeId !== null && a.getAttribute('href') === '#' + activeId);
+      });
+    }, { rootMargin: '-84px 0px -68% 0px', threshold: 0 });
+
+    targets.forEach(function (t) { io.observe(t); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -29,6 +29,10 @@ export async function resolveUserName(payload: Payload, ref: unknown): Promise<s
 
 /** Resolve a `properties` relationship to its (possibly localized) title. */
 export async function resolvePropertyTitle(payload: Payload, ref: unknown): Promise<string> {
+  // Handle case where ref is a localized object { en: '...', ar: '...' }
+  if (ref && typeof ref === 'object' && 'en' in ref) {
+    return String(ref.en) || ''
+  }
   const id = refId(ref)
   if (!id) return ''
   const doc = await payload

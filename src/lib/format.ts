@@ -1,4 +1,4 @@
-import { getPayload } from 'payload'
+import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
 
 /**
@@ -7,6 +7,49 @@ import config from '@/payload.config'
  */
 export function generateReference(prefix: string, sequence: number): string {
   return `${prefix}-${String(sequence).padStart(6, '0')}`
+}
+
+/**
+ * Next free sequence number for a `<prefix>-NNNNNN` reference.
+ *
+ * Derived from the **highest number already issued**, never from the row count.
+ * A count-based sequence re-issues a number that is already taken the moment the
+ * table has a gap — a deleted row, a failed insert, an import. With 8 rows whose
+ * highest reference is `LEAD-000013`, `count + 1` yields `LEAD-000009`, which the
+ * `unique` constraint rejects, so the public lead form answers 500 and keeps
+ * doing so until something else happens to be deleted. Gaps are normal in a CRM
+ * (leads are deleted, imports skip numbers), so counting is not a sequence.
+ *
+ * `reference` is zero-padded to a fixed width, which makes the database's
+ * lexical sort the numeric order — so `sort: '-reference'` genuinely returns the
+ * highest number issued for this prefix. A malformed or unpadded legacy value
+ * would break that assumption, hence the guard below rather than a bare parse.
+ *
+ * Known limit: this is read-then-write, so two *simultaneous* creates can still
+ * compute the same number; the unique constraint then rejects one of them. That
+ * window is a true sequence's job (a Postgres `nextval`), not a hook's. It is
+ * strictly narrower than the count-based bug, which failed on every create
+ * whenever the table had a gap.
+ */
+export async function nextReferenceSequence(
+  payload: Payload,
+  collection: string,
+  prefix: string,
+): Promise<number> {
+  const { docs } = await payload.find({
+    collection: collection as never,
+    where: { reference: { like: `${prefix}-` } },
+    sort: '-reference',
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+
+  const highest = (docs[0] as { reference?: string } | undefined)?.reference
+  const parsed =
+    typeof highest === 'string' ? Number.parseInt(highest.slice(prefix.length + 1), 10) : Number.NaN
+
+  return (Number.isFinite(parsed) && parsed > 0 ? parsed : 0) + 1
 }
 
 /**

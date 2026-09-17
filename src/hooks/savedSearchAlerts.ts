@@ -1,7 +1,9 @@
 import type { PayloadRequest } from 'payload'
 import { notifyUser } from '@/lib/notify'
+import { tBothLocalized } from '@/i18n'
 import {
   localizedValue,
+  localizedValueFor,
   propertyMatchesSavedSearch,
   savedSearchToQuery,
   type SavedSearchLike,
@@ -56,23 +58,43 @@ export async function notifySavedSearchMatches(args: {
       const customerId = typeof s.customer === 'object' ? (s.customer as any)?.id : s.customer
       if (customerId == null) continue
 
-      const name = localizedValue(s.name) || 'your saved search'
+      // The searches were read with `locale: 'all'`, so `name` holds both sides
+      // as authored. Keep them apart and interpolate each into its own sentence:
+      // collapsing to one language here is what used to print an English search
+      // name inside the Arabic copy.
+      //
+      // A search named in only one language falls back the way the rest of the
+      // site does — `fallbackLocale: 'en'` in payload.config.ts — rather than to
+      // generic copy, because the name is the customer's own label for their
+      // search. Only a search with no name at all gets the generic phrase.
+      const authoredEn = localizedValueFor(s.name, 'en')
+      const authoredAr = localizedValueFor(s.name, 'ar')
+      const nameEn = authoredEn || 'your saved search'
+      const nameAr = authoredAr || authoredEn || 'بحثك المحفوظ'
+
+      // A locale-less path: `notifyUser()` prefixes it with the recipient's own
+      // locale, since `link` is a single field and cannot carry both. Hardcoding
+      // `/en` here used to drop Arabic readers on the English listing page.
       const qs = new URLSearchParams(savedSearchToQuery(s)).toString()
-      const link = `/en/properties/search${qs ? `?${qs}` : ''}`
+      const link = `/properties/search${qs ? `?${qs}` : ''}`
 
       await notifyUser({
         payload: req.payload,
+        req,
         userId: Number(customerId),
         type: 'property',
-        title: `New match for “${name}”`,
-        message: {
-          en: `A new ${property.purpose ?? ''} property matching “${name}” is now available.`,
-          ar: `توفر الآن عقار ${property.purpose ?? ''} يطابق “${name}”.`,
-        },
+        title: tBothLocalized('notification.savedSearchMatchTitle', {
+          en: { name: nameEn },
+          ar: { name: nameAr },
+        }),
+        message: tBothLocalized('notification.savedSearchMatchBody', {
+          en: { name: nameEn },
+          ar: { name: nameAr },
+        }),
         link,
         templateKey: 'saved_search_match',
         templateData: {
-          searchName: name,
+          searchName: nameEn,
           purpose: property.purpose ?? '',
           propertyTitle: localizedValue(doc.title) ?? '',
         },

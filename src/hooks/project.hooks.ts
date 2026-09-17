@@ -1,4 +1,4 @@
-import { slugify, generateReference } from '@/lib/format'
+import { slugify, generateReference, nextReferenceSequence } from '@/lib/format'
 
 export const generateProjectSlug = async ({ data, originalDoc }: any) => {
   if (!data.slug && data.name) {
@@ -10,10 +10,8 @@ export const generateProjectSlug = async ({ data, originalDoc }: any) => {
 
 export const setProjectReferenceAndDates = async ({ data, originalDoc, req }: any) => {
   if (!originalDoc?.reference && !data.reference) {
-    const { totalDocs } = await req.payload.count({
-      collection: 'projects',
-    })
-    data.reference = generateReference('PRJ', (totalDocs || 0) + 1)
+    const seq = await nextReferenceSequence(req.payload, 'projects', 'PRJ')
+    data.reference = generateReference('PRJ', seq)
   }
 
   if (data.status === 'active' && !data.publishedAt && originalDoc?.status !== 'active') {

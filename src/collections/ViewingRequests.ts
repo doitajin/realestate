@@ -7,7 +7,7 @@ import {
   fieldAdminOnly,
   fieldWriteAdminOrAgent,
 } from '@/access'
-import { collections as labels, t } from '@/i18n'
+import { collections as labels, tBoth } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
 import {
   formatNotificationDate,
@@ -26,21 +26,20 @@ const notifyAgentOnNewRequest = async ({ doc, previousDoc, req }: any) => {
   const agent = await req.payload
     .findByID({ collection: 'users', id: Number(agentId), depth: 0, overrideAccess: true })
     .catch(() => null)
-  const lang: 'en' | 'ar' = (agent as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
   // Values for the `viewing_request_received` template.
   const [customerName, propertyTitle] = await Promise.all([
     resolveUserName(req.payload, (doc as any).customer),
     resolvePropertyTitle(req.payload, (doc as any).property),
   ])
   // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
+  // Copy is stored per-locale rather than pre-picked from the agent's
+  // `preferredLanguage`, so the reader's own locale is used at render time.
   await notifyUser({
     payload: req.payload,
+    req,
     userId: Number(agentId),
-    title: t('notification.newViewingRequestTitle', lang),
-    message: {
-      en: t('notification.newViewingRequestBody', 'en'),
-      ar: t('notification.newViewingRequestBody', 'ar'),
-    },
+    title: tBoth('notification.newViewingRequestTitle'),
+    message: tBoth('notification.newViewingRequestBody'),
     type: 'viewing',
     link: '/dashboard/agent',
     email: (agent as any)?.email,
@@ -69,8 +68,6 @@ const notifyCustomerOnCompletedViewing = async ({ doc, previousDoc, req }: any) 
   const customer = await req.payload
     .findByID({ collection: 'users', id: Number(customerId), depth: 0, overrideAccess: true })
     .catch(() => null)
-  const lang: 'en' | 'ar' = (customer as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
-
   const rawProperty = (doc as any).property
   const propertyId = rawProperty && typeof rawProperty === 'object' ? rawProperty.id : rawProperty
   const reviewLink = propertyId ? `/properties/${propertyId}#reviews` : '/dashboard/customer'
@@ -78,12 +75,10 @@ const notifyCustomerOnCompletedViewing = async ({ doc, previousDoc, req }: any) 
 
   await notifyUser({
     payload: req.payload,
+    req,
     userId: Number(customerId),
-    title: t('notification.rateExperienceTitle', lang),
-    message: {
-      en: t('notification.rateExperienceBody', 'en'),
-      ar: t('notification.rateExperienceBody', 'ar'),
-    },
+    title: tBoth('notification.rateExperienceTitle'),
+    message: tBoth('notification.rateExperienceBody'),
     type: 'viewing',
     link: reviewLink,
     email: (customer as any)?.email,

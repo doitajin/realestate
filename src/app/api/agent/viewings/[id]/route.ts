@@ -4,15 +4,16 @@ import config from '@/payload.config'
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
-import { notifyUser } from '@/lib/notify'
+import { notifyUser, type LocalizedText } from '@/lib/notify'
+import { tBoth } from '@/i18n'
 import { localizedValue } from '@/lib/savedSearch'
 import { VIEWING_STATUS_TRANSITIONS } from '@/lib/dashboard'
 
 const notifyCustomer = async (
   payload: any,
   customerId: number | null,
-  title: string,
-  message: string | { en: string; ar: string },
+  title: LocalizedText,
+  message: LocalizedText,
   customer?: { email?: unknown; phone?: unknown } | null,
   template?: { key: string; data: Record<string, unknown> },
 ) => {
@@ -165,7 +166,10 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
     await notifyCustomer(
       payload,
       customerId,
-      'Viewing update',
+      tBoth('notification.viewingStatusTitle'),
+      // Fallback body only: the `viewing_status_updated` template is enabled and
+      // replaces this text, so it is deliberately left en-only rather than
+      // carrying a half-translated Arabic variant.
       `Your viewing has been ${labels[action]}.`,
       customerObj && typeof customerObj === 'object' ? customerObj : null,
       {

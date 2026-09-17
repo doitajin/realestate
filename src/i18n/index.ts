@@ -126,6 +126,42 @@ export function t(key: string, lang: 'en' | 'ar' = 'en'): string {
   return payloadI18n[lang][key] ?? key
 }
 
+/**
+ * Both locales for one key, in the `{ en, ar }` shape `notifyUser()` wants.
+ *
+ * Notification copy is stored per-locale (see `lib/notify.ts`) rather than
+ * pre-picked from the recipient's `preferredLanguage`, so a reader switching
+ * languages sees their own translation instead of a frozen one.
+ */
+export function tBoth(key: string, vars: Record<string, string> = {}): { en: string; ar: string } {
+  return {
+    en: tReplace(t(key, 'en'), vars),
+    ar: tReplace(t(key, 'ar'), vars),
+  }
+}
+
+/**
+ * Both locales for one key, with **per-locale** placeholder values.
+ *
+ * `tBoth` interpolates a single map into both languages, which is wrong whenever
+ * a placeholder is itself localized copy. A saved search the customer named in
+ * Arabic would otherwise be pasted into the Arabic sentence in English — the
+ * same "one language leaking into the other" defect as writing a single string
+ * into a localized field, just one level down.
+ *
+ * Omitted locales interpolate nothing, leaving the `{{token}}` visible; that is
+ * a deliberate loud failure rather than a silent cross-language substitution.
+ */
+export function tBothLocalized(
+  key: string,
+  vars: { en?: Record<string, string>; ar?: Record<string, string> },
+): { en: string; ar: string } {
+  return {
+    en: tReplace(t(key, 'en'), vars.en ?? {}),
+    ar: tReplace(t(key, 'ar'), vars.ar ?? {}),
+  }
+}
+
 export function tReplace(str: string, vars: Record<string, string>): string {
   return Object.entries(vars).reduce(
     (acc, [k, v]) => acc.replace(new RegExp(`{{${k}}}`, 'g'), v),

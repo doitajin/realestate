@@ -1,4 +1,4 @@
-import { slugify, generateReference } from '@/lib/format'
+import { slugify, generateReference, nextReferenceSequence } from '@/lib/format'
 
 export const generatePropertySlug = async ({ data, originalDoc }: any) => {
   if (!data.slug && data.title) {
@@ -27,10 +27,8 @@ export const applyPropertyDefaults = async ({ data, operation }: any) => {
 
 export const setPropertyReferenceAndDates = async ({ data, originalDoc, req }: any) => {
   if (!originalDoc?.reference && !data.reference) {
-    const { totalDocs } = await req.payload.count({
-      collection: 'properties',
-    })
-    data.reference = generateReference('PROP', (totalDocs || 0) + 1)
+    const seq = await nextReferenceSequence(req.payload, 'properties', 'PROP')
+    data.reference = generateReference('PROP', seq)
   }
 
   if (data.status === 'published' && !data.publishedAt && originalDoc?.status !== 'published') {

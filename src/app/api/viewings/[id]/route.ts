@@ -5,15 +5,15 @@ import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { requireRole, unauthorized, forbidden } from '@/lib/routeGuard'
 import { VIEWING_STATUS_TRANSITIONS } from '@/lib/dashboard'
-import { t } from '@/i18n'
-import { notifyUser } from '@/lib/notify'
+import { tBoth } from '@/i18n'
+import { notifyUser, type LocalizedText } from '@/lib/notify'
 import { localizedValue } from '@/lib/savedSearch'
 
 const notifyCustomer = async (
   payload: any,
   customerId: number | null,
-  title: string,
-  message: string | { en: string; ar: string },
+  title: LocalizedText,
+  message: LocalizedText,
   customer?: { email?: unknown; phone?: unknown } | null,
   link?: string,
   template?: { key: string; data: Record<string, unknown> },
@@ -36,8 +36,8 @@ const notifyCustomer = async (
 const notifyAgent = async (
   payload: any,
   agentId: number | string | null,
-  title: string,
-  message: string | { en: string; ar: string },
+  title: LocalizedText,
+  message: LocalizedText,
   agent?: { email?: unknown; phone?: unknown } | null,
   template?: { key: string; data: Record<string, unknown> },
 ) => {
@@ -199,7 +199,10 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
     await notifyCustomer(
       payload,
       customerId,
-      'Viewing update',
+      tBoth('notification.viewingStatusTitle'),
+      // Fallback body only: the `viewing_status_updated` template is enabled and
+      // replaces this text, so it is deliberately left en-only rather than
+      // carrying a half-translated Arabic variant.
       `Your viewing request has been ${labels[action]}.`,
       customerObj && typeof customerObj === 'object' ? customerObj : null,
       '/dashboard/customer',
@@ -219,8 +222,6 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
         viewing.assignedAgent ??
         (viewing.property as any)?.assignedAgent?.id
       const agentObj = viewing.assignedAgent as any
-      const lang: 'en' | 'ar' =
-        agentObj && typeof agentObj === 'object' && agentObj.preferredLanguage === 'ar' ? 'ar' : 'en'
       const titleKey =
         action === 'cancel'
           ? 'notification.agentViewingCancelledTitle'
@@ -232,11 +233,8 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       await notifyAgent(
         payload,
         rawAgent ?? null,
-        t(titleKey, lang),
-        {
-          en: t(bodyKey, 'en'),
-          ar: t(bodyKey, 'ar'),
-        },
+        tBoth(titleKey),
+        tBoth(bodyKey),
         agentObj && typeof agentObj === 'object' ? agentObj : null,
         {
           key: action === 'cancel' ? 'viewing_agent_cancelled' : 'viewing_agent_rescheduled',

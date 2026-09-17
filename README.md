@@ -1,95 +1,114 @@
-# Payload Blank Template
+# Real Estate Portal — Oman
 
-This template comes configured with the bare minimum to get started on anything you need.
+A single-company real estate listing portal for Oman. The company owns its property inventory and
+manages its own agents, leads, customers and viewings. There is no agency tenancy model.
+
+Bilingual **English / Arabic with full RTL**, built as a modular monolith on **Next.js 16** and
+**Payload CMS 3.88** over **PostgreSQL**.
+
+> **Documentation.** Start at [`docs/README.md`](docs/README.md). The implementation reference in
+> [`docs/reference/`](docs/reference/) describes what the code actually does; the numbered documents
+> in `docs/` are the original specifications.
+
+## What it includes
+
+- **Public site** — property search and detail, projects, developers, locations, agent directory,
+  favorites, saved searches, reviews, contact, and PDPL privacy notice.
+- **Customer dashboard** — enquiries, viewings, saved searches, favorites, preferences, notification
+  feed, and self-service data export and erasure.
+- **Agent dashboard** — lead pipeline, lead detail with activity timeline, follow-ups, viewing
+  calendar, availability, derived client list, listing management with submit-for-review, performance
+  metrics.
+- **Admin dashboard** — control centre, property approval queue, review moderation, reports with CSV
+  and PDF export, notification template management, MFA administration, audit log.
+- **Payload CMS admin** — 32 collections and 2 globals with bilingual labels and role-gated
+  visibility.
+- **AI listing assistant** — grounded only in published properties, with a per-user daily quota and
+  booking tools.
+- **Compliance** — immutable consent records, data-subject export and erasure requests, breach
+  register with a 72-hour clock, and a 45-day DSR deadline.
+
+## Stack
+
+Next.js 16 (App Router, React 19) · Payload CMS 3.88 · PostgreSQL · Tailwind 4 + daisyUI 5 ·
+next-intl · Zod · Tiptap-style Lexical rich text · Vitest + Playwright · Docker
+
+Optional, all self-disabling when unconfigured: S3-compatible media storage, Qdrant vector search,
+Redis rate limiting, SMTP, WhatsApp and SMS delivery, Sentry, and an MCP server exposing read-only
+listing intelligence.
 
 ## Quick start
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+```bash
+docker compose up -d     # Postgres 16 on :5432, Qdrant on :6333
+npm install
+cp .env.example .env     # set DATABASE_URL and a PAYLOAD_SECRET of 32+ characters
+npm run seed             # super admin, taxonomies, locations, developers, sample projects
+npm run dev              # http://localhost:3000
+```
 
-## Quick Start - local setup
+Then open `http://localhost:3000/admin` to sign in and configure the site.
 
-To spin up this template locally, follow these steps:
+### Common commands
 
-### Clone
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run devsafe` | Clear `.next` first, then start |
+| `npm run build` / `npm run start` | Production build and server (port 4000) |
+| `npm run seed` | Idempotent database seed |
+| `npm run test:unit` | Unit tests (no database) |
+| `npm run test:int` | Integration tests (real Postgres) |
+| `npm run test:e2e` | Playwright |
+| `npm run lint` / `npm run typecheck` | Lint and type check |
+| `npm run generate:types` | Regenerate `src/payload-types.ts` |
+| `npm run payload migrate` | Apply migrations |
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+## Configuration
 
-### Development
+Almost everything is configurable at runtime from **Admin → Site Settings**, with no redeploy:
+branding and contact details, maintenance mode, map provider, currency, media storage provider,
+theme colours, the AI provider and model, and legal/DPO details. Page-level SEO lives in the Page SEO
+tab; site-wide SEO defaults live in the SEO Settings global.
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+Environment variables cover infrastructure and optional integrations — see
+[`docs/reference/08-operations.md`](docs/reference/08-operations.md) for the complete list.
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+Two things to know:
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+- **Do not set `AI_PLUGIN_ENABLED=true`.** `@ai-stack/payloadcms` 3.68.0 is incompatible with Payload
+  3.88.0 and blanks admin form fields. The central AI model works without it.
+- **Do not enable `PAYLOAD_DB_PUSH` outside local development.** It bypasses the migration history.
 
-## How it works
+## Architecture in one paragraph
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+Next.js route groups split the public site, the dashboards and the Payload admin panel. Server
+Components read through the Payload Local API, so there is no internal HTTP hop and public responses
+are constrained by explicit whitelist DTOs in `src/lib/publicDto.ts` rather than by transport.
+Business logic lives in `src/services/` and `src/lib/`; Payload hooks stay focused on lifecycle
+concerns. PostgreSQL is the source of truth; Redis is never one. Authorization is enforced by
+`src/access/index.ts` at the collection and field level, with row-level scoping returning Payload
+`where` fragments rather than booleans. Full detail in
+[`docs/reference/01-architecture.md`](docs/reference/01-architecture.md).
 
-### Collections
+## Health and operations
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+- `GET /api/health` returns `200 {ok:true}` when the app and database are up, `503` otherwise. The
+  Dockerfile `HEALTHCHECK` probes it every 30 seconds.
+- Database backup: `./scripts/backup-db.sh` writes a compressed dump to `./backups/`. Without a local
+  `pg_dump`, run it inside the Postgres container — the script prints the exact command.
+- Verification gates, migration caveats and runbooks: [`docs/reference/08-operations.md`](docs/reference/08-operations.md).
 
-- #### Users (Authentication)
+## Known gaps
 
-  Users are auth-enabled collections that have access to the admin panel.
+The most significant open item is that **data retention and permanent erasure are not implemented** —
+the policy is published but `scripts/retention-cleanup.ts` does not exist. `FeatureFlags` is authored
+but never read, and end-to-end tests are configured but absent. The full inventory, with a suggested
+order of work, is in [`docs/reference/09-known-gaps.md`](docs/reference/09-known-gaps.md).
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+## Contributing
 
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
-
-## Plugins & Integrations
-
-This project uses three Payload plugins, all gated behind environment variables so the app runs unchanged with defaults (local disk media, no AI, no MCP).
-
-### 1. S3 media storage (`@payloadcms/storage-s3`)
-
-When `S3_BUCKET`, `S3_ACCESS_KEY`, and `S3_SECRET_KEY` are set, the `media` collection uploads to S3 (with optional `S3_ENDPOINT` for MinIO/R2/Wasabi and `S3_REGION`). When unset, Payload uses local disk storage.
-
-The frontend serves sized variants (`card`, `thumbnail`, `large`) through `next/image` — see `src/lib/mediaUrl.ts`. The S3 bucket host is allow-listed in `next.config.ts` `images.remotePatterns` automatically when S3 is configured.
-
-### 2. AI content studio (`@ai-stack/payloadcms`)
-
-Enabled when any provider key is set (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, `ELEVENLABS_API_KEY`, `MINIMAX_API_KEY`). The plugin reads these keys at **boot** — restart the server after changing them. Provides field-level AI actions on `text`/`textarea`/`richText`/`upload` fields of the `properties`, `projects`, and `developers` collections:
-
-- **Compose / Proofread / Rephrase / Simplify / Expand / Translate** (en/ar) controls.
-- **Image generation** on upload fields (output saved to `media`).
-- The per-field model picker is disabled via `access.settings` — generation follows the **central Site Settings → AI model** (injected via `generationModels` in `src/lib/ai/pluginModel.ts`, resolved live per request, no restart needed), which also drives our own features below. The central model defaults to the free/low-cost catalog defaults (`gemini-2.5-flash`, `gpt-4.1-mini`, `claude-haiku-4-5`, …) when unset.
-
-A customer-facing endpoint also exists: `POST /api/ai/assistant` answers listing questions grounded only in published properties (`src/app/api/ai/assistant/route.ts`), surfaced via the `ListingAssistant` widget on property pages and the `GlobalChatWidget` site-wide.
-
-> Note: `/api/ai/assistant` requires login (any active user) and enforces a per-user daily quota (`AI_DAILY_QUOTA`, default 50/day for customers, 500/day for staff). The proxy's IP rate limit applies on top.
-
-### 3. MCP — read-only listing intelligence (`@payloadcms/plugin-mcp`)
-
-Enabled when `MCP_ENABLED=true`. Mounts an MCP server at `/api/mcp` (Streamable HTTP). An API-keys collection is auto-created to issue client credentials.
-
-Exposed (read-only):
-- Collections: the slugs listed in `MCP_COLLECTIONS` (default `properties,projects,developers,enquiries,media,users`), `find` only.
-- Globals: `site-settings`, `seo-settings` (`find` only).
-- A custom resource `market://snapshot` — live counts of published properties grouped by location and purpose.
-
-No write/delete or experimental tools are enabled.
-
-**Connecting an MCP client** (Claude Desktop, ChatGPT desktop, etc.):
-1. Start the app and open Admin → create an API key in the auto-generated `api-keys` collection.
-2. Point your MCP client at `http://localhost:3000/api/mcp` using the Streamable HTTP transport with that key.
-3. The client can then read the collections/globals above and query the `market-snapshot` resource.
-
-## Local services, health & backups
-
-- `docker compose up -d` starts Postgres 16 (`localhost:5432`, user/pass/db `realestate`) and Qdrant (`localhost:6333`) for local development; the app itself runs with `npm run dev`.
-- `GET /api/health` returns `200 {ok:true}` when the app and database are up, `503` otherwise. The Dockerfile `HEALTHCHECK` probes it every 30s.
-- Database backup: `DATABASE_URL=postgres://... ./scripts/backup-db.sh` writes a compressed dump to `./backups/`. Without a local `pg_dump`, run it inside the postgres container instead (the script prints the exact command).
-
-## Migrations
-
-Schema changes are managed with hand-written, idempotent SQL migrations in `src/migrations` (pattern: `ADD COLUMN IF NOT EXISTS`, guarded enum/constraint creation). Apply with `npm run payload migrate`. Do not rely on `PAYLOAD_DB_PUSH` outside local dev — it leaves the migration history stale.
+Read [`docs/AGENTS.md`](docs/AGENTS.md) for the architecture, security, database, coding and testing
+rules, and [`docs/reference/`](docs/reference/) for how the system currently behaves. Every feature is
+done when it has server-side validation, authorization, tests, loading/empty/error states, responsive
+behaviour and Arabic/RTL consideration.

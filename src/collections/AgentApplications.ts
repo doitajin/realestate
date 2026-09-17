@@ -3,7 +3,8 @@ import type { CollectionAfterChangeHook, CollectionConfig, PayloadRequest } from
 import type { AgentApplication } from '@/payload-types'
 import { isPublic, permRead, permUpdate, deleteSuperAdminOnly, fieldAdminOnly } from '@/access'
 import { collections as labels } from '@/i18n'
-import { t, tReplace } from '@/i18n'
+import { tBoth } from '@/i18n'
+import { notifyUser } from '@/lib/notify'
 
 const validateApproval = async (doc: Pick<AgentApplication, 'email' | 'submittedBy'>, req: PayloadRequest) => {
   const applicantId = typeof doc.submittedBy === 'object' ? doc.submittedBy?.id : doc.submittedBy
@@ -118,22 +119,26 @@ const afterChange: CollectionAfterChangeHook = async ({ doc: responseDoc, data, 
 
   // Rejection never creates, activates, or changes the role of an account.
   if (!userDoc) return responseDoc
-  const lang = userDoc.preferredLanguage === 'ar' ? 'ar' : 'en'
   const bodyKey = isApproved
     ? 'notification.agentApprovedBody'
     : doc.reviewNotes ? 'notification.agentRejectedReason' : 'notification.agentRejectedBody'
-  await payload.create({
-    collection: 'notifications',
-    data: {
-      user: userDoc.id,
-      title: t(isApproved ? 'notification.agentApprovedTitle' : 'notification.agentRejectedTitle', lang),
-      message: tReplace(t(bodyKey, lang), doc.reviewNotes ? { reason: doc.reviewNotes } : {}),
-      type: 'system',
-      link: '/dashboard',
-    },
-    locale: lang,
-    overrideAccess: true,
+  // Routed through `notifyUser` rather than a direct `payload.create`:
+  //  - it stores the copy per-locale. A single `locale: lang` write leaves the
+  //    other locale reading `null` (`localized + required`, and the fallback
+  //    locale has no row to fall back to), so an applicant who switches the
+  //    dashboard language sees a blank title.
+  //  - it is best-effort, so a notification failure no longer rolls back the
+  //    approval itself.
+  // No `email`/`phone` is passed on purpose: this has always been an in-app only
+  // notification, and `sendEmailChannel` no-ops on a missing address.
+  await notifyUser({
+    payload,
     req,
+    userId: Number(userDoc.id),
+    title: tBoth(isApproved ? 'notification.agentApprovedTitle' : 'notification.agentRejectedTitle'),
+    message: tBoth(bodyKey, doc.reviewNotes ? { reason: doc.reviewNotes } : {}),
+    type: 'system',
+    link: '/dashboard',
   })
 
   return responseDoc

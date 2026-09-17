@@ -143,13 +143,41 @@ describe('syncPrimaryAgent', () => {
 })
 
 describe('setPropertyReferenceAndDates', () => {
-  it('stamps a PROP reference derived from the collection count', async () => {
-    const req = { payload: { count: vi.fn().mockResolvedValue({ totalDocs: 41 }) } }
+  /**
+   * The reference sequence comes from the **highest reference already issued**,
+   * not from `count()`. Stub `find` accordingly — `sort: '-reference'` +
+   * `limit: 1` is how the hook asks for that highest value.
+   */
+  const payloadWithHighest = (reference: string | null) => ({
+    find: vi.fn().mockResolvedValue({ docs: reference ? [{ reference }] : [] }),
+  })
+
+  it('stamps the next free PROP reference from the highest already issued', async () => {
+    const payload = payloadWithHighest('PROP-000041')
     const data: any = {}
-    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req })
-    expect(req.payload.count).toHaveBeenCalledWith({ collection: 'properties' })
-    expect(data.reference).toMatch(/^PROP/)
-    expect(data.reference).toContain('42')
+    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req: { payload } })
+    expect(payload.find).toHaveBeenCalledWith(
+      expect.objectContaining({ collection: 'properties', sort: '-reference', limit: 1 }),
+    )
+    expect(data.reference).toBe('PROP-000042')
+  })
+
+  it('ignores gaps, so a deleted row cannot make the next reference collide', async () => {
+    // The regression this guards: 8 rows whose highest reference is `PROP-000013`.
+    // A count-based sequence produced `PROP-000009`, which was already taken, and
+    // the `unique` constraint then rejected every new listing.
+    const payload = payloadWithHighest('PROP-000013')
+    const data: any = {}
+    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req: { payload } })
+    expect(data.reference).toBe('PROP-000014')
+    expect(data.reference).not.toBe('PROP-000009')
+  })
+
+  it('starts at PROP-000001 when nothing has been issued yet', async () => {
+    const payload = payloadWithHighest(null)
+    const data: any = {}
+    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req: { payload } })
+    expect(data.reference).toBe('PROP-000001')
   })
 
   it('sets publishedAt when transitioning into published', async () => {
@@ -158,16 +186,15 @@ describe('setPropertyReferenceAndDates', () => {
     await setPropertyReferenceAndDates({
       data,
       originalDoc: { status: 'approved', reference: 'PROP-000001' },
-      req: { payload: { count: vi.fn().mockResolvedValue({ totalDocs: 1 }) } },
+      req: { payload: {} },
     })
     expect(data.publishedAt).toBeDefined()
     expect(new Date(data.publishedAt).getTime()).toBeGreaterThanOrEqual(before)
   })
 
   it('keeps an existing reference and publishedAt', async () => {
-    const req = { payload: { count: vi.fn().mockResolvedValue({ totalDocs: 5 }) } }
     const data: any = { reference: 'PROP-000001', status: 'published', publishedAt: '2026-01-01T00:00:00.000Z' }
-    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req })
+    await setPropertyReferenceAndDates({ data, originalDoc: undefined, req: { payload: {} } })
     expect(data.reference).toBe('PROP-000001')
     expect(data.publishedAt).toBe('2026-01-01T00:00:00.000Z')
   })

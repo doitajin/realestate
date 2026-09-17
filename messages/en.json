@@ -222,7 +222,10 @@
     "actions": "Actions",
     "m2": "m²",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "An unexpected error occurred. Please try again.",
+    "errorRetry": "Try again"
   },
   "contact": {
     "pageTitle": "Contact us",

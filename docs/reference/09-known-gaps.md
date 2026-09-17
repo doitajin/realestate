@@ -1,0 +1,165 @@
+# Known gaps and open work
+
+Honest inventory of what is not finished, not wired, or knowingly fragile. Ordered by risk.
+
+## 1. Data retention and permanent erasure are not implemented — highest priority
+
+**Status:** gap. The policy exists; the enforcement does not.
+
+`POST /api/privacy/delete` disables the account, clears sessions, stamps `deletionRequestedAt`, and
+logs an in-progress `deletion` request. Its own comment says the permanent erase runs via
+`scripts/retention-cleanup.ts` after a 30-day grace period — **but that script does not exist in the
+repository**, and no scheduled job runs anywhere.
+
+The published retention policy (rendered on `/privacy` from the i18n catalogue) promises:
+
+| Data | Stated retention |
+|---|---|
+| Active accounts | Until deletion is requested |
+| Inactive accounts | 2 years |
+| Enquiries and viewings | 5 years |
+| Saved searches | 1 year |
+| Notifications | 90 days |
+| Consent records | Retained as proof of consent |
+| Deleted accounts | Erased or anonymised 30 days after the request |
+
+None of these are enforced. `docs/oman-regulatory-compliance-audit.md` already specifies the job
+(including a `--apply` flag and the nightly schedule); it needs to be written and scheduled.
+
+**Impact:** the product makes retention commitments it does not keep. This is a regulatory exposure
+under Oman PDPL, not just a missing feature.
+
+## 2. `FeatureFlags` is authoring-only
+
+**Status:** gap. Collection exists; nothing reads it.
+
+The collection, its `enabled` / `environment` / `rollout` fields, and the admin quick-action link are
+all in place. Grepping `src/` finds no runtime consumer — no `isFeatureEnabled` helper exists. Access
+gating is done entirely by the hard-coded role/feature sets in `src/access/index.ts` and
+`src/lib/routeGuard.ts`.
+
+**Impact:** an admin can edit a flag and nothing happens. Either wire it or remove it — a
+non-functional switch is worse than no switch.
+
+## 3. The Payload AI plugin cannot be enabled on the current Payload version
+
+**Status:** blocked upstream.
+
+`@ai-stack/payloadcms` 3.68.0 is not compatible with Payload 3.88.0 and causes **blank admin form
+fields** when active. `AI_PLUGIN_ENABLED` must stay unset. The central-model bridge
+(`src/lib/ai/pluginModel.ts`) is written and ready, but only exercised when the plugin loads.
+
+The *central* AI model and the customer-facing assistant are unaffected and work today.
+
+**Impact:** no field-level Compose / Proofread / Translate / Image-generation actions in the admin
+panel. Re-check on each `@ai-stack/payloadcms` release.
+
+## 4. Enum slugs leak into Arabic notification bodies
+
+**Status:** gap with a known shape.
+
+Template tokens such as `{{enquiryType}}` render the raw slug — `general` — inside the Arabic body
+instead of the localized label. Fixing it requires two things together:
+
+1. Per-locale `templateData`, so the token is resolved per locale rather than once.
+2. Enum labels reachable from the **legacy** catalogue that `t()` reads. `ENUM_GROUPS` currently lives
+   in `messages/*.json` under `enums`, which `t()` cannot see.
+
+Partial fixes will not work: fixing the locale resolution alone still ships an English slug.
+
+## 5. `verify-locale-parity.ts` fails on roughly 20 pre-existing content gaps
+
+**Status:** known red gate.
+
+The gate is correct — it fails on CMS **content** that has no Arabic translation yet. That is a data
+task (fill the Arabic content), not a code task. Until it is done, the gate cannot be used as a
+clean pass/fail signal, which weakens every other gate that runs alongside it.
+
+## 6. `npm run typecheck` is red for unrelated reasons
+
+**Status:** known red gate.
+
+`tests/int/*` carries 16 pre-existing type errors (localized `{en}` vs `string` mismatches, and
+`payload.create` overload resolution). Until they are fixed, `tsc --noEmit` must be scoped to `src`
+and `scripts` to be meaningful.
+
+## 7. End-to-end tests are configured but absent
+
+**Status:** gap.
+
+`playwright.config.ts` exists and `npm run test:e2e` is wired into `npm test`, but `tests/` contains
+only `unit/` and `int/`. There are no Playwright spec files, so the E2E stage passes vacuously.
+
+Given the number of defects that only reproduce in a browser (session identity, MFA, RTL layout, map
+interaction), this is the largest untested surface.
+
+## 8. Reference generation is not concurrency-safe
+
+**Status:** mitigated, not solved.
+
+`nextReferenceSequence()` fixed the serious bug — the old count-based scheme re-issued taken numbers
+whenever the table had a gap, producing a 500 on the public lead form. It reads the highest issued
+reference instead.
+
+It is still a read-then-write pair, so two simultaneous creates can still collide. A database
+`nextval` sequence per prefix would close the window.
+
+## 9. Geo search does not scale
+
+**Status:** accepted MVP trade-off.
+
+The public search is PostGIS-free by design. A radius query fetches the entire bounding box with
+`pagination: false`, refines with a Haversine distance in JavaScript, and paginates in memory. That is
+acceptable at current inventory size and will not be at national scale.
+
+The SQL path with a spatial index is sketched in `docs/09-search-module.md`.
+
+## 10. Schema quirks worth knowing
+
+Not bugs, but they will surprise you:
+
+| Quirk | Detail |
+|---|---|
+| `properties.status` and `properties.publicationStatus` | Two parallel fields; `publicationStatus` is admin-only. Confirm which one a query should filter on |
+| `saved-searches.location` / `.propertyType` | Localized **text** fields storing a relation **id**. Opaque in the admin UI, and duplicated per locale row |
+| `developers.website` | Marked `localized` although it is a URL |
+| `utilities.slug` | Unique but not indexed, unlike its sibling taxonomies |
+| `ai-usage` | Hidden from the admin nav but still reachable by direct URL |
+| `ai.model` | Deliberately `text`, not `select` — a `select` is a Postgres ENUM and cannot hold discovered values |
+
+## 11. Stale documentation
+
+| Document | Problem |
+|---|---|
+| `docs/i18n-hardcoded-audit.md` | 120 KB and out of date. Treat as historical, not as a current audit |
+| `docs/01`–`15` | These are the original **specifications**, written before implementation. Some are ahead of the code, some behind. This `docs/reference/` set describes what the code actually does |
+| `README.md` | Was still the stock Payload template README until it was rewritten |
+
+## 12. No notification digest or batching
+
+Every notification event sends immediately. There is no digest, no batching window, and no
+per-user delivery-frequency preference. At higher volume this will become an email-fatigue and
+deliverability problem.
+
+## 13. Smaller items
+
+- No outbound webhook or third-party integration surface beyond the documented API routes.
+- No per-user notification preferences (which types, which channels).
+- No scheduled job runner at all — the retention job (§1) would be the first thing that needs one.
+- `scripts/timing-probe.ts` is a diagnostic with no documented purpose.
+
+## Suggested order of work
+
+1. **`retention-cleanup.ts` plus a scheduler** — the only item with a regulatory deadline attached.
+2. **Wire or remove `FeatureFlags`** — cheap, and removes a misleading control.
+3. **Playwright E2E coverage for auth, MFA and booking** — the highest-value untested surface.
+4. **Fix the `tests/int` type errors** so `npm run typecheck` becomes a real gate again.
+5. **Fill the Arabic content** so `verify-locale-parity.ts` can go green.
+6. **Per-locale `templateData` plus reachable enum labels** for the notification token leak.
+7. **`nextval`-based reference sequences** to close the last concurrency window.
+
+## See also
+
+- [01-architecture.md](01-architecture.md) — the design these gaps sit inside
+- [06-i18n.md](06-i18n.md) — the i18n mechanics behind items 4 and 5
+- [08-operations.md](08-operations.md) — the gates referenced above

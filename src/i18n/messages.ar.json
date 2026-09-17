@@ -35,6 +35,9 @@
   "notification.duplicateLeadBody": "أرسل العميل استفسارًا جديدًا حول عقار سبق أن سأل عنه.",
   "notification.unassignedLeadTitle": "عميل محتمل بدون تعيين",
   "notification.unassignedLeadBody": "استفسار جديد بدون وكيل معيّن. يرجى تعيينه من لوحة الإدارة.",
+  "notification.viewingStatusTitle": "تحديث المعاينة",
+  "notification.savedSearchMatchTitle": "مطابقة جديدة لـ “{{name}}”",
+  "notification.savedSearchMatchBody": "تم نشر عقار جديد يطابق “{{name}}”.",
 
   "rbac.title": "مصفوفة الصلاحيات",
   "rbac.featuresLabel": "الميزات",

@@ -7,7 +7,7 @@ import {
   fieldAdminOnly,
   isAuthenticated,
 } from '@/access'
-import { collections as labels, t } from '@/i18n'
+import { collections as labels, tBoth } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
 import { resolvePropertyTitle } from '@/lib/notifyContext'
 import { localizedValue } from '@/lib/savedSearch'
@@ -24,31 +24,46 @@ const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
   const propertyTitle = await resolvePropertyTitle(req.payload, (doc as any).property)
   const isDuplicate = Boolean((doc as any).duplicateOf)
 
+  // `substituteTokens` deliberately leaves an unresolved `{{token}}` verbatim, so
+  // an empty value here ships the literal text `{{customerName}}` to the agent.
+  // An authenticated enquiry has no `guestName` — the customer is a user record —
+  // so fall back to the account. The route guarantees one of the two exists: a
+  // guest must supply a name, and a signed-in user always has an email.
+  const customerRelation = (doc as any).customer
+  const customerId =
+    customerRelation && typeof customerRelation === 'object' ? customerRelation.id : customerRelation
+  const customerName =
+    localizedValue((doc as any).guestName) ||
+    (customerId
+      ? await req.payload
+          .findByID({ collection: 'users', id: Number(customerId), depth: 0, overrideAccess: true, req })
+          .then((u: any) => (typeof u?.name === 'string' && u.name) || u?.email)
+          .catch(() => undefined)
+      : undefined) ||
+    ''
+
   if (agentId) {
     const agent = await req.payload
       .findByID({ collection: 'users', id: Number(agentId), depth: 0, overrideAccess: true })
       .catch(() => null)
-    const lang: 'en' | 'ar' = (agent as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
     // Values for the `enquiry_received` template; best-effort so a missing
     // property never blocks the notification.
     // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
+    // Copy is stored per-locale rather than pre-picked from the agent's
+    // `preferredLanguage`, so the reader's own locale is used at render time.
     await notifyUser({
       payload: req.payload,
+      req,
       userId: Number(agentId),
-      title: isDuplicate
-        ? t('notification.duplicateLeadTitle', lang)
-        : t('notification.newLeadTitle', lang),
-      message: {
-        en: isDuplicate ? t('notification.duplicateLeadBody', 'en') : t('notification.newLeadBody', 'en'),
-        ar: isDuplicate ? t('notification.duplicateLeadBody', 'ar') : t('notification.newLeadBody', 'ar'),
-      },
+      title: tBoth(isDuplicate ? 'notification.duplicateLeadTitle' : 'notification.newLeadTitle'),
+      message: tBoth(isDuplicate ? 'notification.duplicateLeadBody' : 'notification.newLeadBody'),
       type: 'lead',
       link: '/dashboard/agent',
       email: (agent as any)?.email,
       phone: (agent as any)?.phone,
       templateKey: 'enquiry_received',
       templateData: {
-        customerName: localizedValue((doc as any).guestName) ?? '',
+        customerName,
         propertyTitle,
         enquiryType: (doc as any).enquiryType ?? '',
       },
@@ -67,21 +82,18 @@ const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
     })
     .catch(() => ({ docs: [] as any[] }))
   for (const admin of admins.docs) {
-    const lang: 'en' | 'ar' = (admin as any)?.preferredLanguage === 'ar' ? 'ar' : 'en'
     await notifyUser({
       payload: req.payload,
+      req,
       userId: Number(admin.id),
-      title: t('notification.unassignedLeadTitle', lang),
-      message: {
-        en: t('notification.unassignedLeadBody', 'en'),
-        ar: t('notification.unassignedLeadBody', 'ar'),
-      },
+      title: tBoth('notification.unassignedLeadTitle'),
+      message: tBoth('notification.unassignedLeadBody'),
       type: 'lead',
       link: '/dashboard/agent/leads',
       email: (admin as any)?.email,
       templateKey: 'enquiry_received',
       templateData: {
-        customerName: localizedValue((doc as any).guestName) ?? '',
+        customerName,
         propertyTitle,
         enquiryType: (doc as any).enquiryType ?? '',
       },

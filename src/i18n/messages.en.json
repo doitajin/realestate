@@ -35,6 +35,9 @@
   "notification.duplicateLeadBody": "A customer has enquired again about a property they previously asked about.",
   "notification.unassignedLeadTitle": "Unassigned lead",
   "notification.unassignedLeadBody": "A new enquiry has no assigned agent. Please assign it from the admin dashboard.",
+  "notification.viewingStatusTitle": "Viewing update",
+  "notification.savedSearchMatchTitle": "New match for “{{name}}”",
+  "notification.savedSearchMatchBody": "A newly published property matches “{{name}}”.",
 
   "rbac.title": "Permission Matrix",
   "rbac.featuresLabel": "Features",

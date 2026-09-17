@@ -33,6 +33,28 @@ export function localizedValue(v: unknown): string | undefined {
   return undefined
 }
 
+/**
+ * Read **one** locale out of a possibly-localized value.
+ *
+ * The per-locale counterpart of `localizedValue`, which collapses `{ en, ar }`
+ * to a single string. That collapse is fine for a URL parameter but wrong for
+ * anything a reader sees: it hands back the English side even when the copy
+ * being assembled is Arabic, so an Arabic-named saved search gets pasted into an
+ * Arabic sentence in English. Callers that build per-locale copy must use this.
+ *
+ * Returns `undefined` (never a cross-locale substitute) when the requested
+ * locale is absent, so the caller can supply its own fallback copy.
+ */
+export function localizedValueFor(v: unknown, locale: 'en' | 'ar'): string | undefined {
+  if (v == null) return undefined
+  if (typeof v === 'string') return v
+  if (typeof v === 'object') {
+    const hit = (v as Record<string, unknown>)[locale]
+    return typeof hit === 'string' && hit.trim() ? hit : undefined
+  }
+  return undefined
+}
+
 /** Map a saved search's criteria to the property-listing query params. */
 export function savedSearchToQuery(s: SavedSearchLike): Record<string, string> {
   const q: Record<string, string> = {}

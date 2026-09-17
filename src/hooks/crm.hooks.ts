@@ -1,4 +1,4 @@
-import { generateReference } from '@/lib/format'
+import { generateReference, nextReferenceSequence } from '@/lib/format'
 import { t } from '@/i18n'
 
 /**
@@ -10,16 +10,16 @@ export const langOf = (user: any): 'en' | 'ar' =>
 
 export const setEnquiryReference = async ({ data, originalDoc, req }: any) => {
   if (!originalDoc?.reference && !data.reference) {
-    const { totalDocs } = await req.payload.count({ collection: 'enquiries' })
-    data.reference = generateReference('LEAD', (totalDocs || 0) + 1)
+    const seq = await nextReferenceSequence(req.payload, 'enquiries', 'LEAD')
+    data.reference = generateReference('LEAD', seq)
   }
   return data
 }
 
 export const setViewingReference = async ({ data, originalDoc, req }: any) => {
   if (!originalDoc?.reference && !data.reference) {
-    const { totalDocs } = await req.payload.count({ collection: 'viewing-requests' })
-    data.reference = generateReference('VIEW', (totalDocs || 0) + 1)
+    const seq = await nextReferenceSequence(req.payload, 'viewing-requests', 'VIEW')
+    data.reference = generateReference('VIEW', seq)
   }
   return data
 }

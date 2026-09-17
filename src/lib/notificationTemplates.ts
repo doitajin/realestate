@@ -197,9 +197,14 @@ export function substituteTokens(input: string, data: Record<string, unknown>): 
   })
 }
 
-async function loadTemplate(payload: Payload, key: string): Promise<CachedTemplate | null> {
+async function loadTemplate(
+  payload: Payload,
+  key: string,
+  locale: 'en' | 'ar',
+): Promise<CachedTemplate | null> {
   const now = Date.now()
-  const hit = cache.get(key)
+  const cacheKey = `${locale}:${key}`
+  const hit = cache.get(cacheKey)
   if (hit && hit.expiresAt > now) return hit.value
 
   const res = await payload.find({
@@ -207,6 +212,11 @@ async function loadTemplate(payload: Payload, key: string): Promise<CachedTempla
     where: { key: { equals: key } },
     limit: 1,
     depth: 0,
+    // Templates are localized, so the row read here decides which language the
+    // delivered body is in. Omitting `locale` reads the default ('en') and every
+    // recipient then gets English — which is what an Arabic reader used to see
+    // even though the template had an Arabic body all along.
+    locale,
     overrideAccess: true,
   })
 
@@ -220,24 +230,31 @@ async function loadTemplate(payload: Payload, key: string): Promise<CachedTempla
       }
     : null
 
-  cache.set(key, { expiresAt: now + CACHE_TTL_MS, value })
+  cache.set(cacheKey, { expiresAt: now + CACHE_TTL_MS, value })
   return value
 }
 
 /**
- * Look up `key` and render it with `data`.
+ * Look up `key` and render it with `data`, for one locale.
+ *
+ * `locale` selects which localized `subject`/`body` is read — call once per locale
+ * you intend to deliver, since a template row is not a translation table. Payload's
+ * `fallbackLocale: 'en'` still applies, so a template with no Arabic body serves
+ * the English one rather than nothing.
+ *
  * Never throws — a failure degrades to `none` so the caller's built-in copy is used.
  */
 export async function resolveTemplate(
   payload: Payload,
   key: string,
   data: Record<string, unknown> = {},
+  locale: 'en' | 'ar' = 'en',
 ): Promise<TemplateResolution> {
   if (!key) return NONE
 
   let doc: CachedTemplate | null
   try {
-    doc = await loadTemplate(payload, key)
+    doc = await loadTemplate(payload, key, locale)
   } catch {
     // Collection missing / DB unavailable: fall back to hardcoded strings.
     return NONE
