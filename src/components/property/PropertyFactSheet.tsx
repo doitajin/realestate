@@ -25,7 +25,7 @@ export async function PropertyFactSheet({
       : 'grid grid-cols-1 gap-4 sm:grid-cols-2'
 
   return (
-    <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
+    <section className="flex flex-col gap-6 rounded-xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
         <Eyebrow>{t('specEyebrow')}</Eyebrow>
         <h2>{t('specHeading')}</h2>

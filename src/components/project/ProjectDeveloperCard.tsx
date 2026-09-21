@@ -31,7 +31,7 @@ export function ProjectDeveloperCard({
   const tp = useTranslations('projects')
   const initials = developerName.slice(0, 2).toUpperCase()
   return (
-    <div className="rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+    <div className="rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-5">
         <div className="flex items-center gap-3.5">
           {developerLogo ? (

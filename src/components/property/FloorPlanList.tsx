@@ -24,7 +24,7 @@ export async function FloorPlanList({ items }: { items: FloorPlanItem[] }) {
   if (items.length === 0) return null
   const t = await getTranslations('properties')
   return (
-    <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
+    <section className="flex flex-col gap-6 rounded-xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
         <Eyebrow>{t('floorPlansEyebrow')}</Eyebrow>
         <h2>{t('floorPlansHeading')}</h2>
@@ -35,7 +35,7 @@ export async function FloorPlanList({ items }: { items: FloorPlanItem[] }) {
         {items.map((plan, idx) => (
           <div
             key={plan.id ?? idx}
-            className="flex flex-col rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5"
+            className="flex flex-col rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5"
           >
             <div className="flex flex-1 flex-col justify-between gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-5">
               {plan.imageUrl ? (

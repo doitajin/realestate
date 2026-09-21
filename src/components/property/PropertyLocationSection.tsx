@@ -54,7 +54,7 @@ export function PropertyLocationSection({
 }) {
   const t = useTranslations('properties')
   return (
-    <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
+    <section className="flex flex-col gap-6 rounded-xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1">
           <Eyebrow>{eyebrow ?? t('locationEyebrow')}</Eyebrow>
@@ -83,7 +83,7 @@ export function PropertyLocationSection({
         </a>
       </div>
 
-      <div className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 z-1 shadow-soft ring-1 ring-base-content/5">
+      <div className="overflow-hidden rounded-xl bg-base-200/80 p-1.5 z-1 shadow-soft ring-1 ring-base-content/5">
         <div className="overflow-hidden rounded-[calc(1.5rem-0.375rem)]">
           <MapView
             lat={Number(lat)}

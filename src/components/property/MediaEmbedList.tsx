@@ -29,7 +29,7 @@ export async function MediaEmbedList({
   const resolvedEyebrow = eyebrow ?? t('mediaEyebrow')
   const resolvedHeading = heading ?? t('mediaHeading')
   return (
-    <section className="flex flex-col gap-6 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
+    <section className="flex flex-col gap-6 rounded-xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
         <Eyebrow>{resolvedEyebrow}</Eyebrow>
         <h2>{resolvedHeading}</h2>
@@ -40,7 +40,7 @@ export async function MediaEmbedList({
         {virtualTours.map((vt, i) => (
           <div
             key={vt.id ?? i}
-            className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5"
+            className="overflow-hidden rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5"
           >
             <div className="aspect-[16/9] w-full overflow-hidden rounded-[calc(1.5rem-0.375rem)] bg-black">
               <iframe
@@ -58,7 +58,7 @@ export async function MediaEmbedList({
           return (
             <div
               key={vid.id ?? i}
-              className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5"
+              className="overflow-hidden rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5"
             >
               <div className="aspect-[16/9] w-full overflow-hidden rounded-[calc(1.5rem-0.375rem)] bg-black">
                 {embedUrl ? (

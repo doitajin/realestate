@@ -221,7 +221,7 @@ export function GlobalChatWidget() {
 
       {/* Floating Chat Modal */}
       {open && (
-        <div className="flex flex-col w-[360px] sm:w-[400px] h-[520px] max-h-[85vh] rounded-3xl bg-base-100 shadow-2xl ring-1 ring-base-300 border border-base-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="flex flex-col w-[360px] sm:w-[400px] h-[520px] max-h-[85vh] rounded-xl bg-base-100 shadow-2xl ring-1 ring-base-300 border border-base-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-3.5 bg-base-200/80 border-b border-base-200">
             <div className="flex items-center gap-2.5">
@@ -265,11 +265,10 @@ export function GlobalChatWidget() {
                 className={`chat ${m.role === 'user' ? 'chat-end' : 'chat-start'}`}
               >
                 <div
-                  className={`chat-bubble text-xs leading-relaxed max-w-[85%] rounded-2xl whitespace-pre-line ${
-                    m.role === 'user'
+                  className={`chat-bubble text-xs leading-relaxed max-w-[85%] rounded-2xl whitespace-pre-line ${m.role === 'user'
                       ? 'chat-bubble-primary text-white'
                       : 'bg-base-200 text-base-content border border-base-300/60'
-                  }`}
+                    }`}
                 >
                   {m.content ? renderMarkdown(m.content) : (
                     <span className="flex items-center gap-1.5 py-1 text-primary">

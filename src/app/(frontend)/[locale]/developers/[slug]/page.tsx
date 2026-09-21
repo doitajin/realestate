@@ -60,7 +60,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ slug
 
       {/* About Section */}
       {description && (
-        <section className="rounded-3xl border border-base-200 bg-base-100 p-6 shadow-2xs sm:p-8">
+        <section className="rounded-xl border border-base-200 bg-base-100 p-6 shadow-2xs sm:p-8">
           <h2 className="mb-3 font-display text-xl font-bold text-base-content">About {locText(developer.name, locale)}</h2>
           <div className="max-w-4xl whitespace-pre-line text-base leading-relaxed text-base-content/80">
             {description}

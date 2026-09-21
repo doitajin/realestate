@@ -63,11 +63,11 @@ export async function PropertyDetail({
       .map((pm: any) =>
         typeof pm.media === 'object' && pm.media !== null
           ? {
-              ...pm.media,
-              // `altText`/`caption` are localized fields — without `locText` the
-              // `alt` prop becomes a `{en,ar}` object and renders as "[object Object]".
-              alt: locText(pm.altText, locale) || locText(pm.caption, locale),
-            }
+            ...pm.media,
+            // `altText`/`caption` are localized fields — without `locText` the
+            // `alt` prop becomes a `{en,ar}` object and renders as "[object Object]".
+            alt: locText(pm.altText, locale) || locText(pm.caption, locale),
+          }
           : pm.media,
       )
       .filter(Boolean)
@@ -307,7 +307,7 @@ export async function PropertyDetail({
         </div>
 
         <aside className="sticky top-24 flex flex-col gap-6 lg:col-span-4">
-          <div className="rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+          <div className="rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
             <div className="flex flex-col gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-4">
               <div className="flex flex-col border-b border-base-200 pb-3">
                 <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60">

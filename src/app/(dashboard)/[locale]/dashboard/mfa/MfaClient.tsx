@@ -237,7 +237,7 @@ export default function MfaClient({
       )}
 
       {/* 3. Main Status Card */}
-      <div className="card bg-base-100 border border-base-200 shadow-soft rounded-3xl p-6 flex flex-col gap-6">
+      <div className="card bg-base-100 border border-base-200 shadow-soft rounded-xl p-6 flex flex-col gap-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-base-200">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">

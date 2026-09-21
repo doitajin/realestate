@@ -56,7 +56,7 @@ export async function ProjectFactSheet({
   if (addressLine) rows.push({ key: 'address', label: t('factAddress'), value: addressLine })
 
   return (
-    <div className="rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+    <div className="rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-3 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-5">
         <h3 className="border-b border-base-200 pb-2 font-display text-sm font-bold text-base-content">
           {t('summaryHeading')}

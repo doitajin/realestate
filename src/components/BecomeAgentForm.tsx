@@ -87,7 +87,7 @@ export function BecomeAgentForm() {
   if (success) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 md:py-24">
-        <div className="flex flex-col items-center gap-6 rounded-3xl border border-base-200 bg-base-100 p-8 text-center shadow-xl sm:p-10">
+        <div className="flex flex-col items-center gap-6 rounded-xl border border-base-200 bg-base-100 p-8 text-center shadow-xl sm:p-10">
           <div className="flex h-20 w-20 items-center justify-center bg-success/10 text-4xl text-success shadow-xs">
             <FaCheck />
           </div>
@@ -108,7 +108,7 @@ export function BecomeAgentForm() {
   const field = (name: string) => err(name)
 
   return (
-    <div className="card rounded-3xl border border-base-200 bg-base-100 p-6 shadow-xl sm:p-10">
+    <div className="card rounded-xl border border-base-200 bg-base-100 p-6 shadow-xl sm:p-10">
       {serverError && (
         <div className="alert alert-error mb-6 rounded-2xl text-sm shadow-xs" role="alert">
           <span>{serverError}</span>

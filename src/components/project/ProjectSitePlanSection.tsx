@@ -18,7 +18,7 @@ export async function ProjectSitePlanSection({
         <Eyebrow>{t('sitePlanEyebrow')}</Eyebrow>
         <h2 className="font-display text-2xl font-semibold sm:text-3xl">{t('sitePlanHeading')}</h2>
       </div>
-      <div className="overflow-hidden rounded-3xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+      <div className="overflow-hidden rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
         <div className="rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-2">
           <a href={masterPlanUrl} target="_blank" rel="noreferrer" className="group relative block">
             <Image

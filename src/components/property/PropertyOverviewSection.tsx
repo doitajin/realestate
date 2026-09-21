@@ -12,7 +12,7 @@ export async function PropertyOverviewSection({
   if (!shortDescription && !description) return null
   const t = await getTranslations('properties')
   return (
-    <section className="flex flex-col gap-4 rounded-3xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
+    <section className="flex flex-col gap-4 rounded-xl bg-base-200/80 p-4 shadow-soft ring-1 ring-base-content/5">
       <div className="flex flex-col gap-1">
         <Eyebrow>{t('overviewEyebrow')}</Eyebrow>
         <h2>{t('overviewHeading')}</h2>
