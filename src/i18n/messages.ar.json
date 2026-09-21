@@ -115,9 +115,6 @@
   "rbac.collections.auditLogs.labels.plural": "سجلات التدقيق",
   "rbac.collections.auditLogs.labels.singular": "سجل تدقيق",
 
-  "rbac.collections.featureFlags.labels.plural": "أعلام الميزات",
-  "rbac.collections.featureFlags.labels.singular": "علم ميزة",
-
   "profile.name": "الاسم الكامل",
   "profile.email": "البريد الإلكتروني",
   "profile.phone": "الهاتف",

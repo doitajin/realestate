@@ -93,7 +93,6 @@ export interface Config {
     'follow-ups': FollowUp;
     'agent-availability': AgentAvailability;
     'audit-logs': AuditLog;
-    'feature-flags': FeatureFlag;
     'notification-templates': NotificationTemplate;
     'consent-logs': ConsentLog;
     'breach-logs': BreachLog;
@@ -133,7 +132,6 @@ export interface Config {
     'follow-ups': FollowUpsSelect<false> | FollowUpsSelect<true>;
     'agent-availability': AgentAvailabilitySelect<false> | AgentAvailabilitySelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
-    'feature-flags': FeatureFlagsSelect<false> | FeatureFlagsSelect<true>;
     'notification-templates': NotificationTemplatesSelect<false> | NotificationTemplatesSelect<true>;
     'consent-logs': ConsentLogsSelect<false> | ConsentLogsSelect<true>;
     'breach-logs': BreachLogsSelect<false> | BreachLogsSelect<true>;
@@ -1767,21 +1765,6 @@ export interface AuditLog {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "feature-flags".
- */
-export interface FeatureFlag {
-  id: number;
-  key: string;
-  label?: string | null;
-  description?: string | null;
-  enabled?: boolean | null;
-  environment?: ('all' | 'development' | 'production') | null;
-  rollout?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Editable copy for system notifications. The Key is resolved at send time by notifyUser(); if no row matches a key the built-in bilingual text is used. Turning a template off stops that notification completely. Bodies are single-language and are delivered to every locale.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2092,10 +2075,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'audit-logs';
         value: number | AuditLog;
-      } | null)
-    | ({
-        relationTo: 'feature-flags';
-        value: number | FeatureFlag;
       } | null)
     | ({
         relationTo: 'notification-templates';
@@ -3023,20 +3002,6 @@ export interface AuditLogsSelect<T extends boolean = true> {
   newValue?: T;
   ip?: T;
   userAgent?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "feature-flags_select".
- */
-export interface FeatureFlagsSelect<T extends boolean = true> {
-  key?: T;
-  label?: T;
-  description?: T;
-  enabled?: T;
-  environment?: T;
-  rollout?: T;
   updatedAt?: T;
   createdAt?: T;
 }

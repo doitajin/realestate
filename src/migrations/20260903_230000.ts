@@ -24,7 +24,6 @@ const ORPHAN_FLAT_COLUMNS: Array<{ table: string; type: string; columns: string[
   { table: 'agents', type: 'varchar', columns: ['name', 'phone'] },
   { table: 'developers', type: 'varchar', columns: ['website'] },
   { table: 'enquiries', type: 'varchar', columns: ['guest_name', 'guest_phone', 'internal_notes', 'message'] },
-  { table: 'feature_flags', type: 'varchar', columns: ['description', 'label'] },
   { table: 'follow_ups', type: 'varchar', columns: ['due_time', 'notes', 'title'] },
   { table: 'lead_activities', type: 'varchar', columns: ['next_action', 'notes', 'summary'] },
   { table: 'notifications', type: 'varchar', columns: ['message'] },

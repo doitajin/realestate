@@ -115,9 +115,6 @@
   "rbac.collections.auditLogs.labels.plural": "Audit Logs",
   "rbac.collections.auditLogs.labels.singular": "Audit Log",
 
-  "rbac.collections.featureFlags.labels.plural": "Feature Flags",
-  "rbac.collections.featureFlags.labels.singular": "Feature Flag",
-
   "profile.name": "Full Name",
   "profile.email": "Email",
   "profile.phone": "Phone",

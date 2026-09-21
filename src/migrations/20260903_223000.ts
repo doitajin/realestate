@@ -9,8 +9,8 @@ import { MigrateDownArgs, MigrateUpArgs, sql } from '@payloadcms/db-postgres'
  * with `relation "…_locales" does not exist`.
  *
  * Affected: enquiries, viewing-requests, saved-searches, notifications,
- * agent-applications, lead-activities, follow-ups, agent-availability,
- * feature-flags (missing tables) and agents, developers (missing columns).
+ * agent-applications, lead-activities, follow-ups, agent-availability
+ * (missing tables) and agents, developers (missing columns).
  *
  * Everything here is additive and idempotent (IF NOT EXISTS / IF NOT EXISTS
  * guards, INSERT … WHERE NOT EXISTS). The pre-i18n flat columns
@@ -74,12 +74,6 @@ const LOCALE_TABLES: LocaleTable[] = [
     table: 'agent_availability_locales',
     parent: 'agent_availability',
     names: ['timezone', 'start_time', 'end_time'],
-    notNull: [],
-  },
-  {
-    table: 'feature_flags_locales',
-    parent: 'feature_flags',
-    names: ['label', 'description'],
     notNull: [],
   },
 ]
