@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
+import { deleteTracked } from './helpers/cleanup'
 
 /**
  * Review gating integration tests (real Postgres).
@@ -11,6 +12,14 @@ import { REVIEW_CRITERIA } from '@/lib/reviewShared'
  * Exercises `enforceReviewRules` end-to-end: eligibility (a real enquiry in an
  * engaged status is required), one-review-per-target, and the "customers never
  * self-publish" rule. Rows are cleaned up in afterAll.
+ *
+ * NOTE ON LOCALIZED FIELDS — never hand an object to a `localized` field here.
+ * The local API does not split `{ en, ar }` into locale rows: it JSON-stringifies
+ * the object into whichever locale row is being written, so
+ * `name: { en: 'Loc 1' }` with no `locale` stores the literal text
+ * `'{"en":"Loc 1"}'` in the `en` row, and the admin then renders that raw JSON
+ * as the record's title. Write a plain string (the default locale is `en`) and
+ * let the read-back assertions below prove it landed as text.
  */
 
 const SUITE = `it-rev-${Date.now()}`
@@ -33,33 +42,39 @@ beforeAll(async () => {
 
   propertyType = await payload.create({
     collection: 'property-types',
-    data: { name: { en: `Type ${SUITE}` }, slug: `type-${SUITE}`, isActive: true },
+    data: { name: `Type ${SUITE}`, slug: `type-${SUITE}`, isActive: true },
     overrideAccess: true,
   })
   track('property-types', propertyType.id)
 
   location = await payload.create({
     collection: 'locations',
-    data: { name: { en: `Loc ${SUITE}` }, slug: `loc-${SUITE}`, type: 'area', isActive: true },
+    data: { name: `Loc ${SUITE}`, slug: `loc-${SUITE}`, type: 'area', isActive: true },
     overrideAccess: true,
   })
   track('locations', location.id)
 
+  // A localized field read back as the string we wrote proves the write was not
+  // JSON-stringified into the locale row.
+  expect(propertyType.name).toBe(`Type ${SUITE}`)
+  expect(location.name).toBe(`Loc ${SUITE}`)
+
   property = await payload.create({
     collection: 'properties',
     data: {
-      title: { en: `Review target ${SUITE}` },
+      title: `Review target ${SUITE}`,
       slug: `rev-${SUITE}`,
       purpose: 'sale',
       price: 100000,
       currency: 'OMR',
       propertyType: propertyType.id,
       location: location.id,
-      description: { en: 'A property created for review integration tests.' },
+      description: 'A property created for review integration tests.',
     },
     overrideAccess: true,
   })
   track('properties', property.id)
+  expect(property.title).toBe(`Review target ${SUITE}`)
 
   customer = await payload.create({
     collection: 'users',
@@ -89,10 +104,11 @@ beforeAll(async () => {
 }, 180_000)
 
 afterAll(async () => {
-  for (const { collection, id } of created.reverse()) {
-    await payload.delete({ collection, id, overrideAccess: true }).catch(() => undefined)
-  }
-}, 120_000)
+  const failures = await deleteTracked(payload, created)
+  // Leaking rows into the shared dev DB is a failure, not a warning — the next
+  // run reads them as stale fixtures and the admin shows them as real content.
+  expect(failures).toEqual([])
+}, 180_000)
 
 describe('enforceReviewRules', () => {
   it('rejects a customer with no recorded interaction with the target', async () => {

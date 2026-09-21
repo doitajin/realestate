@@ -2,6 +2,7 @@ import type { Payload, PayloadRequest } from 'payload'
 import { dispatchChannels, isSmsConfigured, isWhatsAppConfigured, type Channel, type OutboundMessage } from '@/lib/channels'
 import { resolveTemplate, type TemplateResolution } from '@/lib/notificationTemplates'
 import { getLocalizedPath } from '@/i18n/path'
+import { parseLocalizedJson } from '@/i18n/localized'
 
 /** Locales a notification is written for — mirrors `localization.locales` in `payload.config.ts`. */
 const NOTIFICATION_LOCALES = ['en', 'ar'] as const
@@ -86,12 +87,18 @@ export type NotifyInput = {
   templateData?: Record<string, unknown>
 }
 
-/** A Payload localized field may arrive as a string or `{ en, ar }`. Normalize to a single string. */
+/**
+ * A Payload localized field may arrive as a string or `{ en, ar }`. Normalize to
+ * a single string. A string that is really a stringified `{ en, ar }` — what the
+ * local API stores when an object is written to a `localized` field — is
+ * unwrapped too, so it cannot reach a template token as raw JSON.
+ */
 function asString(v: unknown): string | undefined {
-  if (v == null) return undefined
-  if (typeof v === 'string') return v.trim() || undefined
-  if (typeof v === 'object') {
-    const o = v as Record<string, unknown>
+  const value = typeof v === 'string' ? (parseLocalizedJson(v) ?? v) : v
+  if (value == null) return undefined
+  if (typeof value === 'string') return value.trim() || undefined
+  if (typeof value === 'object') {
+    const o = value as Record<string, unknown>
     const hit = o.en ?? o.ar ?? Object.values(o)[0]
     return typeof hit === 'string' ? hit.trim() || undefined : undefined
   }

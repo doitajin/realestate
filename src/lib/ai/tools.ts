@@ -17,6 +17,7 @@
 import { tool } from 'ai'
 import { z } from 'zod'
 import type { Payload } from 'payload'
+import { localizedText } from '@/i18n/localized'
 import {
   clientIp,
   getPolicyVersion,
@@ -81,12 +82,7 @@ async function resolvePropertyId(
 
 /** Localized text fields may be stored as a string or an { en, ar } object. */
 function localizedTitle(value: unknown): string | undefined {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const v = value as { en?: string; ar?: string }
-    return v.en ?? v.ar
-  }
-  return undefined
+  return localizedText(value) || undefined
 }
 
 export function buildBookingTools(ctx: BookingToolContext) {

@@ -11,6 +11,7 @@
  */
 
 import { embed } from 'ai'
+import { localizedText } from '@/i18n/localized'
 import type { AISettings } from './config'
 
 /** Dimension of the embedding vector for each provider */
@@ -69,12 +70,10 @@ export async function generateEmbedding(
 export function buildPropertyEmbeddingText(doc: Record<string, any>): string {
   const parts: string[] = []
 
-  const title = typeof doc.title === 'string' ? doc.title : doc.title?.en ?? ''
-  const desc = typeof doc.description === 'string' ? doc.description : doc.description?.en ?? ''
-  const shortDesc = typeof doc.shortDescription === 'string' ? doc.shortDescription : doc.shortDescription?.en ?? ''
-  const location = doc.location?.name
-    ? typeof doc.location.name === 'string' ? doc.location.name : doc.location.name?.en ?? ''
-    : ''
+  const title = localizedText(doc.title)
+  const desc = localizedText(doc.description)
+  const shortDesc = localizedText(doc.shortDescription)
+  const location = doc.location?.name ? localizedText(doc.location.name) : ''
   const type = doc.type?.title ?? doc.type ?? ''
   const purpose = doc.purpose ?? ''
   const bedrooms = doc.bedrooms != null ? `${doc.bedrooms} bedrooms` : ''

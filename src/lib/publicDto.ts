@@ -1,4 +1,5 @@
 import { canReadDocument } from './documentAccess'
+import { parseLocalizedJson } from '@/i18n/localized'
 
 type RecordData = Record<string, any>
 
@@ -11,8 +12,13 @@ export function publicFields<const Keys extends readonly string[]>(
   const result: RecordData = {}
   for (const key of keys) {
     const value = source?.[key]
-    if (value === null || ['string', 'number', 'boolean'].includes(typeof value)) result[key] = value
-    else if (value && typeof value === 'object' && !Array.isArray(value)) {
+    if (value === null || ['number', 'boolean'].includes(typeof value)) result[key] = value
+    else if (typeof value === 'string') {
+      // A stringified `{ en, ar }` — what the local API stores when an object is
+      // written to a `localized` field — is normalized back to the map it was
+      // meant to be, so the DTO never carries raw JSON into the client.
+      result[key] = parseLocalizedJson(value) ?? value
+    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
       const localized: Record<string, string> = {}
       for (const locale of ['en', 'ar']) {
         if (typeof value[locale] === 'string') localized[locale] = value[locale]
@@ -99,8 +105,14 @@ export function toPublicProperty(property: RecordData, role?: string | null) {
 }
 
 export function toListingAssistantContext(property: RecordData, title: string) {
-  const text = (value: unknown): string => typeof value === 'string' ? value :
-    value && typeof value === 'object' ? text((value as RecordData).en ?? (value as RecordData).ar) : ''
+  const text = (value: unknown): string => {
+    const resolved = typeof value === 'string' ? (parseLocalizedJson(value) ?? value) : value
+    return typeof resolved === 'string'
+      ? resolved
+      : resolved && typeof resolved === 'object'
+        ? text((resolved as RecordData).en ?? (resolved as RecordData).ar)
+        : ''
+  }
   return {
     title,
     slug: text(property.slug),

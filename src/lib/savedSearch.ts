@@ -1,4 +1,5 @@
 import { getLocalizedPath } from '@/i18n/path'
+import { parseLocalizedJson } from '@/i18n/localized'
 
 /**
  * A loosely-typed view of a saved search record (server or API shape).
@@ -23,10 +24,11 @@ export type SavedSearchLike = {
 
 /** Pull a raw string out of a field that may be localized (`{ en, ar }`) or a plain string. */
 export function localizedValue(v: unknown): string | undefined {
-  if (v == null) return undefined
-  if (typeof v === 'string') return v
-  if (typeof v === 'object') {
-    const o = v as Record<string, unknown>
+  const value = typeof v === 'string' ? (parseLocalizedJson(v) ?? v) : v
+  if (value == null) return undefined
+  if (typeof value === 'string') return value
+  if (typeof value === 'object') {
+    const o = value as Record<string, unknown>
     const hit = o.en ?? o.ar ?? Object.values(o)[0]
     return typeof hit === 'string' ? hit : undefined
   }
@@ -46,10 +48,11 @@ export function localizedValue(v: unknown): string | undefined {
  * locale is absent, so the caller can supply its own fallback copy.
  */
 export function localizedValueFor(v: unknown, locale: 'en' | 'ar'): string | undefined {
-  if (v == null) return undefined
-  if (typeof v === 'string') return v
-  if (typeof v === 'object') {
-    const hit = (v as Record<string, unknown>)[locale]
+  const value = typeof v === 'string' ? (parseLocalizedJson(v) ?? v) : v
+  if (value == null) return undefined
+  if (typeof value === 'string') return value
+  if (typeof value === 'object') {
+    const hit = (value as Record<string, unknown>)[locale]
     return typeof hit === 'string' && hit.trim() ? hit : undefined
   }
   return undefined

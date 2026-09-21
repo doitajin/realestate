@@ -2,12 +2,14 @@ import { cache } from 'react'
 import { getPayload, type Payload } from 'payload'
 import { getTranslations } from 'next-intl/server'
 import config from '@/payload.config'
+import { parseLocalizedJson, localizedText } from '@/i18n/localized'
 import type { PublicPropertyDTO, PropertySearchParams, PropertySearchResult } from './property.types'
 
 function getLocalized(value: unknown, locale = 'en'): string {
-  if (typeof value === 'string') return value
-  if (value && typeof value === 'object') {
-    const v = value as Record<string, unknown>
+  const resolved = typeof value === 'string' ? (parseLocalizedJson(value) ?? value) : value
+  if (typeof resolved === 'string') return resolved
+  if (resolved && typeof resolved === 'object') {
+    const v = resolved as Record<string, unknown>
     return (v[locale] as string) ?? (v.en as string) ?? ''
   }
   return ''
@@ -72,10 +74,7 @@ export function toPublicProperty(doc: any, locale = 'en', currency = 'OMR'): Pub
     agent: doc.assignedAgent
       ? {
           id: doc.assignedAgent.id,
-          name:
-            typeof doc.assignedAgent.name === 'string'
-              ? doc.assignedAgent.name
-              : (doc.assignedAgent.name as any)?.en ?? '',
+          name: localizedText(doc.assignedAgent.name),
           slug: (doc.assignedAgent as any).slug,
         }
       : null,

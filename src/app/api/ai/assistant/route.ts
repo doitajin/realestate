@@ -11,6 +11,7 @@ import { searchProperties, isQdrantConfigured } from '@/lib/qdrant'
 import { authenticate } from '@/lib/auth'
 import { unauthorized } from '@/lib/routeGuard'
 import { consumeAiQuota } from '@/lib/ai/quota'
+import { localizedText } from '@/i18n/localized'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -186,13 +187,9 @@ Answer questions specifically about this property using these facts.${propertyUr
 
       listingLines = (docs as Array<Record<string, any>>)
         .map((p) => {
-          const title = typeof p.title === 'string' ? p.title : p.title?.en ?? 'Untitled'
-          const short = typeof p.shortDescription === 'string' ? p.shortDescription : p.shortDescription?.en ?? ''
-          const location = p.location?.name
-            ? typeof p.location.name === 'string'
-              ? p.location.name
-              : p.location.name?.en
-            : 'Oman'
+          const title = localizedText(p.title) || 'Untitled'
+          const short = localizedText(p.shortDescription)
+          const location = (p.location?.name ? localizedText(p.location.name) : '') || 'Oman'
           const slug = p.slug ? `/properties/${p.slug}` : null
           return `- ${title}${slug ? ` (URL: ${slug})` : ''}: ${short} | ${p.purpose ?? 'sale'}, ${p.price ?? '?'} ${p.currency ?? currencyCode}, ${location}`
         })

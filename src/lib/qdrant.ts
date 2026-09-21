@@ -13,6 +13,7 @@
  */
 
 import { QdrantClient } from '@qdrant/js-client-rest'
+import { localizedText } from '@/i18n/localized'
 import { getAISettings } from '@/lib/ai/config'
 import { generateEmbedding, buildPropertyEmbeddingText } from '@/lib/ai/embeddings'
 
@@ -111,16 +112,9 @@ export async function upsertProperty(doc: Record<string, any>): Promise<void> {
 
   await ensureCollection(embedding.length)
 
-  const title = typeof doc.title === 'string' ? doc.title : doc.title?.en ?? 'Untitled'
-  const shortDescription =
-    typeof doc.shortDescription === 'string'
-      ? doc.shortDescription
-      : doc.shortDescription?.en ?? ''
-  const location = doc.location?.name
-    ? typeof doc.location.name === 'string'
-      ? doc.location.name
-      : doc.location.name?.en ?? 'Oman'
-    : 'Oman'
+  const title = localizedText(doc.title) || 'Untitled'
+  const shortDescription = localizedText(doc.shortDescription)
+  const location = doc.location?.name ? localizedText(doc.location.name) || 'Oman' : 'Oman'
 
   try {
     await client.upsert(COLLECTION, {

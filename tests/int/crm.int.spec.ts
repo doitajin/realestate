@@ -3,6 +3,7 @@ import './helpers/test-env'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 import config from '@/payload.config'
+import { deleteTracked } from './helpers/cleanup'
 
 /**
  * CRM collection-level integration tests (real Postgres).
@@ -59,10 +60,9 @@ beforeAll(async () => {
 }, 180_000)
 
 afterAll(async () => {
-  for (const { collection, id } of created.reverse()) {
-    await payload.delete({ collection, id, overrideAccess: true }).catch(() => undefined)
-  }
-}, 120_000)
+  const failures = await deleteTracked(payload, created)
+  expect(failures).toEqual([])
+}, 180_000)
 
 describe('enquiries hooks', () => {
   it('generates a unique LEAD reference on create', () => {
