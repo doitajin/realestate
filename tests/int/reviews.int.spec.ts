@@ -42,7 +42,7 @@ beforeAll(async () => {
 
   propertyType = await payload.create({
     collection: 'property-types',
-    data: { name: `Type ${SUITE}`, slug: `type-${SUITE}`, isActive: true },
+    data: { name: `Type ${SUITE}`, slug: `type-${SUITE}`, enabled: true },
     overrideAccess: true,
   })
   track('property-types', propertyType.id)
@@ -66,12 +66,11 @@ beforeAll(async () => {
       slug: `rev-${SUITE}`,
       purpose: 'sale',
       price: 100000,
-      currency: 'OMR',
       propertyType: propertyType.id,
       location: location.id,
-      description: 'A property created for review integration tests.',
     },
     overrideAccess: true,
+    draft: true,
   })
   track('properties', property.id)
   expect(property.title).toBe(`Review target ${SUITE}`)
@@ -125,6 +124,7 @@ describe('enforceReviewRules', () => {
         },
         user: customer,
         overrideAccess: true,
+        draft: true,
       }),
     ).rejects.toThrow()
   })
@@ -154,6 +154,7 @@ describe('enforceReviewRules', () => {
       },
       user: customer,
       overrideAccess: true,
+      draft: true,
     })
     track('reviews', review.id)
     expect(review.status).toBe('pending')
@@ -175,6 +176,7 @@ describe('enforceReviewRules', () => {
         },
         user: customer,
         overrideAccess: true,
+        draft: true,
       }),
     ).rejects.toThrow()
   })
@@ -193,6 +195,7 @@ describe('enforceReviewRules', () => {
         },
         user: stranger,
         overrideAccess: true,
+        draft: true,
       }),
     ).rejects.toThrow()
   })
@@ -222,6 +225,7 @@ describe('enforceReviewRules', () => {
       },
       user: stranger,
       overrideAccess: true,
+      draft: true,
     })
 
     await payload.delete({ collection: 'reviews', id: review.id, overrideAccess: true })

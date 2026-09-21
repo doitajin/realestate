@@ -55,6 +55,7 @@ beforeAll(async () => {
       assignedAgent: agentA.id,
     },
     overrideAccess: true,
+    draft: true,
   })
   track('enquiries', lead.id)
 }, 180_000)
@@ -85,6 +86,7 @@ describe('enforceAgentLeadScope (follow-ups)', () => {
         agent: agentA.id,
       },
       user: agentA,
+      draft: true,
     })
     track('follow-ups', followUp.id)
     expect(followUp.id).toBeDefined()
@@ -101,6 +103,7 @@ describe('enforceAgentLeadScope (follow-ups)', () => {
           agent: agentB.id,
         },
         user: agentB,
+        draft: true,
       }),
     ).rejects.toThrow()
   })
@@ -127,6 +130,7 @@ describe('enforceAgentLeadScope (follow-ups)', () => {
         agent: agentA.id,
       },
       user: admin,
+      draft: true,
     })
     track('follow-ups', followUp.id)
   })
@@ -153,6 +157,7 @@ describe('enforceAgentLeadScope (follow-ups)', () => {
           lead: lead.id,
         },
         user: customer,
+        draft: true,
       }),
     ).rejects.toThrow()
   })
