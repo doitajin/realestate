@@ -42,7 +42,7 @@ export function LocaleSwitcher() {
       </div>
       <ul
         tabIndex={-1}
-        className="dropdown-content menu bg-base-100 rounded-box z-50 mt-3 w-auto min-w-max max-w-[calc(100vw-2rem)] p-2 shadow-lg border border-base-200"
+        className="dropdown-content menu bg-base-100 rounded-xl z-50 mt-3 w-auto min-w-max max-w-[calc(100vw-2rem)] p-2 shadow-lg border border-base-200"
       >
         {routing.locales.map((loc) => (
           <li key={loc}>

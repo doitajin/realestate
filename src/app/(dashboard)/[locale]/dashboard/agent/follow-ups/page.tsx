@@ -58,17 +58,17 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
   ] as const
   const pages = Object.fromEntries(sections.map(({ key }) => [key, String(dashboardPage(params[key]))]))
   const results = await Promise.all(sections.map(({ key }) => payload.find({
-      collection: 'follow-ups',
-      where: { and: [{ agent: { equals: user.id } }, buckets[key]] },
-      sort: [key === 'done' ? '-dueDate' : 'dueDate', 'id'],
-      limit: 20,
-      page: Number(pages[key]),
-      // depth 2 so `lead.customer` resolves and the row can show who to contact.
-      depth: 2,
-      user,
-      overrideAccess: false,
-      locale: locale as any,
-    })))
+    collection: 'follow-ups',
+    where: { and: [{ agent: { equals: user.id } }, buckets[key]] },
+    sort: [key === 'done' ? '-dueDate' : 'dueDate', 'id'],
+    limit: 20,
+    page: Number(pages[key]),
+    // depth 2 so `lead.customer` resolves and the row can show who to contact.
+    depth: 2,
+    user,
+    overrideAccess: false,
+    locale: locale as any,
+  })))
   const pageLink = (key: string, page: number) =>
     `${lpath('/dashboard/agent/follow-ups')}?${new URLSearchParams({ ...pages, [key]: String(page) })}#${key}`
   for (const [index, { key }] of sections.entries()) {
@@ -81,7 +81,7 @@ export default async function AgentFollowUpsPage({ searchParams }: { searchParam
     items.length === 0 ? (
       <p className="text-base-content/70">{t('common.none', { defaultValue: 'None.' })}</p>
     ) : (
-      <ul className="bg-base-100 rounded-box shadow-sm divide-y divide-base-300">
+      <ul className="bg-base-100 rounded-xl shadow-sm divide-y divide-base-300">
         {items.map((f: any) => (
           <FollowUpItem
             key={f.id}

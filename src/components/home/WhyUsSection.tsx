@@ -14,7 +14,7 @@ export async function WhyUsSection({ totalListings }: { totalListings: number })
   ]
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="grid items-stretch overflow-hidden rounded-box border border-base-200 bg-base-100 shadow-sm ring-1 ring-base-300/60 lg:grid-cols-2">
+      <div className="grid items-stretch overflow-hidden rounded-xl border border-base-200 bg-base-100 shadow-sm ring-1 ring-base-300/60 lg:grid-cols-2">
         <Reveal className="flex flex-col justify-center gap-6 p-8 md:p-12">
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             <span className="h-px w-6 bg-primary/60" />

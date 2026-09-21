@@ -84,7 +84,7 @@ export function TemplatePreview({ template }: { template: Template }) {
             Subject: {subjectPreview}
           </p>
         )}
-        <div className="whitespace-pre-wrap rounded-box border border-base-300 bg-base-200 p-3 text-sm text-base-content">
+        <div className="whitespace-pre-wrap rounded-xl border border-base-300 bg-base-200 p-3 text-sm text-base-content">
           {bodyPreview}
         </div>
 

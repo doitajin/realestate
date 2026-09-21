@@ -42,7 +42,7 @@ Use the Tailwind `@utility` directive to change a daisyUI component globally:
 ## daisyUI utilities and variables
 
 - You can use semantic colors with Tailwind color utilities and opacity modifiers. Examples are `bg-primary`, `border-base-300`, and `text-base-content/60`.
-- `rounded-box`, `rounded-field`, and `rounded-selector` use the radius tokens of the active theme.
+- `rounded-xl`, `rounded-field`, and `rounded-selector` use the radius tokens of the active theme.
 - `glass` applies the daisyUI glass effect.
 - Some components supply CSS variables for component-specific changes. Countdown uses `--value` and `--digits`. Radial progress uses `--size` and `--thickness`.
 

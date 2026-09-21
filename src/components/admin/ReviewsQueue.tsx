@@ -153,7 +153,7 @@ export function ReviewsQueue({
   return (
     <div className="space-y-4">
       {/* Bulk action bar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-box border border-base-300 bg-base-100 p-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-base-300 bg-base-100 p-3">
         <span className="text-sm text-base-content/70">
           {t('selected', { count: selected.size })}
         </span>
@@ -183,7 +183,7 @@ export function ReviewsQueue({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-box border border-base-300">
+      <div className="overflow-x-auto rounded-xl border border-base-300">
         <table className="table table-zebra">
           <thead>
             <tr>

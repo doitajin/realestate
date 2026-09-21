@@ -30,7 +30,7 @@ export const PropertyPreferencesFieldset = ({
   const t = useTranslations('profile')
 
   return (
-    <fieldset className="fieldset border border-base-300 rounded-box p-3">
+    <fieldset className="fieldset border border-base-300 rounded-xl p-3">
       <legend className="fieldset-legend text-sm">{t('propertyPreferences')}</legend>
       <FormField label={t('lookingTo')}>
         <select

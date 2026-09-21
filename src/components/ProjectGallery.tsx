@@ -73,7 +73,7 @@ export function ProjectGallery({
 
   if (count === 0) {
     return (
-      <div className="relative flex aspect-[21/9] min-h-[320px] w-full flex-col items-center justify-center rounded-box border border-base-300 bg-base-200 p-8 text-base-content/60">
+      <div className="relative flex aspect-[21/9] min-h-[320px] w-full flex-col items-center justify-center rounded-xl border border-base-300 bg-base-200 p-8 text-base-content/60">
         <svg
           width="48"
           height="48"
@@ -100,7 +100,7 @@ export function ProjectGallery({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="group relative aspect-[16/9] w-full overflow-hidden rounded-box bg-base-200 shadow-sm ring-1 ring-base-300/60">
+      <div className="group relative aspect-[16/9] w-full overflow-hidden rounded-xl bg-base-200 shadow-sm ring-1 ring-base-300/60">
         {mainSrc && (
           <Image
             key={activeIdx}
@@ -203,9 +203,9 @@ export function ProjectGallery({
                 key={m?.id ?? i}
                 type="button"
                 onClick={() => setActiveIdx(i)}
-                className={`relative h-14 w-20 flex-shrink-0 overflow-hidden rounded-box transition-all duration-200 md:h-16 md:w-24 ${isActive
-                    ? 'scale-[1.02] ring-2 ring-primary shadow-sm'
-                    : 'opacity-60 ring-1 ring-base-content/10 hover:opacity-100'
+                className={`relative h-14 w-20 flex-shrink-0 overflow-hidden rounded-xl transition-all duration-200 md:h-16 md:w-24 ${isActive
+                  ? 'scale-[1.02] ring-2 ring-primary shadow-sm'
+                  : 'opacity-60 ring-1 ring-base-content/10 hover:opacity-100'
                   }`}
                 aria-label={`View photo ${i + 1}`}
               >
@@ -257,7 +257,7 @@ export function ProjectGallery({
                 alt={allMedia[lightboxIdx]?.alt || title}
                 width={1600}
                 height={1200}
-                className="max-h-[75vh] w-auto max-w-full select-none rounded-box object-contain"
+                className="max-h-[75vh] w-auto max-w-full select-none rounded-xl object-contain"
               />
             )}
 

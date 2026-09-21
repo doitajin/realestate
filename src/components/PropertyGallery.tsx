@@ -61,7 +61,7 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
   // Empty state
   if (count === 0) {
     return (
-      <div className="aspect-[16/10] w-full overflow-hidden rounded-box bg-base-200">
+      <div className="aspect-[16/10] w-full overflow-hidden rounded-xl bg-base-200">
         <PropertyPlaceholder title={title} />
       </div>
     )
@@ -70,7 +70,7 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-box bg-base-200"
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-base-200"
         onClick={() => openLightbox(safeIdx)}
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
@@ -136,9 +136,8 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
                 type="button"
                 onClick={() => go(i)}
                 aria-label={`Go to photo ${i + 1}`}
-                className={`relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-box transition-all ${
-                  i === safeIdx ? 'ring-2 ring-primary' : 'ring-1 ring-base-300 opacity-80 hover:opacity-100'
-                }`}
+                className={`relative h-16 w-24 flex-shrink-0 overflow-hidden rounded-xl transition-all ${i === safeIdx ? 'ring-2 ring-primary' : 'ring-1 ring-base-300 opacity-80 hover:opacity-100'
+                  }`}
               >
                 <Image src={thumb} alt={m?.alt ?? title} fill sizes="96px" className="object-cover" />
               </button>
@@ -163,7 +162,7 @@ export function PropertyGallery({ media, title }: { media: any[]; title: string 
               alt={media[safeIdx]?.alt ?? title}
               width={1600}
               height={1200}
-              className="w-full h-auto rounded-box object-contain"
+              className="w-full h-auto rounded-xl object-contain"
             />
           )}
         </div>

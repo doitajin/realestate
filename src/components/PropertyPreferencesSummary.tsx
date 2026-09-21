@@ -62,7 +62,7 @@ export const PropertyPreferencesSummary = async ({
   if (hasLocations) rows.push({ label: t('preferredLocations'), value: locations.join(', ') })
 
   return (
-    <div className="rounded-box border border-base-300 bg-base-200/40 p-3">
+    <div className="rounded-xl border border-base-300 bg-base-200/40 p-3">
       <h3 className="text-sm font-semibold text-base-content mb-2">{t('propertyPreferences')}</h3>
       <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {rows.map((r) => (

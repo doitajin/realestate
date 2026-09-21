@@ -324,7 +324,7 @@ export const Header = ({
                 </div>
                 <ul
                   tabIndex={-1}
-                  className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-56 p-2 shadow"
+                  className="menu menu-sm dropdown-content bg-base-100 rounded-xl z-1 mt-3 w-56 p-2 shadow"
                 >
                   <li className="menu-title px-3 py-2 text-xs opacity-60">
                     {user.email || user.role || 'Signed in'}

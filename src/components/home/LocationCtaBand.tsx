@@ -8,7 +8,7 @@ export async function LocationCtaBand() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <Reveal>
-        <div className="flex flex-col items-start gap-4 rounded-box bg-primary p-8 text-primary-content sm:p-12 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col items-start gap-4 rounded-xl bg-primary p-8 text-primary-content sm:p-12 md:flex-row md:items-center md:justify-between">
           <div className="space-y-2">
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">
               {t('locationCtaTitle')}

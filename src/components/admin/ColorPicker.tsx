@@ -28,7 +28,7 @@ const ColorPicker = ({
       <div className="flex items-center gap-2">
         <input
           type="color"
-          className="h-10 w-12 cursor-pointer rounded-box border border-base-300 bg-base-100 p-1"
+          className="h-10 w-12 cursor-pointer rounded-xl border border-base-300 bg-base-100 p-1"
           value={HEX_RE.test(current) ? current : '#000000'}
           onChange={(e) => setValue(e.target.value)}
           aria-label={`${labelText} color swatch`}

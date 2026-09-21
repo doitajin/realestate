@@ -132,7 +132,7 @@ export default async function ReviewsModerationPage({
       </div>
 
       {list.docs.length === 0 ? (
-        <div className="rounded-box border border-base-300 bg-base-100 p-10 text-center text-base-content/60">
+        <div className="rounded-xl border border-base-300 bg-base-100 p-10 text-center text-base-content/60">
           No {activeStatus} reviews.
         </div>
       ) : (

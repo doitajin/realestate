@@ -220,7 +220,7 @@ export function PropertyLocationPicker() {
       )}
       <div
         ref={mapElRef}
-        className="mt-1 h-[360px] w-full overflow-hidden rounded-box"
+        className="mt-1 h-[360px] w-full overflow-hidden rounded-xl"
         aria-label={t('admin.locationPicker.mapAria')}
       />
     </div>

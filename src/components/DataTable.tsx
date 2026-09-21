@@ -49,7 +49,7 @@ export function DataTable<T>({ docs, columns, locale, rowKey, sort }: Props<T>) 
     a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : ''
 
   return (
-    <div className="overflow-x-auto rounded-box border border-base-300">
+    <div className="overflow-x-auto rounded-xl border border-base-300">
       <table className="table">
         <thead>
           <tr>
