@@ -15,6 +15,10 @@ import { MigrateDownArgs, MigrateUpArgs, sql } from '@payloadcms/db-postgres'
  */
 
 export async function up({ db }: MigrateUpArgs): Promise<void> {
+  // Remove the inert relationship column Payload created for the feature-flags
+  // relation. Dropping the table with CASCADE removes the FK but leaves this
+  // column behind, so drop it explicitly for a clean removal.
+  await db.execute(sql.raw(`ALTER TABLE "payload_locked_documents_rels" DROP COLUMN IF EXISTS "feature-flagsID";`))
   await db.execute(sql.raw(`DROP TABLE IF EXISTS "feature_flags_locales" CASCADE;`))
   await db.execute(sql.raw(`DROP TABLE IF EXISTS "feature_flags" CASCADE;`))
 }

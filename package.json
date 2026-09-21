@@ -23,6 +23,8 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
     "retention": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/retention-cleanup.ts --apply",
     "retention:dry": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/retention-cleanup.ts",
+    "licence-expiry": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/licence-expiry-check.ts --apply",
+    "licence-expiry:dry": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/licence-expiry-check.ts",
     "jobs": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/job-runner.ts",
     "typecheck": "tsc --noEmit"
   },

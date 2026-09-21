@@ -41,12 +41,20 @@ type Job = {
   args?: string[]
 }
 
-// The registry. Add `licence-expiry-check.ts` here once it is written.
+// The registry. Each job is spawned via `npx tsx <script> <args>` from the
+// project root. `licence-expiry-check.ts` sends alerts; `retention-cleanup.ts`
+// erases/anonymises.
 const JOBS: Job[] = [
   {
     name: 'retention',
     schedule: '0 3 * * *', // nightly 03:00 (set your TZ via TZ=Asia/Muscat)
     script: 'scripts/retention-cleanup.ts',
+    args: ['--apply'],
+  },
+  {
+    name: 'licence-expiry',
+    schedule: '0 4 * * *', // nightly 04:00, after retention
+    script: 'scripts/licence-expiry-check.ts',
     args: ['--apply'],
   },
 ]

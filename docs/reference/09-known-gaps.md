@@ -41,7 +41,11 @@ access gating is done entirely by the hard-coded role/feature sets in `src/acces
 `src/lib/routeGuard.ts`. The two batch migrations that happened to create `feature_flags_locales`
 (`.223000`) and drop its flat columns (`.230000`) had their `feature-flags` entries removed so fresh
 installs stay clean, and a dedicated drop migration `20260921_223900_drop_feature_flags.ts` reclaims
-the orphan `feature_flags` / `feature_flags_locales` tables on existing databases (run `payload migrate`).
+the orphan `feature_flags` / `feature_flags_locales` tables (+ the inert `feature-flagsID` column in
+`payload_locked_documents_rels`). **Applied to the live Aiven `defaultdb` on 2026-09-21 via a raw `pg`
+client** (the migration file's SQL mirrored directly) — `payload migrate` is unusable here because
+`payload_migrations` is stuck in a `dev`/batch `-1` state and replays all 24 migrations; the raw-`pg`
+path is this repo's established apply method (cf. `scripts/apply-locale-migration.ts`).
 
 **Why remove, not wire:** there was no staged-rollout use case, so a flag system would have been dead
 surface area. A non-functional switch is worse than no switch.
@@ -157,7 +161,7 @@ deliverability problem.
 
 1. ~~**`retention-cleanup.ts` plus a scheduler** — done (2026-09-21). The only item with a regulatory deadline attached.~~
 2. ~~**Wire or remove `FeatureFlags`** — removed (2026-09-21). No runtime consumer existed, so the collection, nav link, i18n labels and the orphan DB tables were deleted.~~
-3. **Playwright E2E coverage for auth, MFA and booking** — the highest-value untested surface.
+3. ~~**Playwright E2E coverage for auth, MFA and booking** — closed (2026-09-21). Six specs added (`tests/e2e/{auth,mfa,booking}.spec.ts` + helpers + global setup/teardown); typechecked and discovered by `npx playwright test --list`. A full run against a live server is still outstanding.~~
 4. **Fix the `tests/int` type errors** so `npm run typecheck` becomes a real gate again.
 5. **Fill the Arabic content** so `verify-locale-parity.ts` can go green.
 6. **Per-locale `templateData` plus reachable enum labels** for the notification token leak.

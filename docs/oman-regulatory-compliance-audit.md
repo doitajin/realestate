@@ -299,8 +299,9 @@ These are **not code changes** — they are business/legal actions required befo
 5. **Schedule cron jobs:**
    - `npx tsx scripts/retention-cleanup.ts --apply` (nightly) — **implemented**; wire via
      `npm run jobs`, the `docker/retention-cron` snippet, or a direct `npm run retention` cron line.
-   - `npx tsx scripts/licence-expiry-check.ts` (daily) — script still to be written
-     (referenced here but absent; add it to `scripts/job-runner.ts` `JOBS` once it exists).
+   - `npx tsx scripts/licence-expiry-check.ts` (daily) — **implemented** (2026-09-21); wired via
+     `npm run licence-expiry` (`--apply`) / `npm run licence-expiry:dry` and registered in
+     `scripts/job-runner.ts` `JOBS` as `licence-expiry`.
 6. **Run the migration:** `npx payload migrate`
 7. **Legal review** by an Omani law firm specialising in data protection and real estate
 
