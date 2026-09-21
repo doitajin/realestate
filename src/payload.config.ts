@@ -48,7 +48,6 @@ import { AuditLogs } from './collections/AuditLogs'
 import { ConsentLogs } from './collections/ConsentLogs'
 import { BreachLogs } from './collections/BreachLogs'
 import { DataSubjectRequests } from './collections/DataSubjectRequests'
-import { FeatureFlags } from './collections/FeatureFlags'
 import { NotificationTemplates } from './collections/NotificationTemplates'
 import { SiteSettings } from './globals/SiteSettings'
 import { SeoSettings } from './globals/SeoSettings'
@@ -360,7 +359,6 @@ export default buildConfigWithRbacTweaks({
     FollowUps,
     AgentAvailability,
     AuditLogs,
-    FeatureFlags,
     NotificationTemplates,
     // Oman PDPL / Royal Decree 79/2025 compliance register
     ConsentLogs,

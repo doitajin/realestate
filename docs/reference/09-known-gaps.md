@@ -2,32 +2,34 @@
 
 Honest inventory of what is not finished, not wired, or knowingly fragile. Ordered by risk.
 
-## 1. Data retention and permanent erasure are not implemented — highest priority
+## 1. Data retention and permanent erasure — implemented (2026-09-21)
 
-**Status:** gap. The policy exists; the enforcement does not.
+**Status:** resolved. The policy is published and the enforcement now exists.
 
-`POST /api/privacy/delete` disables the account, clears sessions, stamps `deletionRequestedAt`, and
-logs an in-progress `deletion` request. Its own comment says the permanent erase runs via
-`scripts/retention-cleanup.ts` after a 30-day grace period — **but that script does not exist in the
-repository**, and no scheduled job runs anywhere.
+`scripts/retention-cleanup.ts` was written and is scheduled by `scripts/job-runner.ts` (the first
+recurring-job runner this project has — see gap #13). `POST /api/privacy/delete` disables the account,
+clears sessions, stamps `deletionRequestedAt`, and logs an in-progress `deletion` request; the
+retention job now picks that up after the 30-day grace period and erases the account.
 
-The published retention policy (rendered on `/privacy` from the i18n catalogue) promises:
+The job enforces the published schedule (rendered on `/privacy`):
 
-| Data | Stated retention |
-|---|---|
-| Active accounts | Until deletion is requested |
-| Inactive accounts | 2 years |
-| Enquiries and viewings | 5 years |
-| Saved searches | 1 year |
-| Notifications | 90 days |
-| Consent records | Retained as proof of consent |
-| Deleted accounts | Erased or anonymised 30 days after the request |
+| Data | Stated retention | Enforcement |
+|---|---|---|
+| Active accounts | Until deletion is requested | (handled by the deletion request path) |
+| Inactive accounts | 2 years | anonymised in place |
+| Enquiries and viewings | 5 years | enquiries anonymised; viewing requests deleted |
+| Saved searches | 1 year | deleted when inactive |
+| Notifications | 90 days | deleted |
+| Consent records | Retained as proof of consent | never touched (subject link detached on erasure) |
+| Deleted accounts | Erased or anonymised 30 days after the request | anonymised in place (non-reversible token) |
 
-None of these are enforced. `docs/oman-regulatory-compliance-audit.md` already specifies the job
-(including a `--apply` flag and the nightly schedule); it needs to be written and scheduled.
+Erasure is **anonymisation in place**, not a hard delete: the `users` row is kept so relationships
+stay valid and no FK is violated, but all PII is stripped and the email becomes a non-reversible,
+non-deliverable token. Dry-run by default; `--apply` to mutate; every write is transactional and
+idempotent. `docs/oman-regulatory-compliance-audit.md` §1.7 documents the job and the scheduler.
 
-**Impact:** the product makes retention commitments it does not keep. This is a regulatory exposure
-under Oman PDPL, not just a missing feature.
+**Residual note:** `licence-expiry-check.ts` (gap #13's sibling) is still absent — register it in
+`scripts/job-runner.ts` `JOBS` once written.
 
 ## 2. `FeatureFlags` is authoring-only
 
@@ -150,7 +152,7 @@ deliverability problem.
 
 ## Suggested order of work
 
-1. **`retention-cleanup.ts` plus a scheduler** — the only item with a regulatory deadline attached.
+1. ~~**`retention-cleanup.ts` plus a scheduler** — done (2026-09-21). The only item with a regulatory deadline attached.~~
 2. **Wire or remove `FeatureFlags`** — cheap, and removes a misleading control.
 3. **Playwright E2E coverage for auth, MFA and booking** — the highest-value untested surface.
 4. **Fix the `tests/int` type errors** so `npm run typecheck` becomes a real gate again.

@@ -281,7 +281,6 @@ export default async function SuperAdminDashboard({
             {[
               { href: lpath('/dashboard/admin/reports'), label: 'Reports & Analytics', icon: '📊' },
               { href: '/admin/globals/site-settings', label: 'Site Settings', icon: '⚙️', external: true },
-              { href: '/admin/collections/feature-flags', label: 'Feature Flags', icon: '🚩', external: true },
               { href: lpath('/dashboard/admin/notification-templates'), label: 'Notification Templates', icon: '🔔' },
               { href: lpath('/dashboard/admin/reviews'), label: 'Review Moderation', icon: '⭐' },
               { href: lpath('/dashboard/mfa'), label: 'MFA Settings', icon: '🔐' },

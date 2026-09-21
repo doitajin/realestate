@@ -1,0 +1,18 @@
+# Nightly retention & erasure job (Oman PDPL) — cron.d snippet.
+#
+# Times below are UTC. Oman is UTC+4, so 23:00 UTC = 03:00 next day local.
+# The job is a dry-run unless --apply is passed; this line applies it.
+#
+# Install (Debian/Ubuntu container with cron installed):
+#   cp docker/retention-cron /etc/cron.d/retention
+#   chmod 0644 /etc/cron.d/retention
+#   service cron start   # or: cron -f &   in the container entrypoint
+#
+# The runner needs the project at /app and a shell that resolves `npx tsx`.
+# Adjust the path / NODE_OPTIONS to match your image. Logs go to retention.log.
+#
+# Alternative: run the long-lived scheduler instead (recommended if you already
+# have `npm run jobs` supervised):
+#   0 3 * * *  root  cd /app && NODE_OPTIONS="--no-deprecation" npm run jobs -- --once
+#
+0 3 * * *  root  cd /app && NODE_OPTIONS="--no-deprecation" npx tsx scripts/retention-cleanup.ts --apply >> /var/log/retention.log 2>&1

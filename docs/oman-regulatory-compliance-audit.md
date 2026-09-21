@@ -183,16 +183,31 @@
 **Implementation:**
 
 - Retention schedule published in privacy policy
-- `scripts/retention-cleanup.ts` — nightly job implementing:
-  - Accounts: 2 years inactive / 30-day grace after deletion request
-  - Enquiries: 5 years (anonymised, not deleted — legal requirement)
-  - Viewing requests: 5 years (deleted)
-  - Saved searches: 1 year inactive (deleted)
-  - Notifications: 90 days (deleted)
+- `scripts/retention-cleanup.ts` — the nightly enforcement job (written 2026-09-21), implementing:
+  - **Accounts:** 2 years inactive **or** 30-day grace after a deletion request → permanent erasure.
+    Erasure is implemented as **irreversible anonymisation in place** (the policy permits
+    "erased *or* anonymised"): the `users` row is kept so every relationship stays valid and no
+    FK is violated, but all PII is stripped and the email is replaced with a non-reversible,
+    non-deliverable token (`erased-<hash>@retention.invalid`).
+  - **Enquiries:** 5 years → anonymised (customer link dropped, PII blanked in *both* the base
+    row and every `_locales` row), record retained as legal proof of the transaction.
+  - **Viewing requests:** 5 years → deleted.
+  - **Saved searches:** 1 year inactive → deleted.
+  - **Notifications:** 90 days → deleted.
+  - **Consent records:** never touched — retained as proof of consent (subject link detached on erasure).
+  - Dry-run by default; writes only with `--apply`. Every mutation is transactional; idempotent
+    (already-erased accounts are skipped). `--json` emits a machine-readable summary.
+- `scripts/job-runner.ts` — the scheduled-job runner (the project previously had none). Runs the
+  retention job nightly at 03:00 via `npx tsx scripts/retention-cleanup.ts --apply`, with an
+  overlap guard. Also invokable as `--once` for an external cron entrypoint.
+- Scheduling: `npm run retention` (apply) / `npm run retention:dry` / `npm run jobs` (runner);
+  `docker/retention-cron` is a cron.d snippet for container deployments.
 
 **Files:**
 
 - `scripts/retention-cleanup.ts`
+- `scripts/job-runner.ts`
+- `docker/retention-cron`
 - `src/app/(frontend)/[locale]/privacy/page.tsx`
 
 ---
@@ -282,8 +297,10 @@ These are **not code changes** — they are business/legal actions required befo
 3. **Sign DPAs** with external service providers (OpenAI, email provider, Qdrant host)
 4. **Configure SMTP** so breach notifications and consent confirmations actually send
 5. **Schedule cron jobs:**
-   - `npx tsx scripts/retention-cleanup.ts --apply` (nightly)
-   - `npx tsx scripts/licence-expiry-check.ts` (daily)
+   - `npx tsx scripts/retention-cleanup.ts --apply` (nightly) — **implemented**; wire via
+     `npm run jobs`, the `docker/retention-cron` snippet, or a direct `npm run retention` cron line.
+   - `npx tsx scripts/licence-expiry-check.ts` (daily) — script still to be written
+     (referenced here but absent; add it to `scripts/job-runner.ts` `JOBS` once it exists).
 6. **Run the migration:** `npx payload migrate`
 7. **Legal review** by an Omani law firm specialising in data protection and real estate
 
@@ -337,7 +354,7 @@ These are **not code changes** — they are business/legal actions required befo
 
 ### New Scripts
 - `scripts/retention-cleanup.ts`
-- `scripts/licence-expiry-check.ts`
+- `scripts/job-runner.ts`
 
 ### New Docs
 - `docs/SECURITY.md`
