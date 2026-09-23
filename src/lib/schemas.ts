@@ -2,7 +2,6 @@ import { z } from 'zod'
 import {
   dateStringSchema,
   emailField,
-  enValidationMessages,
   experienceYearsField,
   futureDateField,
   nameField,
@@ -17,16 +16,17 @@ import {
 } from './validation'
 
 /**
- * Every schema is a `make*(t)` factory; the exported constants are the English
- * default for non-React callers (API routes, tests).
+ * Every schema here is a `make*(t)` factory and **`t` is required**.
  *
- * A form that imports a *constant* instead of calling the factory renders English
- * validation prose on `/ar` — the messages never leave `enValidationMessages`.
- * Forms therefore pass `useTranslations('validation')`.
+ * The catalogue is the only source of validation copy, so a form must pass
+ * `useTranslations('validation')`. There are deliberately no pre-built English
+ * constants: they were only ever consumed by tests and one route, and a constant
+ * that a form could import by mistake renders English prose on `/ar` with
+ * nothing failing. Omitting `t` is now a compile error.
  */
 
 // ---------- 1. Register ----------
-export const makeRegisterSchema = (t: ValidationT = enValidationMessages) =>
+export const makeRegisterSchema = (t: ValidationT) =>
   z.object({
     name: nameField(t),
     email: emailField(t),
@@ -34,10 +34,8 @@ export const makeRegisterSchema = (t: ValidationT = enValidationMessages) =>
     password: passwordField(t),
   })
 
-export const registerSchema = makeRegisterSchema()
-
 // ---------- 2. Login ----------
-export const makeLoginSchema = (t: ValidationT = enValidationMessages) =>
+export const makeLoginSchema = (t: ValidationT) =>
   z.object({
     email: emailField(t),
     password: z
@@ -45,18 +43,14 @@ export const makeLoginSchema = (t: ValidationT = enValidationMessages) =>
       .min(1, t('passwordRequired')),
   })
 
-export const loginSchema = makeLoginSchema()
-
 // ---------- 3. Forgot password ----------
-export const makeForgotPasswordSchema = (t: ValidationT = enValidationMessages) =>
+export const makeForgotPasswordSchema = (t: ValidationT) =>
   z.object({
     email: emailField(t),
   })
 
-export const forgotPasswordSchema = makeForgotPasswordSchema()
-
 // ---------- 4. Reset password ----------
-export const makeResetPasswordSchema = (t: ValidationT = enValidationMessages) =>
+export const makeResetPasswordSchema = (t: ValidationT) =>
   z
     .object({
       // Not `requiredField`: the message is about a missing token, not about the
@@ -74,10 +68,8 @@ export const makeResetPasswordSchema = (t: ValidationT = enValidationMessages) =
       path: ['confirm'],
     })
 
-export const resetPasswordSchema = makeResetPasswordSchema()
-
 // ---------- 5. Profile ----------
-export const makeProfileSchema = (t: ValidationT = enValidationMessages) =>
+export const makeProfileSchema = (t: ValidationT) =>
   z.object({
     name: nameField(t),
     phone: phoneField(t),
@@ -85,10 +77,8 @@ export const makeProfileSchema = (t: ValidationT = enValidationMessages) =>
     password: passwordField(t).optional().or(z.literal('')),
   })
 
-export const profileSchema = makeProfileSchema()
-
 // ---------- 5b. Property preferences (customer-only, saved separately) ----------
-export const makePropertyPreferencesSchema = (t: ValidationT = enValidationMessages) =>
+export const makePropertyPreferencesSchema = (t: ValidationT) =>
   z
     .object({
       buyRentPreference: z.enum(['buy', 'rent', 'either']),
@@ -107,10 +97,8 @@ export const makePropertyPreferencesSchema = (t: ValidationT = enValidationMessa
       },
     )
 
-export const propertyPreferencesSchema = makePropertyPreferencesSchema()
-
 // ---------- 6. Enquiry (identity required only for guests) ----------
-export const makeEnquirySchema = (requireIdentity: boolean, t: ValidationT = enValidationMessages) =>
+export const makeEnquirySchema = (requireIdentity: boolean, t: ValidationT) =>
   z.object({
     message: requiredField(t('fields.message'), t),
     preferredContactMethod: z.enum(['email', 'phone', 'whatsapp']).default('email'),
@@ -120,43 +108,37 @@ export const makeEnquirySchema = (requireIdentity: boolean, t: ValidationT = enV
   })
 
 // ---------- 7. Viewing request ----------
-export const makeViewingSchema = (t: ValidationT = enValidationMessages) =>
+export const makeViewingSchema = (t: ValidationT) =>
   z.object({
     date: futureDateField(t),
     time: requiredTimeField(t),
-    customerNotes: optionalString(2000, t),
+    customerNotes: optionalString(t, 2000),
   })
 
-export const viewingSchema = makeViewingSchema()
-
 // ---------- 8. Save search ----------
-export const makeSaveSearchSchema = (t: ValidationT = enValidationMessages) =>
+export const makeSaveSearchSchema = (t: ValidationT) =>
   z.object({
     name: nameField(t),
   })
 
-export const saveSearchSchema = makeSaveSearchSchema()
-
 // ---------- 9. Become an agent ----------
-export const makeAgentApplicationSchema = (t: ValidationT = enValidationMessages) =>
+export const makeAgentApplicationSchema = (t: ValidationT) =>
   z.object({
     fullName: nameField(t),
     email: emailField(t),
     phone: phoneField(t),
-    licenseNumber: optionalString(80, t),
-    agency: optionalString(120, t),
+    licenseNumber: optionalString(t, 80),
+    agency: optionalString(t, 120),
     experienceYears: experienceYearsField(t),
-    location: optionalString(300, t),
-    bio: optionalString(2000, t),
+    location: optionalString(t, 300),
+    bio: optionalString(t, 2000),
     agreeToTerms: z.boolean({ message: t('agreeTerms') }).refine((v) => v === true, {
       message: t('agreeTerms'),
     }),
   })
 
-export const agentApplicationSchema = makeAgentApplicationSchema()
-
 // ---------- 9b. Become an agent (self-registration with password) ----------
-export const makeBecomeAgentSchema = (t: ValidationT = enValidationMessages) =>
+export const makeBecomeAgentSchema = (t: ValidationT) =>
   makeAgentApplicationSchema(t)
     .extend({
       password: passwordField(t),
@@ -169,32 +151,25 @@ export const makeBecomeAgentSchema = (t: ValidationT = enValidationMessages) =>
       path: ['confirm'],
     })
 
-export const becomeAgentSchema = makeBecomeAgentSchema()
-
 // ---------- 10. Review / reject ----------
-export const makeReviewSchema = (
-  action: 'approve' | 'publish' | 'reject',
-  t: ValidationT = enValidationMessages,
-) =>
+export const makeReviewSchema = (action: 'approve' | 'publish' | 'reject', t: ValidationT) =>
   z.object({
     action: z.literal(action),
     reason:
       action === 'reject'
         ? requiredField(t('fields.reason'), t)
-        : optionalString(2000, t),
+        : optionalString(t, 2000),
   })
 
 // ---------- 11. MFA verify code ----------
-export const makeMfaCodeSchema = (t: ValidationT = enValidationMessages) =>
+export const makeMfaCodeSchema = (t: ValidationT) =>
   z
     .string({ message: t('mfaCodeInvalid') })
     .trim()
     .regex(/^\d{6}$/, t('mfaCodeInvalid'))
 
-export const mfaCodeSchema = makeMfaCodeSchema()
-
 // ---------- 12. Contact form ----------
-export const contactSchema = (t: ValidationT = enValidationMessages) =>
+export const contactSchema = (t: ValidationT) =>
   z.object({
     name: nameField(t),
     email: emailField(t),
@@ -227,13 +202,13 @@ export const contactSchema = (t: ValidationT = enValidationMessages) =>
  * malformed selection from silently producing the orphaned row this schema exists
  * to prevent. It reports the same message as an empty selection ("pick a lead").
  *
- * `dueDate` may be in the past — see `dateStringSchema`. `viewingSchema` uses
+ * `dueDate` may be in the past — see `dateStringSchema`. `makeViewingSchema` uses
  * `futureDateField` because a customer booking cannot be historical; a
  * back-filled follow-up can.
  */
 export const makeFollowUpSchema = (
+  t: ValidationT,
   { requireLead = false }: { requireLead?: boolean } = {},
-  t: ValidationT = enValidationMessages,
 ) =>
   z.object({
     lead: requireLead
@@ -241,7 +216,7 @@ export const makeFollowUpSchema = (
           /^\d+$/,
           t('required', { field: t('fields.lead') }),
         )
-      : optionalString(40, t),
+      : optionalString(t, 40),
     title: requiredField(t('fields.title'), t).max(160, t('maxLength', { max: 160 })),
     priority: z.enum(['low', 'normal', 'high', 'urgent'], {
       message: t('required', { field: t('fields.priority') }),
@@ -251,7 +226,5 @@ export const makeFollowUpSchema = (
     }),
     dueDate: dateStringSchema(t('fields.dueDate'), t),
     dueTime: timeStringSchema(t),
-    notes: optionalString(2000, t),
+    notes: optionalString(t, 2000),
   })
-
-export const followUpSchema = makeFollowUpSchema()

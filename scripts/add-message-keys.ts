@@ -271,23 +271,10 @@ fs.writeFileSync(enPath, JSON.stringify(en, null, 2) + '\n')
 fs.writeFileSync(arPath, JSON.stringify(ar, null, 2) + '\n')
 console.log('\nwritten: messages/en.json, messages/ar.json')
 
-// ---------------------------------------------------------------------------
-// Derived slice for the client-side validator
-// ---------------------------------------------------------------------------
-/**
- * `src/lib/validation.ts` needs an English default, and it is reachable from
- * client components (`schemas.ts` → every form). Importing `messages/en.json`
- * there would put the whole ~66 kB catalogue into a client JS chunk, whereas
- * next-intl delivers the catalogue to the browser as RSC *data* via
- * `NextIntlClientProvider` — so that import is pure addition, not reuse.
- *
- * This slice is the `validation` namespace alone (~1 kB). Generating it here
- * rather than hand-writing it is what keeps it honest: it is cut from the same
- * object that was just written above, and
- * `tests/int/validation.int.spec.ts` fails if it ever drifts.
- */
-const SLICE_PATH = path.join(ROOT, 'src', 'i18n', 'validation.en.json')
-fs.writeFileSync(SLICE_PATH, JSON.stringify({ validation: (en as Json).validation }, null, 2) + '\n')
-console.log(
-  `written: src/i18n/validation.en.json (${flatten({ validation: (en as Json).validation }).length} keys)`,
-)
+// NOTE: this script used to also emit a derived `src/i18n/validation.en.json`
+// slice, the `validation` namespace alone, as an English default for
+// `src/lib/validation.ts`. That default is gone — `t` is now a required
+// parameter, so a call site that forgets a translation fails to compile instead
+// of rendering English on `/ar`. Nothing is generated from this file any more,
+// and the catalogue is the only source of validation copy. Tests that need
+// English build it from `messages/en.json` via `tests/int/helpers/enValidation.ts`.

@@ -2,7 +2,8 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import { becomeAgentSchema } from '@/lib/schemas'
+import { makeBecomeAgentSchema } from '@/lib/schemas'
+import { nonDisplayedValidation } from '@/lib/validation'
 import { sendVerificationToEmail } from '@/lib/verification'
 import { clientIp, getPolicyVersion, recordConsent, toPurposes } from '@/lib/consent'
 import { API_ERRORS } from '@/lib/apiErrors'
@@ -27,7 +28,10 @@ export const POST = async (request: Request) => {
     return NextResponse.json({ code: API_ERRORS.invalidBody }, { status: 400 })
   }
 
-  const parsed = becomeAgentSchema.safeParse(body)
+  // `nonDisplayedValidation`: this route never surfaces a Zod message — it returns
+  // `API_ERRORS` codes and the client localises them — so the schema's copy is
+  // unreachable. See `src/lib/validation.ts`.
+  const parsed = makeBecomeAgentSchema(nonDisplayedValidation).safeParse(body)
   if (!parsed.success) {
     // The Zod message is English prose and would be rendered on `/ar`; the code
     // is all the client needs. See `src/lib/apiErrors.ts`.

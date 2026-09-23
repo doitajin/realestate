@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { followUpSchema, makeFollowUpSchema, viewingSchema } from '@/lib/schemas'
+import { makeFollowUpSchema, makeViewingSchema } from '@/lib/schemas'
 import { dateStringSchema, timeStringSchema, type ValidationT } from '@/lib/validation'
+import { enValidation } from './helpers/enValidation'
 
 /**
  * The agent follow-up form (`FollowUpForm` → `POST /api/agent/follow-ups`) had
@@ -9,7 +10,15 @@ import { dateStringSchema, timeStringSchema, type ValidationT } from '@/lib/vali
  * attributes, which a direct POST bypasses and which say nothing about the
  * *value*. These tests pin the contract the schema now enforces, and — just as
  * importantly — the two places it deliberately declines to be strict.
+ *
+ * The schemas are built here rather than imported: the module exports no
+ * pre-built English constants, because one a form could import by mistake
+ * renders English prose on `/ar` with nothing failing.
  */
+
+/** Built with an explicit English translator — production has no default. */
+const followUpSchema = makeFollowUpSchema(enValidation)
+const viewingSchema = makeViewingSchema(enValidation)
 
 /** Structural, so a test can pass any of the schemas without union gymnastics. */
 type Parseable = { safeParse: (input: unknown) => any }
@@ -46,7 +55,7 @@ describe('makeFollowUpSchema — lead', () => {
   })
 
   it('is required when the picker is on screen', () => {
-    const schema = makeFollowUpSchema({ requireLead: true })
+    const schema = makeFollowUpSchema(enValidation, { requireLead: true })
     expect(msgFor({ ...valid, lead: '' }, 'lead', schema)).toBe('Lead is required.')
     expect(msgFor({ ...valid, lead: undefined }, 'lead', schema)).toBe('Lead is required.')
     expect(schema.safeParse({ ...valid, lead: '42' }).success).toBe(true)
@@ -59,7 +68,7 @@ describe('makeFollowUpSchema — lead', () => {
    * malformed selection has to be rejected rather than passed through.
    */
   it('rejects a non-numeric lead instead of letting it degrade to no lead', () => {
-    const schema = makeFollowUpSchema({ requireLead: true })
+    const schema = makeFollowUpSchema(enValidation, { requireLead: true })
     expect(msgFor({ ...valid, lead: 'abc' }, 'lead', schema)).toBe('Lead is required.')
     expect(msgFor({ ...valid, lead: '1; DROP TABLE' }, 'lead', schema)).toBe('Lead is required.')
     expect(msgFor({ ...valid, lead: '-1' }, 'lead', schema)).toBe('Lead is required.')
@@ -174,7 +183,7 @@ describe('localisation', () => {
   }
 
   it('routes every message through the injected translator', () => {
-    const schema = makeFollowUpSchema({ requireLead: true }, tagged)
+    const schema = makeFollowUpSchema(tagged, { requireLead: true })
     expect(msgFor({ ...valid, lead: '' }, 'lead', schema)).toBe('[x] required:«lead»')
     expect(msgFor({ ...valid, lead: undefined }, 'lead', schema)).toBe('[x] required:«lead»')
     expect(msgFor({ ...valid, lead: 'abc' }, 'lead', schema)).toBe('[x] required:«lead»')
@@ -193,22 +202,23 @@ describe('localisation', () => {
     expect(msgFor({ ...valid, dueTime: 'nope' }, 'dueTime', schema)).toBe('[x] invalidTime')
   })
 
-  it('defaults to English for non-React callers (routes, tests)', () => {
-    expect(msgFor({ ...valid, title: '' }, 'title')).toBe('Title is required.')
-    expect(msgFor({ ...valid, dueTime: 'nope' }, 'dueTime')).toBe('Enter a valid time.')
+  it('English copy comes from an explicit translator, never a built-in default', () => {
+    const english = makeFollowUpSchema(enValidation)
+    expect(msgFor({ ...valid, title: '' }, 'title', english)).toBe('Title is required.')
+    expect(msgFor({ ...valid, dueTime: 'nope' }, 'dueTime', english)).toBe('Enter a valid time.')
   })
 
   it('dateStringSchema names the field it was given, for both failure modes', () => {
-    const schema = dateStringSchema('Handover date')
+    const schema = dateStringSchema('Handover date', enValidation)
     expect(schema.safeParse('').error?.issues[0].message).toBe('Handover date is required.')
     expect(schema.safeParse(undefined).error?.issues[0].message).toBe('Handover date is required.')
     expect(schema.safeParse('nope').error?.issues[0].message).toBe('Enter a valid date.')
   })
 
   it('timeStringSchema stays optional', () => {
-    expect(timeStringSchema().safeParse('').success).toBe(true)
-    expect(timeStringSchema().safeParse(undefined).success).toBe(true)
-    expect(timeStringSchema().safeParse('24:00').success).toBe(false)
+    expect(timeStringSchema(enValidation).safeParse('').success).toBe(true)
+    expect(timeStringSchema(enValidation).safeParse(undefined).success).toBe(true)
+    expect(timeStringSchema(enValidation).safeParse('24:00').success).toBe(false)
   })
 })
 

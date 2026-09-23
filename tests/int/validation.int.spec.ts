@@ -3,10 +3,9 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import ar from '../../messages/ar.json'
 import en from '../../messages/en.json'
-import slice from '../../src/i18n/validation.en.json'
+import { enValidation } from './helpers/enValidation'
 import {
   emailField,
-  enValidationMessages,
   futureDateField,
   nameField,
   nullableNumber,
@@ -87,45 +86,63 @@ describe('validation catalogue parity', () => {
   })
 
   /**
-   * `src/lib/validation.ts` reads the generated slice, not the catalogue — the
-   * catalogue is ~66 kB and would land in a client chunk, whereas the slice is
-   * ~1 kB. Drift in either direction (a key added to one and not the other) shows
-   * up here rather than as an English string on `/ar`.
+   * There used to be two more assertions here policing the generated
+   * `src/i18n/validation.en.json` slice against the catalogue. The slice is gone:
+   * it existed only to give `validation.ts` an English default, which turned a
+   * forgotten `t` argument into silently-English output on `/ar`. Nothing is
+   * generated now, so there is no drift left to police.
    */
-  it('the generated slice is exactly the catalogue’s validation namespace', () => {
-    expect(flat(slice.validation)).toEqual(EN)
-  })
-
-  it('the slice stays small enough to belong in a client chunk', () => {
-    const bytes = fs.statSync(path.join(process.cwd(), 'src/i18n/validation.en.json')).size
-    expect(bytes).toBeLessThan(4096)
-  })
 })
 
-describe('enValidationMessages (the non-React default)', () => {
+describe('enValidation (the test helper)', () => {
   it('reaches every key in the namespace — a miss returns the key itself', () => {
     for (const key of Object.keys(EN)) {
-      expect(enValidationMessages(key), `missing: ${key}`).not.toBe(key)
+      expect(enValidation(key), `missing: ${key}`).not.toBe(key)
     }
   })
 
   it('interpolates the placeholders the catalogue declares', () => {
-    expect(enValidationMessages('required', { field: 'Title' })).toBe('Title is required.')
-    expect(enValidationMessages('maxLength', { max: 160 })).toBe(
+    expect(enValidation('required', { field: 'Title' })).toBe('Title is required.')
+    expect(enValidation('maxLength', { max: 160 })).toBe(
       'Must be 160 characters or fewer.',
     )
-    expect(enValidationMessages('min', { min: 5 })).toBe('Must be at least 5.')
-    expect(enValidationMessages('maxNumber', { max: 60 })).toBe('Must be 60 or fewer.')
-    expect(enValidationMessages('futureDate')).toBe('Date must be in the future.')
+    expect(enValidation('min', { min: 5 })).toBe('Must be at least 5.')
+    expect(enValidation('maxNumber', { max: 60 })).toBe('Must be 60 or fewer.')
+    expect(enValidation('futureDate')).toBe('Date must be in the future.')
   })
 
   it('returns an unknown key verbatim rather than rendering nothing', () => {
-    expect(enValidationMessages('nope.notHere')).toBe('nope.notHere')
+    expect(enValidation('nope.notHere')).toBe('nope.notHere')
   })
 
   it('leaves an unfilled placeholder visible instead of substituting "undefined"', () => {
-    expect(enValidationMessages('required')).toBe('{field} is required.')
-    expect(enValidationMessages('required', {})).toBe('{field} is required.')
+    expect(enValidation('required')).toBe('{field} is required.')
+    expect(enValidation('required', {})).toBe('{field} is required.')
+  })
+})
+
+describe('there is no English fallback left to forget to translate', () => {
+  const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8')
+
+  it('validation.ts declares no defaulted translator and imports no generated slice', () => {
+    const src = read('src/lib/validation.ts')
+
+    expect(src).not.toMatch(/ValidationT = \w+Messages/)
+    // Match an *import*, not a mention in prose — the file documents the slice it
+    // used to read.
+    expect(src).not.toMatch(/from\s+'[^']*validation\.(?:en|ar)\.json'/)
+  })
+
+  it('every schema factory takes `t` as a required parameter', () => {
+    // `t: ValidationT =` is the defaulted form — omitting `t` at a call site
+    // would then compile and render English on `/ar` with nothing failing.
+    expect(read('src/lib/schemas.ts')).not.toMatch(/t: ValidationT =/)
+  })
+
+  it('src/i18n holds only the real catalogues, not per-locale slices', () => {
+    const files = fs.readdirSync(path.join(process.cwd(), 'src/i18n'))
+
+    expect(files.filter((f) => /^validation\./.test(f))).toEqual([])
   })
 })
 
@@ -162,7 +179,7 @@ describe('localised output', () => {
     expect(first(phoneField(arT), 'abc')).toBe(AR.phoneInvalid)
     expect(first(passwordField(arT), 'short')).toBe(AR.passwordMin)
     expect(first(requiredField('x', arT), '')).toBe('حقل x مطلوب.')
-    expect(first(optionalString(10, arT), 'a'.repeat(11))).toBe('يجب ألا يزيد عن 10 حرفًا.')
+    expect(first(optionalString(arT, 10), 'a'.repeat(11))).toBe('يجب ألا يزيد عن 10 حرفًا.')
     expect(first(futureDateField(arT), '2020-01-01')).toBe(AR.futureDate)
     expect(first(futureDateField(arT), 'nope')).toBe(AR.invalidDate)
     expect(first(requiredTimeField(arT), '25:00')).toBe(AR.invalidTime)

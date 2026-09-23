@@ -69,7 +69,7 @@ export const FollowUpForm = ({
    */
   const showLeadPicker = !fixedLeadId && leads.length > 0
   const schema = useMemo(
-    () => makeFollowUpSchema({ requireLead: showLeadPicker }, tValidation),
+    () => makeFollowUpSchema(tValidation, { requireLead: showLeadPicker }),
     [showLeadPicker, tValidation],
   )
 
