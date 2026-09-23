@@ -11,7 +11,6 @@ npm-debug.log
 *.md
 docs
 scripts
-media
 tests
 playwright.config.ts
 vitest.config.mts

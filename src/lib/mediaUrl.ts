@@ -16,6 +16,16 @@ function normalizeUrl(url: string | null | undefined): string | undefined {
   try {
     if (url.startsWith('http://') || url.startsWith('https://')) {
       const parsed = new URL(url)
+      // Any application media endpoint path should always be served root-relative
+      // so next/image can optimize it locally without failing remotePatterns hostname checks.
+      if (
+        parsed.pathname.startsWith('/api/media/file/') ||
+        parsed.pathname.startsWith('/media/') ||
+        parsed.pathname.startsWith('/images/')
+      ) {
+        return `${parsed.pathname}${parsed.search}`
+      }
+
       // Runtime-resolved: `NEXT_PUBLIC_SERVER_URL` alone would stay frozen at
       // its build-time value inside the client bundle.
       const serverHost = new URL(getRuntimeServerUrl()).host
