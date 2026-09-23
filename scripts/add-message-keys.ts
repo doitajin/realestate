@@ -99,6 +99,69 @@ const ADDITIONS: Addition[] = [
   { key: 'profile.budgetRange', en: '{min} – {max}', ar: '{min} – {max}' },
   { key: 'profile.budgetFrom', en: 'From {min}', ar: 'من {min}' },
   { key: 'profile.budgetUpTo', en: 'Up to {max}', ar: 'حتى {max}' },
+
+  // --- Agent follow-up form (`FollowUpForm`) --------------------------------
+  // The form previously carried native `required`/`maxLength` only, and its
+  // labels were hardcoded English — so `/ar/dashboard/agent/follow-ups` rendered
+  // "Title", "Priority", "Due date", "Time", "Notes" and the priority options in
+  // English. The labels and the zod messages they feed are added together here so
+  // neither locale can drift.
+  //
+  // `validation.fields.*` only carries the fields that can actually emit a
+  // `required` message (title, lead, dueDate, priority, type). `dueTime` and
+  // `notes` are optional, so a label for them would be a key nothing can resolve.
+  { key: 'validation.invalidDate', en: 'Enter a valid date.', ar: 'أدخل تاريخًا صالحًا.' },
+  { key: 'validation.invalidTime', en: 'Enter a valid time.', ar: 'أدخل وقتًا صالحًا.' },
+  { key: 'validation.fields.title', en: 'Title', ar: 'العنوان' },
+  { key: 'validation.fields.lead', en: 'Lead', ar: 'العميل المحتمل' },
+  { key: 'validation.fields.dueDate', en: 'Due date', ar: 'تاريخ الاستحقاق' },
+  { key: 'validation.fields.priority', en: 'Priority', ar: 'الأولوية' },
+  { key: 'validation.fields.type', en: 'Type', ar: 'النوع' },
+  // `followUpTitle` is already the "Schedule follow-up" button label, so the
+  // form's field label needs its own key rather than overloading that one.
+  { key: 'agentLead.followUpTitleLabel', en: 'Title', ar: 'العنوان' },
+  // The pre-existing `agentLead.followUpDate` reads just "Date", which no longer
+  // matches the zod message ("Due date is required."). The label and the message
+  // must agree, so the label gets its own key; `followUpDate` stays unused.
+  { key: 'agentLead.followUpDueDate', en: 'Due date', ar: 'تاريخ الاستحقاق' },
+  // `priorityLow`/`priorityHigh` already exist; `normal` and `urgent` did not,
+  // and `priorityMedium` is not a synonym for the collection's `normal` slug.
+  { key: 'agentLead.priorityNormal', en: 'Normal', ar: 'عادية' },
+  { key: 'agentLead.priorityUrgent', en: 'Urgent', ar: 'عاجلة' },
+
+  // --- `src/lib/validation.ts` — every message a primitive can emit ---------
+  // These were literals inside `emailSchema`/`phoneSchema`/`optionalMoney`/…, so
+  // any form using the English constants rendered English prose on `/ar` (the
+  // Arabic contact form showed "Enter a valid phone number."). Each primitive is
+  // now a `t`-taking factory and the English table mirrors this namespace
+  // key-for-key — enforced by `tests/int/validation.int.spec.ts`.
+  //
+  // `min`/`minZero` are a deliberate pair: `nullableNumber` takes a `min`
+  // argument, and "Must be 0 or greater." is better copy than "Must be at least 0."
+  // for the common `min: 0` case.
+  { key: 'validation.min', en: 'Must be at least {min}.', ar: 'يجب ألا يقل عن {min}.' },
+  { key: 'validation.minZero', en: 'Must be 0 or greater.', ar: 'يجب أن يكون 0 أو أكثر.' },
+  { key: 'validation.maxNumber', en: 'Must be {max} or fewer.', ar: 'يجب ألا يزيد عن {max}.' },
+  {
+    key: 'validation.futureDate',
+    en: 'Date must be in the future.',
+    ar: 'يجب أن يكون التاريخ في المستقبل.',
+  },
+  { key: 'validation.resetTokenMissing', en: 'Missing reset token.', ar: 'رمز إعادة التعيين مفقود.' },
+  { key: 'validation.passwordRequired', en: 'Password is required.', ar: 'كلمة المرور مطلوبة.' },
+  {
+    key: 'validation.mfaCodeInvalid',
+    en: 'Enter the 6-digit code.',
+    ar: 'أدخل الرمز المكوّن من 6 أرقام.',
+  },
+  {
+    key: 'validation.budgetRangeInvalid',
+    en: 'Minimum budget cannot exceed maximum budget.',
+    ar: 'لا يمكن أن تتجاوز الميزانية الدنيا الميزانية العليا.',
+  },
+  { key: 'validation.fields.reason', en: 'Rejection reason', ar: 'سبب الرفض' },
+  { key: 'validation.fields.date', en: 'Date', ar: 'التاريخ' },
+  { key: 'validation.fields.time', en: 'Time', ar: 'الوقت' },
 ]
 
 // ---------------------------------------------------------------------------
@@ -199,3 +262,24 @@ if (DRY) {
 fs.writeFileSync(enPath, JSON.stringify(en, null, 2) + '\n')
 fs.writeFileSync(arPath, JSON.stringify(ar, null, 2) + '\n')
 console.log('\nwritten: messages/en.json, messages/ar.json')
+
+// ---------------------------------------------------------------------------
+// Derived slice for the client-side validator
+// ---------------------------------------------------------------------------
+/**
+ * `src/lib/validation.ts` needs an English default, and it is reachable from
+ * client components (`schemas.ts` → every form). Importing `messages/en.json`
+ * there would put the whole ~66 kB catalogue into a client JS chunk, whereas
+ * next-intl delivers the catalogue to the browser as RSC *data* via
+ * `NextIntlClientProvider` — so that import is pure addition, not reuse.
+ *
+ * This slice is the `validation` namespace alone (~1 kB). Generating it here
+ * rather than hand-writing it is what keeps it honest: it is cut from the same
+ * object that was just written above, and
+ * `tests/int/validation.int.spec.ts` fails if it ever drifts.
+ */
+const SLICE_PATH = path.join(ROOT, 'src', 'i18n', 'validation.en.json')
+fs.writeFileSync(SLICE_PATH, JSON.stringify({ validation: (en as Json).validation }, null, 2) + '\n')
+console.log(
+  `written: src/i18n/validation.en.json (${flatten({ validation: (en as Json).validation }).length} keys)`,
+)

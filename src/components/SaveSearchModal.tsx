@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { saveSearchSchema } from '@/lib/schemas'
+import { makeSaveSearchSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from './FormField'
 
 export const SaveSearchModal = ({ onClose }: { onClose: () => void }) => {
   const t = useTranslations('forms')
+  const tValidation = useTranslations('validation')
   const router = useRouter()
   const [name, setName] = useState('')
   const [alerts, setAlerts] = useState(false)
@@ -19,7 +20,7 @@ export const SaveSearchModal = ({ onClose }: { onClose: () => void }) => {
 
   const getValues = () => ({ name: name.trim() })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    saveSearchSchema,
+    makeSaveSearchSchema(tValidation),
     getValues,
   )
 

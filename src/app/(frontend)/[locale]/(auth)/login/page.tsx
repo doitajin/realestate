@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { loginSchema } from '@/lib/schemas'
+import { makeLoginSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
@@ -13,12 +13,13 @@ export default function LoginPage() {
   const t = useTranslations('auth')
   const tCommon = useTranslations('common')
   const tErrors = useTranslations('errors')
+  const tValidation = useTranslations('validation')
   const locale = useLocale()
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [values, setValues] = useState({ email: '', password: '' })
 
-  const { err, validateAll, touch, revalidate } = useInlineForm(loginSchema, () => values)
+  const { err, validateAll, touch, revalidate } = useInlineForm(makeLoginSchema(tValidation), () => values)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()

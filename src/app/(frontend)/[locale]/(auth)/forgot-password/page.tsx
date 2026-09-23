@@ -1,7 +1,7 @@
 'use client'
 import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { forgotPasswordSchema } from '@/lib/schemas'
+import { makeForgotPasswordSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { useTranslations } from 'next-intl'
@@ -16,6 +16,7 @@ const MailIcon = () => (
 export default function ForgotPasswordPage() {
   const t = useTranslations('auth')
   const tCommon = useTranslations('common')
+  const tValidation = useTranslations('validation')
   const formRef = useRef<HTMLFormElement>(null)
   const [done, setDone] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -25,7 +26,7 @@ export default function ForgotPasswordPage() {
     return { email: (fd.get('email') as string) ?? '' }
   }
   const { err, validateAll, touch, revalidate, setServerError } = useInlineForm(
-    forgotPasswordSchema,
+    makeForgotPasswordSchema(tValidation),
     getValues,
   )
 

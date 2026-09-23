@@ -9,6 +9,7 @@ export default defineConfig({
     include: [
       'tests/unit/**/*.test.ts',
       'tests/int/schemas.int.spec.ts',
+      'tests/int/validation.int.spec.ts',
       'tests/int/storageProviders.int.spec.ts',
       'tests/int/themeValidation.int.spec.ts',
       'tests/int/notification-templates.int.spec.ts',

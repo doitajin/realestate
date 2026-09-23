@@ -11,6 +11,7 @@ export const ReviewProperty = ({ id, status }: { id: string | number; status: st
   const actions = propertyReviewActions(status)
   const t = useTranslations('forms')
   const tCommon = useTranslations('common')
+  const tValidation = useTranslations('validation')
   const router = useRouter()
   const [reason, setReason] = useState('')
   const [showReject, setShowReject] = useState(false)
@@ -19,7 +20,7 @@ export const ReviewProperty = ({ id, status }: { id: string | number; status: st
 
   const getValues = () => ({ action: 'reject' as const, reason: reason.trim() })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    makeReviewSchema('reject'),
+    makeReviewSchema('reject', tValidation),
     getValues,
   )
 

@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import React, { useState } from 'react'
-import { viewingSchema } from '@/lib/schemas'
+import { makeViewingSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { useTranslations } from 'next-intl'
 
@@ -13,6 +13,7 @@ export const ViewingRequestForm = ({
   authenticated: boolean
 }) => {
   const t = useTranslations('forms')
+  const tValidation = useTranslations('validation')
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [notes, setNotes] = useState('')
@@ -21,7 +22,7 @@ export const ViewingRequestForm = ({
 
   const getValues = () => ({ date, time, customerNotes: notes })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    viewingSchema,
+    makeViewingSchema(tValidation),
     getValues,
   )
 

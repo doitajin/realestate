@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useTransition, useEffect } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
-import { mfaCodeSchema } from '@/lib/schemas'
+import { makeMfaCodeSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import QRCode from 'qrcode'
 import Link from 'next/link'
@@ -87,9 +87,10 @@ export default function MfaClient({
     }
   }, [isSettingUp, activeSecret])
 
+  const tValidation = useTranslations('validation')
   const getValues = () => code
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    mfaCodeSchema,
+    makeMfaCodeSchema(tValidation),
     getValues,
   )
 

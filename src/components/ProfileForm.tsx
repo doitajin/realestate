@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { profileSchema } from '@/lib/schemas'
+import { makeProfileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
@@ -24,6 +24,7 @@ export const ProfileForm = ({
   initial: Initial
 }) => {
   const t = useTranslations('profile')
+  const tValidation = useTranslations('validation')
   const router = useRouter()
   // API routes live at the ROOT `/api/...`, not under the locale prefix.
   // `/${locale}/api/...` resolves to no route (404/500) — see proxy.ts, which
@@ -54,7 +55,7 @@ export const ProfileForm = ({
 
   const getValues = () => ({ name, phone, preferredLanguage, password })
   const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
-    profileSchema,
+    makeProfileSchema(tValidation),
     getValues,
   )
 

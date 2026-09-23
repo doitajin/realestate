@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { propertyPreferencesSchema } from '@/lib/schemas'
+import { makePropertyPreferencesSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { PropertyPreferencesFieldset } from '@/components/PropertyPreferencesFieldset'
 import { useTranslations } from 'next-intl'
@@ -23,6 +23,7 @@ export const PropertyPreferencesForm = ({
   currencyCode?: string
 }) => {
   const t = useTranslations('profile')
+  const tValidation = useTranslations('validation')
   const router = useRouter()
   const [buyRentPreference, setBuyRentPreference] = useState(initial.buyRentPreference)
   const [budgetMin, setBudgetMin] = useState(initial.budgetMin?.toString() ?? '')
@@ -45,7 +46,7 @@ export const PropertyPreferencesForm = ({
       .filter(Boolean),
   })
   const { err, validateAll, revalidate, setServerError: setFieldError } = useInlineForm(
-    propertyPreferencesSchema,
+    makePropertyPreferencesSchema(tValidation),
     getValues,
   )
 

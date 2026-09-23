@@ -54,7 +54,11 @@
     "availabilitySubmit": "Save availability",
     "availabilityEmpty": "No availability set",
     "submitProperty": "Submit a new property",
-    "submitPropertyDesc": "List your property on Oman's verified marketplace."
+    "submitPropertyDesc": "List your property on Oman's verified marketplace.",
+    "followUpTitleLabel": "Title",
+    "priorityNormal": "Normal",
+    "priorityUrgent": "Urgent",
+    "followUpDueDate": "Due date"
   },
   "agents": {
     "pageTitle": "Licensed agents in Oman",
@@ -1400,8 +1404,26 @@
       "name": "Name",
       "email": "Email",
       "message": "Message",
-      "confirm": "Confirmation"
-    }
+      "confirm": "Confirmation",
+      "title": "Title",
+      "lead": "Lead",
+      "dueDate": "Due date",
+      "priority": "Priority",
+      "type": "Type",
+      "reason": "Rejection reason",
+      "date": "Date",
+      "time": "Time"
+    },
+    "invalidDate": "Enter a valid date.",
+    "invalidTime": "Enter a valid time.",
+    "min": "Must be at least {min}.",
+    "minZero": "Must be 0 or greater.",
+    "maxNumber": "Must be {max} or fewer.",
+    "futureDate": "Date must be in the future.",
+    "resetTokenMissing": "Missing reset token.",
+    "passwordRequired": "Password is required.",
+    "mfaCodeInvalid": "Enter the 6-digit code.",
+    "budgetRangeInvalid": "Minimum budget cannot exceed maximum budget."
   },
   "compliance": {
     "mohupLicense": "MOHUP Licence No.",

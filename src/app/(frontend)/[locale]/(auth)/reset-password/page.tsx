@@ -2,7 +2,7 @@
 import { useRef, useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { resetPasswordSchema } from '@/lib/schemas'
+import { makeResetPasswordSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { AuthShell } from '@/components/auth/AuthShell'
 import { PasswordInput } from '@/components/auth/PasswordInput'
@@ -18,6 +18,7 @@ const LockIcon = () => (
 function ResetPasswordForm() {
   const t = useTranslations('auth')
   const tCommon = useTranslations('common')
+  const tValidation = useTranslations('validation')
   const router = useRouter()
   const params = useSearchParams()
   const token = params.get('token') ?? ''
@@ -34,7 +35,7 @@ function ResetPasswordForm() {
     }
   }
   const { err, validateAll, touch, revalidate, setServerError } = useInlineForm(
-    resetPasswordSchema,
+    makeResetPasswordSchema(tValidation),
     getValues,
   )
 

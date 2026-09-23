@@ -54,7 +54,11 @@
     "availabilitySubmit": "حفظ التوفّر",
     "availabilityEmpty": "لم يتم تحديد التوفّر",
     "submitProperty": "أضف عقارًا جديدًا",
-    "submitPropertyDesc": "اعرض عقارك في السوق الموثوق في عُمان."
+    "submitPropertyDesc": "اعرض عقارك في السوق الموثوق في عُمان.",
+    "followUpTitleLabel": "العنوان",
+    "priorityNormal": "عادية",
+    "priorityUrgent": "عاجلة",
+    "followUpDueDate": "تاريخ الاستحقاق"
   },
   "agents": {
     "pageTitle": "وكلاء مرخّصون في عُمان",
@@ -1400,8 +1404,26 @@
       "name": "الاسم",
       "email": "البريد الإلكتروني",
       "message": "الرسالة",
-      "confirm": "التأكيد"
-    }
+      "confirm": "التأكيد",
+      "title": "العنوان",
+      "lead": "العميل المحتمل",
+      "dueDate": "تاريخ الاستحقاق",
+      "priority": "الأولوية",
+      "type": "النوع",
+      "reason": "سبب الرفض",
+      "date": "التاريخ",
+      "time": "الوقت"
+    },
+    "invalidDate": "أدخل تاريخًا صالحًا.",
+    "invalidTime": "أدخل وقتًا صالحًا.",
+    "min": "يجب ألا يقل عن {min}.",
+    "minZero": "يجب أن يكون 0 أو أكثر.",
+    "maxNumber": "يجب ألا يزيد عن {max}.",
+    "futureDate": "يجب أن يكون التاريخ في المستقبل.",
+    "resetTokenMissing": "رمز إعادة التعيين مفقود.",
+    "passwordRequired": "كلمة المرور مطلوبة.",
+    "mfaCodeInvalid": "أدخل الرمز المكوّن من 6 أرقام.",
+    "budgetRangeInvalid": "لا يمكن أن تتجاوز الميزانية الدنيا الميزانية العليا."
   },
   "compliance": {
     "mohupLicense": "رقم رخصة وزارة الإسكان",
