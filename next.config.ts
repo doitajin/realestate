@@ -11,8 +11,47 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  compress: true,
   experimental: {
-    optimizePackageImports: ['react-icons', 'daisyui'],
+    optimizePackageImports: ['react-icons', 'daisyui', 'recharts'],
+  },
+  async headers() {
+    return [
+      {
+        // Immutable cache for fingerprinted / static media & fonts
+        source: '/:path*.(svg|jpg|jpeg|png|webp|avif|woff2|woff|ttf)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        // Cache manifests, favicons, icons with short TTL and revalidation
+        source: '/:file(manifest\\.webmanifest|manifest\\.json|site\\.webmanifest|favicon\\.ico)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+      {
+        // Never cache service worker scripts
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+          {
+            key: 'Content-Type',
+            value: 'application/javascript; charset=utf-8',
+          },
+        ],
+      },
+    ]
   },
   images: {
     formats: ['image/avif', 'image/webp'],
