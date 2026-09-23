@@ -6,6 +6,15 @@
 - **`scripts/verify-admin-i18n-keys.cjs` is blind to a `t` *parameter*** — it only recognises `useTranslations`/`getTranslations` bindings. So `validation.ts` / `schemas.ts` keys are covered by `tests/int/validation.int.spec.ts` instead (en/ar parity, slice equality, source-extracted key coverage, Arabic output per primitive).
 - Enums (`viewType`, `orientation`, `constructionStatus`, `projectType`, `ownershipType`, `pricePeriod`, `listingCategory`) are locale-independent slugs — use `enumLabel()`/`enumLabels()`.
 - `messages/*.json`: `’` not ASCII `'` (MessageFormat), LF; `src/i18n/collections.*.json` + `scripts/*.ts` CRLF. `messages/{en,ar}.json` is what next-intl loads; `src/i18n/messages.*.json` is legacy.
+
+## The English-default assumption (two live Arabic gaps)
+The forms' Arabic is fine — next-intl delivers `messages/ar.json` as RSC data and every form passes `tValidation` into its schema factory. `src/i18n/validation.en.json` exists only as the non-React default (server routes + tests); Arabic needs no slice, and adding `validation.ar.json` would be a second copy that drifts. The real gaps are elsewhere:
+
+1. **Routes returning user-facing prose.** The convention `setError(data.error ?? t('errorBody'))` makes the server's string *preferred* and the localised message only the fallback — so a server-rendered English sentence always wins and renders verbatim on `/ar`. `src/lib/apiErrors.ts` holds the code vocabulary; both `api/register` and `api/agent-applications/register` now return `{ field, code }` with **no prose**, and the clients localise (`validation.emailTaken` for the reachable 409). Guarded by `tests/unit/apiErrorCodes.test.ts`.
+   **Still leaking (~28 sites):** `AddActivityForm`, `AvailabilityForm`, `FollowUpItem`, `LeadAssignSelect`, `LeadStatusSelect`, `SubmitPropertyButton`, `GlobalChatWidget`, `DataRightsCard`, `ListingAssistant`, `ProfileForm`, `MfaClient`, `EnquiryForm`, `ReviewProperty`, `SaveSearchForm`, `SaveSearchModal`, `ViewingRequestForm`, `PropertyPreferencesForm`, `verify-email`, `forgot-password`, `reset-password`.
+2. **`preferredLanguage: 'en'` hardcoded.** It decides the language of every email and notification the account receives (`collections/Users.ts:40,69,375`, `Agents.ts:31`), so an Arabic applicant on `/ar` got English mail. Take it from the request locale — the client sends `locale` from `useLocale()`.
+
+Related trap: a client reading `data?.message` while the route returns `{ field, error }` silently falls back to the localised generic — it *looks* localised, and hides the field-specific message. Match the payload shape.
 - Admin labels wire at config time (`labels['<slug>'].fields.<name>` / `.descriptions.<path>` / `.options['<f>']['<v>']` / `.tabs.<key>`); a missing entry is `undefined`, not an error. Custom keys never reach the browser → `ADMIN_LABELS` + `useAdminT()`.
 
 ## Verifying UI additions

@@ -9,6 +9,7 @@ import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/co
 import { useLocale, useTranslations } from 'next-intl'
 import { getLocalizedPath } from '@/i18n/path'
 import { hardNavigate } from '@/lib/sessionNav'
+import { API_ERRORS } from '@/lib/apiErrors'
 
 export default function RegisterPage() {
   const t = useTranslations('auth')
@@ -29,7 +30,10 @@ export default function RegisterPage() {
     password: '',
   })
 
-  const { err, validateAll, touch, revalidate } = useInlineForm(makeRegisterSchema(tValidation), () => values)
+  const { err, validateAll, touch, revalidate, setServerError: setFieldError } = useInlineForm(
+    makeRegisterSchema(tValidation),
+    () => values,
+  )
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -49,16 +53,24 @@ export default function RegisterPage() {
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...parsed.data, consent }),
+        // `locale` sets the account's `preferredLanguage`, which decides the
+        // language of every email and notification this user will receive.
+        body: JSON.stringify({ ...parsed.data, consent, locale }),
       })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
         if (data?.field === 'privacyAccepted') {
-          setConsentError(data?.message || tConsent('requiredError'))
+          setConsentError(tConsent('requiredError'))
           setLoading(false)
           return
         }
-        setError(data?.message || t('errorBody'))
+        // The API returns a `code`, never prose — see `src/lib/apiErrors.ts`.
+        // Prose would be English and this page renders on `/ar` too.
+        if (data?.code === API_ERRORS.emailTaken) {
+          setFieldError('email', tValidation('emailTaken'))
+        } else {
+          setError(t('errorBody'))
+        }
         return
       }
       const loginRes = await fetch('/api/users/login', {

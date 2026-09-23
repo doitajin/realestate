@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { becomeAgentSchema } from '@/lib/schemas'
 import { sendVerificationToEmail } from '@/lib/verification'
 import { clientIp, getPolicyVersion, recordConsent, toPurposes } from '@/lib/consent'
+import { API_ERRORS } from '@/lib/apiErrors'
 
 /**
  * Combined "become an agent" registration.
@@ -23,14 +24,16 @@ export const POST = async (request: Request) => {
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+    return NextResponse.json({ code: API_ERRORS.invalidBody }, { status: 400 })
   }
 
   const parsed = becomeAgentSchema.safeParse(body)
   if (!parsed.success) {
+    // The Zod message is English prose and would be rendered on `/ar`; the code
+    // is all the client needs. See `src/lib/apiErrors.ts`.
     const first = parsed.error.issues[0]
     return NextResponse.json(
-      { field: first?.path.join('.') ?? '_', error: first?.message ?? 'Invalid input.' },
+      { field: first?.path.join('.') ?? '_', code: API_ERRORS.invalidInput },
       { status: 400 },
     )
   }
@@ -40,7 +43,7 @@ export const POST = async (request: Request) => {
   // Oman PDPL Art. 5 — explicit consent, separate from agreeing to the T&S.
   if (!body?.consent?.privacyAccepted) {
     return NextResponse.json(
-      { field: 'privacyAccepted', error: 'Consent to the privacy policy is required.' },
+      { field: 'privacyAccepted', code: API_ERRORS.privacyRequired },
       { status: 400 },
     )
   }
@@ -56,7 +59,11 @@ export const POST = async (request: Request) => {
         phone: typeof d.phone === 'string' ? d.phone.trim() : '',
         role: 'agent',
         status: 'pending',
-        preferredLanguage: 'en',
+        // The form's locale, not a hardcoded `'en'`: this field drives the
+        // language of every email and notification this applicant receives
+        // (`collections/Users.ts`, `collections/Agents.ts`), so defaulting it to
+        // English sent Arabic applicants English mail.
+        preferredLanguage: body?.locale === 'ar' ? 'ar' : 'en',
         consent: {
           policyVersion,
           consentedAt: new Date().toISOString(),
@@ -108,10 +115,10 @@ export const POST = async (request: Request) => {
     const msg = String(err?.message ?? '')
     if (/email|unique|validation/i.test(msg)) {
       return NextResponse.json(
-        { field: 'email', error: 'An account with this email already exists.' },
+        { field: 'email', code: API_ERRORS.emailTaken },
         { status: 409 },
       )
     }
-    return NextResponse.json({ error: 'Could not submit your application.' }, { status: 500 })
+    return NextResponse.json({ code: API_ERRORS.submitFailed }, { status: 500 })
   }
 }

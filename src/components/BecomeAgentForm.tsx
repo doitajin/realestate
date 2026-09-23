@@ -5,7 +5,8 @@ import { makeBecomeAgentSchema } from '@/lib/schemas'
 import { useInlineForm, InlineError } from '@/lib/useInlineForm'
 import { FaCheck } from 'react-icons/fa6'
 import { BRAND_DOMAIN } from '@/lib/brand'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { API_ERRORS } from '@/lib/apiErrors'
 import { ConsentFields, emptyConsent, type ConsentValues } from '@/components/consent/ConsentFields'
 
 export function BecomeAgentForm() {
@@ -14,6 +15,7 @@ export function BecomeAgentForm() {
   const tCommon = useTranslations('common')
   const tConsent = useTranslations('consent')
   const tValidation = useTranslations('validation')
+  const locale = useLocale()
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -68,17 +70,30 @@ export function BecomeAgentForm() {
           experienceYears: parsed.data.experienceYears == null ? undefined : Number(parsed.data.experienceYears),
           agreeToTerms: true,
           consent,
+          // Sets the applicant's `preferredLanguage`, which decides the language
+          // of the verification, approval and rejection emails they receive.
+          locale,
         }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        if (data.field) setFieldError(data.field, data.error ?? 'Could not submit your application.')
-        else setServerError(data?.error || 'Could not submit your application.')
+        // The API returns a `code`, never prose: an English sentence from the
+        // server is the one string this form cannot translate, and it would be
+        // rendered inside an otherwise Arabic page. See `src/lib/apiErrors.ts`.
+        if (data?.code === API_ERRORS.emailTaken) {
+          setFieldError('email', tValidation('emailTaken'))
+        } else if (data?.field === 'privacyAccepted') {
+          setConsentError(tConsent('requiredError'))
+        } else if (data?.field) {
+          setFieldError(data.field, tCommon('errorDescription'))
+        } else {
+          setServerError(tCommon('errorDescription'))
+        }
         return
       }
       setSuccess(true)
     } catch {
-      setServerError('Something went wrong. Please try again.')
+      setServerError(tCommon('errorDescription'))
     } finally {
       setLoading(false)
     }

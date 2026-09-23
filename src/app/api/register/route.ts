@@ -4,6 +4,7 @@ import { sendVerificationToEmail } from '@/lib/verification'
 import { NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { clientIp, getPolicyVersion, recordConsent, toPurposes } from '@/lib/consent'
+import { API_ERRORS } from '@/lib/apiErrors'
 
 export const POST = async (request: Request) => {
   const payload = await getPayload({ config: await config })
@@ -13,21 +14,25 @@ export const POST = async (request: Request) => {
   try {
     body = await request.json()
   } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+    return NextResponse.json({ code: API_ERRORS.invalidBody }, { status: 400 })
   }
 
-  const { name, email, password, phone, consent } = body
+  const { name, email, password, phone, consent, locale } = body
+  // Errors are codes, never prose: this response is rendered on `/ar` too, and a
+  // server-rendered English sentence cannot be translated by the client. See
+  // `src/lib/apiErrors.ts`.
   if (!name?.trim())
-    return NextResponse.json({ field: 'name', error: 'Name is required.' }, { status: 400 })
-  if (!email) return NextResponse.json({ field: 'email', error: 'Email is required.' }, { status: 400 })
+    return NextResponse.json({ field: 'name', code: API_ERRORS.invalidInput }, { status: 400 })
+  if (!email)
+    return NextResponse.json({ field: 'email', code: API_ERRORS.invalidInput }, { status: 400 })
   if (!password || password.length < 8) {
-    return NextResponse.json({ field: 'password', error: 'Password must be at least 8 characters.' }, { status: 400 })
+    return NextResponse.json({ field: 'password', code: API_ERRORS.invalidInput }, { status: 400 })
   }
 
   // Oman PDPL Art. 5 — no account is created without explicit consent.
   if (!consent?.privacyAccepted) {
     return NextResponse.json(
-      { field: 'privacyAccepted', error: 'Consent to the privacy policy is required.' },
+      { field: 'privacyAccepted', code: API_ERRORS.privacyRequired },
       { status: 400 },
     )
   }
@@ -43,7 +48,11 @@ export const POST = async (request: Request) => {
         phone: typeof phone === 'string' ? phone.trim() : '',
         role: 'customer',
         status: 'active',
-        preferredLanguage: 'en',
+        // The form's locale, not a hardcoded `'en'`: this field drives the
+        // language of every email and notification this user receives
+        // (`collections/Users.ts`), so defaulting it to English sent Arabic
+        // applicants English mail.
+        preferredLanguage: locale === 'ar' ? 'ar' : 'en',
         consent: {
           policyVersion,
           consentedAt: new Date().toISOString(),
@@ -75,8 +84,11 @@ export const POST = async (request: Request) => {
   } catch (err: any) {
     const msg = String(err?.message ?? '')
     if (/email|unique|validation/i.test(msg)) {
-      return NextResponse.json({ field: 'email', error: 'An account with this email already exists.' }, { status: 409 })
+      return NextResponse.json(
+        { field: 'email', code: API_ERRORS.emailTaken },
+        { status: 409 },
+      )
     }
-    return NextResponse.json({ error: 'Could not create account.' }, { status: 500 })
+    return NextResponse.json({ code: API_ERRORS.submitFailed }, { status: 500 })
   }
 }

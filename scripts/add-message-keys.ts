@@ -162,6 +162,14 @@ const ADDITIONS: Addition[] = [
   { key: 'validation.fields.reason', en: 'Rejection reason', ar: 'سبب الرفض' },
   { key: 'validation.fields.date', en: 'Date', ar: 'التاريخ' },
   { key: 'validation.fields.time', en: 'Time', ar: 'الوقت' },
+  // Server-side uniqueness on `email`. Returned as `API_ERRORS.emailTaken` by
+  // `api/register` + `api/agent-applications/register` and rendered by the
+  // client, so it must be localised — the route cannot send prose.
+  {
+    key: 'validation.emailTaken',
+    en: 'An account with this email already exists.',
+    ar: 'يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.',
+  },
 ]
 
 // ---------------------------------------------------------------------------

@@ -32,6 +32,7 @@
     "resetTokenMissing": "Missing reset token.",
     "passwordRequired": "Password is required.",
     "mfaCodeInvalid": "Enter the 6-digit code.",
-    "budgetRangeInvalid": "Minimum budget cannot exceed maximum budget."
+    "budgetRangeInvalid": "Minimum budget cannot exceed maximum budget.",
+    "emailTaken": "An account with this email already exists."
   }
 }
