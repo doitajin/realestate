@@ -3,336 +3,553 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Platform Overview — Features &amp; Technology</title>
-<meta name="description" content="A complete feature list and technology overview of the real estate portal: what it does today and the stack behind it." />
+<title>Platform Overview — Features, Roles &amp; Technology</title>
+<meta name="description" content="A plain-language overview of the real estate portal: every feature that is live today for visitors, customers, agents and administrators, plus the technology behind it." />
 <!--
-  Platform overview — bilingual (English / Arabic), self-contained single file.
-  Shares its design system with docs/customer-guide.html.
+  ============================================================================
+  PLATFORM OVERVIEW — self-contained single file (no build step, no dependencies).
 
-  Language switching uses data-en / data-ar span pairs. Strings that are identical
-  in both languages (technology names, versions, code) use data-both instead, which
-  marks them as deliberately untranslated rather than accidentally so.
+  SCOPE: this document lists only features that are built and available today.
+  Anything planned or not yet finished is deliberately left out.
 
-  Verify with:  node scripts/verify-bilingual-docs.mjs
+  ADDING SCREENSHOTS LATER
+  ------------------------
+  1. Create a folder called `shots` next to this file.
+  2. Save each image as  shots/<ID>.png  — every ID is listed in the
+     "Screenshots to add" section at the bottom (e.g. shots/pub-01-home.png).
+  3. Reload the page. Images appear automatically in place of the placeholder.
+     .jpg / .jpeg / .webp work too. To change the folder or formats, edit
+     SHOT_DIR / SHOT_EXT in the script at the very bottom.
+
+  EXPECTED CONSOLE NOISE
+  ----------------------
+  Until the images exist, the browser console shows one "Failed to load
+  resource" line per figure per format tried (8 figures x 4 formats = 32).
+  That is the loader checking whether a file is there — it is harmless and it
+  disappears on its own as soon as you drop the images in. Nothing else in
+  this page produces console output.
+
+  TO PUBLISH
+  ----------
+  Copy this file to public/guide/index.html and the images to
+  public/guide/shots/ — the app serves it at /guide with no build step.
+  ============================================================================
 -->
 <style>
-  /* ============ tokens (shared with customer-guide.html) ============ */
-  :root {
-    --bg: #fbfaf7;
-    --surface: #ffffff;
-    --surface-2: #f5f2ec;
-    --ink: #14211d;
-    --ink-soft: #46534e;
-    --muted: #6d7a74;
-    --brand: #0e6b57;
-    --brand-ink: #0a5142;
-    --brand-soft: #e7f2ee;
-    --accent: #b8862f;
-    --accent-soft: #fbf1de;
-    --border: #e5e0d6;
-    --border-strong: #d3ccbe;
-    --shadow: 0 1px 2px rgba(20,33,29,.05), 0 8px 24px -12px rgba(20,33,29,.14);
-    --radius: 14px;
-    --radius-sm: 9px;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
-    --arabic: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* ============ tokens ============ */
+  :root{
+    --bg:#fbfaf7; --surface:#fff; --surface-2:#f5f2ec; --surface-3:#efeae0;
+    --ink:#14211d; --ink-soft:#46534e; --muted:#6d7a74;
+    --brand:#0e6b57; --brand-ink:#0a5142; --brand-soft:#e7f2ee;
+    --accent:#b8862f; --accent-soft:#fbf1de;
+    --blue:#1f5f8b; --blue-soft:#e8f1f8;
+    --violet:#5b4b8a; --violet-soft:#eeeaf7;
+    --border:#e5e0d6; --border-strong:#d3ccbe;
+    --shadow:0 1px 2px rgba(20,33,29,.05),0 8px 24px -12px rgba(20,33,29,.14);
+    --shadow-lg:0 2px 4px rgba(20,33,29,.05),0 24px 48px -20px rgba(20,33,29,.22);
+    --radius:16px; --radius-sm:10px;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","Noto Sans",Arial,sans-serif;
+    --arabic:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
-  :root[data-theme="dark"] {
-    --bg: #0d1512; --surface: #151f1b; --surface-2: #1b2723;
-    --ink: #e9f1ed; --ink-soft: #b3c2bb; --muted: #8b9a93;
-    --brand: #56c2a3; --brand-ink: #7ad4b8; --brand-soft: #16332b;
-    --accent: #e0b061; --accent-soft: #33290f;
-    --border: #26332d; --border-strong: #33443c;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  :root[data-theme="dark"]{
+    --bg:#0d1512; --surface:#151f1b; --surface-2:#1b2723; --surface-3:#22302b;
+    --ink:#e9f1ed; --ink-soft:#b3c2bb; --muted:#8b9a93;
+    --brand:#56c2a3; --brand-ink:#7ad4b8; --brand-soft:#16332b;
+    --accent:#e0b061; --accent-soft:#33290f;
+    --blue:#7fb6dc; --blue-soft:#132a3a;
+    --violet:#b9a8e8; --violet-soft:#241f36;
+    --border:#26332d; --border-strong:#33443c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+    --shadow-lg:0 2px 4px rgba(0,0,0,.35),0 24px 48px -20px rgba(0,0,0,.6);
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0d1512; --surface: #151f1b; --surface-2: #1b2723;
-      --ink: #e9f1ed; --ink-soft: #b3c2bb; --muted: #8b9a93;
-      --brand: #56c2a3; --brand-ink: #7ad4b8; --brand-soft: #16332b;
-      --accent: #e0b061; --accent-soft: #33290f;
-      --border: #26332d; --border-strong: #33443c;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#0d1512; --surface:#151f1b; --surface-2:#1b2723; --surface-3:#22302b;
+      --ink:#e9f1ed; --ink-soft:#b3c2bb; --muted:#8b9a93;
+      --brand:#56c2a3; --brand-ink:#7ad4b8; --brand-soft:#16332b;
+      --accent:#e0b061; --accent-soft:#33290f;
+      --blue:#7fb6dc; --blue-soft:#132a3a;
+      --violet:#b9a8e8; --violet-soft:#241f36;
+      --border:#26332d; --border-strong:#33443c;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+      --shadow-lg:0 2px 4px rgba(0,0,0,.35),0 24px 48px -20px rgba(0,0,0,.6);
     }
   }
 
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-block-start: 84px; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--sans); font-size: 17px; line-height: 1.72;
-    -webkit-font-smoothing: antialiased;
-  }
-  html[lang="ar"] body { font-family: var(--arabic); font-size: 17.5px; line-height: 1.9; }
-  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.018em; margin: 0; font-weight: 700; }
-  html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] h4 { letter-spacing: 0; line-height: 1.45; }
-  p { margin: 0 0 16px; }
-  a { color: var(--brand); }
-  strong { font-weight: 650; color: var(--ink); }
-  code { font-family: var(--mono); font-size: .86em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+  /* ============ bilingual switching ============ */
+  html[lang="en"] [data-ar]{display:none !important}
+  html[lang="ar"] [data-en]{display:none !important}
+  html[lang="ar"] body{font-family:var(--arabic)}
 
-  /* language switching */
-  html[lang="en"] [data-ar] { display: none !important; }
-  html[lang="ar"] [data-en] { display: none !important; }
+  /* ============ base ============ */
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:86px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+       font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{line-height:1.25;margin:0;letter-spacing:-.01em}
+  p{margin:0 0 12px}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.86em;background:var(--surface-3);
+       padding:.12em .42em;border-radius:5px;border:1px solid var(--border)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  .i{width:20px;height:20px;flex:0 0 auto;stroke:currentColor;fill:none;
+     stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-  /* ============ header ============ */
-  .topbar {
-    position: sticky; inset-block-start: 0; z-index: 50;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(1.6) blur(12px);
-    border-block-end: 1px solid var(--border);
-  }
-  .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 11px 24px; display: flex; align-items: center; gap: 14px; }
-  .mark { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
-  .mark svg { flex: none; }
-  .mark .mark-sub { font-weight: 500; color: var(--muted); font-size: 13px; letter-spacing: 0; }
-  .spacer { flex: 1; }
-  .seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 2px; }
-  .seg button { border: 0; background: none; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted); padding: 5px 13px; border-radius: 999px; }
-  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
-  .icon-btn { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; cursor: pointer; color: var(--ink-soft); }
-  .icon-btn:hover { border-color: var(--border-strong); color: var(--ink); }
+  /* ============ toolbar ============ */
+  .bar{position:sticky;top:0;z-index:40;background:rgba(251,250,247,.94);
+       backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  :root[data-theme="dark"] .bar{background:rgba(13,21,18,.94)}
+  .bar .wrap{display:flex;align-items:center;gap:9px;height:58px}
+  .bar .name{display:flex;align-items:center;gap:9px;font-weight:750;
+       color:var(--brand-ink);margin-inline-end:auto;white-space:nowrap}
+  .tool{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+       border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-soft);
+       font:inherit;font-size:13.5px;font-weight:650;cursor:pointer}
+  .tool:hover{border-color:var(--brand);color:var(--brand-ink)}
+  .tool[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tool[aria-pressed="true"] .i{stroke:#fff}
+  .tool .i{width:16px;height:16px}
+  @media (max-width:620px){ .bar .name span{display:none} }
 
   /* ============ hero ============ */
-  .hero {
-    position: relative; overflow: hidden;
-    background:
-      radial-gradient(1100px 420px at 88% -12%, var(--brand-soft), transparent 62%),
-      radial-gradient(760px 320px at 4% 4%, var(--accent-soft), transparent 58%);
-    border-block-end: 1px solid var(--border);
-  }
-  .hero-inner { max-width: 1180px; margin: 0 auto; padding: 62px 24px 56px; }
-  .eyebrow {
-    display: inline-flex; align-items: center; gap: 7px;
-    font-size: 12.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
-    color: var(--brand); background: var(--surface); border: 1px solid var(--border);
-    border-radius: 999px; padding: 5px 13px; margin-block-end: 20px;
-  }
-  html[lang="ar"] .eyebrow { letter-spacing: 0; text-transform: none; }
-  .hero h1 { font-size: clamp(30px, 4.3vw, 48px); margin-block-end: 18px; max-width: 22ch; }
-  html[lang="ar"] .hero h1 { max-width: 26ch; }
-  .hero .lede { font-size: 18.5px; color: var(--ink-soft); max-width: 62ch; margin-block-end: 26px; }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 9px; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 7px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
-    padding: 7px 14px; font-size: 14px; font-weight: 550; color: var(--ink-soft); box-shadow: var(--shadow);
-  }
-  .pill svg { color: var(--brand); flex: none; }
+  .hero{background:linear-gradient(168deg,#0f3d33 0%,#0e6b57 58%,#12806a 100%);
+        color:#fff;padding:52px 0 58px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;inset:auto -90px -150px auto;width:430px;height:430px;
+        border-radius:50%;background:rgba(255,255,255,.07)}
+  .hero .wrap{position:relative;z-index:1}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+        letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.16);
+        border:1px solid rgba(255,255,255,.26);padding:6px 13px;border-radius:999px;margin-bottom:20px}
+  .hero h1{font-size:clamp(27px,4.2vw,42px);font-weight:800;max-width:24ch}
+  .hero .lede{font-size:clamp(15.5px,1.6vw,18.5px);color:rgba(255,255,255,.9);
+        max-width:64ch;margin:16px 0 0}
+  .hero .pill-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:11px 19px;border-radius:999px;
+       font-size:15px;font-weight:650;line-height:1.2;white-space:nowrap;
+       border:1px solid transparent;background:#fff;color:var(--brand-ink);transition:.16s}
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn .i{width:17px;height:17px}
+  .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.42)}
+  .btn.ghost:hover{background:rgba(255,255,255,.22)}
+  .hero .pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;
+        background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);
+        padding:7px 14px;border-radius:999px}
+  .hero .pill .i{width:15px;height:15px;stroke-width:2.4}
 
   /* ============ layout ============ */
-  .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 56px; align-items: start; }
-  .toc { position: sticky; inset-block-start: 76px; padding-block: 44px 80px; }
-  .toc h2 { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-block-end: 14px; }
-  html[lang="ar"] .toc h2 { letter-spacing: 0; text-transform: none; font-size: 13px; }
-  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
-  .toc li { counter-increment: toc; }
-  .toc a { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; color: var(--ink-soft); text-decoration: none; font-size: 14.5px; line-height: 1.45; }
-  .toc a::before { content: counter(toc, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--muted); flex: none; padding-block-start: 2px; }
-  .toc a:hover, .toc a.active { color: var(--brand); }
-  .toc a.active { font-weight: 650; }
-  .doc { padding-block: 44px 40px; min-width: 0; }
+  .shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:46px;
+       padding:42px 0 70px;align-items:start}
+  .toc{position:sticky;top:80px;font-size:14px}
+  .toc h2{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+       font-weight:750;margin:0 0 11px}
+  .toc ol{list-style:none;margin:0;padding:0;counter-reset:n}
+  .toc li{counter-increment:n}
+  .toc a{display:flex;gap:9px;padding:7px 11px;border-radius:8px;color:var(--ink-soft);
+       border-inline-start:2px solid transparent}
+  .toc a::before{content:counter(n,decimal-leading-zero);font-family:var(--mono);
+       font-size:11.5px;color:var(--muted);padding-top:2px}
+  .toc a:hover{background:var(--surface-2);text-decoration:none;color:var(--brand-ink)}
+  .toc a.active{background:var(--brand-soft);color:var(--brand-ink);font-weight:650;
+       border-inline-start-color:var(--brand)}
+  main{min-width:0}
 
   /* ============ sections ============ */
-  .sec { padding-block-end: 46px; margin-block-end: 46px; border-block-end: 1px solid var(--border); }
-  .sec:last-of-type { border-block-end: 0; }
-  .sec-head { display: flex; align-items: flex-start; gap: 16px; margin-block-end: 20px; }
-  .num {
-    flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
-    background: var(--brand); color: #fff; font-family: var(--mono); font-size: 16px; font-weight: 700; box-shadow: var(--shadow);
-  }
-  html[data-theme="dark"] .num { color: #06231b; }
-  .sec-head h2 { font-size: clamp(22px, 2.6vw, 28px); }
-  .sec-head .sub { margin: 5px 0 0; color: var(--muted); font-size: 15.5px; }
-  h3 { font-size: 17.5px; margin-block: 32px 14px; }
-  .lead-in { font-size: 18px; color: var(--ink-soft); }
+  .sec{margin-bottom:54px;scroll-margin-top:84px}
+  .sec-head{display:flex;gap:15px;align-items:flex-start;padding-bottom:15px;
+       border-bottom:2px solid var(--border);margin-bottom:24px}
+  .sec-head .num{font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;
+       background:var(--brand);border-radius:9px;padding:6px 10px;flex:0 0 auto}
+  .sec-head h2{font-size:clamp(21px,2.5vw,28px);font-weight:800}
+  .sec-head .sub{margin:5px 0 0;color:var(--muted);font-size:14.5px;max-width:72ch}
+  .sec.r-cust .sec-head .num{background:var(--brand)}
+  .sec.r-agent .sec-head .num{background:var(--blue)}
+  .sec.r-admin .sec-head .num{background:var(--violet)}
+  .sec.r-cust .sec-head{border-bottom-color:var(--brand)}
+  .sec.r-agent .sec-head{border-bottom-color:var(--blue)}
+  .sec.r-admin .sec-head{border-bottom-color:var(--violet)}
+
+  h3{font-size:17.5px;font-weight:750;margin:32px 0 13px;display:flex;align-items:center;gap:10px}
+  h3 .i{width:19px;height:19px;color:var(--brand)}
+  .r-agent h3 .i{color:var(--blue)}
+  .r-admin h3 .i{color:var(--violet)}
+  h4{font-size:15px;font-weight:700;margin:0 0 6px}
+  .lead-in{font-size:15px;color:var(--ink-soft);margin:0 0 18px}
 
   /* ============ stats ============ */
-  .stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); margin-block: 26px; }
-  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 18px; box-shadow: var(--shadow); }
-  .stat .val { font-size: 30px; font-weight: 700; letter-spacing: -.03em; color: var(--brand); line-height: 1.1; }
-  .stat .lbl { font-size: 13.8px; color: var(--muted); margin-block-start: 7px; line-height: 1.5; }
+  /* three fixed columns so the six headline figures form two even rows
+     instead of leaving an orphan card on its own line */
+  .stats{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin-bottom:20px}
+  @media (max-width:720px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+       padding:16px 17px;box-shadow:var(--shadow)}
+  .stat .val{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--brand-ink)}
+  .stat .lbl{font-size:13px;color:var(--muted);line-height:1.45;margin-top:2px}
+
+  /* ============ live demo ============ */
+  .demo-wrap{padding-top:34px;scroll-margin-top:84px}
+  .demo-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+       box-shadow:var(--shadow-lg);padding:26px 26px 22px;position:relative;overflow:hidden}
+  .demo-panel::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;
+       width:5px;background:var(--brand)}
+  .demo-grid{display:grid;gap:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+  @media (max-width:880px){ .demo-grid{grid-template-columns:1fr} }
+  .cred{display:flex;align-items:center;gap:12px;justify-content:space-between;
+       background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);
+       padding:10px 12px;margin-bottom:9px}
+  .cred .k{display:block;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+       color:var(--muted);font-weight:750;margin-bottom:2px}
+  .cred .v{font-family:var(--mono);font-size:13.6px;font-weight:600;color:var(--ink);
+       word-break:break-all}
+  .copy{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-soft);
+       border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:650;
+       cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .copy:hover{border-color:var(--brand);color:var(--brand-ink)}
+  .copy.done{background:var(--brand);border-color:var(--brand);color:#fff}
+  .tour{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .tour a{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft);
+       padding:9px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2)}
+  .tour a:hover{border-color:var(--brand);color:var(--brand-ink);text-decoration:none}
+  .tour .i{width:16px;height:16px;color:var(--brand)}
+  .hero-demo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px;
+       padding:14px 16px;border-radius:var(--radius-sm);background:rgba(255,255,255,.12);
+       border:1px solid rgba(255,255,255,.28)}
+  .hero-demo .lbl{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:750;
+       color:rgba(255,255,255,.86)}
+  .hero-demo code{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.32);color:#fff}
+  .hero-demo .copy{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+  .hero-demo .copy:hover{border-color:#fff;color:#fff}
+  .hero-demo .copy.done{background:#fff;color:var(--brand-ink);border-color:#fff}
+  .btn.demo-btn{background:var(--accent);color:#2b1f06;font-weight:750}
+  .sec-demo{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;
+       margin-inline-start:auto;align-self:center;font-size:13px;font-weight:650;
+       padding:7px 14px;border-radius:999px;border:1px solid var(--border-strong);
+       background:var(--surface);color:var(--ink-soft);white-space:nowrap}
+  .sec-demo:hover{border-color:var(--brand);color:var(--brand-ink);text-decoration:none}
+  .sec-demo .i{width:15px;height:15px}
+  .sec-head .num.demo{background:var(--accent);color:#2b1f06}
+  .toc li.no-num{counter-increment:none}
+  .toc li.no-num a::before{display:none}
 
   /* ============ cards ============ */
-  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); margin-block: 24px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 19px 18px; box-shadow: var(--shadow); }
-  .card .ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand-ink); margin-block-end: 13px; }
-  .card h4 { font-size: 15.5px; margin-block-end: 6px; }
-  .card p { margin: 0; font-size: 14.3px; color: var(--muted); line-height: 1.62; }
+  .cards{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(256px,1fr))}
+  .cards.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+       padding:18px 18px 16px;box-shadow:var(--shadow);transition:.16s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:var(--border-strong)}
+  .card .ico{width:37px;height:37px;border-radius:10px;display:grid;place-items:center;
+       margin-bottom:11px;background:var(--brand-soft);color:var(--brand)}
+  .card .ico .i{width:19px;height:19px}
+  .r-agent .card .ico{background:var(--blue-soft);color:var(--blue)}
+  .r-admin .card .ico{background:var(--violet-soft);color:var(--violet)}
+  .card p{font-size:14.4px;color:var(--ink-soft);margin:0}
+  .card p+p{margin-top:9px}
+  .card .where{display:block;margin-top:12px;padding-top:11px;border-top:1px dashed var(--border);
+       font-family:var(--mono);font-size:12.3px;color:var(--muted)}
 
-  /* ============ feature checklists ============ */
-  ul.checks { list-style: none; margin: 18px 0 6px; padding: 0; display: grid; gap: 2px 30px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
-  ul.checks li { position: relative; padding-inline-start: 27px; padding-block: 6px; font-size: 15.6px; color: var(--ink-soft); line-height: 1.62; }
-  ul.checks li::before {
-    content: ""; position: absolute; inset-inline-start: 3px; inset-block-start: 13px;
-    width: 12px; height: 7px; border-inline-start: 2.2px solid var(--brand); border-block-end: 2.2px solid var(--brand);
-    transform: rotate(-45deg); border-radius: 1px;
-  }
-  ul.checks li strong { color: var(--ink); }
+  /* ============ check lists ============ */
+  ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:9px;
+       grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+  ul.checks li{position:relative;padding-inline-start:29px;font-size:14.4px;color:var(--ink-soft)}
+  ul.checks li::before{content:"";position:absolute;inset-inline-start:0;top:7px;width:17px;height:17px;
+       border-radius:50%;background:var(--brand-soft);border:1px solid var(--brand)}
+  ul.checks li::after{content:"";position:absolute;inset-inline-start:5px;top:11.5px;width:6px;height:3px;
+       border-inline-start:2px solid var(--brand);border-bottom:2px solid var(--brand);
+       transform:rotate(-45deg)}
+  html[dir="rtl"] ul.checks li::after{transform:rotate(45deg)}
+  ul.checks strong{color:var(--ink);font-weight:700}
 
-  /* ============ notes ============ */
-  .note { display: flex; gap: 13px; align-items: flex-start; border-radius: var(--radius); padding: 16px 18px; margin-block: 22px; border: 1px solid var(--border); background: var(--surface); font-size: 15.3px; }
-  .note svg { flex: none; margin-block-start: 2px; }
-  .note p { margin: 0; }
-  .note p + p { margin-block-start: 8px; }
-  .note.tip { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 24%, transparent); }
-  .note.tip svg { color: var(--brand); }
-  .note.warn { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
-  .note.warn svg { color: var(--accent); }
-  .note .note-label { display: block; font-weight: 700; margin-block-end: 3px; }
+  /* ============ steps ============ */
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+  ol.steps li{position:relative;padding:0 0 19px 44px;counter-increment:s;font-size:14.4px;
+       color:var(--ink-soft)}
+  html[dir="rtl"] ol.steps li{padding:0 44px 19px 0}
+  ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:28px;height:28px;
+       border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;
+       font-size:13px;font-weight:750}
+  ol.steps li::after{content:"";position:absolute;inset-inline-start:13.5px;top:30px;bottom:3px;
+       width:1.5px;background:var(--border)}
+  ol.steps li:last-child{padding-bottom:0}
+  ol.steps li:last-child::after{display:none}
+  ol.steps b{display:block;color:var(--ink);font-weight:700}
 
   /* ============ tables ============ */
-  .table-wrap { overflow-x: auto; margin: 22px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-  table { border-collapse: collapse; width: 100%; font-size: 14.4px; }
-  th, td { text-align: start; padding: 11px 15px; border-block-end: 1px solid var(--border); vertical-align: top; }
-  th { background: var(--surface-2); font-weight: 650; font-size: 13.2px; letter-spacing: .02em; white-space: nowrap; }
-  tbody tr:last-child td { border-block-end: 0; }
-  td:first-child { white-space: nowrap; font-weight: 600; }
-  table .yes { color: var(--brand); font-weight: 700; }
-  table .no { color: var(--muted); }
-  table.matrix td:not(:first-child), table.matrix th:not(:first-child) { text-align: center; white-space: nowrap; }
-  .tech { font-family: var(--mono); font-size: .93em; }
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);
+       background:var(--surface);box-shadow:var(--shadow)}
+  table{width:100%;border-collapse:collapse;font-size:14.1px;min-width:540px}
+  th,td{text-align:start;padding:11px 15px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{background:var(--surface-2);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+       color:var(--muted);font-weight:750;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.yes{color:var(--brand);font-weight:700}
+  td.no{color:var(--muted)}
+  td.tech{font-family:var(--mono);font-size:12.8px;white-space:nowrap;font-weight:600;color:var(--ink)}
 
-  /* ============ layers diagram ============ */
-  .layers { display: grid; gap: 10px; margin: 26px 0; }
-  .layer {
-    border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 18px;
-    background: var(--surface); box-shadow: var(--shadow);
-    display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline;
-  }
-  .layer .lbl { font-weight: 700; font-size: 14.6px; min-width: 128px; }
-  .layer .items { color: var(--muted); font-size: 14.2px; flex: 1; min-width: 200px; }
-  .layer.hi { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 26%, transparent); }
+  /* ============ notes ============ */
+  .note{display:flex;gap:12px;padding:15px 17px;border-radius:var(--radius-sm);
+       background:var(--brand-soft);border:1px solid var(--border);font-size:14.3px;margin:18px 0}
+  .note .i{width:19px;height:19px;margin-top:2px;color:var(--brand)}
+  .note p{margin:0;color:var(--ink-soft)}
+  .note strong{color:var(--ink)}
+
+  /* ============ screenshots ============ */
+  figure.shot{margin:20px 0}
+  .shot-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+       text-align:center;min-height:180px;padding:24px 20px;border-radius:var(--radius);
+       border:2px dashed var(--border-strong);background:
+       repeating-linear-gradient(45deg,var(--surface),var(--surface) 12px,var(--surface-2) 12px,var(--surface-2) 24px)}
+  .shot-ph .i{width:29px;height:29px;color:var(--muted);stroke-width:1.4}
+  .shot-ph strong{font-size:14.4px;color:var(--ink)}
+  .shot-ph span{font-size:12.7px;color:var(--muted);max-width:48ch}
+  figure.shot img{display:block;width:100%;height:auto;border-radius:var(--radius);
+       border:1px solid var(--border);box-shadow:var(--shadow-lg)}
+  figcaption{margin-top:9px;font-size:13px;color:var(--muted);text-align:center}
 
   /* ============ footer ============ */
-  .foot { margin-block-start: 40px; border-block-start: 1px solid var(--border); background: var(--surface); }
-  .foot-inner { max-width: 1180px; margin: 0 auto; padding: 34px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 14px; color: var(--muted); }
-  .foot-inner .spacer { flex: 1; }
+  footer{background:#0f1c19;color:rgba(255,255,255,.72);padding:36px 0;font-size:14px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+  footer strong{color:#fff}
 
-  @media (max-width: 960px) {
-    .hero-inner { padding-block: 44px 40px; }
-    .shell { grid-template-columns: 1fr; gap: 0; }
-    .toc { display: none; }
-    .doc { padding-block: 30px 24px; }
-    .mark .mark-sub { display: none; }
+  /* ============ responsive / print ============ */
+  @media (max-width:900px){
+    .shell{grid-template-columns:1fr;gap:26px;padding-top:26px}
+    .toc{position:static;border:1px solid var(--border);border-radius:var(--radius);
+         padding:16px;background:var(--surface)}
+    .hero{padding:38px 0 44px}
   }
-  @media (max-width: 560px) {
-    body { font-size: 16.3px; }
-    .topbar-inner, .hero-inner, .shell, .foot-inner { padding-inline: 17px; }
-    .sec-head { gap: 12px; }
-    .num { width: 36px; height: 36px; font-size: 14px; }
-    ul.checks { grid-template-columns: 1fr; }
-  }
-
-  @media print {
-    :root { --bg:#fff; --surface:#fff; --surface-2:#fff; --ink:#000; --ink-soft:#222; --muted:#555; --border:#ccc; --border-strong:#bbb; --shadow:none; --brand-soft:#f2f7f5; --accent-soft:#fdf6e9; }
-    body { font-size: 11pt; }
-    .topbar, .toc, .foot { display: none !important; }
-    .shell { display: block; max-width: none; }
-    .doc { padding: 0; }
-    .sec { break-inside: avoid; }
-    .card, .note, .stat, .layer { break-inside: avoid; box-shadow: none; }
-    a { color: #000; }
+  @media print{
+    .bar,.toc{display:none}
+    body{background:#fff;font-size:11.5pt}
+    .hero{background:#0e6b57 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .card,.table-wrap,figure.shot,.stat{break-inside:avoid;box-shadow:none}
+    .sec{break-inside:auto}
+    a{color:var(--ink)}
   }
 </style>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <span class="mark">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <rect x="3.2" y="3.2" width="7.6" height="7.6" rx="2" stroke="var(--brand)" stroke-width="2"/>
-        <rect x="13.2" y="3.2" width="7.6" height="7.6" rx="2" stroke="var(--brand)" stroke-width="2"/>
-        <rect x="3.2" y="13.2" width="7.6" height="7.6" rx="2" stroke="var(--brand)" stroke-width="2"/>
-        <rect x="13.2" y="13.2" width="7.6" height="7.6" rx="2" stroke="var(--accent)" stroke-width="2"/>
-      </svg>
-      <span>
-        <span data-en>Platform Overview</span><span data-ar>نظرة عامة على المنصة</span>
-        <span class="mark-sub" data-en>Features &amp; technology</span>
-        <span class="mark-sub" data-ar>المزايا والتقنيات</span>
-      </span>
+<!-- ==================== icon sprite ==================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 22V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v18"/><path d="M14 9h4a2 2 0 0 1 2 2v11M2 22h20M8 7h2M8 11h2M8 15h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-5 3.5 3L21 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 2.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9.5 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21.4 11a2 2 0 1 1 0 4Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8 10a16 16 0 0 0 6 6l1.4-1.3a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M22 3H2l8 9.5V19l4 2v-8.5Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 8-8 3 3-2 2 2 2-3 3-2-2-3 3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></symbol>
+</svg>
+
+<!-- ==================== toolbar ==================== -->
+<div class="bar">
+  <div class="wrap">
+    <span class="name">
+      <svg class="i" style="width:19px;height:19px"><use href="#i-building"/></svg>
+      <span data-en>Platform Overview</span><span data-ar>نظرة عامة على المنصة</span>
     </span>
-    <span class="spacer"></span>
-    <span class="seg" role="group" aria-label="Language">
-      <button type="button" id="btn-en" aria-pressed="true">English</button>
-      <button type="button" id="btn-ar" aria-pressed="false">العربية</button>
-    </span>
-    <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch light / dark">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-        <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9"/>
-      </svg>
+    <button class="tool" id="btn-en" type="button" aria-pressed="true">EN</button>
+    <button class="tool" id="btn-ar" type="button" aria-pressed="false">ع</button>
+    <button class="tool" id="themeBtn" type="button">
+      <svg class="i"><use href="#i-sun"/></svg>
+      <span data-en>Theme</span><span data-ar>المظهر</span>
     </button>
-    <button type="button" class="icon-btn" id="printBtn" aria-label="Print or save as PDF" title="Print / save as PDF">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M7 9V3.5h10V9" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-        <rect x="3.5" y="9" width="17" height="7.5" rx="1.5" stroke="currentColor" stroke-width="1.9"/>
-        <path d="M7 14h10v6.5H7z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-      </svg>
+    <button class="tool" id="printBtn" type="button">
+      <svg class="i"><use href="#i-print"/></svg>
+      <span data-en>Print / PDF</span><span data-ar>طباعة / PDF</span>
     </button>
   </div>
-</header>
+</div>
 
-<section class="hero">
-  <div class="hero-inner">
+<!-- ==================== hero ==================== -->
+<header class="hero">
+  <div class="wrap">
     <span class="eyebrow">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="i" style="width:14px;height:14px"><use href="#i-check"/></svg>
       <span data-en>Product &amp; technology overview</span>
       <span data-ar>نظرة عامة على المنتج والتقنية</span>
     </span>
-
     <h1>
-      <span data-en>Everything the platform does, and what it's built with</span>
-      <span data-ar>كل ما تقدّمه المنصة، وما بُنيت به</span>
+      <span data-en>Everything the platform does, explained in plain words</span>
+      <span data-ar>كل ما تقدّمه المنصة، بشرح مبسّط</span>
     </h1>
-
     <p class="lede">
-      <span data-en>A complete feature list and technology overview of the real estate portal — the capabilities it ships today, the roles it serves, and the stack underneath.</span>
-      <span data-ar>قائمة كاملة بمزايا بوابة العقارات ونظرة عامة على تقنياتها — الإمكانات المتاحة اليوم، والأدوار التي تخدمها، والتقنيات التي تقف خلفها.</span>
+      <span data-en>A complete list of what is available today — for visitors, customers, agents and administrators — followed by the technology underneath. No technical background needed to read it.</span>
+      <span data-ar>قائمة كاملة بما هو متاح اليوم — للزوّار والعملاء والوسطاء والمديرين — إضافة إلى التقنيات التي تقف خلفها. ولا تحتاج إلى خلفية تقنية لقراءتها.</span>
     </p>
-
     <div class="pill-row">
-      <span class="pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span data-en>Modular monolith</span><span data-ar>بنية أحادية معيارية</span>
-      </span>
-      <span class="pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span data-en>Bilingual English &amp; Arabic</span><span data-ar>بالعربية والإنجليزية</span>
-      </span>
-      <span class="pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span data-en>PDPL-aligned</span><span data-ar>متوافقة مع قانون حماية البيانات</span>
-      </span>
-      <span class="pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span data-en>Optional integrations, off by default</span><span data-ar>تكاملات اختيارية معطّلة افتراضيًا</span>
-      </span>
+      <span class="pill"><svg class="i"><use href="#i-check"/></svg><span data-en>Only features that are live today</span><span data-ar>المزايا المتاحة فعليًا اليوم فقط</span></span>
+      <span class="pill"><svg class="i"><use href="#i-globe"/></svg><span data-en>Arabic &amp; English</span><span data-ar>بالعربية والإنجليزية</span></span>
+      <span class="pill"><svg class="i"><use href="#i-shield"/></svg><span data-en>Privacy &amp; access enforced on the server</span><span data-ar>الخصوصية والصلاحيات مفروضة من الخادم</span></span>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn demo-btn" href="https://realestate.gazellespc.com/en/login" target="_blank" rel="noopener">
+        <svg class="i" style="width:17px;height:17px"><use href="#i-send"/></svg>
+        <span data-en>Open the live demo</span><span data-ar>افتح العرض التجريبي</span>
+      </a>
+      <a class="btn ghost" href="#customer"><svg class="i" style="width:17px;height:17px"><use href="#i-user"/></svg><span data-en>Customer features</span><span data-ar>مزايا العملاء</span></a>
+      <a class="btn ghost" href="#agent"><svg class="i" style="width:17px;height:17px"><use href="#i-users"/></svg><span data-en>Agent features</span><span data-ar>مزايا الوسطاء</span></a>
+      <a class="btn ghost" href="#admin"><svg class="i" style="width:17px;height:17px"><use href="#i-shield"/></svg><span data-en>Admin features</span><span data-ar>مزايا الإدارة</span></a>
+    </div>
+
+    <!-- DEMO CREDENTIALS — delete this block before publishing the page publicly. -->
+    <div class="hero-demo">
+      <span class="lbl"><span data-en>Demo access</span><span data-ar>بيانات الدخول للتجربة</span></span>
+      <code>realestate.gazellespc.com</code>
+      <code>ajin@bitzburg.com</code>
+      <code>Ajin@Bitzburg2026!</code>
+      <button class="copy" type="button" data-copy-all="https://realestate.gazellespc.com/en/login
+ajin@bitzburg.com
+Ajin@Bitzburg2026!">
+        <span data-en>Copy all</span><span data-ar>نسخ الكل</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== live demo panel ==================== -->
+<!-- DEMO CREDENTIALS — delete this whole section before publishing the page publicly. -->
+<section class="wrap demo-wrap" id="demo">
+  <div class="demo-panel">
+    <div class="sec-head" style="border-bottom:0;padding-bottom:0;margin-bottom:18px">
+      <span class="num demo">DEMO</span>
+      <div>
+        <h2><span data-en>Try it yourself — live demo</span><span data-ar>جرّبه بنفسك — عرض تجريبي مباشر</span></h2>
+        <p class="sub">
+          <span data-en>A running copy of the platform, pre-loaded with sample properties, projects, leads and viewings. Sign in and click around — nothing you do there affects real data.</span>
+          <span data-ar>نسخة عاملة من المنصة، محمّلة مسبقًا بعقارات ومشاريع وعملاء محتملين ومعاينات تجريبية. سجّل الدخول وتصفّح — ولا يؤثر أي إجراء هناك على بيانات حقيقية.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="demo-grid">
+      <div>
+        <h4 style="margin-bottom:11px"><span data-en>Sign-in details</span><span data-ar>بيانات تسجيل الدخول</span></h4>
+
+        <div class="cred">
+          <span>
+            <span class="k"><span data-en>Website</span><span data-ar>الموقع</span></span>
+            <span class="v">https://realestate.gazellespc.com</span>
+          </span>
+          <button class="copy" type="button" data-copy="https://realestate.gazellespc.com"><span data-en>Copy</span><span data-ar>نسخ</span></button>
+        </div>
+
+        <div class="cred">
+          <span>
+            <span class="k"><span data-en>Username</span><span data-ar>اسم المستخدم</span></span>
+            <span class="v">ajin@bitzburg.com</span>
+          </span>
+          <button class="copy" type="button" data-copy="ajin@bitzburg.com"><span data-en>Copy</span><span data-ar>نسخ</span></button>
+        </div>
+
+        <div class="cred">
+          <span>
+            <span class="k"><span data-en>Password</span><span data-ar>كلمة المرور</span></span>
+            <span class="v">Ajin@Bitzburg2026!</span>
+          </span>
+          <button class="copy" type="button" data-copy="Ajin@Bitzburg2026!"><span data-en>Copy</span><span data-ar>نسخ</span></button>
+        </div>
+
+        <a class="btn demo-btn" style="margin-top:6px" href="https://realestate.gazellespc.com/en/login" target="_blank" rel="noopener">
+          <svg class="i" style="width:17px;height:17px"><use href="#i-send"/></svg>
+          <span data-en>Open the demo and sign in</span><span data-ar>افتح العرض وسجّل الدخول</span>
+        </a>
+
+        <div class="note" style="margin-top:16px">
+          <svg class="i"><use href="#i-info"/></svg>
+          <p>
+            <span data-en><strong>This account is a Super Admin.</strong> It opens the administration side of the platform. The customer and agent dashboards each need their own login — ask us and we will set up demo accounts for those two roles as well.</span>
+            <span data-ar><strong>هذا الحساب بصلاحية مدير عام.</strong> ويفتح الجانب الإداري من المنصة. أما لوحتا العميل والوسيط فتحتاج كل منهما إلى حساب خاص — اطلب منا وسنُنشئ حسابات تجريبية لهذين الدورين أيضًا.</span>
+          </p>
+        </div>
+      </div>
+
+      <div>
+        <h4 style="margin-bottom:11px"><span data-en>Four things to try first</span><span data-ar>أربعة أشياء ابدأ بها</span></h4>
+        <ul class="tour">
+          <li>
+            <a href="https://realestate.gazellespc.com/en/properties" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-search"/></svg>
+              <span data-en>Search listings and filter by area, price and rooms</span><span data-ar>ابحث في الإعلانات وصفِّ حسب المنطقة والسعر والغرف</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://realestate.gazellespc.com/en/dashboard/admin" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-chart"/></svg>
+              <span data-en>Admin control centre — everything in one view</span><span data-ar>مركز تحكم الإدارة — كل شيء في شاشة واحدة</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://realestate.gazellespc.com/en/dashboard/admin/reviews" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-star"/></svg>
+              <span data-en>Review moderation queue</span><span data-ar>قائمة إدارة التقييمات</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://realestate.gazellespc.com/ar" target="_blank" rel="noopener">
+              <svg class="i"><use href="#i-globe"/></svg>
+              <span data-en>Switch to the Arabic site to see the right-to-left layout</span><span data-ar>انتقل إلى الموقع العربي لترى التصميم من اليمين إلى اليسار</span>
+            </a>
+          </li>
+        </ul>
+        <p style="margin-top:14px;font-size:13.5px;color:var(--muted)">
+          <span data-en>Demo environment — please do not enter real personal data.</span>
+          <span data-ar>بيئة تجريبية — يُرجى عدم إدخال بيانات شخصية حقيقية.</span>
+        </p>
+      </div>
     </div>
   </div>
 </section>
 
-<div class="shell">
+<div class="wrap shell">
+
+  <!-- ==================== TOC ==================== -->
   <nav class="toc" aria-label="Contents">
     <h2><span data-en>On this page</span><span data-ar>محتويات الصفحة</span></h2>
     <ol>
+      <li class="no-num"><a href="#demo"><span data-en>Try the live demo</span><span data-ar>جرّب العرض التجريبي</span></a></li>
       <li><a href="#glance"><span data-en>At a glance</span><span data-ar>لمحة سريعة</span></a></li>
       <li><a href="#public"><span data-en>Public website</span><span data-ar>الموقع العام</span></a></li>
       <li><a href="#customer"><span data-en>Customer features</span><span data-ar>مزايا العملاء</span></a></li>
       <li><a href="#agent"><span data-en>Agent features</span><span data-ar>مزايا الوسطاء</span></a></li>
-      <li><a href="#admin"><span data-en>Admin &amp; content</span><span data-ar>الإدارة والمحتوى</span></a></li>
-      <li><a href="#platform"><span data-en>Platform capabilities</span><span data-ar>قدرات المنصة</span></a></li>
+      <li><a href="#admin"><span data-en>Admin features</span><span data-ar>مزايا الإدارة</span></a></li>
+      <li><a href="#platform"><span data-en>Platform-wide capabilities</span><span data-ar>قدرات المنصة العامة</span></a></li>
       <li><a href="#roles"><span data-en>Roles &amp; access</span><span data-ar>الأدوار والصلاحيات</span></a></li>
       <li><a href="#stack"><span data-en>Technology stack</span><span data-ar>التقنيات المستخدمة</span></a></li>
       <li><a href="#architecture"><span data-en>Architecture</span><span data-ar>البنية المعمارية</span></a></li>
       <li><a href="#quality"><span data-en>Quality &amp; security</span><span data-ar>الجودة والأمان</span></a></li>
-      <li><a href="#next"><span data-en>What's next</span><span data-ar>الخطوات القادمة</span></a></li>
+      <li><a href="#shots"><span data-en>Screenshots to add</span><span data-ar>الصور المطلوب إضافتها</span></a></li>
     </ol>
   </nav>
 
-  <main class="doc">
+  <main>
 
     <!-- ============ 01 ============ -->
     <section class="sec" id="glance">
@@ -340,18 +557,21 @@
         <span class="num">01</span>
         <div>
           <h2><span data-en>At a glance</span><span data-ar>لمحة سريعة</span></h2>
-          <p class="sub"><span data-en>One codebase, three audiences, two languages.</span><span data-ar>قاعدة برمجية واحدة، ثلاثة جماهير، لغتان.</span></p>
+          <p class="sub">
+            <span data-en>One platform, three audiences, two languages.</span>
+            <span data-ar>منصة واحدة، ثلاثة جماهير، لغتان.</span>
+          </p>
         </div>
       </div>
 
       <div class="stats">
         <div class="stat">
-          <div class="val" data-both>32</div>
+          <div class="val" data-both>31</div>
           <div class="lbl"><span data-en>Content collections, plus 2 settings groups</span><span data-ar>مجموعة محتوى، إضافة إلى مجموعتَي إعدادات</span></div>
         </div>
         <div class="stat">
           <div class="val" data-both>3</div>
-          <div class="lbl"><span data-en>Role-based dashboards — agent, customer, admin</span><span data-ar>لوحات تحكم حسب الدور — الوسيط والعميل والمدير</span></div>
+          <div class="lbl"><span data-en>Dashboards — customer, agent, admin</span><span data-ar>لوحات تحكم — العميل والوسيط والمدير</span></div>
         </div>
         <div class="stat">
           <div class="val" data-both>22</div>
@@ -359,23 +579,31 @@
         </div>
         <div class="stat">
           <div class="val" data-both>36</div>
-          <div class="lbl"><span data-en>Dedicated REST endpoints</span><span data-ar>نقطة وصول مخصّصة</span></div>
+          <div class="lbl"><span data-en>Dedicated API endpoints</span><span data-ar>نقطة وصول مخصّصة</span></div>
         </div>
         <div class="stat">
-          <div class="val" data-both>27</div>
-          <div class="lbl"><span data-en>Schema migrations, hand-written and idempotent</span><span data-ar>ترحيلًا لقاعدة البيانات، مكتوبة يدويًا وقابلة لإعادة التنفيذ</span></div>
+          <div class="val" data-both>4</div>
+          <div class="lbl"><span data-en>User roles, from visitor to super admin</span><span data-ar>أدوار مستخدمين، من الزائر إلى المدير العام</span></div>
         </div>
         <div class="stat">
-          <div class="val" data-both>60k</div>
-          <div class="lbl"><span data-en>Lines of TypeScript across the application</span><span data-ar>سطرًا من TypeScript في التطبيق</span></div>
+          <div class="val" data-both>OMR</div>
+          <div class="lbl"><span data-en>Currency, with Omani phone and time formats</span><span data-ar>العملة، مع تنسيق عُماني للهاتف والوقت</span></div>
         </div>
       </div>
 
-      <div class="note tip">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+      <div class="note">
+        <svg class="i"><use href="#i-info"/></svg>
         <p>
-          <span data-en>The portal models <strong>one company's own inventory</strong>. There is no agency tenancy: no independent agencies, no agency subscriptions, no agency billing. That is a deliberate product boundary, and it is what keeps the permission model simple enough to reason about.</span>
-          <span data-ar>تمثّل البوابة <strong>مخزون شركة واحدة</strong>. لا يوجد نموذج لوكالات مستقلة: لا وكالات منفصلة، ولا اشتراكات وكالات، ولا فوترة للوكالات. وهذا حدّ منتجي مقصود، وهو ما يُبقي نموذج الصلاحيات بسيطًا وقابلًا للفهم.</span>
+          <span data-en><strong>What this document covers.</strong> Only features that are built and working today. Anything still being finished is left out on purpose, so nothing here is a promise rather than a capability.</span>
+          <span data-ar><strong>ما يغطّيه هذا المستند.</strong> المزايا المبنية والعاملة اليوم فقط. وما زال قيد الإنجاز مستبعَد عن قصد، فلا شيء هنا وعدٌ بدل أن يكون قدرة قائمة.</span>
+        </p>
+      </div>
+
+      <div class="note">
+        <svg class="i"><use href="#i-building"/></svg>
+        <p>
+          <span data-en><strong>One company's own inventory.</strong> The portal models a single company's listings. There are no independent agencies, no agency subscriptions and no agency billing — a deliberate boundary that keeps the permission model simple enough to reason about.</span>
+          <span data-ar><strong>مخزون شركة واحدة.</strong> تمثّل البوابة إعلانات شركة واحدة. لا توجد وكالات مستقلة، ولا اشتراكات وكالات، ولا فوترة للوكالات — وهو حدّ مقصود يُبقي نموذج الصلاحيات بسيطًا وقابلًا للفهم.</span>
         </p>
       </div>
     </section>
@@ -386,126 +614,632 @@
         <span class="num">02</span>
         <div>
           <h2><span data-en>Public website</span><span data-ar>الموقع العام</span></h2>
-          <p class="sub"><span data-en>What an anonymous visitor can do without signing in.</span><span data-ar>ما يمكن للزائر غير المسجّل فعله دون تسجيل الدخول.</span></p>
+          <p class="sub">
+            <span data-en>What anyone can do without signing in — no account required to browse.</span>
+            <span data-ar>ما يمكن لأي شخص فعله دون تسجيل دخول — لا حاجة إلى حساب للتصفح.</span>
+          </p>
         </div>
+        <a class="sec-demo" href="https://realestate.gazellespc.com/en" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-send"/></svg>
+          <span data-en>Open demo site</span><span data-ar>افتح الموقع التجريبي</span>
+        </a>
       </div>
 
       <div class="cards">
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.9"/><path d="m16.2 16.2 4 4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-search"/></svg></span>
           <h4><span data-en>Search &amp; filters</span><span data-ar>البحث والتصفية</span></h4>
-          <p><span data-en>Filter by purpose, type, location, price, rooms, area, furnishing and amenities. Sort by price, size, newest or relevance.</span><span data-ar>صفِّ حسب الغرض والنوع والموقع والسعر والغرف والمساحة والفرش والمرافق. ورتّب حسب السعر أو المساحة أو الأحدث أو الأكثر صلة.</span></p>
+          <p><span data-en>Filter by buy or rent, property type, location, price, rooms, area, furnishing and amenities. Sort by price, size, newest or featured.</span><span data-ar>صفِّ حسب الشراء أو الإيجار والنوع والموقع والسعر والغرف والمساحة والفرش والمرافق. ورتّب حسب السعر أو المساحة أو الأحدث أو المميّز.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="1.9"/></svg></span>
-          <h4><span data-en>Map search</span><span data-ar>البحث على الخريطة</span></h4>
-          <p><span data-en>Search by area or draw a radius, then sort results by distance. Map provider is configurable.</span><span data-ar>ابحث حسب المنطقة أو ارسم نطاقًا دائريًا، ثم رتّب النتائج حسب المسافة. مزوّد الخرائط قابل للتغيير.</span></p>
+          <span class="ico"><svg class="i"><use href="#i-map"/></svg></span>
+          <h4><span data-en>Map view</span><span data-ar>العرض على الخريطة</span></h4>
+          <p><span data-en>Switch between the list and a map, move the map to an area and results refresh for what is on screen. Pins open the property. The provider is chosen in settings.</span><span data-ar>بدّل بين القائمة والخريطة، وحرّك الخريطة إلى منطقة لتتحدّث النتائج بما يظهر عليها. وكل دبوس يفتح العقار. والمزوّد يُختار من الإعدادات.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
-          <h4><span data-en>Property detail</span><span data-ar>تفاصيل العقار</span></h4>
-          <p><span data-en>Gallery, floor plans, documents, amenities, location, agent card and a built-in listing assistant.</span><span data-ar>معرض الصور، والمخططات، والمستندات، والمرافق، والموقع، وبطاقة الوسيط، ومساعد ذكي للإعلان.</span></p>
+          <span class="ico"><svg class="i"><use href="#i-home"/></svg></span>
+          <h4><span data-en>Property page</span><span data-ar>صفحة العقار</span></h4>
+          <p><span data-en>Photo gallery, floor plans, documents, amenities, location, the responsible agent's card, similar listings and a listing assistant that answers questions about the property.</span><span data-ar>معرض صور، ومخططات، ومستندات، ومرافق، وموقع، وبطاقة الوسيط المسؤول، وعقارات مشابهة، ومساعد يجيب عن أسئلة العقار.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9.5h17M9 9.5V20" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-building"/></svg></span>
           <h4><span data-en>Projects &amp; developers</span><span data-ar>المشاريع والمطوّرون</span></h4>
-          <p><span data-en>Off-plan projects with construction milestones and floor plans; developer profiles with their portfolios.</span><span data-ar>مشاريع على الخارطة مع مراحل الإنشاء والمخططات؛ وصفحات تعريفية للمطوّرين مع مشاريعهم.</span></p>
+          <p><span data-en>Off-plan projects with construction milestones, floor plans and available units; developer profiles with their portfolio.</span><span data-ar>مشاريع على الخارطة مع مراحل الإنشاء والمخططات والوحدات المتاحة؛ وصفحات تعريفية للمطوّرين مع مشاريعهم.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-map"/></svg></span>
           <h4><span data-en>Locations &amp; agents</span><span data-ar>المواقع والوسطاء</span></h4>
-          <p><span data-en>Browse by governorate, wilayat, city or neighbourhood, with listing counts; plus the public agent directory.</span><span data-ar>تصفّح حسب المحافظة أو الولاية أو المدينة أو الحي، مع عدد الإعلانات؛ إضافة إلى دليل الوسطاء العام.</span></p>
+          <p><span data-en>Browse by governorate, wilayat, city or neighbourhood with listing counts, plus the public directory of agents with their contact details.</span><span data-ar>تصفّح حسب المحافظة أو الولاية أو المدينة أو الحي مع عدد الإعلانات، إضافة إلى دليل عام للوسطاء ببيانات التواصل.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 14.6 9l6 .9-4.3 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.4 9.9 9.4 9 12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-star"/></svg></span>
           <h4><span data-en>Reviews</span><span data-ar>التقييمات</span></h4>
-          <p><span data-en>Verified-customer reviews on properties, agents and projects, with aggregate ratings and search-engine markup.</span><span data-ar>تقييمات من عملاء موثّقين على العقارات والوسطاء والمشاريع، مع متوسطات التقييم وبيانات منظّمة لمحركات البحث.</span></p>
+          <p><span data-en>Reviews from verified customers on properties, agents and projects, with average ratings and search-engine markup.</span><span data-ar>تقييمات من عملاء موثّقين على العقارات والوسطاء والمشاريع، مع متوسطات التقييم وبيانات منظّمة لمحركات البحث.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-heart"/></svg></span>
+          <h4><span data-en>Shortlist before signing up</span><span data-ar>قائمة مختصرة قبل التسجيل</span></h4>
+          <p><span data-en>Save properties to a shortlist while browsing. Sign in later and the shortlist follows you into your dashboard.</span><span data-ar>احفظ العقارات في قائمة مختصرة أثناء التصفح. وعند تسجيل الدخول لاحقًا تنتقل القائمة معك إلى لوحة التحكم.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-send"/></svg></span>
+          <h4><span data-en>Enquire from any listing</span><span data-ar>الاستفسار من أي إعلان</span></h4>
+          <p><span data-en>A short form — name, phone, email, message — plus call and WhatsApp buttons that open with a message already written.</span><span data-ar>نموذج قصير — الاسم والهاتف والبريد والرسالة — إضافة إلى زرّي الاتصال وواتساب اللذين يفتحان برسالة مكتوبة مسبقًا.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+          <h4><span data-en>Join the team</span><span data-ar>الانضمام إلى الفريق</span></h4>
+          <p><span data-en>A public application form for prospective agents. Submissions are reviewed by an administrator.</span><span data-ar>نموذج تقديم عام للراغبين في العمل كوسطاء. وتراجع الإدارة الطلبات المقدّمة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-phone"/></svg></span>
+          <h4><span data-en>Contact &amp; company pages</span><span data-ar>صفحات التواصل والشركة</span></h4>
+          <p><span data-en>A contact form, an about page, and the privacy policy and terms — all readable in Arabic or English.</span><span data-ar>نموذج تواصل، وصفحة تعريفية، وسياسة الخصوصية والشروط — وكلها متاحة بالعربية والإنجليزية.</span></p>
         </div>
       </div>
 
-      <h3><span data-en>Also included</span><span data-ar>يشمل أيضًا</span></h3>
+      <figure class="shot" data-shot="pub-01-home">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Home page</strong>
+          <span>Save your screenshot as <code>shots/pub-01-home.png</code> — it appears here automatically.</span>
+        </div>
+        <figcaption><span data-en>Home page: search bar, featured properties and quick links.</span><span data-ar>الصفحة الرئيسية: شريط البحث والعقارات المميّزة والروابط السريعة.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-check"/></svg><span data-en>Also included on the public site</span><span data-ar>يشمل الموقع العام أيضًا</span></h3>
       <ul class="checks">
-        <li><span data-en><strong>Bilingual routing</strong> — every URL is locale-prefixed, with full right-to-left support.</span><span data-ar><strong>توجيه ثنائي اللغة</strong> — كل رابط يحمل رمز اللغة، مع دعم كامل للكتابة من اليمين إلى اليسار.</span></li>
-        <li><span data-en><strong>SEO built in</strong> — per-entity metadata, canonical URLs, hreflang, a sitemap index and structured data.</span><span data-ar><strong>تحسين محركات البحث</strong> — بيانات وصفية لكل عنصر، وروابط أساسية، ووسوم hreflang، وفهرس خرائط الموقع، وبيانات منظّمة.</span></li>
-        <li><span data-en><strong>Installable as an app</strong> — PWA icon generated from the configured brand upload.</span><span data-ar><strong>قابلة للتثبيت كتطبيق</strong> — أيقونة تُولَّد تلقائيًا من شعار العلامة المرفوع.</span></li>
-        <li><span data-en><strong>Maintenance mode</strong> — a switch in settings takes the public site down gracefully.</span><span data-ar><strong>وضع الصيانة</strong> — مفتاح في الإعدادات يوقف الموقع العام بشكل منظّم.</span></li>
-        <li><span data-en><strong>Cookie consent</strong> — shown before any non-essential processing.</span><span data-ar><strong>موافقة ملفات تعريف الارتباط</strong> — تُعرض قبل أي معالجة غير أساسية.</span></li>
-        <li><span data-en><strong>Accessibility &amp; responsive layout</strong> — semantic HTML, logical CSS properties, keyboard-reachable controls.</span><span data-ar><strong>إمكانية الوصول والتصميم المتجاوب</strong> — HTML دلالي، وخصائص CSS منطقية، وعناصر تحكم يمكن الوصول إليها بلوحة المفاتيح.</span></li>
+        <li><span data-en><strong>Bilingual routing</strong> — every URL is language-prefixed, with full right-to-left support.</span><span data-ar><strong>توجيه ثنائي اللغة</strong> — كل رابط يحمل رمز اللغة، مع دعم كامل للكتابة من اليمين إلى اليسار.</span></li>
+        <li><span data-en><strong>SEO built in</strong> — per-page titles and descriptions, canonical URLs, hreflang, a sitemap index and structured data.</span><span data-ar><strong>تحسين محركات البحث</strong> — عناوين وأوصاف لكل صفحة، وروابط أساسية، ووسوم hreflang، وفهرس خرائط الموقع، وبيانات منظّمة.</span></li>
+        <li><span data-en><strong>Installable as an app</strong> — a PWA icon generated from the configured brand upload.</span><span data-ar><strong>قابلة للتثبيت كتطبيق</strong> — أيقونة تُولَّد تلقائيًا من شعار العلامة المرفوع.</span></li>
+        <li><span data-en><strong>Maintenance mode</strong> — one switch in settings takes the public site down gracefully, with a proper message.</span><span data-ar><strong>وضع الصيانة</strong> — مفتاح واحد في الإعدادات يوقف الموقع العام بشكل منظّم مع رسالة واضحة.</span></li>
+        <li><span data-en><strong>Cookie consent</strong> — shown before any non-essential processing, and recorded.</span><span data-ar><strong>موافقة ملفات تعريف الارتباط</strong> — تُعرض قبل أي معالجة غير أساسية، وتُسجَّل.</span></li>
+        <li><span data-en><strong>Mobile-first</strong> — dedicated mobile action bars for enquiring and calling on a phone.</span><span data-ar><strong>البدء من الجوال</strong> — أشرطة إجراءات مخصّصة للاستفسار والاتصال من الهاتف.</span></li>
+        <li><span data-en><strong>Accessibility</strong> — semantic HTML, logical CSS properties and keyboard-reachable controls.</span><span data-ar><strong>إمكانية الوصول</strong> — HTML دلالي، وخصائص CSS منطقية، وعناصر تحكم يمكن الوصول إليها بلوحة المفاتيح.</span></li>
+        <li><span data-en><strong>Loading placeholders</strong> — skeleton screens while data arrives, so nothing jumps or freezes.</span><span data-ar><strong>مؤشّرات تحميل</strong> — هياكل مؤقتة أثناء وصول البيانات، فلا يقفز المحتوى ولا يتجمّد.</span></li>
       </ul>
     </section>
 
     <!-- ============ 03 ============ -->
-    <section class="sec" id="customer">
+    <section class="sec r-cust" id="customer">
       <div class="sec-head">
         <span class="num">03</span>
         <div>
           <h2><span data-en>Customer features</span><span data-ar>مزايا العملاء</span></h2>
-          <p class="sub"><span data-en>For people looking for a property to buy or rent.</span><span data-ar>لمن يبحث عن عقار للشراء أو الإيجار.</span></p>
+          <p class="sub">
+            <span data-en>For people looking for a property to buy or rent. An account unlocks saving, enquiries, viewings and alerts.</span>
+            <span data-ar>لمن يبحث عن عقار للشراء أو الإيجار. والحساب يفتح الحفظ والاستفسارات والمعاينات والتنبيهات.</span>
+          </p>
+        </div>
+        <a class="sec-demo" href="https://realestate.gazellespc.com/en/register" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-send"/></svg>
+          <span data-en>Try in demo</span><span data-ar>جرّب في العرض</span>
+        </a>
+      </div>
+
+      <h3><svg class="i"><use href="#i-key"/></svg><span data-en>Signing up and signing in</span><span data-ar>التسجيل والدخول</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+          <h4><span data-en>Create an account</span><span data-ar>إنشاء حساب</span></h4>
+          <p><span data-en>Name, email, mobile number, password and language preference, with mandatory privacy consent. Takes under a minute.</span><span data-ar>الاسم والبريد والجوال وكلمة المرور واللغة المفضّلة، مع موافقة إلزامية على الخصوصية. ويستغرق أقل من دقيقة.</span></p>
+          <span class="where">/register</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-mail"/></svg></span>
+          <h4><span data-en>Email verification</span><span data-ar>التحقق من البريد</span></h4>
+          <p><span data-en>A confirmation link is sent to your inbox. You can ask for it to be resent if it never arrives.</span><span data-ar>يُرسل رابط تأكيد إلى بريدك. ويمكنك طلب إعادة إرساله إن لم يصل.</span></p>
+          <span class="where">/verify-email</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
+          <h4><span data-en>Forgot your password?</span><span data-ar>نسيت كلمة المرور؟</span></h4>
+          <p><span data-en>Request a reset link by email and choose a new password yourself. Nobody at the company ever sees it.</span><span data-ar>اطلب رابط إعادة تعيين عبر البريد واختر كلمة مرور جديدة بنفسك. ولا يراها أي شخص في الشركة.</span></p>
+          <span class="where">/forgot-password · /reset-password</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-lock"/></svg></span>
+          <h4><span data-en>Two-factor authentication</span><span data-ar>المصادقة الثنائية</span></h4>
+          <p><span data-en>Optional extra step: after your password, a one-time code from your authenticator app is required. Available to any account.</span><span data-ar>خطوة إضافية اختيارية: بعد كلمة المرور يُطلب رمز لمرة واحدة من تطبيق المصادقة. ومتاحة لأي حساب.</span></p>
+          <span class="where">/dashboard/mfa</span>
         </div>
       </div>
 
+      <h3><svg class="i"><use href="#i-chart"/></svg><span data-en>Your dashboard</span><span data-ar>لوحة تحكمك</span></h3>
+      <p class="lead-in">
+        <span data-en>After signing in, everything personal lives in one place.</span>
+        <span data-ar>بعد تسجيل الدخول، كل ما يخصّك في مكان واحد.</span>
+      </p>
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-home"/></svg></span>
+          <h4><span data-en>Overview</span><span data-ar>نظرة عامة</span></h4>
+          <p><span data-en>Your enquiries, viewings and favourites in one summary, with the latest activity first.</span><span data-ar>استفساراتك ومعايناتك ومفضّلتك في ملخّص واحد، مع أحدث نشاط في المقدّمة.</span></p>
+          <span class="where">/dashboard/customer</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-mail"/></svg></span>
+          <h4><span data-en>My enquiries</span><span data-ar>استفساراتي</span></h4>
+          <p><span data-en>Every enquiry you have sent, with its reference number, the property, the current status and who is looking after it.</span><span data-ar>كل استفسار أرسلته، مع رقمه المرجعي والعقار والحالة الحالية والمسؤول عنه.</span></p>
+          <span class="where">/dashboard/customer/enquiries</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-cal"/></svg></span>
+          <h4><span data-en>My viewings</span><span data-ar>معايناتي</span></h4>
+          <p><span data-en>Upcoming and past visits, with reschedule and cancel options and a link back to the property.</span><span data-ar>الزيارات القادمة والسابقة، مع خيارات إعادة الجدولة والإلغاء ورابط للعقار.</span></p>
+          <span class="where">/dashboard/customer/viewings</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-search"/></svg></span>
+          <h4><span data-en>Saved searches</span><span data-ar>البحوث المحفوظة</span></h4>
+          <p><span data-en>Searches you kept, each with its own alert switch, so new matches come to you.</span><span data-ar>بحوث احتفظت بها، ولكل منها مفتاح تنبيه، فتصل المطابقات الجديدة إليك.</span></p>
+          <span class="where">/dashboard/customer/saved-searches</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>
+          <h4><span data-en>Matching properties</span><span data-ar>عقارات مطابقة</span></h4>
+          <p><span data-en>Set a budget, buy-or-rent and preferred areas in your preferences, and matching listings surface on your dashboard. Area matching understands the hierarchy — "Muscat" also finds listings filed under its districts.</span><span data-ar>حدّد الميزانية ونوع المعاملة والمناطق المفضّلة في تفضيلاتك، فتظهر العقارات المطابقة في لوحة تحكمك. ومطابقة المناطق تراعي التسلسل — فكلمة «مسقط» تجد أيضًا الإعلانات المسجّلة في أحيائها.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-bell"/></svg></span>
+          <h4><span data-en>Notifications</span><span data-ar>الإشعارات</span></h4>
+          <p><span data-en>Property, enquiry, viewing, saved-search, account and system messages in one list, with mark-read and mark-all-read.</span><span data-ar>رسائل العقارات والاستفسارات والمعاينات والبحوث المحفوظة والحساب والنظام في قائمة واحدة، مع تحديد كمقروء وتحديد الكل.</span></p>
+          <span class="where">/dashboard/customer/notifications</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+          <h4><span data-en>My profile</span><span data-ar>ملفي الشخصي</span></h4>
+          <p><span data-en>Name, photo, contact details, language, contact preference and the property preferences used to tailor suggestions.</span><span data-ar>الاسم والصورة وبيانات التواصل واللغة وطريقة التواصل المفضّلة وتفضيلات العقار المستخدمة لتخصيص المقترحات.</span></p>
+          <span class="where">/dashboard/customer/profile</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
+          <h4><span data-en>Your data, your call</span><span data-ar>بياناتك بيدك</span></h4>
+          <p><span data-en>Download everything held about you in one file, or request closure of your account and erasure of your data.</span><span data-ar>نزّل كل ما نحتفظ به عنك في ملف واحد، أو اطلب إغلاق حسابك ومحو بياناتك.</span></p>
+          <span class="where">/dashboard/customer/profile</span>
+        </div>
+      </div>
+
+      <figure class="shot" data-shot="cust-01-dashboard">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Customer dashboard</strong>
+          <span>Save as <code>shots/cust-01-dashboard.png</code></span>
+        </div>
+        <figcaption><span data-en>Customer overview: enquiries, viewings, favourites and matching properties.</span><span data-ar>نظرة عامة للعميل: الاستفسارات والمعاينات والمفضّلة والعقارات المطابقة.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-send"/></svg><span data-en>What happens when you enquire</span><span data-ar>ما يحدث عند إرسال استفسار</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <ol class="steps">
+            <li><b><span data-en>You send the enquiry</span><span data-ar>ترسل الاستفسار</span></b><span data-en>From the property page, with your name, phone, email and message.</span><span data-ar>من صفحة العقار، مع اسمك وهاتفك وبريدك ورسالتك.</span></li>
+            <li><b><span data-en>A lead is created</span><span data-ar>يُنشأ عميل محتمل</span></b><span data-en>Automatically in the company's system — nothing is retyped by staff.</span><span data-ar>تلقائيًا في نظام الشركة — دون إعادة كتابة أي شيء يدويًا.</span></li>
+            <li><b><span data-en>An agent is assigned and notified</span><span data-ar>يُسند إلى وسيط ويُبلَّغ</span></b><span data-en>So the enquiry is owned by a person, not sitting in a queue.</span><span data-ar>فيصبح للاستفسار مسؤول واضح بدل أن يبقى في قائمة انتظار.</span></li>
+            <li><b><span data-en>You get a reference number</span><span data-ar>تحصل على رقم مرجعي</span></b><span data-en>Plus a confirmation notification, so you can track it.</span><span data-ar>مع إشعار تأكيد، لتتابعه بسهولة.</span></li>
+            <li><b><span data-en>You are contacted</span><span data-ar>يتم التواصل معك</span></b><span data-en>By the method you chose — call, WhatsApp or email.</span><span data-ar>بالطريقة التي اخترتها — اتصال أو واتساب أو بريد.</span></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h4><span data-en>Statuses you will see</span><span data-ar>الحالات التي ستراها</span></h4>
+          <ul class="checks" style="grid-template-columns:1fr">
+            <li><span data-en><strong>Submitted</strong> — received.</span><span data-ar><strong>مُرسَل</strong> — تم الاستلام.</span></li>
+            <li><span data-en><strong>Being contacted</strong> — an agent is on it.</span><span data-ar><strong>جارٍ التواصل</strong> — وسيط يعمل عليه.</span></li>
+            <li><span data-en><strong>Viewing scheduled</strong> — a visit is booked.</span><span data-ar><strong>معاينة مجدولة</strong> — تم حجز زيارة.</span></li>
+            <li><span data-en><strong>In progress</strong> — under discussion.</span><span data-ar><strong>قيد التنفيذ</strong> — تحت النقاش.</span></li>
+            <li><span data-en><strong>Completed</strong> — finished.</span><span data-ar><strong>مكتمل</strong> — انتهى.</span></li>
+            <li><span data-en><strong>Closed</strong> — no longer active.</span><span data-ar><strong>مغلق</strong> — لم يعد نشطًا.</span></li>
+          </ul>
+          <p style="margin-top:12px"><span data-en>Internal notes, lead scores and staff-only history are never shown here — only what is useful to you.</span><span data-ar>لا تُعرض هنا الملاحظات الداخلية ولا تقييمات العملاء المحتملين ولا السجل المخصّص للموظفين — فقط ما يفيدك.</span></p>
+        </div>
+      </div>
+
+      <h3><svg class="i"><use href="#i-cal"/></svg><span data-en>Booking a viewing</span><span data-ar>حجز معاينة</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <ol class="steps">
+            <li><b><span data-en>Pick a property</span><span data-ar>اختر عقارًا</span></b><span data-en>And choose "Schedule viewing".</span><span data-ar>ثم اختر «جدولة معاينة».</span></li>
+            <li><b><span data-en>Choose a date</span><span data-ar>اختر تاريخًا</span></b><span data-en>Only genuinely free times are loaded.</span><span data-ar>تُعرض الأوقات المتاحة فعلًا فقط.</span></li>
+            <li><b><span data-en>Pick a time slot</span><span data-ar>اختر وقتًا</span></b><span data-en>From the slots shown.</span><span data-ar>من الأوقات المعروضة.</span></li>
+            <li><b><span data-en>Add a note if you want</span><span data-ar>أضف ملاحظة إن أردت</span></b><span data-en>Parking, access, or who is coming with you.</span><span data-ar>المواقف أو طريقة الوصول أو من سيحضر معك.</span></li>
+            <li><b><span data-en>Confirm</span><span data-ar>أكّد الحجز</span></b><span data-en>You receive a confirmation, and a reminder before the visit.</span><span data-ar>تصلك رسالة تأكيد، وتذكير قبل الزيارة.</span></li>
+          </ol>
+        </div>
+        <div class="card">
+          <h4><span data-en>No double bookings, ever</span><span data-ar>لا حجز مزدوج أبدًا</span></h4>
+          <p><span data-en>Available times are calculated on the server from the agent's working hours, their blocked time, existing bookings, company holidays and a buffer between visits. Two people cannot take the same slot.</span><span data-ar>تُحسب الأوقات المتاحة على الخادم من ساعات عمل الوسيط وفتراته المحجوبة والحجوزات القائمة والعطلات الرسمية وفترة فاصلة بين الزيارات. ولا يمكن لشخصين أخذ الوقت نفسه.</span></p>
+          <p><span data-en>You can reschedule or cancel from your viewings page, and each appointment shows the property, date, time, location, the agent's name and any instructions.</span><span data-ar>يمكنك إعادة الجدولة أو الإلغاء من صفحة معايناتك، ويوضّح كل موعد العقار والتاريخ والوقت والموقع واسم الوسيط وأي تعليمات.</span></p>
+          <span class="where">/dashboard/customer/viewings/[id]</span>
+        </div>
+      </div>
+
+      <figure class="shot" data-shot="cust-02-viewing">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Booking a viewing</strong>
+          <span>Save as <code>shots/cust-02-viewing.png</code></span>
+        </div>
+        <figcaption><span data-en>Choosing a date and one of the available time slots.</span><span data-ar>اختيار التاريخ وأحد الأوقات المتاحة.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-heart"/></svg><span data-en>Favourites, alerts and reviews</span><span data-ar>المفضّلة والتنبيهات والتقييمات</span></h3>
       <ul class="checks">
-        <li><span data-en><strong>Self-service registration</strong> with email verification and mandatory privacy consent.</span><span data-ar><strong>تسجيل ذاتي</strong> مع التحقق من البريد الإلكتروني وموافقة إلزامية على الخصوصية.</span></li>
-        <li><span data-en><strong>Favourites</strong> — a saved shortlist across devices.</span><span data-ar><strong>المفضلة</strong> — قائمة مختصرة محفوظة على جميع الأجهزة.</span></li>
-        <li><span data-en><strong>Saved searches with alerts</strong> — notified when a matching property is published, switchable per search.</span><span data-ar><strong>بحوث محفوظة مع تنبيهات</strong> — إشعار عند نشر عقار مطابق، مع إمكانية إيقاف التنبيه لكل بحث.</span></li>
-        <li><span data-en><strong>Enquiry tracking</strong> — every enquiry gets a reference number, the assigned agent and the full thread.</span><span data-ar><strong>متابعة الاستفسارات</strong> — لكل استفسار رقم مرجعي، والوسيط المسؤول، والمحادثة كاملة.</span></li>
-        <li><span data-en><strong>Viewing requests</strong> — request, reschedule or cancel from the dashboard.</span><span data-ar><strong>طلبات المعاينة</strong> — اطلب أو أعد الجدولة أو ألغِ من لوحة التحكم.</span></li>
-        <li><span data-en><strong>Verified reviews</strong> — write, edit and delete your own; mark others as helpful.</span><span data-ar><strong>تقييمات موثّقة</strong> — اكتب تقييمك وعدّله واحذفه؛ وأشِر إلى تقييمات الآخرين بأنها مفيدة.</span></li>
-        <li><span data-en><strong>Preference matching</strong> — set a budget, buy-or-rent and preferred areas; matching listings surface on the dashboard.</span><span data-ar><strong>مطابقة التفضيلات</strong> — حدّد الميزانية ونوع المعاملة والمناطق المفضلة؛ وتظهر العقارات المطابقة في لوحة التحكم.</span></li>
-        <li><span data-en><strong>Notification centre</strong> — in-app, plus email and WhatsApp where consented.</span><span data-ar><strong>مركز الإشعارات</strong> — داخل التطبيق، إضافة إلى البريد وواتساب عند الموافقة.</span></li>
-        <li><span data-en><strong>Two-factor authentication</strong> — available to any account; mandatory for administrators.</span><span data-ar><strong>المصادقة الثنائية</strong> — متاحة لأي حساب، وإلزامية للمديرين.</span></li>
-        <li><span data-en><strong>Data export</strong> — download everything held about you in one file.</span><span data-ar><strong>تصدير البيانات</strong> — نزّل كل ما نحتفظ به عنك في ملف واحد.</span></li>
-        <li><span data-en><strong>Account deletion</strong> — immediate closure with a 30-day grace period before erasure.</span><span data-ar><strong>حذف الحساب</strong> — إغلاق فوري مع فترة سماح 30 يومًا قبل المحو النهائي.</span></li>
-        <li><span data-en><strong>Become an agent</strong> — apply with a licence number and experience; approval creates an agent account and public profile.</span><span data-ar><strong>التقدّم كوسيط</strong> — قدّم برقم الترخيص وسنوات الخبرة؛ وعند الموافقة يُنشأ حساب وسيط وصفحة تعريفية عامة.</span></li>
+        <li><span data-en><strong>Favourites</strong> — a shortlist saved across devices, with enquire and book actions straight from the list.</span><span data-ar><strong>المفضّلة</strong> — قائمة مختصرة محفوظة على جميع الأجهزة، مع إمكانية الاستفسار والحجز مباشرة منها.</span></li>
+        <li><span data-en><strong>Saved searches with alerts</strong> — name a search, edit its filters, run it again, and switch its alerts on or off individually.</span><span data-ar><strong>بحوث محفوظة مع تنبيهات</strong> — سمِّ البحث وعدّل مرشّحاته وأعد تشغيله، وشغّل تنبيهاته أو أوقفها لكل بحث على حدة.</span></li>
+        <li><span data-en><strong>Choose your channels</strong> — in-app, email, WhatsApp or SMS, set separately for viewing updates, enquiry updates, property alerts and marketing.</span><span data-ar><strong>اختر قنواتك</strong> — داخل التطبيق أو البريد أو واتساب أو الرسائل النصية، وتُضبط بشكل منفصل لتحديثات المعاينات والاستفسارات وتنبيهات العقارات والتسويق.</span></li>
+        <li><span data-en><strong>Write a review</strong> — after a completed viewing you can rate and review the property, the agent or the project, then edit or delete your own review later.</span><span data-ar><strong>اكتب تقييمًا</strong> — بعد معاينة مكتملة يمكنك تقييم العقار أو الوسيط أو المشروع، ثم تعديل تقييمك أو حذفه لاحقًا.</span></li>
+        <li><span data-en><strong>Mark reviews helpful</strong> — flag reviews by others that helped you decide.</span><span data-ar><strong>الإشارة إلى تقييم مفيد</strong> — أشِر إلى تقييمات الآخرين التي ساعدتك في القرار.</span></li>
+        <li><span data-en><strong>Share a property</strong> — WhatsApp, email, or copy the link. The shared link always opens the same listing.</span><span data-ar><strong>مشاركة عقار</strong> — واتساب أو البريد أو نسخ الرابط. والرابط المشترك يفتح الإعلان نفسه دائمًا.</span></li>
       </ul>
     </section>
 
     <!-- ============ 04 ============ -->
-    <section class="sec" id="agent">
+    <section class="sec r-agent" id="agent">
       <div class="sec-head">
         <span class="num">04</span>
         <div>
           <h2><span data-en>Agent features</span><span data-ar>مزايا الوسطاء</span></h2>
-          <p class="sub"><span data-en>The working CRM — every agent sees only their own book of business.</span><span data-ar>نظام إدارة العلاقات الفعلي — كل وسيط يرى أعماله فقط.</span></p>
+          <p class="sub">
+            <span data-en>The working CRM. Every agent sees only their own book of business — enforced on the server, not by hiding menus.</span>
+            <span data-ar>نظام إدارة العلاقات الفعلي. كل وسيط يرى أعماله فقط — مفروض من الخادم، لا بإخفاء القوائم.</span>
+          </p>
+        </div>
+        <a class="sec-demo" href="https://realestate.gazellespc.com/en/agents" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-users"/></svg>
+          <span data-en>See agents in demo</span><span data-ar>شاهد الوسطاء في العرض</span>
+        </a>
+      </div>
+
+      <h3><svg class="i"><use href="#i-home"/></svg><span data-en>Daily work queue</span><span data-ar>قائمة العمل اليومية</span></h3>
+      <p class="lead-in">
+        <span data-en>The agent dashboard answers one question: what needs my attention today? It is a to-do list first, a scoreboard second.</span>
+        <span data-ar>لوحة تحكم الوسيط تجيب عن سؤال واحد: ما الذي يحتاج انتباهي اليوم؟ فهي قائمة مهام أولًا، ولوحة نتائج ثانيًا.</span>
+      </p>
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+          <h4><span data-en>New &amp; uncontacted leads</span><span data-ar>عملاء جدد وغير متواصَل معهم</span></h4>
+          <p><span data-en>New leads, leads nobody has contacted yet, and all open leads — so a hot enquiry never goes cold in a queue.</span><span data-ar>عملاء جدد، وعملاء لم يتواصل معهم أحد بعد، وكل العملاء المفتوحين — فلا يبرد استفسار مهم في قائمة الانتظار.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>
+          <h4><span data-en>Overdue follow-ups</span><span data-ar>متابعات متأخرة</span></h4>
+          <p><span data-en>Anything past its due date is pulled to the top, with the customer, the lead and the date.</span><span data-ar>كل ما تجاوز موعده يُرفع إلى الأعلى، مع العميل والعميل المحتمل والتاريخ.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-cal"/></svg></span>
+          <h4><span data-en>Today's &amp; upcoming viewings</span><span data-ar>معاينات اليوم والقادمة</span></h4>
+          <p><span data-en>Who you are meeting, where and when — including visits still waiting for your confirmation.</span><span data-ar>من ستقابل وأين ومتى — بما في ذلك الزيارات التي تنتظر تأكيدك.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-building"/></svg></span>
+          <h4><span data-en>Assigned properties</span><span data-ar>العقارات المسندة إليك</span></h4>
+          <p><span data-en>Your portfolio, with how many leads and viewings each listing is generating.</span><span data-ar>محفظتك، مع عدد العملاء المحتملين والمعاينات التي يولّدها كل إعلان.</span></p>
         </div>
       </div>
 
-      <ul class="checks">
-        <li><span data-en><strong>Lead pipeline</strong> — status transitions enforced server-side, with a full activity timeline per lead.</span><span data-ar><strong>مسار العملاء المحتملين</strong> — انتقالات الحالة مفروضة من الخادم، مع سجل كامل للأنشطة لكل عميل.</span></li>
-        <li><span data-en><strong>Lead assignment</strong> — reassignment is admin-only; unassigned leads route to the admin team automatically.</span><span data-ar><strong>إسناد العملاء</strong> — إعادة الإسناد للمديرين فقط؛ والعملاء غير المسندين يصلون تلقائيًا لفريق الإدارة.</span></li>
-        <li><span data-en><strong>Follow-up tasks</strong> — overdue, today, upcoming and done, each independently paginated.</span><span data-ar><strong>مهام المتابعة</strong> — متأخرة واليوم والقادمة والمنجزة، كل منها بترقيم صفحات مستقل.</span></li>
-        <li><span data-en><strong>Viewing calendar</strong> — appointments grouped by date with a today / history toggle.</span><span data-ar><strong>تقويم المعاينات</strong> — المواعيد مجمّعة حسب التاريخ مع تبديل بين اليوم والسجل.</span></li>
-        <li><span data-en><strong>Availability management</strong> — recurring working hours plus blocked periods.</span><span data-ar><strong>إدارة التوفر</strong> — ساعات عمل متكررة إضافة إلى فترات محجوبة.</span></li>
-        <li><span data-en><strong>Listing management</strong> — create and edit own listings, then submit them for review.</span><span data-ar><strong>إدارة الإعلانات</strong> — أنشئ إعلاناتك وعدّلها، ثم أرسلها للمراجعة.</span></li>
-        <li><span data-en><strong>Client list</strong> — derived automatically from the agent's own leads, with requirement summaries.</span><span data-ar><strong>قائمة العملاء</strong> — مستخرجة تلقائيًا من عملاء الوسيط، مع ملخّص المتطلبات.</span></li>
-        <li><span data-en><strong>Performance metrics</strong> — leads, contact rate, viewings, conversions, overdue follow-ups and more.</span><span data-ar><strong>مؤشرات الأداء</strong> — العملاء المحتملون، ونسبة التواصل، والمعاينات، والتحويلات، والمتابعات المتأخرة وغيرها.</span></li>
-        <li><span data-en><strong>Licence monitoring</strong> — expiry warnings at 30 days, surfaced in the admin list views.</span><span data-ar><strong>متابعة التراخيص</strong> — تنبيهات انتهاء قبل 30 يومًا، تظهر في قوائم الإدارة.</span></li>
-        <li><span data-en><strong>CSV and PDF export</strong> — for leads and listings.</span><span data-ar><strong>تصدير CSV و PDF</strong> — للعملاء المحتملين والإعلانات.</span></li>
-      </ul>
+      <figure class="shot" data-shot="agent-01-dashboard">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Agent dashboard</strong>
+          <span>Save as <code>shots/agent-01-dashboard.png</code></span>
+        </div>
+        <figcaption><span data-en>The daily work queue: new leads, today's follow-ups and today's viewings.</span><span data-ar>قائمة العمل اليومية: العملاء الجدد ومتابعات اليوم ومعاينات اليوم.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-list"/></svg><span data-en>Leads</span><span data-ar>العملاء المحتملون</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-list"/></svg></span>
+          <h4><span data-en>Your lead list</span><span data-ar>قائمة عملائك</span></h4>
+          <p><span data-en>Customer, property, source, status, priority, arrival date and next follow-up. Filter by status, priority, property, source or date; sort by newest, priority, follow-up or last activity.</span><span data-ar>العميل والعقار والمصدر والحالة والأولوية وتاريخ الوصول والمتابعة القادمة. وصفِّ حسب الحالة أو الأولوية أو العقار أو المصدر أو التاريخ؛ ورتّب حسب الأحدث أو الأولوية أو المتابعة أو آخر نشاط.</span></p>
+          <span class="where">/dashboard/agent/leads</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
+          <h4><span data-en>Inside a lead</span><span data-ar>داخل العميل المحتمل</span></h4>
+          <p><span data-en>Contact details, the property of interest, budget and requirements, status and priority — then the full timeline of activities, notes, follow-ups and viewings in one scroll.</span><span data-ar>بيانات التواصل والعقار المطلوب والميزانية والمتطلبات والحالة والأولوية — ثم السجل الكامل للأنشطة والملاحظات والمتابعات والمعاينات في صفحة واحدة.</span></p>
+          <span class="where">/dashboard/agent/leads/[id]</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-chart"/></svg></span>
+          <h4><span data-en>The lead journey</span><span data-ar>مسار العميل المحتمل</span></h4>
+          <p><span data-en>New → assigned → contacted → qualified → viewing requested → viewing scheduled → negotiating → converted, with lost as the alternative ending. The system only allows sensible moves forward.</span><span data-ar>جديد → مُسند → تم التواصل → مؤهَّل → طلب معاينة → معاينة مجدولة → تفاوض → تحويل، مع «مفقود» كنهاية بديلة. والنظام لا يسمح إلا بالانتقالات المنطقية إلى الأمام.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-phone"/></svg></span>
+          <h4><span data-en>Logging every contact</span><span data-ar>تسجيل كل تواصل</span></h4>
+          <p><span data-en>Record calls, WhatsApp, emails, meetings, notes and status changes against the lead. For a call you can capture the outcome, duration, notes and the next action.</span><span data-ar>سجّل الاتصالات وواتساب والبريد والاجتماعات والملاحظات وتغييرات الحالة على العميل المحتمل. وفي الاتصال يمكنك تدوين النتيجة والمدة والملاحظات والإجراء التالي.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-mail"/></svg></span>
+          <h4><span data-en>Templates &amp; history</span><span data-ar>القوالب والسجل</span></h4>
+          <p><span data-en>Email a customer using a ready-made template, and see the full communication history on the lead — so any colleague can pick up the conversation.</span><span data-ar>راسل العميل بقالب جاهز، واطّلع على سجل التواصل الكامل في العميل المحتمل — فيتمكّن أي زميل من متابعة المحادثة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
+          <h4><span data-en>Assignment is controlled</span><span data-ar>الإسناد مُنظَّم</span></h4>
+          <p><span data-en>You work the leads assigned to you. Reassignment is an administrator action, and leads that arrive unassigned route to the admin team automatically.</span><span data-ar>تعمل على العملاء المسندين إليك. وإعادة الإسناد من صلاحيات المدير، والعملاء الذين يصلون دون إسناد يذهبون تلقائيًا إلى فريق الإدارة.</span></p>
+        </div>
+      </div>
+
+      <figure class="shot" data-shot="agent-02-lead">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Lead detail with activity timeline</strong>
+          <span>Save as <code>shots/agent-02-lead.png</code></span>
+        </div>
+        <figcaption><span data-en>Customer and requirement summary beside the activity timeline.</span><span data-ar>ملخّص العميل والمتطلبات بجانب سجل الأنشطة.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-building"/></svg><span data-en>Your properties</span><span data-ar>عقاراتك</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-list"/></svg></span>
+          <h4><span data-en>What you see</span><span data-ar>ما تراه</span></h4>
+          <p><span data-en>Only the properties assigned to you, each showing reference, title, type, buy or rent, price, location, status and when it was last updated — with its leads and upcoming viewings.</span><span data-ar>العقارات المسندة إليك فقط، ويوضّح كل منها الرقم المرجعي والعنوان والنوع والشراء أو الإيجار والسعر والموقع والحالة وآخر تحديث — مع عملائه ومعايناته القادمة.</span></p>
+          <span class="where">/dashboard/agent/properties</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-image"/></svg></span>
+          <h4><span data-en>Keeping a listing accurate</span><span data-ar>إبقاء الإعلان دقيقًا</span></h4>
+          <p><span data-en>Update details and descriptions, upload and reorder photos, set the main image, add floor plans and brochures, and keep availability current. Limits on file size, file types and image counts come from site settings.</span><span data-ar>حدّث التفاصيل والأوصاف، وارفع الصور وأعد ترتيبها، وحدّد الصورة الرئيسية، وأضف المخططات والكتيّبات، وأبقِ التوفر محدّثًا. وحدود حجم الملف وأنواعه وعدد الصور تأتي من إعدادات الموقع.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-check"/></svg></span>
+          <h4><span data-en>Submit, don't publish</span><span data-ar>أرسل للمراجعة، لا تنشر</span></h4>
+          <p><span data-en>Edits go to an administrator for review before they appear on the public site. You are told when a listing is approved, or when changes are requested.</span><span data-ar>تذهب التعديلات إلى المدير للمراجعة قبل ظهورها على الموقع العام. ويُبلَّغ إليك عند اعتماد الإعلان أو عند طلب تعديلات.</span></p>
+          <span class="where"><span data-en>Edit → Submit for review → Approval → Published</span><span data-ar>تعديل ← إرسال للمراجعة ← اعتماد ← نشر</span></span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>
+          <h4><span data-en>Availability of a unit</span><span data-ar>توفر الوحدة</span></h4>
+          <p><span data-en>Keep a property's status current so customers stop enquiring about something already taken.</span><span data-ar>أبقِ حالة العقار محدّثة ليتوقف العملاء عن الاستفسار عن شيء لم يعد متاحًا.</span></p>
+        </div>
+      </div>
+
+      <h3><svg class="i"><use href="#i-cal"/></svg><span data-en>Viewings &amp; availability</span><span data-ar>المعاينات والتوفر</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-cal"/></svg></span>
+          <h4><span data-en>Viewing calendar</span><span data-ar>تقويم المعاينات</span></h4>
+          <p><span data-en>Appointments grouped by date, with a today / history toggle. Open any entry for the customer, property, time, location, the customer's notes and your own internal notes.</span><span data-ar>المواعيد مجمّعة حسب التاريخ، مع تبديل بين اليوم والسجل. وافتح أي موعد لعرض العميل والعقار والوقت والموقع وملاحظات العميل وملاحظاتك الداخلية.</span></p>
+          <span class="where">/dashboard/agent/calendar</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-check"/></svg></span>
+          <h4><span data-en>What you can do with a viewing</span><span data-ar>ما يمكنك فعله بالمعاينة</span></h4>
+          <p><span data-en>Confirm, reschedule, cancel, complete or mark a no-show, and add notes. After the visit, record whether the customer attended, their feedback, their interest level and the next action.</span><span data-ar>أكّد أو أعد الجدولة أو ألغِ أو أكمل أو سجّل عدم الحضور، وأضف ملاحظات. وبعد الزيارة دوّن حضور العميل وملاحظاته ومدى اهتمامه والإجراء التالي.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>
+          <h4><span data-en>When customers can book you</span><span data-ar>متى يمكن للعملاء حجز موعدك</span></h4>
+          <p><span data-en>Set recurring working hours per day of the week with a start and end time. Change it once and the booking page updates immediately.</span><span data-ar>حدّد ساعات عمل متكررة لكل يوم من أيام الأسبوع مع وقت البداية والنهاية. وغيّرها مرة واحدة لتتحدّث صفحة الحجز فورًا.</span></p>
+          <span class="where">/dashboard/agent/availability</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-lock"/></svg></span>
+          <h4><span data-en>Block time off</span><span data-ar>حجب أوقات</span></h4>
+          <p><span data-en>Block leave, meetings, training or personal time with a start, end and reason. Blocked periods are subtracted from bookable slots automatically.</span><span data-ar>احجب إجازة أو اجتماعًا أو تدريبًا أو وقتًا شخصيًا بتحديد البداية والنهاية والسبب. وتُستبعد الفترات المحجوبة من الأوقات المتاحة تلقائيًا.</span></p>
+        </div>
+      </div>
+
+      <h3><svg class="i"><use href="#i-users"/></svg><span data-en>Customers, follow-ups &amp; performance</span><span data-ar>العملاء والمتابعات والأداء</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-users"/></svg></span>
+          <h4><span data-en>Client list</span><span data-ar>قائمة العملاء</span></h4>
+          <p><span data-en>Name, phone, email, requirements, budget, preferred locations, interested properties, enquiries, viewings and activity history — for customers connected to your own leads. It is built automatically from your leads, not maintained by hand.</span><span data-ar>الاسم والهاتف والبريد والمتطلبات والميزانية والمناطق المفضّلة والعقارات محل الاهتمام والاستفسارات والمعاينات وسجل النشاط — للعملاء المرتبطين بعملائك المحتملين. وتُبنى القائمة تلقائيًا من عملائك، لا يدويًا.</span></p>
+          <span class="where">/dashboard/agent/customers</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-check"/></svg></span>
+          <h4><span data-en>Follow-up tasks</span><span data-ar>مهام المتابعة</span></h4>
+          <p><span data-en>Call the customer, send property details, follow up after a viewing, send documents, check on negotiation. Each task has a lead, priority, due date and time, notes and status — and overdue is calculated for you rather than left to memory.</span><span data-ar>الاتصال بالعميل، وإرسال تفاصيل العقار، والمتابعة بعد المعاينة، وإرسال المستندات، ومتابعة التفاوض. ولكل مهمة عميل محتمل وأولوية وموعد وملاحظات وحالة — والتأخير يُحسب تلقائيًا لا بالذاكرة.</span></p>
+          <span class="where">/dashboard/agent/follow-ups</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-chart"/></svg></span>
+          <h4><span data-en>Your numbers</span><span data-ar>أرقامك</span></h4>
+          <p><span data-en>Leads received, contacted and qualified; viewings booked and completed; conversions and lost leads; and your average response time from lead arrival to first contact.</span><span data-ar>العملاء المستلمون والمتواصَل معهم والمؤهَّلون؛ والمعاينات المحجوزة والمكتملة؛ والتحويلات والمفقودة؛ ومتوسط زمن استجابتك من وصول العميل إلى أول تواصل.</span></p>
+          <span class="where">/dashboard/agent/performance</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-download"/></svg></span>
+          <h4><span data-en>Export your lists</span><span data-ar>تصدير قوائمك</span></h4>
+          <p><span data-en>Download leads, properties and customers as a CSV file, or open a print-friendly view and save it as PDF from the browser.</span><span data-ar>نزّل العملاء المحتملين والعقارات والعملاء كملف CSV، أو افتح عرضًا مناسبًا للطباعة واحفظه PDF من المتصفح.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+          <h4><span data-en>Public profile</span><span data-ar>الملف العام</span></h4>
+          <p><span data-en>Name, photo, phone, email, job title, short bio and working hours — this is what customers see on your agent card.</span><span data-ar>الاسم والصورة والهاتف والبريد والمسمى الوظيفي ونبذة مختصرة وساعات العمل — وهذا ما يراه العملاء على بطاقتك.</span></p>
+          <span class="where">/dashboard/agent/profile</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-bell"/></svg></span>
+          <h4><span data-en>Notifications</span><span data-ar>الإشعارات</span></h4>
+          <p><span data-en>Alerted about new leads, lead assignment, new enquiries, viewing requests, confirmations, reschedules, cancellations, follow-ups due or overdue, and property approvals or change requests.</span><span data-ar>تصلك تنبيهات بالعملاء الجدد وإسناد العملاء والاستفسارات الجديدة وطلبات المعاينة والتأكيدات وإعادة الجدولة والإلغاءات والمتابعات المستحقة أو المتأخرة واعتمادات العقارات أو طلبات التعديل.</span></p>
+          <span class="where">/dashboard/agent/notifications</span>
+        </div>
+      </div>
+
+      <div class="note">
+        <svg class="i"><use href="#i-shield"/></svg>
+        <p>
+          <span data-en><strong>What an agent cannot do.</strong> Manage users or roles, see all company leads or customers, delete audit logs, change system settings, or publish a listing without permission. Attempting any of these returns a permission error — the rules live on the server.</span>
+          <span data-ar><strong>ما لا يمكن للوسيط فعله.</strong> إدارة المستخدمين أو الأدوار، أو رؤية جميع عملاء الشركة المحتملين أو عملائها، أو حذف سجلات التدقيق، أو تغيير إعدادات النظام، أو نشر إعلان دون صلاحية. ومحاولة أي من ذلك تُعيد خطأ صلاحيات — فالقواعد على الخادم.</span>
+        </p>
+      </div>
     </section>
 
     <!-- ============ 05 ============ -->
-    <section class="sec" id="admin">
+    <section class="sec r-admin" id="admin">
       <div class="sec-head">
         <span class="num">05</span>
         <div>
-          <h2><span data-en>Admin &amp; content management</span><span data-ar>الإدارة وإدارة المحتوى</span></h2>
-          <p class="sub"><span data-en>Running the business, and running the CMS.</span><span data-ar>إدارة الأعمال، وإدارة نظام المحتوى.</span></p>
+          <h2><span data-en>Admin features</span><span data-ar>مزايا الإدارة</span></h2>
+          <p class="sub">
+            <span data-en>Two connected areas: the content management system where listings and pages live, and the management dashboard for people, approvals, quality and reporting.</span>
+            <span data-ar>مجالان مترابطان: نظام إدارة المحتوى الذي تعيش فيه الإعلانات والصفحات، ولوحة الإدارة للأشخاص والاعتمادات والجودة والتقارير.</span>
+          </p>
+        </div>
+        <a class="sec-demo" href="https://realestate.gazellespc.com/en/login" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-send"/></svg>
+          <span data-en>Open demo login</span><span data-ar>افتح دخول العرض</span>
+        </a>
+      </div>
+
+      <h3><svg class="i"><use href="#i-building"/></svg><span data-en>Content &amp; listings</span><span data-ar>المحتوى والإعلانات</span></h3>
+      <div class="cards">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-building"/></svg></span>
+          <h4><span data-en>Properties</span><span data-ar>العقارات</span></h4>
+          <p><span data-en>The core catalogue: price, type, purpose, size, amenities, features, photos, floor plans, location and assigned agent. Reference numbers are generated automatically and never reused.</span><span data-ar>الكتالوج الأساسي: السعر والنوع والغرض والمساحة والمرافق والمزايا والصور والمخططات والموقع والوسيط المسؤول. وتُولَّد الأرقام المرجعية تلقائيًا ولا يُعاد استخدامها.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-home"/></svg></span>
+          <h4><span data-en>Projects &amp; developers</span><span data-ar>المشاريع والمطوّرون</span></h4>
+          <p><span data-en>Manage new developments and the companies behind them, including their units, construction milestones, brochures and profile pages.</span><span data-ar>أدر المشاريع الجديدة والشركات المالكة لها، بما في ذلك وحداتها ومراحل إنشائها وكتيّباتها وصفحاتها التعريفية.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-map"/></svg></span>
+          <h4><span data-en>Locations</span><span data-ar>المواقع</span></h4>
+          <p><span data-en>Maintain the areas used for browsing and filtering — governorate, wilayat, city and neighbourhood — with their map coordinates.</span><span data-ar>أبقِ المناطق المستخدمة في التصفح والتصفية محدّثة — المحافظة والولاية والمدينة والحي — مع إحداثياتها على الخريطة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-filter"/></svg></span>
+          <h4><span data-en>Amenities &amp; features</span><span data-ar>المرافق والمزايا</span></h4>
+          <p><span data-en>Curate the option lists customers filter by, grouped into categories so the filter panel stays tidy as the catalogue grows.</span><span data-ar>نظّم قوائم الخيارات التي يصفّي بها العملاء، مجمّعة في فئات لتبقى لوحة التصفية مرتّبة مع نمو الكتالوج.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-image"/></svg></span>
+          <h4><span data-en>Media library</span><span data-ar>مكتبة الوسائط</span></h4>
+          <p><span data-en>One place for every image, brochure and floor plan, with reusable assets and enforced file size and type limits. Images are re-encoded to modern formats with responsive sizes.</span><span data-ar>مكان واحد لكل صورة وكتيّب ومخطط، مع أصول قابلة لإعادة الاستخدام وحدود مفروضة للحجم والنوع. وتُعاد تهيئة الصور إلى صيغ حديثة بأحجام متعددة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-check"/></svg></span>
+          <h4><span data-en>Approval queue</span><span data-ar>قائمة الاعتماد</span></h4>
+          <p><span data-en>Review agent submissions, approve, publish or send back with a reason. Incomplete listings cannot be published, and nothing reaches the public site without approval.</span><span data-ar>راجع ما يرسله الوسطاء، واعتمد أو انشر أو أعِد مع ذكر السبب. ولا يمكن نشر الإعلانات غير المكتملة، ولا شيء يصل إلى الموقع العام دون اعتماد.</span></p>
         </div>
       </div>
 
-      <ul class="checks">
-        <li><span data-en><strong>Property approval queue</strong> — approve, publish or reject with a reason; incomplete listings cannot be published.</span><span data-ar><strong>قائمة اعتماد العقارات</strong> — اعتمد أو انشر أو ارفض مع ذكر السبب؛ ولا يمكن نشر الإعلانات غير المكتملة.</span></li>
-        <li><span data-en><strong>Review moderation</strong> — single and bulk actions, with status tabs and counts.</span><span data-ar><strong>إدارة التقييمات</strong> — إجراءات فردية وجماعية، مع تبويبات الحالة وعددها.</span></li>
-        <li><span data-en><strong>Reports</strong> — aggregate counts by status across properties, leads, viewings and users, with CSV and PDF export.</span><span data-ar><strong>التقارير</strong> — إحصاءات مجمّعة حسب الحالة للعقارات والعملاء والمعاينات والمستخدمين، مع تصدير CSV و PDF.</span></li>
-        <li><span data-en><strong>Notification templates</strong> — editable bilingual copy per event, with live preview and token substitution.</span><span data-ar><strong>قوالب الإشعارات</strong> — نصوص ثنائية اللغة قابلة للتحرير لكل حدث، مع معاينة فورية واستبدال الرموز.</span></li>
-        <li><span data-en><strong>User administration</strong> — role and status management, with protection against removing the last super-admin.</span><span data-ar><strong>إدارة المستخدمين</strong> — إدارة الأدوار والحالات، مع حماية من إزالة آخر مدير عام.</span></li>
-        <li><span data-en><strong>Full CMS admin</strong> — all 32 collections and 2 globals, with bilingual field labels and role-gated visibility.</span><span data-ar><strong>لوحة تحكم كاملة</strong> — جميع المجموعات الـ32 ومجموعتَي الإعدادات، مع تسميات حقول ثنائية اللغة وواجهة محجوبة حسب الدور.</span></li>
-        <li><span data-en><strong>Site settings</strong> — branding, contact details, maintenance mode, map provider, currency, storage provider, theme colours, AI configuration and legal/DPO details, all editable at runtime.</span><span data-ar><strong>إعدادات الموقع</strong> — العلامة التجارية وبيانات التواصل ووضع الصيانة ومزوّد الخرائط والعملة ومزوّد التخزين وألوان الواجهة وإعدادات الذكاء الاصطناعي وبيانات الخصوصية، وكلها قابلة للتعديل أثناء التشغيل.</span></li>
-        <li><span data-en><strong>Theming without a deploy</strong> — colour tokens validated for contrast and saturation, emitted as CSS variables for light and dark.</span><span data-ar><strong>تغيير الهوية دون إعادة نشر</strong> — ألوان مُتحقَّق من تباينها وتشبّعها، تُصدر كمتغيّرات CSS للوضعين الفاتح والداكن.</span></li>
-        <li><span data-en><strong>Audit log</strong> — append-only trail with redacted values, plus a security-events feed.</span><span data-ar><strong>سجل التدقيق</strong> — سجل غير قابل للتعديل بقيم محجوبة، إضافة إلى موجز بالأحداث الأمنية.</span></li>
-        <li><span data-en><strong>MFA administration</strong> — enrolment and reset for staff accounts.</span><span data-ar><strong>إدارة المصادقة الثنائية</strong> — التسجيل وإعادة الضبط لحسابات الموظفين.</span></li>
-      </ul>
+      <figure class="shot" data-shot="admin-01-property">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Property editing form</strong>
+          <span>Save as <code>shots/admin-01-property.png</code></span>
+        </div>
+        <figcaption><span data-en>Editing a listing, with the Arabic content alongside the English.</span><span data-ar>تحرير إعلان، مع المحتوى العربي بجانب الإنجليزي.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-users"/></svg><span data-en>People &amp; permissions</span><span data-ar>الأشخاص والصلاحيات</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-users"/></svg></span>
+          <h4><span data-en>Users &amp; roles</span><span data-ar>المستخدمون والأدوار</span></h4>
+          <p><span data-en>Create staff accounts, assign a role, suspend or disable when needed, and control which collections and actions each role can reach. The last super admin cannot be removed.</span><span data-ar>أنشئ حسابات الموظفين، وأسند الأدوار، وأوقف أو عطّل عند الحاجة، وتحكّم في المجموعات والإجراءات المتاحة لكل دور. ولا يمكن إزالة آخر مدير عام.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
+          <h4><span data-en>Agent records</span><span data-ar>سجلات الوسطاء</span></h4>
+          <p><span data-en>Each agent has a profile, contact details, licence number and expiry date, working hours, permissions and commission configuration — linked to the properties and leads assigned to them.</span><span data-ar>لكل وسيط ملف تعريفي وبيانات تواصل ورقم ترخيص وتاريخ انتهائه وساعات عمل وصلاحيات وإعدادات عمولة — مرتبطة بالعقارات والعملاء المسندين إليه.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
+          <h4><span data-en>Agent applications</span><span data-ar>طلبات الوسطاء</span></h4>
+          <p><span data-en>Review applications submitted from the public "join the team" form, and convert a good one into an agent account.</span><span data-ar>راجع الطلبات المقدّمة من نموذج «الانضمام إلى الفريق» العام، وحوّل الطلب الجيد إلى حساب وسيط.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-lock"/></svg></span>
+          <h4><span data-en>MFA administration</span><span data-ar>إدارة المصادقة الثنائية</span></h4>
+          <p><span data-en>Enrolment and reset for staff accounts, with two-step verification enforced for administrators.</span><span data-ar>التسجيل وإعادة الضبط لحسابات الموظفين، مع فرض التحقق بخطوتين على المديرين.</span></p>
+          <span class="where">/dashboard/admin/mfa</span>
+        </div>
+      </div>
+
+      <h3><svg class="i"><use href="#i-mail"/></svg><span data-en>Enquiries, viewings &amp; reviews</span><span data-ar>الاستفسارات والمعاينات والتقييمات</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-mail"/></svg></span>
+          <h4><span data-en>Every enquiry, with an owner</span><span data-ar>كل استفسار بمسؤول واضح</span></h4>
+          <p><span data-en>See every enquiry that comes in, its property, source, status and owner. Assign or reassign to an agent and change priority.</span><span data-ar>اطّلع على كل استفسار وارد وعقاره ومصدره وحالته والمسؤول عنه. وأسنده أو أعد إسناده إلى وسيط وغيّر الأولوية.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-chart"/></svg></span>
+          <h4><span data-en>Pipeline view</span><span data-ar>عرض المسار</span></h4>
+          <p><span data-en>Leads grouped by stage, so you can see what is progressing, what is stuck, and where an agent needs help.</span><span data-ar>العملاء المحتملون مجمّعون حسب المرحلة، لترى ما يتقدّم وما يتعثّر وأين يحتاج وسيط إلى دعم.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-cal"/></svg></span>
+          <h4><span data-en>Company-wide viewings</span><span data-ar>معاينات الشركة</span></h4>
+          <p><span data-en>A calendar of all visits across the company, with the outcome of each one.</span><span data-ar>تقويم يضم كل زيارات الشركة، مع نتيجة كل زيارة.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-star"/></svg></span>
+          <h4><span data-en>Review moderation</span><span data-ar>إدارة التقييمات</span></h4>
+          <p><span data-en>A queue where you read, approve, reply to or hide customer reviews before they appear publicly — with single and bulk actions and status tabs with counts.</span><span data-ar>قائمة تقرأ فيها تقييمات العملاء وتعتمدها أو تردّ عليها أو تخفيها قبل ظهورها علنًا — مع إجراءات فردية وجماعية وتبويبات حالة بأعدادها.</span></p>
+          <span class="where">/dashboard/admin/reviews</span>
+        </div>
+      </div>
+
+      <figure class="shot" data-shot="admin-02-reviews">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Review moderation queue</strong>
+          <span>Save as <code>shots/admin-02-reviews.png</code></span>
+        </div>
+        <figcaption><span data-en>The moderation queue with approve, reply and hide actions.</span><span data-ar>قائمة إدارة التقييمات مع إجراءات الاعتماد والردّ والإخفاء.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-bell"/></svg><span data-en>Notifications &amp; message templates</span><span data-ar>الإشعارات وقوالب الرسائل</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-bell"/></svg></span>
+          <h4><span data-en>Every message, in one place</span><span data-ar>كل الرسائل في مكان واحد</span></h4>
+          <p><span data-en>See what the platform has sent to customers and agents, to whom and when — useful when someone says they never received it.</span><span data-ar>اطّلع على ما أرسلته المنصة للعملاء والوسطاء، ولمن ومتى — مفيد حين يقول أحدهم إنه لم يستلم الرسالة.</span></p>
+          <span class="where">/dashboard/admin/notifications</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
+          <h4><span data-en>Editable bilingual templates</span><span data-ar>قوالب ثنائية اللغة قابلة للتحرير</span></h4>
+          <p><span data-en>Write the wording once for each event — viewing confirmed, viewing reminder, new property alert, enquiry received — in English and Arabic, with live preview and automatic substitution of names, references and dates.</span><span data-ar>اكتب النص مرة واحدة لكل حدث — تأكيد معاينة، تذكير بمعاينة، تنبيه عقار جديد، استلام استفسار — بالإنجليزية والعربية، مع معاينة فورية واستبدال تلقائي للأسماء والأرقام المرجعية والتواريخ.</span></p>
+          <span class="where">/dashboard/admin/notification-templates</span>
+        </div>
+      </div>
+
+      <figure class="shot" data-shot="admin-03-templates">
+        <div class="shot-ph">
+          <svg class="i"><use href="#i-image"/></svg>
+          <strong>Notification template editor</strong>
+          <span>Save as <code>shots/admin-03-templates.png</code></span>
+        </div>
+        <figcaption><span data-en>Editing a template with a live preview of the rendered message.</span><span data-ar>تحرير قالب مع معاينة فورية للرسالة النهائية.</span></figcaption>
+      </figure>
+
+      <h3><svg class="i"><use href="#i-chart"/></svg><span data-en>Reports &amp; settings</span><span data-ar>التقارير والإعدادات</span></h3>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-chart"/></svg></span>
+          <h4><span data-en>Reports</span><span data-ar>التقارير</span></h4>
+          <p><span data-en>Aggregate counts by status across properties, leads, viewings and users, with charts, CSV download and a print-friendly view for saving as PDF.</span><span data-ar>إحصاءات مجمّعة حسب الحالة للعقارات والعملاء المحتملين والمعاينات والمستخدمين، مع رسوم بيانية وتنزيل CSV وعرض مناسب للطباعة يُحفظ PDF.</span></p>
+          <span class="where">/dashboard/admin/reports</span>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-cog"/></svg></span>
+          <h4><span data-en>Site settings, no redeploy</span><span data-ar>إعدادات الموقع دون إعادة نشر</span></h4>
+          <p><span data-en>Branding and contact details, currency, maintenance mode, map provider, storage provider, theme colours, AI configuration and legal details — all editable at runtime.</span><span data-ar>العلامة التجارية وبيانات التواصل والعملة ووضع الصيانة ومزوّد الخرائط ومزوّد التخزين وألوان الواجهة وإعدادات الذكاء الاصطناعي والبيانات القانونية — كلها قابلة للتعديل أثناء التشغيل.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>
+          <h4><span data-en>Theming without a deploy</span><span data-ar>تغيير الهوية دون إعادة نشر</span></h4>
+          <p><span data-en>Colour tokens are validated for contrast and saturation, then emitted as CSS variables for both light and dark themes.</span><span data-ar>تُتحقَّق ألوان الهوية من التباين والتشبّع، ثم تُصدر كمتغيّرات CSS للوضعين الفاتح والداكن.</span></p>
+        </div>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-layers"/></svg></span>
+          <h4><span data-en>Full CMS admin</span><span data-ar>لوحة إدارة كاملة</span></h4>
+          <p><span data-en>All 31 collections and 2 settings groups, with bilingual field labels and role-gated visibility, so staff see only the parts of the system they need.</span><span data-ar>جميع المجموعات الـ31 ومجموعتَي الإعدادات، مع تسميات حقول ثنائية اللغة وواجهة محجوبة حسب الدور، فلا يرى الموظفون إلا ما يحتاجونه.</span></p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ 06 ============ -->
@@ -513,41 +1247,44 @@
       <div class="sec-head">
         <span class="num">06</span>
         <div>
-          <h2><span data-en>Platform capabilities</span><span data-ar>قدرات المنصة</span></h2>
-          <p class="sub"><span data-en>The cross-cutting systems that serve every surface.</span><span data-ar>الأنظمة الشاملة التي تخدم كل الواجهات.</span></p>
+          <h2><span data-en>Platform-wide capabilities</span><span data-ar>قدرات المنصة العامة</span></h2>
+          <p class="sub">
+            <span data-en>The cross-cutting systems that serve every surface.</span>
+            <span data-ar>الأنظمة الشاملة التي تخدم كل الواجهات.</span>
+          </p>
         </div>
       </div>
 
       <div class="cards">
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13.5 6 9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10.2 18.4a2 2 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-bell"/></svg></span>
           <h4><span data-en>Notifications</span><span data-ar>الإشعارات</span></h4>
           <p><span data-en>In-app, email, WhatsApp and SMS behind one dispatch layer. Editable bilingual templates per event, each with its own channel and on/off switch.</span><span data-ar>إشعارات داخل التطبيق والبريد وواتساب والرسائل النصية عبر طبقة إرسال واحدة. قوالب ثنائية اللغة قابلة للتحرير لكل حدث، ولكل منها قناته ومفتاح تشغيله.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6.5" width="16" height="12" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-spark"/></svg></span>
           <h4><span data-en>AI assistant</span><span data-ar>المساعد الذكي</span></h4>
-          <p><span data-en>Answers listing questions grounded only in published properties, with per-user daily quotas and booking tools. Provider, model and key are configured centrally.</span><span data-ar>يجيب عن أسئلة الإعلانات استنادًا إلى العقارات المنشورة فقط، مع حصص يومية لكل مستخدم وأدوات حجز. والمزوّد والطراز والمفتاح تُضبط مركزيًا.</span></p>
+          <p><span data-en>A listing assistant on property pages and a site-wide chat widget. Answers are grounded in published properties only, with per-user daily quotas, and booking actions offered as tools. Provider, model and key are configured centrally.</span><span data-ar>مساعد للإعلان في صفحات العقارات، ونافذة محادثة في كل الموقع. والإجابات مبنية على العقارات المنشورة فقط، مع حصص يومية لكل مستخدم، وأدوات حجز مقترحة. والمزوّد والطراز والمفتاح تُضبط مركزيًا.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.9"/><path d="M3.4 12h17.2M12 3.4c2.4 2.5 3.6 5.4 3.6 8.6S14.4 18.1 12 20.6c-2.4-2.5-3.6-5.4-3.6-8.6S9.6 5.9 12 3.4Z" stroke="currentColor" stroke-width="1.9"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-globe"/></svg></span>
           <h4><span data-en>Localization</span><span data-ar>التعريب والترجمة</span></h4>
           <p><span data-en>Field-level content localization across the whole data model, not just interface strings. English and Arabic are stored per locale, with English as the fallback.</span><span data-ar>تعريب المحتوى على مستوى الحقول في نموذج البيانات بالكامل، وليس نصوص الواجهة فقط. تُخزَّن العربية والإنجليزية لكل لغة على حدة، مع الإنجليزية كلغة احتياطية.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9.2 12 2 2 3.6-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
           <h4><span data-en>Privacy &amp; compliance</span><span data-ar>الخصوصية والامتثال</span></h4>
-          <p><span data-en>Immutable consent records, data-subject export and erasure requests, a breach register with a 72-hour clock and a 45-day response deadline.</span><span data-ar>سجلات موافقة غير قابلة للتعديل، وطلبات تصدير ومحو البيانات، وسجل خروقات بمهلة 72 ساعة ومهلة ردّ 45 يومًا.</span></p>
+          <p><span data-en>Consent records, customer data export and erasure requests, a breach register with a 72-hour clock, and a 45-day response deadline — all tracked from request to resolution.</span><span data-ar>سجلات الموافقة، وتصدير بيانات العميل وطلبات المحو، وسجل خروقات بمهلة 72 ساعة ومهلة ردّ 45 يومًا — وكلها متتبَّعة من الطلب حتى الإنجاز.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 18V9m5 9V5m5 13v-7m5 7V8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-chart"/></svg></span>
           <h4><span data-en>Caching &amp; performance</span><span data-ar>التخزين المؤقت والأداء</span></h4>
-          <p><span data-en>Tagged server-side caches invalidated by CMS hooks, so an admin edit appears without a redeploy. Media re-encoded to WebP with responsive variants.</span><span data-ar>ذاكرة مؤقتة موسومة على الخادم تُبطَل تلقائيًا عند تعديل المحتوى، فيظهر التغيير دون إعادة نشر. وتُعاد تهيئة الوسائط إلى WebP بأحجام متعددة.</span></p>
+          <p><span data-en>Tagged server-side caches invalidated automatically by content hooks, so an admin edit appears without a redeploy. Media is re-encoded with responsive variants.</span><span data-ar>ذاكرة مؤقتة موسومة على الخادم تُبطَل تلقائيًا عند تعديل المحتوى، فيظهر التغيير دون إعادة نشر. وتُعاد تهيئة الوسائط بأحجام متعددة.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M3.5 9h17M8 4v5M15 13h3M15 16.5h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
           <h4><span data-en>Audit &amp; observability</span><span data-ar>التدقيق والمراقبة</span></h4>
-          <p><span data-en>Every security-relevant action recorded with redacted values, plus error and performance reporting, a health endpoint and a container health check.</span><span data-ar>كل إجراء أمني يُسجَّل بقيم محجوبة، إضافة إلى تقارير الأخطاء والأداء، ونقطة فحص للحالة، وفحص صحة للحاوية.</span></p>
+          <p><span data-en>An append-only trail of every security-relevant action with sensitive values redacted, plus a security-events feed, error and performance reporting, and a health endpoint.</span><span data-ar>سجل غير قابل للتعديل لكل إجراء أمني مع حجب القيم الحسّاسة، إضافة إلى موجز بالأحداث الأمنية وتقارير الأخطاء والأداء ونقطة فحص للحالة.</span></p>
         </div>
       </div>
     </section>
@@ -558,12 +1295,15 @@
         <span class="num">07</span>
         <div>
           <h2><span data-en>Roles &amp; access</span><span data-ar>الأدوار والصلاحيات</span></h2>
-          <p class="sub"><span data-en>Four roles. Permissions are enforced on the server, never by hiding buttons.</span><span data-ar>أربعة أدوار. الصلاحيات مفروضة من الخادم، وليس بإخفاء الأزرار.</span></p>
+          <p class="sub">
+            <span data-en>Four roles. Permissions are enforced on the server, never by hiding buttons.</span>
+            <span data-ar>أربعة أدوار. الصلاحيات مفروضة من الخادم، لا بإخفاء الأزرار.</span>
+          </p>
         </div>
       </div>
 
       <div class="table-wrap">
-        <table class="matrix">
+        <table>
           <thead>
             <tr>
               <th><span data-en>Capability</span><span data-ar>القدرة</span></th>
@@ -579,7 +1319,7 @@
               <td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
             </tr>
             <tr>
-              <td><span data-en>Save favourites &amp; searches</span><span data-ar>حفظ المفضلة والبحوث</span></td>
+              <td><span data-en>Save favourites &amp; searches</span><span data-ar>حفظ المفضّلة والبحوث</span></td>
               <td class="yes">&#10003;</td><td class="no">&#8212;</td><td class="no">&#8212;</td><td class="no">&#8212;</td>
             </tr>
             <tr>
@@ -591,11 +1331,11 @@
               <td class="yes">&#10003;</td><td class="no">&#8212;</td><td class="no">&#8212;</td><td class="no">&#8212;</td>
             </tr>
             <tr>
-              <td><span data-en>Own listings &amp; lead pipeline</span><span data-ar>إعلاناته ومسار عملائه</span></td>
+              <td><span data-en>See own listings &amp; own lead pipeline</span><span data-ar>إعلاناته ومسار عملائه</span></td>
               <td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
             </tr>
             <tr>
-              <td><span data-en>All listings &amp; all leads</span><span data-ar>جميع الإعلانات والعملاء</span></td>
+              <td><span data-en>See all listings &amp; all leads</span><span data-ar>جميع الإعلانات والعملاء</span></td>
               <td class="no">&#8212;</td><td class="no">&#8212;</td><td class="yes">&#10003;</td><td class="yes">&#10003;</td>
             </tr>
             <tr>
@@ -622,11 +1362,11 @@
         </table>
       </div>
 
-      <div class="note tip">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10.5v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8.4" r="1.1" fill="currentColor"/></svg>
+      <div class="note">
+        <svg class="i"><use href="#i-shield"/></svg>
         <p>
-          <span data-en><strong>Row-level, not just role-level.</strong> An agent query returns only records assigned to them — enforced by a database-level filter, not by hiding a menu. Field-level rules go further: commission, internal notes and legal references are invisible to anyone outside the admin team, on every API.</span>
-          <span data-ar><strong>الصلاحيات على مستوى السجل، وليست على مستوى الدور فقط.</strong> استعلام الوسيط لا يعيد إلا السجلات المسندة إليه — بفلترة على مستوى قاعدة البيانات، لا بإخفاء قائمة. وتذهب قواعد الحقول أبعد: العمولة والملاحظات الداخلية والمراجع القانونية غير ظاهرة لأي جهة خارج فريق الإدارة، في كل واجهات البرمجة.</span>
+          <span data-en><strong>Row-level, not just role-level.</strong> An agent's query returns only records assigned to them — enforced by a database-level filter, not by hiding a menu. Field-level rules go further: commission, internal notes and legal references are invisible to anyone outside the admin team, on every API.</span>
+          <span data-ar><strong>الصلاحيات على مستوى السجل، لا الدور فقط.</strong> استعلام الوسيط لا يعيد إلا السجلات المسندة إليه — بفلترة على مستوى قاعدة البيانات، لا بإخفاء قائمة. وتذهب قواعد الحقول أبعد: العمولة والملاحظات الداخلية والمراجع القانونية غير ظاهرة لأي جهة خارج فريق الإدارة، في كل واجهات البرمجة.</span>
         </p>
       </div>
     </section>
@@ -637,7 +1377,10 @@
         <span class="num">08</span>
         <div>
           <h2><span data-en>Technology stack</span><span data-ar>التقنيات المستخدمة</span></h2>
-          <p class="sub"><span data-en>What it is built with, and why each choice was made.</span><span data-ar>ما بُنيت به المنصة، وسبب اختيار كل تقنية.</span></p>
+          <p class="sub">
+            <span data-en>What it is built with, and why each choice was made. Skim this section if you are not technical.</span>
+            <span data-ar>ما بُنيت به المنصة، وسبب اختيار كل تقنية. ويمكنك تجاوز هذا القسم إن لم تكن تقنيًا.</span>
+          </p>
         </div>
       </div>
 
@@ -654,12 +1397,12 @@
             <tr>
               <td class="tech" data-both>Next.js 16</td>
               <td><span data-en>Application framework</span><span data-ar>إطار التطبيق</span></td>
-              <td><span data-en>Server Components render SEO-critical pages on the server, and route groups keep the public site, dashboards and CMS cleanly separated in one app.</span><span data-ar>مكوّنات الخادم تعرض الصفحات المهمة لمحركات البحث على الخادم، ومجموعات المسارات تُبقي الموقع العام ولوحات التحكم ونظام إدارة المحتوى منفصلة بوضوح في تطبيق واحد.</span></td>
+              <td><span data-en>Server rendering keeps SEO-critical pages fast, and route groups keep the public site, the dashboards and the CMS cleanly separated in one app.</span><span data-ar>العرض من الخادم يُبقي الصفحات المهمة لمحركات البحث سريعة، ومجموعات المسارات تُبقي الموقع العام ولوحات التحكم ونظام إدارة المحتوى منفصلة بوضوح في تطبيق واحد.</span></td>
             </tr>
             <tr>
               <td class="tech" data-both>React 19</td>
               <td><span data-en>UI runtime</span><span data-ar>محرّك الواجهة</span></td>
-              <td><span data-en>Client Components are used only where interaction genuinely requires them; everything else stays on the server.</span><span data-ar>تُستخدم مكوّنات العميل فقط حيث تتطلب التفاعل فعلًا؛ ويبقى ما عداها على الخادم.</span></td>
+              <td><span data-en>Interactive components are used only where interaction genuinely requires them; everything else stays on the server.</span><span data-ar>تُستخدم المكوّنات التفاعلية فقط حيث تتطلب التفاعل فعلًا؛ ويبقى ما عداها على الخادم.</span></td>
             </tr>
             <tr>
               <td class="tech" data-both>TypeScript 5.7</td>
@@ -689,7 +1432,7 @@
             <tr>
               <td class="tech" data-both>next-intl</td>
               <td><span data-en>Bilingual routing</span><span data-ar>التوجيه ثنائي اللغة</span></td>
-              <td><span data-en>Locale-prefixed URLs with a shared catalogue and full right-to-left support.</span><span data-ar>روابط تحمل رمز اللغة مع كتالوج مشترك ودعم كامل للكتابة من اليمين إلى اليسار.</span></td>
+              <td><span data-en>Language-prefixed URLs with a shared catalogue and full right-to-left support.</span><span data-ar>روابط تحمل رمز اللغة مع كتالوج مشترك ودعم كامل للكتابة من اليمين إلى اليسار.</span></td>
             </tr>
             <tr>
               <td class="tech" data-both>Zod</td>
@@ -702,7 +1445,7 @@
               <td><span data-en>Structured content rather than raw HTML, so rich text stays portable and safe.</span><span data-ar>محتوى مُهيكل بدل HTML خام، فيبقى النص المنسّق آمنًا وقابلًا للنقل.</span></td>
             </tr>
             <tr>
-              <td class="tech" data-both>Leaflet / MapLibre / Google Maps</td>
+              <td class="tech" data-both>Leaflet · MapLibre · Google Maps</td>
               <td><span data-en>Maps</span><span data-ar>الخرائط</span></td>
               <td><span data-en>Three providers behind one interface, chosen in settings — no lock-in to a single vendor.</span><span data-ar>ثلاثة مزوّدين خلف واجهة واحدة، يُختار أحدها من الإعدادات — دون ارتباط بمزوّد واحد.</span></td>
             </tr>
@@ -739,7 +1482,7 @@
             <tr>
               <td class="tech" data-both>Vitest + Playwright</td>
               <td><span data-en>Testing</span><span data-ar>الاختبارات</span></td>
-              <td><span data-en>Unit and integration suites run without a browser; Playwright covers end-to-end flows.</span><span data-ar>مجموعات اختبار الوحدة والتكامل تعمل دون متصفح؛ و Playwright يغطي المسارات الكاملة.</span></td>
+              <td><span data-en>Unit and integration suites run without a browser; Playwright is configured for end-to-end flows.</span><span data-ar>مجموعات اختبار الوحدة والتكامل تعمل دون متصفح؛ و Playwright مهيَّأ للمسارات الكاملة.</span></td>
             </tr>
             <tr>
               <td class="tech" data-both>Docker</td>
@@ -757,7 +1500,10 @@
         <span class="num">09</span>
         <div>
           <h2><span data-en>Architecture</span><span data-ar>البنية المعمارية</span></h2>
-          <p class="sub"><span data-en>A modular monolith — one deployable, clearly separated layers.</span><span data-ar>بنية أحادية معيارية — وحدة نشر واحدة بطبقات منفصلة بوضوح.</span></p>
+          <p class="sub">
+            <span data-en>A modular monolith — one deployable, clearly separated layers.</span>
+            <span data-ar>بنية أحادية معيارية — وحدة نشر واحدة بطبقات منفصلة بوضوح.</span>
+          </p>
         </div>
       </div>
 
@@ -766,32 +1512,37 @@
         <span data-ar>لم يُقسَّم التطبيق إلى خدمات مصغّرة عن قصد. فهو عملية Next.js واحدة تضم الموقع العام ولوحات التحكم الثلاث ولوحة إدارة المحتوى وواجهة البرمجة — مع طبقات داخلية صارمة تتيح فصله لاحقًا إن اقتضت الحاجة.</span>
       </p>
 
-      <div class="layers">
-        <div class="layer">
-          <span class="lbl"><span data-en>Presentation</span><span data-ar>العرض</span></span>
-          <span class="items"><span data-en>Public site · agent, customer and admin dashboards · Payload CMS admin</span><span data-ar>الموقع العام · لوحات الوسيط والعميل والمدير · لوحة إدارة المحتوى</span></span>
+      <div class="cards two">
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-layers"/></svg></span>
+          <h4><span data-en>Presentation</span><span data-ar>العرض</span></h4>
+          <p><span data-en>Public site · customer, agent and admin dashboards · Payload CMS admin panel.</span><span data-ar>الموقع العام · لوحات العميل والوسيط والمدير · لوحة إدارة المحتوى.</span></p>
         </div>
-        <div class="layer hi">
-          <span class="lbl"><span data-en>Application</span><span data-ar>التطبيق</span></span>
-          <span class="items"><span data-en>Domain services · hand-written REST endpoints · server-side authorization</span><span data-ar>خدمات المجال · نقاط وصول مكتوبة يدويًا · تخويل من الخادم</span></span>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-cog"/></svg></span>
+          <h4><span data-en>Application</span><span data-ar>التطبيق</span></h4>
+          <p><span data-en>Domain services · hand-written REST endpoints · server-side authorization.</span><span data-ar>خدمات المجال · نقاط وصول مكتوبة يدويًا · تخويل من الخادم.</span></p>
         </div>
-        <div class="layer">
-          <span class="lbl"><span data-en>Content &amp; data</span><span data-ar>المحتوى والبيانات</span></span>
-          <span class="items"><span data-en>Payload collections and globals · access rules · lifecycle hooks</span><span data-ar>مجموعات وإعدادات Payload · قواعد الوصول · خطافات دورة الحياة</span></span>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
+          <h4><span data-en>Content &amp; data</span><span data-ar>المحتوى والبيانات</span></h4>
+          <p><span data-en>Payload collections and globals · access rules · lifecycle hooks.</span><span data-ar>مجموعات وإعدادات Payload · قواعد الوصول · خطافات دورة الحياة.</span></p>
         </div>
-        <div class="layer">
-          <span class="lbl"><span data-en>Infrastructure</span><span data-ar>البنية التحتية</span></span>
-          <span class="items"><span data-en>PostgreSQL · object storage · Redis · vector index · mail and messaging</span><span data-ar>PostgreSQL · تخزين كائنات · Redis · فهرس متجهي · البريد والرسائل</span></span>
+        <div class="card">
+          <span class="ico"><svg class="i"><use href="#i-building"/></svg></span>
+          <h4><span data-en>Infrastructure</span><span data-ar>البنية التحتية</span></h4>
+          <p><span data-en>PostgreSQL · object storage · Redis · vector index · mail and messaging.</span><span data-ar>PostgreSQL · تخزين كائنات · Redis · فهرس متجهي · البريد والرسائل.</span></p>
         </div>
       </div>
 
-      <h3><span data-en>Design principles</span><span data-ar>مبادئ التصميم</span></h3>
+      <h3><svg class="i"><use href="#i-check"/></svg><span data-en>Design principles</span><span data-ar>مبادئ التصميم</span></h3>
       <ul class="checks">
         <li><span data-en><strong>Explicit public contracts.</strong> Public responses are built by whitelist serializers, so a new internal field can never leak by default.</span><span data-ar><strong>عقود عامة صريحة.</strong> الردود العامة تُبنى بقوائم بيضاء، فلا يمكن لحقل داخلي جديد أن يتسرّب افتراضيًا.</span></li>
         <li><span data-en><strong>Server-side authorization only.</strong> Hiding a button is not security; every rule is enforced where the data is read or written.</span><span data-ar><strong>التخويل من الخادم فقط.</strong> إخفاء زر ليس حماية؛ كل قاعدة تُفرض عند قراءة البيانات أو كتابتها.</span></li>
         <li><span data-en><strong>Business logic outside the CMS.</strong> Complex workflows live in services, keeping CMS hooks focused on lifecycle concerns.</span><span data-ar><strong>منطق الأعمال خارج نظام المحتوى.</strong> المسارات المعقّدة تعيش في خدمات مستقلة، لتبقى خطافات نظام المحتوى مختصة بدورة الحياة.</span></li>
         <li><span data-en><strong>Optional by default.</strong> Every external integration disables itself when unconfigured, so the system runs with no third-party accounts at all.</span><span data-ar><strong>اختياري افتراضيًا.</strong> كل تكامل خارجي يعطّل نفسه عند عدم تهيئته، فيعمل النظام دون أي حسابات خارجية إطلاقًا.</span></li>
         <li><span data-en><strong>No premature splitting.</strong> Modular monolith until there is a demonstrated reason to separate a service.</span><span data-ar><strong>لا فصل قبل الحاجة.</strong> بنية أحادية معيارية إلى أن يظهر سبب واضح لفصل خدمة.</span></li>
+        <li><span data-en><strong>Editable at runtime.</strong> Branding, contact details, maps, storage and AI configuration are settings, not code changes.</span><span data-ar><strong>قابلة للتعديل أثناء التشغيل.</strong> الهوية وبيانات التواصل والخرائط والتخزين وإعدادات الذكاء الاصطناعي إعداداتٌ لا تغييرات برمجية.</span></li>
       </ul>
     </section>
 
@@ -801,34 +1552,37 @@
         <span class="num">10</span>
         <div>
           <h2><span data-en>Quality &amp; security</span><span data-ar>الجودة والأمان</span></h2>
-          <p class="sub"><span data-en>How correctness is demonstrated rather than assumed.</span><span data-ar>كيف نُثبت الصحة بدل افتراضها.</span></p>
+          <p class="sub">
+            <span data-en>How correctness is demonstrated rather than assumed.</span>
+            <span data-ar>كيف نُثبت الصحة بدل افتراضها.</span>
+          </p>
         </div>
       </div>
 
-      <div class="cards">
+      <div class="cards two">
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-check"/></svg></span>
           <h4><span data-en>Automated tests</span><span data-ar>اختبارات آلية</span></h4>
-          <p><span data-en>Six unit suites covering the permission matrix, notification channels, document access, licence rules, property hooks and public serialization; two integration suites against a real database.</span><span data-ar>ست مجموعات اختبار وحدة تغطي مصفوفة الصلاحيات وقنوات الإشعارات والوصول للمستندات وقواعد التراخيص وخطافات العقارات والتصدير العام؛ ومجموعتا تكامل على قاعدة بيانات حقيقية.</span></p>
+          <p><span data-en>Unit suites covering the permission matrix, notification channels, document access, property hooks and public serialization, plus integration suites that run against a real database.</span><span data-ar>مجموعات اختبار وحدة تغطي مصفوفة الصلاحيات وقنوات الإشعارات والوصول للمستندات وخطافات العقارات والتصدير العام، إضافة إلى مجموعات تكامل تعمل على قاعدة بيانات حقيقية.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <h4><span data-en>Nine verification gates</span><span data-ar>تسع بوابات تحقق</span></h4>
-          <p><span data-en>Purpose-built scripts that check types, lint, localization completeness, label coverage, locale parity, rendered output, secret handling and every notification path.</span><span data-ar>سكربتات مخصّصة تتحقق من الأنواع والتنميق واكتمال التعريب وتغطية التسميات وتكافؤ اللغات والمخرجات المعروضة ومعالجة الأسرار وكل مسارات الإشعارات.</span></p>
+          <span class="ico"><svg class="i"><use href="#i-list"/></svg></span>
+          <h4><span data-en>Verification gates</span><span data-ar>بوابات تحقق</span></h4>
+          <p><span data-en>Purpose-built scripts that check types, lint, localization completeness, label coverage, language parity, rendered output, secret handling and every notification path.</span><span data-ar>سكربتات مخصّصة تتحقق من الأنواع والتنميق واكتمال التعريب وتغطية التسميات وتكافؤ اللغات والمخرجات المعروضة ومعالجة الأسرار وكل مسارات الإشعارات.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5v5l3.2 2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-shield"/></svg></span>
           <h4><span data-en>Gates are break-tested</span><span data-ar>البوابات مُختبرة بالإفشال</span></h4>
           <p><span data-en>A passing gate is not trusted until it has been shown to fail on the defect it claims to catch — because a check that recognises only some spellings validates only those.</span><span data-ar>لا نثق ببوابة ناجحة حتى نُثبت أنها تفشل عند وجود الخلل الذي تدّعي كشفه — لأن الفحص الذي يعرف صيغًا بعينها لا يتحقق إلا منها.</span></p>
         </div>
         <div class="card">
-          <span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.6 4.6 7v5.3c0 4.3 3.1 7.4 7.4 8.1 4.3-.7 7.4-3.8 7.4-8.1V7L12 3.6Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
+          <span class="ico"><svg class="i"><use href="#i-key"/></svg></span>
           <h4><span data-en>Secrets handled once</span><span data-ar>الأسرار في مكان واحد</span></h4>
-          <p><span data-en>The AI key is encrypted at rest, returned only masked, and has exactly one decrypt site. A gate proves the stored value is never plaintext or the mask.</span><span data-ar>مفتاح الذكاء الاصطناعي مشفّر عند التخزين، ولا يُعاد إلا محجوبًا، وله موقع فك تشفير واحد فقط. وتبوّنة تُثبت أن القيمة المخزّنة ليست نصًا صريحًا ولا القناع نفسه.</span></p>
+          <p><span data-en>The AI key is encrypted at rest, returned only masked, and has exactly one decrypt site. A gate proves the stored value is never plaintext or the mask.</span><span data-ar>مفتاح الذكاء الاصطناعي مشفّر عند التخزين، ولا يُعاد إلا محجوبًا، وله موقع فك تشفير واحد فقط. وبوابة تُثبت أن القيمة المخزّنة ليست نصًا صريحًا ولا القناع نفسه.</span></p>
         </div>
       </div>
 
-      <h3><span data-en>Security posture</span><span data-ar>الوضع الأمني</span></h3>
+      <h3><svg class="i"><use href="#i-lock"/></svg><span data-en>Security posture</span><span data-ar>الوضع الأمني</span></h3>
       <ul class="checks">
         <li><span data-en>Two-factor authentication enforced for administrators, with session-bound verification.</span><span data-ar>مصادقة ثنائية إلزامية للمديرين، مع تحقق مرتبط بالجلسة.</span></li>
         <li><span data-en>Content security policy and hardened response headers on every request.</span><span data-ar>سياسة أمان المحتوى وترويسات استجابة مُقوّاة على كل طلب.</span></li>
@@ -836,31 +1590,83 @@
         <li><span data-en>Append-only audit trail with automatic redaction of passwords, tokens and hashes.</span><span data-ar>سجل تدقيق غير قابل للتعديل مع حجب تلقائي لكلمات المرور والرموز والبصمات.</span></li>
         <li><span data-en>Document-level access control on legal files, respecting the strictest restriction across every property that references them.</span><span data-ar>تحكم في الوصول على مستوى المستند للملفات القانونية، يراعي أشدّ القيود بين كل العقارات التي تشير إليها.</span></li>
         <li><span data-en>Fail-fast startup: a missing database URL or a weak secret stops the build, not the first customer request.</span><span data-ar>فشل مبكر عند الإقلاع: غياب رابط قاعدة البيانات أو ضعف المفتاح السري يوقف البناء، لا أول طلب من عميل.</span></li>
+        <li><span data-en>Customer data isolation: an account can never reach another customer's enquiries, viewings or notes.</span><span data-ar>عزل بيانات العملاء: لا يمكن لأي حساب الوصول إلى استفسارات عميل آخر أو معايناته أو ملاحظاته.</span></li>
+        <li><span data-en>Input validation on the server for every form, independent of the browser.</span><span data-ar>تحقق من المدخلات على الخادم لكل نموذج، بشكل مستقل عن المتصفح.</span></li>
       </ul>
     </section>
 
     <!-- ============ 11 ============ -->
-    <section class="sec" id="next">
+    <section class="sec" id="shots">
       <div class="sec-head">
         <span class="num">11</span>
         <div>
-          <h2><span data-en>What's next</span><span data-ar>الخطوات القادمة</span></h2>
-          <p class="sub"><span data-en>Stated plainly, because a feature list that hides its gaps isn't trustworthy.</span><span data-ar>بصراحة تامة، لأن قائمة مزايا تُخفي نقصها لا تستحق الثقة.</span></p>
+          <h2><span data-en>Screenshots to add</span><span data-ar>الصور المطلوب إضافتها</span></h2>
+          <p class="sub">
+            <span data-en>Save each image with the exact file name below, in a folder called <code>shots</code> next to this file. They drop into place automatically — no editing needed.</span>
+            <span data-ar>احفظ كل صورة بالاسم المذكور أدناه، في مجلد باسم <code>shots</code> بجانب هذا الملف. وستظهر في مكانها تلقائيًا — دون أي تعديل.</span>
+          </p>
         </div>
       </div>
 
-      <ul class="checks">
-        <li><span data-en><strong>Data retention and permanent erasure.</strong> The policy is published and account closure works, but the scheduled job that performs permanent erasure after the 30-day grace period is not built yet. This is the highest-priority item.</span><span data-ar><strong>الاحتفاظ بالبيانات والمحو النهائي.</strong> السياسة منشورة وإغلاق الحساب يعمل، لكن المهمة المجدولة التي تنفّذ المحو النهائي بعد فترة السماح (30 يومًا) لم تُبنَ بعد. وهذه أعلى أولوية.</span></li>
-        <li><span data-en><strong>Feature flags.</strong> Flags can be created and edited in the admin panel, but no runtime code reads them yet — gating is currently done by role rules in code.</span><span data-ar><strong>مفاتيح المزايا.</strong> يمكن إنشاء المفاتيح وتعديلها من لوحة الإدارة، لكن لا توجد شيفرة تشغيلية تقرأها بعد — والتحكم حاليًا يتم بقواعد الأدوار في الشيفرة.</span></li>
-        <li><span data-en><strong>End-to-end test coverage.</strong> The test runner is configured but no end-to-end scenarios are written, so that stage currently passes without exercising anything.</span><span data-ar><strong>تغطية الاختبارات الشاملة.</strong> أداة الاختبار مهيَّأة لكن لا توجد سيناريوهات شاملة مكتوبة، فتمرّ تلك المرحلة دون اختبار أي شيء فعليًا.</span></li>
-        <li><span data-en><strong>Geospatial indexing.</strong> Location search is accurate but computed in application code. At national inventory scale it will want a spatial index.</span><span data-ar><strong>الفهرسة الجغرافية.</strong> البحث بالموقع دقيق لكنه يُحسب في شيفرة التطبيق. وعند الوصول إلى مخزون بحجم وطني سيحتاج إلى فهرس مكاني.</span></li>
-      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span data-en>File name</span><span data-ar>اسم الملف</span></th>
+              <th><span data-en>Section</span><span data-ar>القسم</span></th>
+              <th><span data-en>What to capture</span><span data-ar>ما يجب تصويره</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tech" data-both>pub-01-home.png</td>
+              <td><span data-en>Public website</span><span data-ar>الموقع العام</span></td>
+              <td><span data-en>Home page, top of the page including the search bar</span><span data-ar>الصفحة الرئيسية، أعلى الصفحة مع شريط البحث</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>cust-01-dashboard.png</td>
+              <td><span data-en>Customer</span><span data-ar>العميل</span></td>
+              <td><span data-en>Customer dashboard overview</span><span data-ar>نظرة عامة على لوحة تحكم العميل</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>cust-02-viewing.png</td>
+              <td><span data-en>Customer</span><span data-ar>العميل</span></td>
+              <td><span data-en>Booking a viewing: date chosen and time slots listed</span><span data-ar>حجز معاينة: التاريخ المختار والأوقات المعروضة</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>agent-01-dashboard.png</td>
+              <td><span data-en>Agent</span><span data-ar>الوسيط</span></td>
+              <td><span data-en>Agent dashboard: new leads, today's follow-ups, today's viewings</span><span data-ar>لوحة الوسيط: العملاء الجدد ومتابعات اليوم ومعاينات اليوم</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>agent-02-lead.png</td>
+              <td><span data-en>Agent</span><span data-ar>الوسيط</span></td>
+              <td><span data-en>A lead detail page showing the activity timeline</span><span data-ar>صفحة عميل محتمل مع سجل الأنشطة</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>admin-01-property.png</td>
+              <td><span data-en>Admin</span><span data-ar>الإدارة</span></td>
+              <td><span data-en>Editing a property listing</span><span data-ar>تحرير إعلان عقار</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>admin-02-reviews.png</td>
+              <td><span data-en>Admin</span><span data-ar>الإدارة</span></td>
+              <td><span data-en>Review moderation queue</span><span data-ar>قائمة إدارة التقييمات</span></td>
+            </tr>
+            <tr>
+              <td class="tech" data-both>admin-03-templates.png</td>
+              <td><span data-en>Admin</span><span data-ar>الإدارة</span></td>
+              <td><span data-en>Notification template editor</span><span data-ar>محرّر قوالب الإشعارات</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-      <div class="note tip">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="7.9" r="1.2" fill="currentColor"/></svg>
+      <div class="note">
+        <svg class="i"><use href="#i-image"/></svg>
         <p>
-          <span data-en>Technical detail for each of these — and the full data model, API surface and runbooks — is in the implementation reference under <code data-both>docs/reference/</code>.</span>
-          <span data-ar>التفاصيل التقنية لكل بند من هذه البنود — إضافة إلى نموذج البيانات الكامل وواجهات البرمجة وأدلة التشغيل — موجودة في المرجع التنفيذي داخل <code data-both>docs/reference/</code>.</span>
+          <span data-en><strong>Before you capture:</strong> sign in with a demo account, remove any real customer names or phone numbers, and use a browser window around 1440 px wide. Save as PNG (JPG and WebP also work).</span>
+          <span data-ar><strong>قبل التصوير:</strong> سجّل الدخول بحساب تجريبي، وأزل أي أسماء أو أرقام هواتف حقيقية، واستخدم نافذة متصفح بعرض 1440 بكسل تقريبًا. واحفظ الصورة بصيغة PNG (وتعمل أيضًا JPG و WebP).</span>
         </p>
       </div>
     </section>
@@ -868,16 +1674,19 @@
   </main>
 </div>
 
-<footer class="foot">
-  <div class="foot-inner">
+<footer>
+  <div class="wrap">
     <span>
-      <span data-en>Platform overview · September 2026</span>
-      <span data-ar>نظرة عامة على المنصة · سبتمبر 2026</span>
+      <strong><span data-en>Platform overview · September 2026</span><span data-ar>نظرة عامة على المنصة · سبتمبر 2026</span></strong><br />
+      <span data-en>Features listed here are live today. Companion document: the customer guide, for property seekers.</span>
+      <span data-ar>المزايا المذكورة هنا متاحة اليوم. مستند مرافق: دليل العملاء، للباحثين عن عقار.</span>
     </span>
-    <span class="spacer"></span>
-    <span>
-      <span data-en>Companion document: the customer guide, for property seekers.</span>
-      <span data-ar>مستند مرافق: دليل العملاء، للباحثين عن عقار.</span>
+    <span style="display:flex;flex-direction:column;align-items:flex-end;gap:10px">
+      <a class="btn demo-btn" href="https://realestate.gazellespc.com/en/login" target="_blank" rel="noopener">
+        <svg class="i" style="width:16px;height:16px"><use href="#i-send"/></svg>
+        <span data-en>Open the live demo</span><span data-ar>افتح العرض التجريبي</span>
+      </a>
+      <span data-both style="font-size:12.5px;opacity:.7">docs/platform-overview.html</span>
     </span>
   </div>
 </footer>
@@ -886,6 +1695,7 @@
 (function () {
   var root = document.documentElement;
 
+  /* ---- language ---- */
   var btnEn = document.getElementById('btn-en');
   var btnAr = document.getElementById('btn-ar');
 
@@ -903,6 +1713,7 @@
   try { savedLang = localStorage.getItem('guide-lang'); } catch (e) {}
   if (savedLang === 'ar' || savedLang === 'en') setLang(savedLang);
 
+  /* ---- theme ---- */
   var themeBtn = document.getElementById('themeBtn');
   function currentTheme() {
     var explicit = root.getAttribute('data-theme');
@@ -918,8 +1729,75 @@
   try { savedTheme = localStorage.getItem('guide-theme'); } catch (e) {}
   if (savedTheme === 'dark' || savedTheme === 'light') root.setAttribute('data-theme', savedTheme);
 
+  /* ---- print ---- */
   document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
 
+  /* ---- copy demo credentials ---- */
+  function writeClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    legacyCopy(text);
+    return Promise.resolve();
+  }
+  function legacyCopy(text) {
+    // file:// and older browsers have no async clipboard
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function flash(btn) {
+    if (btn.getAttribute('data-busy')) return;
+    btn.setAttribute('data-busy', '1');
+    var original = btn.innerHTML;
+    var lang = document.documentElement.lang;
+    btn.innerHTML = lang === 'ar' ? 'تم النسخ ✓' : 'Copied ✓';
+    btn.classList.add('done');
+    setTimeout(function () {
+      btn.innerHTML = original;
+      btn.classList.remove('done');
+      btn.removeAttribute('data-busy');
+    }, 1500);
+  }
+  document.querySelectorAll('[data-copy], [data-copy-all]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var value = btn.getAttribute('data-copy-all') || btn.getAttribute('data-copy') || '';
+      writeClipboard(value).then(function () { flash(btn); });
+    });
+  });
+
+  /* ---- screenshots: drop shots/<id>.png next to this file and they appear ---- */
+  var SHOT_DIR = 'shots/';
+  var SHOT_EXT = ['png', 'jpg', 'jpeg', 'webp'];
+
+  document.querySelectorAll('figure.shot[data-shot]').forEach(function (fig) {
+    var id = fig.getAttribute('data-shot');
+    var ph = fig.querySelector('.shot-ph');
+    if (!id || !ph) return;
+
+    var idx = 0;
+    function tryNext() {
+      if (idx >= SHOT_EXT.length) return;          // none found — keep the placeholder
+      var img = new Image();
+      img.onload = function () {
+        img.alt = id;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        ph.replaceWith(img);
+      };
+      img.onerror = function () { idx++; tryNext(); };
+      img.src = SHOT_DIR + id + '.' + SHOT_EXT[idx];
+    }
+    tryNext();
+  });
+
+  /* ---- highlight the current section in the contents ---- */
   var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
   var targets = links
     .map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
@@ -936,7 +1814,7 @@
       links.forEach(function (a) {
         a.classList.toggle('active', activeId !== null && a.getAttribute('href') === '#' + activeId);
       });
-    }, { rootMargin: '-84px 0px -68% 0px', threshold: 0 });
+    }, { rootMargin: '-80px 0px -68% 0px', threshold: 0 });
     targets.forEach(function (t) { io.observe(t); });
   }
 })();

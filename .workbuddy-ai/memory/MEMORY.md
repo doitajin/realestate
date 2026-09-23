@@ -43,9 +43,18 @@ Narrative → daily logs; i18n audit method → `i18n-coverage-audit` skill.
 ## Open
 - Enum slugs leak into template tokens (`{{enquiryType}}` → `general` in the Arabic body) — needs per-locale `templateData` + enum labels readable by `t()`.
 - `tests/int/reviews.int.spec.ts` times out → `afterAll` never runs → leaks `it-rev-*` rows.
+- **`/en/dashboard/agent` renders "Something went wrong" for a Super Admin** (found on the production demo 2026-09-23); `/en/dashboard/agent/leads` works. The agent overview page probably assumes `role === 'agent'` and dereferences null. Not yet reproduced locally.
+- Icon set has an invalid SVG arc: console error `<path> attribute d: Expected arc flag ('0' or '1')` — path ends `… 7 10 7a9 0 0 0 3.4-.66`.
+
+## Demo environment
+- `https://realestate.gazellespc.com` (root 307 → `/en`). Demo credentials are in `docs/platform-overview.html`, not here.
+- The demo login is a **Super Admin**, so it reaches `/dashboard/admin*` but *not* the customer dashboard (by design: `role !== 'customer'` → redirect to login) and the agent overview currently errors.
 
 ## Conventions
 - Validation is JS-driven (`noValidate` + `useInlineForm` + Zod, `src/lib/schemas.ts`).
 - Enums (`viewType`, `orientation`, `constructionStatus`, `projectType`, `ownershipType`, `pricePeriod`, `listingCategory`) are locale-independent slugs — use `enumLabel()`/`enumLabels()`.
 - `messages/*.json`: `’` not ASCII `'` (MessageFormat), LF; `src/i18n/collections.*.json` + `scripts/*.ts` CRLF. `messages/{en,ar}.json` is what next-intl loads; `src/i18n/messages.*.json` is legacy.
 - Admin labels wire at config time (`labels['<slug>'].fields.<name>` / `.descriptions.<path>` / `.options['<f>']['<v>']` / `.tabs.<key>`); a missing entry is `undefined`, not an error. Custom keys never reach the browser → `ADMIN_LABELS` + `useAdminT()`.
+- **Adding markup that uses a class name does not mean the class exists.** After a rewrite that removed the only user of `.btn`/`.hero-cta`, the rules were deleted; new buttons rendered as bare inline anchors (21 px, no padding) while structure/toggle checks still passed. Measure `getBoundingClientRect()` per element when verifying a UI addition.
+- **Playwright: wait for hydration before clicking a form** — `waitForFunction(() => { const f = document.querySelector('form'); return f && Object.keys(f).some(k => k.startsWith('__react')) })`. Clicking too early triggers a native GET submit, which puts form fields (incl. passwords) in the URL and looks exactly like a security vulnerability. It is a timing signature, not a bug.
+- Browser tests must run over `file://` here — `localhost`/`127.0.0.1` is blocked in the sandbox (502).
