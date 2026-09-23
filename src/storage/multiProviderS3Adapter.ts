@@ -45,9 +45,12 @@ const LOCAL_MIME: Record<string, string> = {
 }
 
 function fileResponse(bytes: Buffer, contentType: string, range?: string | null): Response {
+  const isImage = contentType.startsWith('image/')
   const headers = new Headers({
     'Content-Type': contentType,
-    'Cache-Control': 'private, no-store',
+    'Cache-Control': isImage
+      ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=86400, stale-while-revalidate=604800',
     'X-Content-Type-Options': 'nosniff',
     'Accept-Ranges': 'bytes',
   })
@@ -71,10 +74,12 @@ function fileResponse(bytes: Buffer, contentType: string, range?: string | null)
     }
     headers.set('Content-Range', `bytes ${start}-${end}/${size}`)
     headers.set('Content-Length', String(end - start + 1))
-    return new Response(bytes.subarray(start, end + 1), { status: 206, headers })
+    // Cast to BodyInit: Node Buffer extends Uint8Array<ArrayBufferLike>, which TS DOM
+    // lib rejects for BodyInit because BodyInit expects ArrayBuffer, not ArrayBufferLike.
+    return new Response(bytes.subarray(start, end + 1) as unknown as BodyInit, { status: 206, headers })
   }
   headers.set('Content-Length', String(bytes.length))
-  return new Response(bytes, { status: 200, headers })
+  return new Response(bytes as unknown as BodyInit, { status: 200, headers })
 }
 
 // All media is stored flat under `media/<filename>` (the cloud-storage plugin
