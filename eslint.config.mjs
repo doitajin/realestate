@@ -33,6 +33,9 @@ const eslintConfig = [
   {
     ignores: [
       '.next/',
+      // verification build dir created by WorkBuddy during the loading-boundary
+      // build check; git-ignored and removed on the next clean `rm -rf .next`.
+      '.next-verify/',
       'src/payload-types.ts',
       'src/payload-generated-schema.ts',
       // AI-tooling / agent-workspace folders ship their own scripts; they are

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { ShimmerEffect } from '@payloadcms/ui'
 
 import { useAdminT, type AdminTranslationKey } from '@/lib/adminI18n'
 
@@ -114,6 +115,14 @@ export default function AIStatusPanel({ canTest = true }: { canTest?: boolean })
             <span className="text-[0.65rem]">●</span>
             {t('admin.aiStatus.checking')}
           </span>
+        )}
+        {/* Reserve the provider/key rows while the status request is in flight —
+            otherwise the card grows by two lines the moment it resolves. */}
+        {!status && (
+          <div className="flex flex-col gap-2" aria-hidden>
+            <ShimmerEffect height={14} width="60%" />
+            <ShimmerEffect height={14} width="35%" />
+          </div>
         )}
         {detail.provider && (
           <div className="text-sm text-base-content/80">

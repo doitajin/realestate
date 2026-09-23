@@ -13,6 +13,15 @@ Narrative → daily logs; i18n audit method → `i18n-coverage-audit` skill.
 - A secret is correct only if you can name its single decrypt site (`src/lib/ai/crypto.ts`).
 - A count is not a sequence — `generateReference(prefix, count+1)` re-issues taken numbers after any gap → 500 on the public lead form. Use `nextReferenceSequence()` (`lib/format.ts`).
 - A unit test can encode the bug — grep tests for the old contract when you change one.
+- **daisyUI 5 `.skeleton` sets no `display`** — a bare `<span>` collapses and `height`/`width`/`aspect-ratio` are ignored. `src/components/Skeleton.tsx` forces `display: block`; keep it that way.
+- **A skeleton must match the real card's outer classes and aspect ratio** — a differently-sized placeholder still shifts layout, which is the whole point.
+- **Payload admin (`/admin`) has no daisyUI.** Use `ShimmerEffect` / `StaggeredShimmers` from `@payloadcms/ui` + `var(--theme-*)`; `.skeleton` and `bg-base-100` do not exist there.
+- **`next/dynamic` + `ssr: false` is a hard build error in a Server Component** (Next 16). Put the lazy imports in a `'use client'` module — see `src/components/charts/LazyCharts.tsx`.
+- `loading.tsx` must not be added blanket at `(frontend)/[locale]/` — it also covers `(auth)/login` etc. Add per route. Label it via `getLoadingLabel()` (`src/i18n/loading.ts`), never a literal.
+- **`loading.tsx` bodies may be inlined** into shared `[root-of-the-server]`/`src_*.js` chunks rather than split into a standalone `_loading_tsx_` chunk (esp. root-level/shared boundaries like `(dashboard)/[locale]/dashboard` and `(frontend)/[locale]`). A missing `_loading_tsx_` chunk is **NOT** "not built" — confirm via unique-content grep (`TableSkeleton` is used only by the dashboard boundary; the generic frontend boundary uses `px-4 py-8 md:py-12`).
+- **Safe-delete hook blocks `rm -rf .next`** (bulk >50 files → "Permission denied" / SIGTERM non-interactively). A clean rebuild via `rm` needs the user's interactive confirmation; otherwise build WITHOUT `rm`, or use a temporary `distDir`. A frozen `.next` can mask newly-added route files in artifact greps.
+- **Never `TaskStop` a `next build` during "Finalizing page optimization"** — it truncates `.next/dev/types/validator.ts` (tsconfig `include`s `.next/dev/types/**/*.ts`), breaking `tsc`/`next build` type-check until that single file is deleted (`rm -f .next/dev/types/validator.ts`).
+- **`loading.tsx` and `error.tsx` take NO `params`/`searchParams` in Next 16.** A signature like `({ params }: { params: Promise<{locale}> })` compiles, the build passes, and the boundary 500s at runtime with `TypeError: Cannot destructure property 'locale' of '(intermediate value)' as it is undefined.` — because Next renders `Loading()` with no props. No static gate catches this; only a real server/browser request does. Read the locale via `getLocale()` from `next-intl/server` (request-scoped config, works inside the Suspense fallback) — see `src/i18n/loading.ts`. The same trap applies to any `loading.tsx`/`error.tsx` that tries to read route params.
 
 ## `localized` fields
 - Handing `{en,ar}` to one JSON-stringifies it into the default-locale row (no split). Write per locale (`locale:` on create/update); `localized + required` is enforced per locale row, so resend it on every extra-locale write.
@@ -29,7 +38,7 @@ Narrative → daily logs; i18n audit method → `i18n-coverage-audit` skill.
 - psql/pg_dump/pg_restore: `C:\Program Files\PostgreSQL\18\bin`. **Node `pg` ≠ libpq**: `sslmode=require` is read as `verify-full` and fails on Aiven's self-signed Project CA — append `uselibpqcompat=true`.
 
 ## Gates
-`tsc --noEmit` scoped to `src`/`scripts` (bare `npm run typecheck` is red) · `npm run test:unit` · `audit-localized-flags` · `verify-admin-i18n-keys` · `verify-collection-labels` · `verify-locale-parity` · `verify-detail-render` · `verify-ai-key-invariants` · `verify-notifications` (needs dev server) · `verify-localized-integrity --fix`.
+`npm run typecheck` (green as of 2026-09-23) · `npm run test:unit` · `audit-frontend-hardcoded` · `audit-localized-flags` · `verify-admin-i18n-keys` · `verify-collection-labels` · `verify-ai-key-invariants` · `verify-localized-integrity --fix` · `verify-notifications` + `verify-detail-render` (both need a dev server) · `verify-locale-parity` (reads CMS content; currently FAILs on 18 Arabic-incomplete paths — pre-existing, unrelated to code).
 
 ## Open
 - Enum slugs leak into template tokens (`{{enquiryType}}` → `general` in the Arabic body) — needs per-locale `templateData` + enum labels readable by `t()`.

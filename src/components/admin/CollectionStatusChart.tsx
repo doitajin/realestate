@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useConfig, useTranslation } from '@payloadcms/ui'
+import { useConfig, useTranslation, ShimmerEffect } from '@payloadcms/ui'
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 
 /**
@@ -151,19 +151,31 @@ export function CollectionStatusChart({
   if (!options.length) return null
 
   if (points === null) {
+    // Mirrors the loaded card's geometry (title row + 220px chart) so the list
+    // view does not jump when the counts arrive. Payload theme vars, not
+    // daisyUI — this renders inside /admin, where the dashboard sheet is absent.
     return (
       <div
         style={{
           background: 'var(--theme-elevation-0)',
           border: '1px solid var(--theme-border-color)',
           borderRadius: 4,
-          padding: '0.75rem 1rem',
+          padding: '1rem',
           marginTop: '1rem',
-          fontSize: 12,
-          color: 'var(--theme-elevation-600)',
         }}
       >
-        Loading distribution…
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'space-between',
+            marginBottom: '0.5rem',
+          }}
+        >
+          <ShimmerEffect height={14} width={160} />
+          <ShimmerEffect height={12} width={64} />
+        </div>
+        <ShimmerEffect height={220} />
       </div>
     )
   }

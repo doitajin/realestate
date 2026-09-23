@@ -16,30 +16,10 @@ import { getSiteBrand } from '@/lib/siteSettings'
 import { avatarInitials, avatarUrlFromMedia, type AvatarValue } from '@/lib/avatar'
 import { DataTable } from '@/components/DataTable'
 import { Pagination } from '@/components/Pagination'
-import nextDynamic from 'next/dynamic'
 import { type ColumnDef, toExportColumns, toExportRows } from '@/lib/dataTable'
 import { lastMonths } from '@/lib/chartData'
 import { PROPERTY_STATUSES, LEAD_STATUSES, VIEWING_STATUSES } from '@/lib/dashboard'
-
-const ChartSkeleton = () => (
-  <div className="card bg-base-100 p-6 shadow-soft h-[340px] animate-pulse">
-    <div className="skeleton h-5 w-44 mb-4"></div>
-    <div className="skeleton h-56 w-full"></div>
-  </div>
-)
-
-const TrendChart = nextDynamic(
-  () => import('@/components/charts/TrendChart').then((mod) => mod.TrendChart),
-  { ssr: false, loading: () => <ChartSkeleton /> },
-)
-const BreakdownChart = nextDynamic(
-  () => import('@/components/charts/BreakdownChart').then((mod) => mod.BreakdownChart),
-  { ssr: false, loading: () => <ChartSkeleton /> },
-)
-const BarChartCard = nextDynamic(
-  () => import('@/components/charts/BarChartCard').then((mod) => mod.BarChartCard),
-  { ssr: false, loading: () => <ChartSkeleton /> },
-)
+import { BarChartCard, BreakdownChart, TrendChart } from '@/components/charts/LazyCharts'
 
 export const dynamic = 'force-dynamic'
 

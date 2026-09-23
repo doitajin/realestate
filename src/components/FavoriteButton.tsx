@@ -89,9 +89,10 @@ export const FavoriteButton = ({
   return (
     <button
       type="button"
-      className={`btn btn-circle btn-ghost btn-xs border border-base-200/60 bg-white/90 backdrop-blur-md shadow-md transition-all hover:bg-white hover:shadow-lg ${active ? 'text-rose-500' : 'text-slate-600'} ${className}`.trim()}
+      className={`btn btn-circle btn-ghost btn-xs border border-base-200/60 bg-white/90 backdrop-blur-md shadow-md transition-all hover:bg-white hover:shadow-lg ${active ? 'text-rose-500' : 'text-slate-600'} ${ready ? '' : 'opacity-40'} ${className}`.trim()}
       onClick={toggle}
       aria-pressed={active}
+      aria-busy={!ready}
       aria-label={active ? t('removedFromFavorites') : t('savedToFavorites')}
       disabled={!ready || pending}
       title={active ? t('removedFromFavorites') : t('saveSearch')}

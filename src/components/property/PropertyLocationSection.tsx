@@ -4,16 +4,13 @@ import React from 'react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { Eyebrow } from '@/components/primitives/Eyebrow'
+import { MapSkeleton } from '@/components/Skeleton'
 import type { MapSettings } from '@/lib/map/settings'
 import { FaLocationDot } from 'react-icons/fa6'
 
 function MapLoading() {
   const t = useTranslations('properties')
-  return (
-    <div className="flex h-[360px] w-full items-center justify-center bg-base-200/50 text-xs text-base-content/40">
-      <span className="loading loading-spinner loading-sm mr-2" /> {t('mapLoading')}
-    </div>
-  )
+  return <MapSkeleton height={360} label={t('mapLoading')} />
 }
 
 const MapView = dynamic(

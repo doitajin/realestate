@@ -7,7 +7,7 @@ import type {
   LatLngExpression,
 } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { useForm, useFormFields } from '@payloadcms/ui'
+import { useForm, useFormFields, ShimmerEffect } from '@payloadcms/ui'
 import type { MapSettings } from '@/lib/map/settings'
 import { useAdminT } from '@/lib/adminI18n'
 
@@ -31,6 +31,9 @@ export function PropertyLocationPicker() {
   const [settings, setSettings] = useState<MapSettings | null>(null)
   const [geoError, setGeoError] = useState<string | null>(null)
   const [locating, setLocating] = useState(false)
+  // Leaflet is imported lazily and needs a layout pass, so the container below
+  // is an empty box for a moment. Drives the shimmer overlay.
+  const [mapReady, setMapReady] = useState(false)
   const geoSupported =
     typeof navigator !== 'undefined' && typeof navigator.geolocation !== 'undefined'
 
@@ -160,6 +163,7 @@ export function PropertyLocationPicker() {
         }),
       )
       mapRef.current = map
+      if (!cancelled) setMapReady(true)
 
       if (curLat !== undefined && curLng !== undefined) placeMarker([curLat, curLng])
 
@@ -218,11 +222,24 @@ export function PropertyLocationPicker() {
       {geoError && (
         <p className="field-error">{geoError}</p>
       )}
-      <div
-        ref={mapElRef}
-        className="mt-1 h-[360px] w-full overflow-hidden rounded-xl"
-        aria-label={t('admin.locationPicker.mapAria')}
-      />
+      <div className="relative mt-1">
+        <div
+          ref={mapElRef}
+          className="h-[360px] w-full overflow-hidden rounded-xl"
+          aria-label={t('admin.locationPicker.mapAria')}
+        />
+        {/* Leaflet has not painted yet — cover the empty container so the field
+            does not read as "broken map". Sits behind the ref div's own box, so
+            the 360px slot is reserved either way. */}
+        {!mapReady && (
+          <div
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl"
+            aria-hidden
+          >
+            <ShimmerEffect height="100%" />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

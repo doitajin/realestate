@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { ReviewSummary } from './ReviewSummary'
 import { ReviewCard } from './ReviewCard'
+import { ReviewCardSkeleton } from '@/components/Skeleton'
 import { ReviewForm } from './ReviewForm'
 import { useRouter } from 'next/navigation'
 
@@ -105,7 +106,12 @@ export function ReviewSection({
 
       <div className="flex flex-col gap-4">
         {loading ? (
-          <p className="text-sm text-base-content/50">{t('loading')}</p>
+          <div className="flex flex-col gap-4" role="status" aria-busy="true">
+            <span className="sr-only">{t('loading')}</span>
+            {Array.from({ length: 3 }, (_, i) => (
+              <ReviewCardSkeleton key={i} />
+            ))}
+          </div>
         ) : reviews.length === 0 ? (
           <p className="text-sm text-base-content/50">{t('noReviewsYet')}</p>
         ) : (
