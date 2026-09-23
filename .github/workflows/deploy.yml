@@ -106,10 +106,20 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
 
-      - name: Copy compose file to server
+      - name: Copy compose file (and stage seed media) to server
         run: |
           scp -P "$SSH_PORT" -o StrictHostKeyChecking=no \
             docker-compose.prod.yml "$SSH_USER@$SSH_HOST:$APP_DIR/docker-compose.prod.yml"
+          # Seed media lives in git (gitignored from the image by .dockerignore) and
+          # must be copied into the `media` volume at runtime — the named volume
+          # starts empty and shadows any files baked into the image. Stage it in a
+          # clean dir so the later `docker compose exec` tar pipe copies contents
+          # (not a nested folder) into the volume.
+          ssh -p "$SSH_PORT" -o StrictHostKeyChecking=no "$SSH_USER@$SSH_HOST" \
+            "rm -rf '$APP_DIR/.seed-media'"
+          scp -r -P "$SSH_PORT" -o StrictHostKeyChecking=no \
+            media "$SSH_USER@$SSH_HOST:$APP_DIR/.seed-media" || \
+            echo "media/ not present in checkout — skipping seed copy"
 
       - name: Pull image, migrate, roll out
         run: |
@@ -132,6 +142,15 @@ jobs:
           echo "--- Rolling out ---"
           docker compose -f docker-compose.prod.yml --env-file .env.production \
             up -d --remove-orphans
+
+          echo "--- Syncing seed media into the media volume (idempotent) ---"
+          # media/ is git-tracked but excluded from the image by .dockerignore, so
+          # the named volume starts empty; pipe the staged seed files into it.
+          # Runs as the container user (owns /app/media), so ownership stays correct.
+          if [ -d "$APP_DIR/.seed-media" ]; then
+            tar -c -C "$APP_DIR/.seed-media" . \
+              | docker compose -f docker-compose.prod.yml exec -T app tar -x -C /app/media
+          fi
 
           docker image prune -f --filter 'until=168h' >/dev/null 2>&1 || true
           REMOTE

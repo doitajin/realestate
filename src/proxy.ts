@@ -120,7 +120,7 @@ function applySecurityHeaders(res: NextResponse) {
 //  - worker: blob: — MapLibre spawns a blob worker.
 const VIDEO_FRAMES = 'https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com'
 
-function buildCsp(nonce: string): string {
+function buildCsp(nonce: string, mode: 'off' | 'report' | 'enforce'): string {
   const isProd = process.env.NODE_ENV === 'production'
   const scriptSrc = isProd
     ? `'self' 'nonce-${nonce}' 'strict-dynamic'`
@@ -139,7 +139,9 @@ function buildCsp(nonce: string): string {
     `form-action 'self'`,
     `frame-ancestors 'self'`,
   ]
-  if (isProd) parts.push('upgrade-insecure-requests')
+  // `upgrade-insecure-requests` is meaningless (and triggers a browser warning)
+  // inside a report-only policy, so only emit it when CSP is actually enforced.
+  if (mode === 'enforce') parts.push('upgrade-insecure-requests')
   return parts.join('; ')
 }
 
@@ -156,7 +158,7 @@ function newCsp(): { nonce: string; policy: string; header: string } | null {
   const nonce = crypto.randomUUID()
   return {
     nonce,
-    policy: buildCsp(nonce),
+    policy: buildCsp(nonce, mode),
     header:
       mode === 'enforce'
         ? 'Content-Security-Policy'
