@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
+import { slugifyLocale } from '../src/lib/format'
 
 /**
  * Seeds Arabic (`ar`) values for the content that is still English-only.
@@ -10,6 +11,18 @@ import config from '../src/payload.config'
  * `locale: 'ar'`, so no field is overwritten in the default locale.
  *
  * Idempotent: re-running simply rewrites the same `ar` values.
+ *
+ * ── Slugs ──────────────────────────────────────────────────────────────────
+ * `slug` is localized on the four URL-addressed collections (properties,
+ * projects, developers, locations), so this script also writes the Arabic slug —
+ * otherwise the Arabic page would have no URL of its own and would keep serving
+ * the English one.
+ *
+ * The Arabic slug is **derived** from the Arabic name/title with
+ * `slugifyLocale(..., 'ar')`, never hardcoded: the same function the write hooks
+ * use, so the two can't drift, and re-running after a copy edit re-derives it.
+ * That is also why no Arabic slug appears in the data maps below — the name is
+ * already there, and it is the only source of truth.
  *
  * Run with:
  *   npx tsx scripts/seed-arabic.ts
@@ -65,7 +78,11 @@ async function main() {
         data: { description: v.descriptionEn } as any,
       })
     }
-    await setAr('developers', slug, { name: v.name, description: v.description })
+    await setAr('developers', slug, {
+      name: v.name,
+      description: v.description,
+      slug: slugifyLocale(v.name, 'ar'),
+    })
   }
 
   // ───────────────────────────────────────────────────────────────────────────
@@ -99,6 +116,7 @@ async function main() {
         description: v.description,
         addressLine: v.addressLine,
         customHighlights: highlights,
+        slug: slugifyLocale(v.name, 'ar'),
       } as any,
     })
     log('✓', `projects: ${slug} (${highlights.length} highlights)`)
@@ -147,6 +165,7 @@ async function main() {
         shortDescription: v.shortDescription,
         description: v.description,
         address: { addressLine: v.addressLine, landmark: v.landmark },
+        slug: slugifyLocale(v.title, 'ar'),
         ...(v.furnishingDescription ? { furnishingDescription: v.furnishingDescription } : {}),
         ...(media.length ? { propertyMedia: media } : {}),
         ...(floorPlans.length ? { floorPlans } : {}),
@@ -249,7 +268,7 @@ async function main() {
       collection: 'locations',
       id: doc.id,
       locale: 'ar',
-      data: { name: ar } as any,
+      data: { name: ar, slug: slugifyLocale(ar, 'ar') } as any,
     })
     locOk++
   }

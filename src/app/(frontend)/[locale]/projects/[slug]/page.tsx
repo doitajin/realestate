@@ -11,8 +11,30 @@ import { locText } from '@/lib/i18n-text'
 import { ProjectDetail } from '@/components/project/ProjectDetail'
 import { getLocale } from 'next-intl/server'
 import { cachedProjectDetail } from '@/lib/cachedQueries'
+import { resolveSlugWithFallback, decodeSlug } from '@/lib/slugResolution'
 
 export const dynamic = 'force-dynamic'
+
+/**
+ * One resolver, shared by `generateMetadata` and the page body. `generateMetadata`
+ * resolves with `redirect: false` so it can still emit a correct title and a
+ * canonical link; the page body performs the redirect — see
+ * `lib/slugResolution.ts` for why the response cannot carry a real 308.
+ */
+const resolveProject = async (slug: string, locale: string, redirect = true) => {
+  const payload = await getPayload({ config: await config })
+  return resolveSlugWithFallback<Record<string, any>>({
+    payload,
+    collection: 'projects',
+    slug,
+    locale,
+    fallbackLocale: 'en',
+    where: [{ status: { equals: 'active' } }],
+    fetchDetail: (s, l) => cachedProjectDetail(s, l),
+    href: (s, l) => `/${l}/projects/${encodeURIComponent(s)}`,
+    redirect,
+  })
+}
 
 export async function generateMetadata({
   params,
@@ -21,7 +43,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const locale = await getLocale()
-  const project = await cachedProjectDetail(slug, locale)
+  const { doc: project, canonicalSlug } = await resolveProject(decodeSlug(slug), locale, false)
   if (!project) return buildPageMetadata({ title: 'Project not found' })
   const seo = extractEntitySeo(project)
   const fallbackTitle = locText((project as any).name, locale) || 'Project'
@@ -35,7 +57,7 @@ export async function generateMetadata({
     title,
     description: description || undefined,
     image: seo.image,
-    path: `/projects/${slug}`,
+    path: `/projects/${canonicalSlug ?? decodeSlug(slug)}`,
     locale,
   })
 }
@@ -47,12 +69,14 @@ export default async function ProjectPage({
 }) {
   const { slug } = await params
   const locale = await getLocale()
+  const decodedSlug = decodeSlug(slug)
 
-  const [project, mapSettings] = await Promise.all([
-    cachedProjectDetail(slug, locale),
+  const [resolved, mapSettings] = await Promise.all([
+    resolveProject(decodedSlug, locale),
     getMapSettings(),
     loadCurrencyConfig(),
   ])
+  const project = resolved.doc
 
   if (!project) notFound()
 
@@ -60,6 +84,6 @@ export default async function ProjectPage({
   const { user } = await authenticate(payload, await headers())
 
   return (
-    <ProjectDetail project={project} user={user} mapSettings={mapSettings} slug={slug} payload={payload} />
+    <ProjectDetail project={project} user={user} mapSettings={mapSettings} slug={decodedSlug} payload={payload} />
   )
 }

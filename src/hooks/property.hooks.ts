@@ -1,11 +1,30 @@
-import { slugify, generateReference, nextReferenceSequence } from '@/lib/format'
+import { pickLocalized } from '@/i18n/localized'
+import { slugifyLocale, generateReference, nextReferenceSequence } from '@/lib/format'
 import { writeAudit } from '@/lib/audit'
 
-export const generatePropertySlug = async ({ data, originalDoc }: any) => {
-  if (!data.slug && data.title) {
-    const base = typeof data.title === 'string' ? data.title : (data.title as any)?.en
-    if (base) data.slug = slugify(base)
-  }
+/**
+ * Slug generation for the locale being written.
+ *
+ * `slug` is localized, so this hook runs once per locale write and must produce
+ * a slug *in that locale* — an Arabic title under `locale: 'ar'` has to yield an
+ * Arabic slug, or the Arabic page falls back to a Latin URL. The ASCII-only
+ * `slugify` returns `''` for Arabic text, which is why `slugifyLocale` exists.
+ *
+ * `pickLocalized` handles all three shapes a localized field arrives in — a
+ * plain string, a `{ en, ar }` map, and the stringified map Payload's local API
+ * produces when an object is written to a localized field. The `en` fallback is
+ * deliberate: an untranslated title is a better slug source than none, and
+ * `slugifyLocale` keeps Latin characters under `ar`, so the result is still a
+ * usable URL.
+ *
+ * An explicit slug is never overwritten — that is what stops an edit to a title
+ * from silently changing a live URL.
+ */
+export const generatePropertySlug = async ({ data, req }: any) => {
+  if (data.slug) return data
+  const locale: string = req?.locale ?? 'en'
+  const base = pickLocalized(data.title, locale) || pickLocalized(data.title, 'en')
+  if (base) data.slug = slugifyLocale(base, locale)
   return data
 }
 

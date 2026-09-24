@@ -115,6 +115,48 @@ describe('generatePropertySlug', () => {
     await generatePropertySlug({ data, originalDoc: undefined })
     expect(data.slug).toBe('custom-slug')
   })
+
+  // `slug` is localized, so the hook runs once per locale write and must produce
+  // a slug *in that locale*. The ASCII-only `slugify` returns '' for Arabic, so
+  // without this the Arabic page would have no URL of its own.
+  describe('locale-aware', () => {
+    it('builds an Arabic slug when the write locale is ar', async () => {
+      const data: any = { title: { en: 'Luxury Villa', ar: 'فيلا فاخرة' } }
+      await generatePropertySlug({ data, req: { locale: 'ar' } })
+      expect(data.slug).toBe('فيلا-فاخره')
+    })
+
+    it('prefers the write locale over en', async () => {
+      const data: any = { title: { en: 'Luxury Villa', ar: 'فيلا فاخرة' } }
+      await generatePropertySlug({ data, req: { locale: 'en' } })
+      expect(data.slug).toBe('luxury-villa')
+    })
+
+    it('falls back to the English title when the Arabic one is absent', async () => {
+      const data: any = { title: { en: 'Luxury Villa' } }
+      await generatePropertySlug({ data, req: { locale: 'ar' } })
+      // Still a usable URL rather than the empty string `slugify` would give.
+      expect(data.slug).toBe('luxury-villa')
+    })
+
+    it('keeps both halves of a mixed title', async () => {
+      const data: any = { title: 'Luxury فيلا' }
+      await generatePropertySlug({ data, req: { locale: 'ar' } })
+      expect(data.slug).toBe('luxury-فيلا')
+    })
+
+    it('unwraps a stringified localized map instead of slugifying the JSON', async () => {
+      const data: any = { title: '{"en":"Luxury Villa","ar":"فيلا فاخرة"}' }
+      await generatePropertySlug({ data, req: { locale: 'ar' } })
+      expect(data.slug).toBe('فيلا-فاخره')
+    })
+
+    it('still never overwrites an explicit slug, in any locale', async () => {
+      const data: any = { title: { ar: 'فيلا فاخرة' }, slug: 'custom-slug' }
+      await generatePropertySlug({ data, req: { locale: 'ar' } })
+      expect(data.slug).toBe('custom-slug')
+    })
+  })
 })
 
 describe('syncPrimaryAgent', () => {

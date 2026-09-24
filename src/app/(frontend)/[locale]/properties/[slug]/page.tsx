@@ -14,6 +14,7 @@ import { getLocale } from 'next-intl/server'
 import { toPublicAgent, toPublicProperty } from '@/lib/publicDto'
 import { canReadDocument, relationshipId } from '@/lib/documentAccess'
 import { cachedPropertyDetail } from '@/lib/cachedQueries'
+import { resolveSlugWithFallback, decodeSlug } from '@/lib/slugResolution'
 
 export const dynamic = 'force-dynamic'
 
@@ -80,6 +81,34 @@ const resolveForUser = cache(
   },
 )
 
+/**
+ * One resolver, shared by `generateMetadata` and the page body.
+ *
+ * `generateMetadata` resolves with `redirect: false` so it can still emit a
+ * correct title and a canonical link; the page body performs the redirect. See
+ * `lib/slugResolution.ts` for why that split is necessary — the short version is
+ * that Next streams the response, so the status is committed before the page
+ * body runs, and redirecting from `generateMetadata` would leave the response
+ * with an empty `<title>`.
+ *
+ * `slug` is localized, and Payload does not fall back across locales for
+ * *queries*, so the English slug `/ar/...` used to serve would otherwise 404.
+ */
+const resolveProperty = async (slug: string, locale: string, redirect = true) => {
+  const payload = await getPayload({ config: await config })
+  return resolveSlugWithFallback<PublicProp>({
+    payload,
+    collection: 'properties',
+    slug,
+    locale,
+    fallbackLocale: 'en',
+    where: [{ status: { equals: 'published' } }, { visibility: { equals: 'public' } }],
+    fetchDetail: (s, l) => cachedPropertyDetail(s, l),
+    href: (s, l) => `/${l}/properties/${encodeURIComponent(s)}`,
+    redirect,
+  })
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -87,7 +116,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const locale = await getLocale()
-  const prop = await cachedPropertyDetail(slug, locale)
+  const { doc: prop, canonicalSlug } = await resolveProperty(decodeSlug(slug), locale, false)
   if (!prop) return buildPageMetadata({ title: 'Property not found' })
   const seo = extractEntitySeo(prop)
   const fallbackTitle = locText((prop as any).title, locale) || 'Exclusive Property'
@@ -97,7 +126,9 @@ export async function generateMetadata({
     title,
     description: description || undefined,
     image: seo.image,
-    path: `/properties/${slug}`,
+    // When this URL is the other language's slug, the canonical is the slug for
+    // *this* locale — otherwise the redirect would look like a duplicate page.
+    path: `/properties/${canonicalSlug ?? decodeSlug(slug)}`,
     locale,
   })
 }
@@ -109,12 +140,14 @@ export default async function PropertyPage({
 }) {
   const { slug } = await params
   const locale = await getLocale()
+  const decodedSlug = decodeSlug(slug)
 
-  const [baseProperty, mapSettings] = await Promise.all([
-    cachedPropertyDetail(slug, locale),
+  const [resolved, mapSettings] = await Promise.all([
+    resolveProperty(decodedSlug, locale),
     getMapSettings(),
     loadCurrencyConfig(),
   ])
+  const baseProperty = resolved.doc
 
   if (!baseProperty) notFound()
 
@@ -123,14 +156,16 @@ export default async function PropertyPage({
 
   // Signed-in visitors may see more property documents than anonymous ones —
   // resolve those per request instead of from the shared cache.
-  const property = user ? ((await resolveForUser(slug, locale, user)) ?? baseProperty) : baseProperty
+  const property = user
+    ? ((await resolveForUser(decodedSlug, locale, user)) ?? baseProperty)
+    : baseProperty
 
   return (
     <PropertyDetail
       property={property}
       user={user}
       mapSettings={mapSettings}
-      slug={slug}
+      slug={decodedSlug}
     />
   )
 }

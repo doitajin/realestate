@@ -32,7 +32,7 @@ export const Locations: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'name', type: 'text', required: true, localized: true, admin: { width: '50%' }, label: labels['locations'].fields.name },
-                { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { width: '50%' }, label: labels['locations'].fields.slug },
+                { name: 'slug', type: 'text', localized: true, unique: true, index: true, admin: { width: '50%' }, label: labels['locations'].fields.slug },
               ],
             },
             {

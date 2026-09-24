@@ -1,0 +1,390 @@
+{
+  "properties": {
+    "slug": "properties",
+    "route": "properties",
+    "titleField": "title",
+    "notFound": "Property not found",
+    "locales": {
+      "en": [
+        {
+          "id": "25",
+          "slug": "luxury-3-bed-apartment-salalah",
+          "label": "Luxury 3-Bedroom Apartment in Salalah"
+        },
+        {
+          "id": "24",
+          "slug": "prime-residential-villa-plot-qurum-heights",
+          "label": "Prime Residential Villa Plot in Qurum Heights"
+        },
+        {
+          "id": "23",
+          "slug": "grade-a-fitted-commercial-office-al-khuwair",
+          "label": "Grade-A Fitted Commercial Office in Al Khuwair"
+        },
+        {
+          "id": "22",
+          "slug": "executive-4-bed-townhouse-shatti-al-qurum",
+          "label": "Executive 4-Bedroom Townhouse in Shatti Al Qurum"
+        },
+        {
+          "id": "21",
+          "slug": "modern-2-bed-marina-view-apartment",
+          "label": "Modern 2-Bedroom Marina View Apartment"
+        },
+        {
+          "id": "20",
+          "slug": "golf-course-view-penthouse-muscat-hills",
+          "label": "Golf Course View Penthouse at Muscat Hills"
+        },
+        {
+          "id": "19",
+          "slug": "ultra-luxury-5-bed-beachfront-villa-al-mouj",
+          "label": "Ultra-Luxury 5-Bedroom Beachfront Villa in Al Mouj"
+        }
+      ],
+      "ar": [
+        {
+          "id": "25",
+          "slug": "شقه-فاخره-بثلاث-غرف-نوم-في-صلاله",
+          "label": "شقة فاخرة بثلاث غرف نوم في صلالة"
+        },
+        {
+          "id": "24",
+          "slug": "قطعه-ارض-سكنيه-فاخره-في-تلال-القرم",
+          "label": "قطعة أرض سكنية فاخرة في تلال القرم"
+        },
+        {
+          "id": "23",
+          "slug": "مكتب-تجاري-من-الدرجه-الاولي-مجهز-في-الخوير",
+          "label": "مكتب تجاري من الدرجة الأولى مجهز في الخوير"
+        },
+        {
+          "id": "22",
+          "slug": "تاون-هاوس-تنفيذي-باربع-غرف-نوم-في-شاطئ-القرم",
+          "label": "تاون هاوس تنفيذي بأربع غرف نوم في شاطئ القرم"
+        },
+        {
+          "id": "21",
+          "slug": "شقه-عصريه-بغرفتي-نوم-باطلاله-المارينا",
+          "label": "شقة عصرية بغرفتي نوم بإطلالة المارينا"
+        },
+        {
+          "id": "20",
+          "slug": "بنتهاوس-باطلاله-ملعب-الغولف-في-تلال-مسقط",
+          "label": "بنتهاوس بإطلالة ملعب الغولف في تلال مسقط"
+        },
+        {
+          "id": "19",
+          "slug": "فيلا-فاخره-فائقه-بخمس-غرف-نوم-علي-الواجهه-البحريه-في-الموج",
+          "label": "فيلا فاخرة فائقة بخمس غرف نوم على الواجهة البحرية في الموج"
+        }
+      ]
+    }
+  },
+  "projects": {
+    "slug": "projects",
+    "route": "projects",
+    "titleField": "name",
+    "notFound": "Project not found",
+    "locales": {
+      "en": [
+        {
+          "id": "12",
+          "slug": "sultan-qaboos-commercial-tower",
+          "label": "Sultan Qaboos Commercial Tower"
+        },
+        {
+          "id": "11",
+          "slug": "diyar-al-jazeera-residences",
+          "label": "Diyar Al-Jazeera Residences"
+        },
+        {
+          "id": "10",
+          "slug": "the-links-at-muscat-hills",
+          "label": "The Links at Muscat Hills"
+        },
+        {
+          "id": "9",
+          "slug": "al-mouj-waterfront-residences",
+          "label": "Al Mouj Waterfront Residences"
+        }
+      ],
+      "ar": [
+        {
+          "id": "12",
+          "slug": "برج-السلطان-قابوس-التجاري",
+          "label": "برج السلطان قابوس التجاري"
+        },
+        {
+          "id": "11",
+          "slug": "مساكن-ديار-الجزيره",
+          "label": "مساكن ديار الجزيرة"
+        },
+        {
+          "id": "10",
+          "slug": "ذا-لينكس-في-تلال-مسقط",
+          "label": "ذا لينكس في تلال مسقط"
+        },
+        {
+          "id": "9",
+          "slug": "مساكن-الموج-علي-الواجهه-البحريه",
+          "label": "مساكن الموج على الواجهة البحرية"
+        }
+      ]
+    }
+  },
+  "developers": {
+    "slug": "developers",
+    "route": "developers",
+    "titleField": "name",
+    "notFound": "Developer not found",
+    "locales": {
+      "en": [
+        {
+          "id": "15",
+          "slug": "sultan-qaboos-properties",
+          "label": "Sultan Qaboos Properties"
+        },
+        {
+          "id": "14",
+          "slug": "diyar-al-dawlia",
+          "label": "Diyar Al-Dawlia"
+        },
+        {
+          "id": "13",
+          "slug": "omran-group",
+          "label": "Omran Group"
+        },
+        {
+          "id": "12",
+          "slug": "muscat-hills-resort",
+          "label": "Muscat Hills Resort LLC"
+        },
+        {
+          "id": "11",
+          "slug": "al-mouj-muscat",
+          "label": "Al Mouj Muscat SAOC"
+        }
+      ],
+      "ar": [
+        {
+          "id": "15",
+          "slug": "عقارات-السلطان-قابوس",
+          "label": "عقارات السلطان قابوس"
+        },
+        {
+          "id": "14",
+          "slug": "ديار-الدوليه",
+          "label": "ديار الدولية"
+        },
+        {
+          "id": "13",
+          "slug": "مجموعه-عمران",
+          "label": "مجموعة عمران"
+        },
+        {
+          "id": "12",
+          "slug": "منتجع-تلال-مسقط-ش-م-م",
+          "label": "منتجع تلال مسقط ش.م.م"
+        },
+        {
+          "id": "11",
+          "slug": "الموج-مسقط-ش-م-ع-ق",
+          "label": "الموج مسقط ش.م.ع.ق"
+        }
+      ]
+    }
+  },
+  "locations": {
+    "slug": "locations",
+    "route": "locations",
+    "titleField": "name",
+    "notFound": "Location not found",
+    "locales": {
+      "en": [
+        {
+          "id": "54",
+          "slug": "salalah-city",
+          "label": "Salalah City"
+        },
+        {
+          "id": "53",
+          "slug": "sohar-city",
+          "label": "Sohar City"
+        },
+        {
+          "id": "52",
+          "slug": "salalah-area",
+          "label": "Salalah"
+        },
+        {
+          "id": "51",
+          "slug": "sohar-area",
+          "label": "Sohar"
+        },
+        {
+          "id": "50",
+          "slug": "bawshar",
+          "label": "Bawshar"
+        },
+        {
+          "id": "49",
+          "slug": "ghubrah",
+          "label": "Ghubrah"
+        },
+        {
+          "id": "48",
+          "slug": "azaiba",
+          "label": "Azaiba"
+        },
+        {
+          "id": "47",
+          "slug": "al-khuwair",
+          "label": "Al Khuwair"
+        },
+        {
+          "id": "46",
+          "slug": "qurum-heights",
+          "label": "Qurum Heights"
+        },
+        {
+          "id": "45",
+          "slug": "madinat-al-sultan-qaboos",
+          "label": "Madinat Al Sultan Qaboos"
+        },
+        {
+          "id": "44",
+          "slug": "shati-al-qurum",
+          "label": "Shatti Al Qurum"
+        },
+        {
+          "id": "43",
+          "slug": "muscat-hills",
+          "label": "Muscat Hills"
+        },
+        {
+          "id": "42",
+          "slug": "al-mouj",
+          "label": "Al Mouj (The Wave)"
+        },
+        {
+          "id": "41",
+          "slug": "salalah",
+          "label": "Salalah Governorate"
+        },
+        {
+          "id": "40",
+          "slug": "sohar",
+          "label": "Sohar Governorate"
+        },
+        {
+          "id": "39",
+          "slug": "bausher",
+          "label": "Bausher Governorate"
+        },
+        {
+          "id": "38",
+          "slug": "seeb",
+          "label": "Seeb Governorate"
+        },
+        {
+          "id": "37",
+          "slug": "muscat",
+          "label": "Muscat Governorate"
+        }
+      ],
+      "ar": [
+        {
+          "id": "54",
+          "slug": "مدينه-صلاله",
+          "label": "مدينة صلالة"
+        },
+        {
+          "id": "53",
+          "slug": "مدينه-صحار",
+          "label": "مدينة صحار"
+        },
+        {
+          "id": "52",
+          "slug": "صلاله",
+          "label": "صلالة"
+        },
+        {
+          "id": "51",
+          "slug": "صحار",
+          "label": "صحار"
+        },
+        {
+          "id": "50",
+          "slug": "بوشر",
+          "label": "بوشر"
+        },
+        {
+          "id": "49",
+          "slug": "الغبره",
+          "label": "الغبرة"
+        },
+        {
+          "id": "48",
+          "slug": "العذيبه",
+          "label": "العذيبة"
+        },
+        {
+          "id": "47",
+          "slug": "الخوير",
+          "label": "الخوير"
+        },
+        {
+          "id": "46",
+          "slug": "تلال-القرم",
+          "label": "تلال القرم"
+        },
+        {
+          "id": "45",
+          "slug": "مدينه-السلطان-قابوس",
+          "label": "مدينة السلطان قابوس"
+        },
+        {
+          "id": "44",
+          "slug": "شاطئ-القرم",
+          "label": "شاطئ القرم"
+        },
+        {
+          "id": "43",
+          "slug": "تلال-مسقط",
+          "label": "تلال مسقط"
+        },
+        {
+          "id": "42",
+          "slug": "الموج",
+          "label": "الموج"
+        },
+        {
+          "id": "41",
+          "slug": "محافظه-ظفار",
+          "label": "محافظة ظفار"
+        },
+        {
+          "id": "40",
+          "slug": "محافظه-صحار",
+          "label": "محافظة صحار"
+        },
+        {
+          "id": "39",
+          "slug": "محافظه-بوشر",
+          "label": "محافظة بوشر"
+        },
+        {
+          "id": "38",
+          "slug": "محافظه-السيب",
+          "label": "محافظة السيب"
+        },
+        {
+          "id": "37",
+          "slug": "محافظه-مسقط",
+          "label": "محافظة مسقط"
+        }
+      ]
+    }
+  }
+}

@@ -48,8 +48,11 @@ export const Developers: CollectionConfig = {
           label: labels['developers'].fields.name,
         },
         {
+          // Localized for Arabic URLs; see propertyListingTab.ts for why
+          // `required` is intentionally omitted.
           name: 'slug',
           type: 'text',
+          localized: true,
           unique: true,
           admin: { width: '50%' },
           label: labels['developers'].fields.slug,

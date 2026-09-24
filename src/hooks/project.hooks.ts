@@ -1,10 +1,16 @@
-import { slugify, generateReference, nextReferenceSequence } from '@/lib/format'
+import { pickLocalized } from '@/i18n/localized'
+import { slugifyLocale, generateReference, nextReferenceSequence } from '@/lib/format'
 
-export const generateProjectSlug = async ({ data, originalDoc }: any) => {
-  if (!data.slug && data.name) {
-    const base = typeof data.name === 'string' ? data.name : (data.name as any)?.en
-    if (base) data.slug = slugify(base)
-  }
+/**
+ * Slug generation for the locale being written — see `generatePropertySlug` in
+ * `property.hooks.ts` for the full rationale (localized `slug`, Arabic titles
+ * needing `slugifyLocale`, and why an explicit slug is never overwritten).
+ */
+export const generateProjectSlug = async ({ data, req }: any) => {
+  if (data.slug) return data
+  const locale: string = req?.locale ?? 'en'
+  const base = pickLocalized(data.name, locale) || pickLocalized(data.name, 'en')
+  if (base) data.slug = slugifyLocale(base, locale)
   return data
 }
 

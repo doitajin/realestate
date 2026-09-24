@@ -360,7 +360,7 @@ export interface PropertySubtype {
 export interface Location {
   id: number;
   name: string;
-  slug: string;
+  slug?: string | null;
   type: 'governorate' | 'wilayat' | 'city' | 'area' | 'neighborhood' | 'landmark';
   parent?: (number | null) | Location;
   code?: string | null;
@@ -519,7 +519,7 @@ export interface Developer {
 export interface Project {
   id: number;
   name: string;
-  slug: string;
+  slug?: string | null;
   reference?: string | null;
   developer?: (number | null) | Developer;
   /**
@@ -673,7 +673,7 @@ export interface Property {
   /**
    * Auto-generated from the title. Forms the web address for this listing (e.g. /properties/luxury-villa-muscat). Leave blank to auto-fill.
    */
-  slug: string;
+  slug?: string | null;
   /**
    * Your agency internal code or portal ID (e.g. ORN12345, PROP-2024-001).
    */

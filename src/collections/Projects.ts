@@ -77,9 +77,11 @@ export const Projects: CollectionConfig = {
                   admin: { width: '50%' },
                 },
                 {
+                  // Localized for Arabic URLs; see propertyListingTab.ts for
+                  // why `required` is intentionally omitted.
                   name: 'slug',
                   type: 'text',
-                  required: true,
+                  localized: true,
                   unique: true,
                   index: true,
                   admin: { width: '50%' },

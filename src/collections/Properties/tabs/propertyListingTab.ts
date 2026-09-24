@@ -39,10 +39,16 @@ export const propertyListingTab: Tab = {
       type: 'row',
       fields: [
         {
+          // Localized so the Arabic page can carry an Arabic URL. `required` is
+          // deliberately NOT set: Payload makes a required localized field
+          // NOT NULL in the `_locales` table, which turns any `ar` write that
+          // omits the slug into a hard validation error. The generation hook
+          // supplies a slug per locale, and a missing one falls back to the
+          // English slug rather than failing the write.
           name: 'slug',
           type: 'text',
           label: labels['properties'].fields['slug'],
-          required: true,
+          localized: true,
           unique: true,
           index: true,
           access: { create: fieldAdminOnly, update: fieldAdminOnly },

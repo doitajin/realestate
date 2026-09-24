@@ -215,7 +215,11 @@ const created = {
 async function sweep(payload: any): Promise<void> {
   const users = await client.query(`SELECT id FROM users WHERE email LIKE 'notify-gate-%'`)
   const userIds: number[] = users.rows.map((r) => r.id)
-  const props = await client.query(`SELECT id FROM properties WHERE slug LIKE 'notify-gate-%'`)
+  // `slug` is localized, so it lives in `properties_locales`, not on the parent
+  // table. Match on the locale rows and map back to the owning document.
+  const props = await client.query(
+    `SELECT DISTINCT _parent_id AS id FROM properties_locales WHERE slug LIKE 'notify-gate-%'`,
+  )
   const propIds: number[] = props.rows.map((r) => r.id)
 
   if (!userIds.length && !propIds.length) {
@@ -301,7 +305,7 @@ async function cleanup(payload: any) {
 
   const { rows } = await client.query(
     `SELECT (SELECT count(*)::int FROM users WHERE email LIKE $1) AS users,
-            (SELECT count(*)::int FROM properties WHERE slug LIKE $2) AS properties,
+            (SELECT count(DISTINCT _parent_id)::int FROM properties_locales WHERE slug LIKE $2) AS properties,
             (SELECT count(*)::int FROM saved_searches WHERE customer_id IS NOT NULL AND customer_id NOT IN (SELECT id FROM users)) AS orphan_searches,
             (SELECT count(*)::int FROM notifications_locales l
                LEFT JOIN notifications n ON n.id = l._parent_id WHERE n.id IS NULL) AS orphan_locales`,

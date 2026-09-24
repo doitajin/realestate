@@ -65,6 +65,66 @@ export function slugify(input: string): string {
     .slice(0, 280)
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Locale-aware slugs
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Marks that sit *inside* an Arabic word and carry no lexical weight: the
+ * tashkeel vowel marks (U+064B–U+0652), the superscript alef (U+0670) and the
+ * tatweel elongation stroke (U+0640).
+ */
+const ARABIC_MARKS = /[\u064B-\u0652\u0670\u0640]/g
+
+/** Letter forms that differ only in shape: آ أ إ ٱ. All fold to bare alef. */
+const ARABIC_ALEF_FORMS = /[\u0622\u0623\u0625\u0671]/g
+
+const ARABIC_INDIC_DIGITS = /[\u0660-\u0669]/g
+const EXTENDED_ARABIC_INDIC_DIGITS = /[\u06F0-\u06F9]/g
+
+/** Arabic-Indic digit → its ASCII counterpart, by codepoint offset. */
+const toAsciiDigit = (zero: number) => (d: string) => String(d.charCodeAt(0) - zero)
+
+/**
+ * Normalize a string into a URL-safe slug **for a specific locale**.
+ *
+ * `slugify` is ASCII-only by design — it keeps `[a-z0-9]` and drops everything
+ * else, so it returns an **empty string** for a purely Arabic title
+ * (`slugify('فيلا فاخرة')` → `''`). Any caller that may receive Arabic must use
+ * this function instead; that is the whole reason it exists.
+ *
+ * The Arabic branch keeps the letters rather than transliterating, so
+ * `/ar/properties/فيلا-فاخرة-في-الموج` stays readable and carries the Arabic
+ * keywords. Latin characters survive too, so a mixed title such as
+ * `Luxury فيلا` keeps both halves.
+ *
+ * ── Normalisation is correctness, not cosmetics ─────────────────────────────
+ * `فيلا` written with `أ` and with `ا` are different strings, as are `ة` vs `ه`
+ * and `ى` vs `ي` — all three pairs are interchangeable in everyday Arabic
+ * typing. Without folding, the same listing gets two different URLs depending
+ * on who typed the title, which produces broken links and duplicate pages. The
+ * order below matters: strip the in-word marks first, then fold the letters.
+ *
+ * Not applied to the result: percent-encoding. The slug is stored raw so that
+ * lookups compare like with like; encoding is the router's business.
+ */
+export function slugifyLocale(input: string, locale: string): string {
+  if (locale !== 'ar') return slugify(input)
+
+  return input
+    .normalize('NFKC')
+    .replace(ARABIC_MARKS, '')
+    .replace(ARABIC_ALEF_FORMS, '\u0627')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\u0649/g, '\u064A')
+    .replace(ARABIC_INDIC_DIGITS, toAsciiDigit(0x0660))
+    .replace(EXTENDED_ARABIC_INDIC_DIGITS, toAsciiDigit(0x06f0))
+    .toLowerCase()
+    .replace(/[^\u0621-\u064A\u066E-\u06D3a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 280)
+}
+
 /**
  * Resolved currency configuration (from the site-settings global).
  * `null` means "not loaded yet" — callers should warm it via loadCurrencyConfig().

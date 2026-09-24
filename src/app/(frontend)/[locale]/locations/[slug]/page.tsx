@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { EmptyState } from '@/components/EmptyState'
@@ -15,6 +17,7 @@ import {
   cachedChildLocations,
   cachedLocationProperties,
 } from '@/lib/cachedQueries'
+import { resolveSlugWithFallback, decodeSlug } from '@/lib/slugResolution'
 
 export const dynamic = 'force-dynamic'
 
@@ -27,10 +30,37 @@ const TYPE_LABELS: Record<string, string> = {
   landmark: 'Landmark',
 }
 
+/**
+ * One resolver, shared by `generateMetadata` and the page body.
+ *
+ * `generateMetadata` resolves with `redirect: false` so it can still emit a
+ * correct title and a canonical link; the page body performs the redirect. See
+ * `lib/slugResolution.ts` for why that split is necessary — Next streams the
+ * response, so the status is committed before the page body runs, and
+ * redirecting from `generateMetadata` would leave an empty `<title>`.
+ *
+ * `slug` is localized, so the other locale's slug is a redirect rather than a
+ * 404.
+ */
+const resolveLocation = async (slug: string, locale: string, redirect = true) => {
+  const payload = await getPayload({ config: await config })
+  return resolveSlugWithFallback<Record<string, any>>({
+    payload,
+    collection: 'locations',
+    slug,
+    locale,
+    fallbackLocale: 'en',
+    where: [{ isActive: { equals: true } }],
+    fetchDetail: (s, l) => cachedLocationBySlug(s, l),
+    href: (s, l) => `/${l}/locations/${encodeURIComponent(s)}`,
+    redirect,
+  })
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const locale = await getLocale()
-  const location = await cachedLocationBySlug(slug, locale)
+  const { doc: location, canonicalSlug } = await resolveLocation(decodeSlug(slug), locale, false)
   if (!location) return buildPageMetadata({ title: 'Location not found' })
   const seo = extractEntitySeo(location)
   const name = locText((location as any).name, locale) || 'Location'
@@ -41,7 +71,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: description || undefined,
     image: seo.image,
-    path: `/locations/${slug}`,
+    // A cross-locale slug resolves without redirecting here, so point the
+    // canonical at the URL this locale actually owns.
+    path: `/locations/${canonicalSlug ?? decodeSlug(slug)}`,
     locale,
   })
 }
@@ -49,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LocationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const locale = await getLocale()
-  const location = (await cachedLocationBySlug(slug, locale)) as any
+  const { doc: location } = await resolveLocation(decodeSlug(slug), locale)
 
   if (!location) notFound()
 

@@ -53,6 +53,11 @@ import {
   UNLOCALIZE,
   upStatements as unlocalizeUp,
 } from '../src/migrations/20260924_140000_unlocalize_identity_fields'
+import {
+  downStatements as localizeSlugsDown,
+  LOCALIZE_SLUGS,
+  upStatements as localizeSlugsUp,
+} from '../src/migrations/20260924_160000_localize_url_slugs'
 
 type Target = {
   /** One-line description shown in the banner. */
@@ -94,6 +99,14 @@ type Target = {
    * `_locales` shape to check.
    */
   columnTypes?: Array<[string, string, string]>
+  /**
+   * `[table, column]` pairs the migration must **remove**. The inverse of
+   * `columnTypes`: a migration that drops a column otherwise has no way to
+   * assert the drop, and "the transaction committed" is not evidence that the
+   * shape is right. `--preflight` reports the current state too, so "work still
+   * outstanding" is visible before anything runs.
+   */
+  absentColumns?: Array<[string, string]>
   /** Postgres type names (usually enums) that must no longer exist. */
   absentTypes?: string[]
   /**
@@ -229,6 +242,43 @@ const TARGETS: Record<string, Target> = {
     columnTypes: UNLOCALIZE.map(
       (u) => [u.parent, u.column, 'varchar'] as [string, string, string],
     ),
+  },
+  'localize-slugs': {
+    about: '20260924_160000 — localize the four URL-addressed slugs',
+    up: localizeSlugsUp,
+    down: localizeSlugsDown,
+    affectedTables: [
+      'properties',
+      'properties_locales',
+      'projects',
+      'projects_locales',
+      'developers',
+      'developers_locales',
+      'locations',
+      'locations_locales',
+    ],
+    countChecks: ['properties', 'projects', 'developers', 'locations'],
+    // The locales tables must already exist — `ADD COLUMN IF NOT EXISTS` guards
+    // the column, not the table, so a missing table aborts mid-transaction.
+    extendTables: LOCALIZE_SLUGS.map((s) => ({
+      table: `${s.parent}_locales`,
+      columns: [s.column],
+      parent: s.parent,
+      // Every parent already has an `en` row (verified on the live database:
+      // 7/7, 4/4, 5/5, 18/18), so no row is left behind and none is synthesised.
+      backfillInsert: false,
+    })),
+    // Sourced from the migration module so the check cannot drift from what it
+    // does. The parent columns are the ones this migration removes.
+    absentColumns: LOCALIZE_SLUGS.map((s) => [s.parent, s.column] as [string, string]),
+    verifyData: {
+      newLocales: [],
+      extendLocales: LOCALIZE_SLUGS.map((s) => ({
+        parent: s.parent,
+        columns: [s.column],
+      })),
+      relaxNotNull: [],
+    },
   },
 }
 
@@ -376,9 +426,14 @@ async function reportPreflight(client: Client, name: string, target: Target): Pr
             )`,
         )
         const orphans = rows[0].c
-        const note = backfillInsert
-          ? 'will be created from the parent'
-          : 'WILL BE LEFT BEHIND (no source for NOT NULL siblings)'
+        // Only phrase this as a warning when there is something to warn about:
+        // "0 rows — WILL BE LEFT BEHIND" reads as a failure that is not there.
+        const note =
+          orphans === 0
+            ? 'nothing to leave behind'
+            : backfillInsert
+              ? 'will be created from the parent'
+              : 'WILL BE LEFT BEHIND (no source for NOT NULL siblings)'
         console.log(`    ${String(orphans).padStart(5)} ${parent} rows without an 'en' locale row — ${note}`)
       }
     }
@@ -396,7 +451,7 @@ async function reportPreflight(client: Client, name: string, target: Target): Pr
     console.log('')
   }
 
-  if (target.columnTypes?.length || target.absentTypes?.length) {
+  if (target.columnTypes?.length || target.absentTypes?.length || target.absentColumns?.length) {
     console.log('  column types the migration must produce:')
     for (const [table, column, expected] of target.columnTypes ?? []) {
       const actual = await columnType(client, table, column)
@@ -407,6 +462,12 @@ async function reportPreflight(client: Client, name: string, target: Target): Pr
             ? `already ${actual} (no-op)`
             : `${actual} (will convert to ${expected})`
       console.log(`    ${state.padEnd(34)}  ${table}.${column}`)
+    }
+    for (const [table, column] of target.absentColumns ?? []) {
+      const present = await columnExists(client, table, column)
+      console.log(
+        `    ${(present ? 'column present (will drop)' : 'column absent (no-op)').padEnd(34)}  ${table}.${column}`,
+      )
     }
     for (const typeName of target.absentTypes ?? []) {
       const present = await typeExists(client, typeName)
@@ -441,7 +502,8 @@ async function reportVerify(client: Client, name: string, target: Target): Promi
   console.log(`  ${target.about}\n`)
 
   const data = target.verifyData
-  const hasTypeChecks = !!target.columnTypes?.length || !!target.absentTypes?.length
+  const hasTypeChecks =
+    !!target.columnTypes?.length || !!target.absentTypes?.length || !!target.absentColumns?.length
   if (!data && !hasTypeChecks) {
     console.log('  no verification metadata for this target — nothing to check.')
     return
@@ -461,6 +523,10 @@ async function reportVerify(client: Client, name: string, target: Target): Promi
       const actual = await columnType(client, table, column)
       if (actual === expected) ok(`${table}.${column} is ${expected}`)
       else fail(`${table}.${column} is ${actual ?? 'MISSING'}, expected ${expected}`)
+    }
+    for (const [table, column] of target.absentColumns ?? []) {
+      if (await columnExists(client, table, column)) fail(`${table}.${column} still exists`)
+      else ok(`${table}.${column} dropped`)
     }
     for (const typeName of target.absentTypes ?? []) {
       if (await typeExists(client, typeName)) fail(`type ${typeName} still exists`)

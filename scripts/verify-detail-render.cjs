@@ -25,12 +25,67 @@
  * prefer `fetch` over `curl` for this gate (with curl you need `--noproxy '*'`).
  */
 const fs = require('fs')
+const path = require('path')
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000'
 
-const PROPERTY_A = 'ultra-luxury-5-bed-beachfront-villa-al-mouj'
-const PROPERTY_B = 'luxury-3-bed-apartment-salalah'
-const PROJECT = 'al-mouj-waterfront-residences'
+/**
+ * Slugs are now localized, so each locale has its OWN slug. The verification
+ * must therefore hit the *canonical* slug for the locale it is checking — using
+ * the English slug under `/ar` would now (correctly) client-side-redirect and
+ * only yield a pre-redirect shell, which this gate would mistake for a broken
+ * page. Resolve each entity's per-locale slug from the dump produced by
+ * `scripts/dump-slugs.ts` (which `verify-slug-urls-live.ts` also consumes).
+ * If the manifest is missing, fall back to the legacy English slugs so the gate
+ * still runs in a bare checkout (the `/ar` assertions will then be unreliable
+ * and should be read with that caveat).
+ */
+const MANIFEST = path.join(__dirname, '..', '.workbuddy-ai', 'tmp', 'slugs.json')
+
+const FIXTURES = {
+  propertyA: { coll: 'properties', id: '19' },
+  propertyB: { coll: 'properties', id: '25' },
+  project: { coll: 'projects', id: '9' },
+}
+
+function loadManifest() {
+  try {
+    return JSON.parse(fs.readFileSync(MANIFEST, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+const MANIFEST_DATA = loadManifest()
+
+function slugFor(coll, id, locale) {
+  if (!MANIFEST_DATA) return null
+  const entry = (MANIFEST_DATA[coll]?.locales?.[locale] || []).find((d) => String(d.id) === String(id))
+  return entry ? entry.slug : null
+}
+
+// Legacy English slugs — kept only as a fallback when the manifest is absent.
+const LEGACY = {
+  propertyA: 'ultra-luxury-5-bed-beachfront-villa-al-mouj',
+  propertyB: 'luxury-3-bed-apartment-salalah',
+  project: 'al-mouj-waterfront-residences',
+}
+
+const SLUG = {
+  propertyAEn: slugFor('properties', '19', 'en') || LEGACY.propertyA,
+  propertyAAr: slugFor('properties', '19', 'ar') || LEGACY.propertyA,
+  propertyBEn: slugFor('properties', '25', 'en') || LEGACY.propertyB,
+  propertyBAr: slugFor('properties', '25', 'ar') || LEGACY.propertyB,
+  projectEn: slugFor('projects', '9', 'en') || LEGACY.project,
+  projectAr: slugFor('projects', '9', 'ar') || LEGACY.project,
+}
+
+if (!MANIFEST_DATA) {
+  console.log(
+    `WARN: slug manifest not found at ${MANIFEST}; using legacy English slugs only.\n` +
+      '      Run `npx tsx scripts/dump-slugs.ts` to enable accurate per-locale checks.',
+  )
+}
 
 // ---------------------------------------------------------------------------
 // Expectations
@@ -176,12 +231,12 @@ function check(label, html, expect, forbid) {
 async function main() {
   console.log(`Verifying rendered detail pages against ${BASE_URL}`)
 
-  const propAAr = await fetchPage(`/ar/properties/${PROPERTY_A}`)
-  const propBAr = await fetchPage(`/ar/properties/${PROPERTY_B}`)
-  const projAr = await fetchPage(`/ar/projects/${PROJECT}`)
-  const propAEn = await fetchPage(`/en/properties/${PROPERTY_A}`)
-  const propBEn = await fetchPage(`/en/properties/${PROPERTY_B}`)
-  const projEn = await fetchPage(`/en/projects/${PROJECT}`)
+  const propAAr = await fetchPage(`/ar/properties/${SLUG.propertyAAr}`)
+  const propBAr = await fetchPage(`/ar/properties/${SLUG.propertyBAr}`)
+  const projAr = await fetchPage(`/ar/projects/${SLUG.projectAr}`)
+  const propAEn = await fetchPage(`/en/properties/${SLUG.propertyAEn}`)
+  const propBEn = await fetchPage(`/en/properties/${SLUG.propertyBEn}`)
+  const projEn = await fetchPage(`/en/projects/${SLUG.projectEn}`)
 
   check('PROPERTY A /ar (premium, 3 views)', propAAr, [...PROP_AR_CHROME, ...PROP_A_AR_EXTRA], [...PROP_AR_FORBID, ...SLUG_FORBID])
   check('PROPERTY B /ar (has floor plan)', propBAr, [...PROP_AR_CHROME, ...PROP_B_AR_EXTRA], [...PROP_AR_FORBID, ...SLUG_FORBID])

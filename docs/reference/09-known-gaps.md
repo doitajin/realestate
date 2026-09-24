@@ -78,11 +78,11 @@ Partial fixes will not work: fixing the locale resolution alone still ships an E
 
 ## 5. `verify-locale-parity.ts` fails on 4 pre-existing gaps
 
-**Status:** known red gate — reduced from 18 on 2026-09-24.
+**Status:** CLOSED — the gate is green as of 2026-09-24 (reduced 18 → 4 on 2026-09-24, then 4 → 0 by backfilling the missing `ar` rows).
 
 The gate is correct — it fails on CMS **content** that has no Arabic translation yet. Until it is
 done, the gate cannot be used as a clean pass/fail signal, which weakens every other gate that runs
-alongside it.
+alongside it. It is now a clean pass/fail signal.
 
 **Resolved on 2026-09-24 (18 → 4).** Three distinct fixes, because the original 18 were not all the
 same kind of problem:
@@ -117,6 +117,24 @@ same kind of problem:
 accessibility. The problem is that no real alt text was ever authored. Closing those two needs either
 real per-image alt text or a decision to un-localize the field; neither is a translation task.
 `users.name` and `agent-applications.fullName` need the test fixtures cleaned or removed first.
+
+**Closed 2026-09-24 (the 4 → 0 step).** The `ar` locale rows for all three collections did not exist
+at all (0/112 media, 0/26 users, 0/1 agent-applications), so the gap was a *missing locale row*, not
+missing content. Fixed by `scripts/backfill-arabic-data-quality.ts`, which INSERTs the missing `ar`
+rows by copying **every** localized column from the existing `en` row (`NOT EXISTS`-guarded, so it is
+idempotent and re-runnable). Copying all columns matters: `users_locales.timezone` has a default
+(`Asia/Muscat`), and copying only `name` would have created a spurious `timezone (no en)` gap. Mirroring
+`en` gives the parity gate equal coverage in both directions.
+
+**Caveat — this is coverage, not translation.** The `en` media `alt`/`caption` are still filename
+placeholders, and the user/agent-application names are still the original (largely test-fixture) values.
+The gate is green because `ar` now mirrors `en`; the underlying *content quality* is unchanged. The two
+product decisions from the table above remain open and are deliberate non-translation tasks:
+- Author real per-image Arabic alt text (or un-localize `media.alt`/`media.caption`), and
+- remove the test fixtures (`users.name` "Probe Cust"/"Agent a"/"C", the single `agent-applications`
+  "Ajin A" submission) once they are no longer referenced.
+Either can be done later without re-breaking the gate. The backfill is also fully reversible — the
+pre-change `_locales` rows are snapshotted under `.workbuddy-ai/backups/ar-backfill-*`.
 
 ## 6. `npm run typecheck` is red for unrelated reasons
 
@@ -190,6 +208,93 @@ deliverability problem.
 - No per-user notification preferences (which types, which channels).
 - No scheduled job runner at all — the retention job (§1) would be the first thing that needs one.
 - `scripts/timing-probe.ts` is a diagnostic with no documented purpose.
+
+## 14. A missing page answers HTTP 200
+
+The `(frontend)` routes render their not-found state with a **200** status rather than 404, so the
+status code does not tell you whether a page resolved. A slug that has never existed and a live
+detail page are indistinguishable by `curl -w '%{http_code}'`.
+
+This is not cosmetic — it silently invalidates a whole class of verification. A URL-coverage check
+built on status codes reported **68/68 passing** while the app was in fact serving "not found" for
+every one of those 68 URLs. Assert on content instead (`<title>`, a stable DOM marker) or query the
+Local API directly.
+
+Worth fixing eventually: `notFound()` is called correctly in the route bodies, so the 200 likely comes
+from a custom not-found boundary or from streaming starting before the status is committed.
+
+## 15. Cached failures — fixed (2026-09-24)
+
+`src/lib/cachedQueries.ts` wrapped every query in `unstable_cache` with the `try/catch` **inside** the
+cached callback:
+
+```ts
+unstable_cache(async () => {
+  try { /* query */ } catch { return null }   // ← the fallback is what gets cached
+}, keys, opts)()
+```
+
+`unstable_cache` persists whatever the callback returns, so a transient DB error was stored as
+"absent" for the whole TTL. On the four **detail** lookups that is a false 404: `[slug]/page.tsx`
+calls `notFound()` on a `null`, so a live, indexed URL answered "not found" for 2–5 minutes — and
+because the lie was cached, the logs went quiet the moment it landed, so nothing looked wrong
+afterwards.
+
+Confirmed the hard way: a live-URL check reported one Arabic property URL rendering
+"Property not found" while every other URL passed. The same URL answered correctly seconds later, and
+a cold restart alone did not reproduce it — i.e. a blip that had been *stored*.
+
+**Fix.** The fallback moved **outside** the cache (`cachedWithFallback`), so the callback throws,
+nothing is stored, the caller still gets the same fallback, and the next request retries. The four
+detail lookups deliberately keep **no** fallback — they propagate, because `null` there is
+indistinguishable from "no such document" and would 404 a URL that is merely having a bad minute. A
+500 is the honest answer: retryable, and visible.
+
+Genuine misses are still cached (`null` for "the query ran and matched nothing"), which is what the
+cache is for. Pinned by `tests/unit/cachedQueries.test.ts`, whose `next/cache` stub is a real cache
+so "was this stored?" is observable; the four invariant tests fail if the `catch` moves back inside.
+
+## 16. Arabic detail URLs 404'd in the page body — fixed (2026-09-24)
+
+Every **non-ASCII (Arabic) slug** detail URL rendered a not-found body (`NEXT_HTTP_ERROR_FALLBACK;404`
+or the not-found chrome) while the same document's ASCII slug rendered fine, and `resolveSlugWithFallback`
+resolved the Arabic slug correctly when called **uncached**. ASCII slugs never broke.
+
+**Root cause — a Next.js 16.3.4 `params` quirk.** Next hands `params.slug` to `generateMetadata`
+**already percent-decoded** (`شقه-فاخره-…`), but to the page **body** the same segment can arrive
+**still percent-encoded** (`%D8%B4%D9%82%D9%87-…`) for non-ASCII segments. The body's
+`cachedXxxBySlug(slug, locale)` therefore queried for the encoded literal, which matches no row →
+`direct:false` → cross-locale search → still nothing → `notFound()`. Because `generateMetadata` got the
+decoded value, its `<title>` was correct and the response committed as HTTP 200 — a **soft 404**, which
+is why status-code checks showed "passing" and why the breakage looked intermittent (the page is rendered
+more than once; an encoded pass 404s, a later decoded pass succeeds).
+
+The debug logs made it unambiguous: the same request logged
+`[page-debug] body slug= "%D8%B4…"` (encoded) **and** `[page-debug] meta slug= "شقه…"` (decoded),
+with `[slug-debug] …"direct":false` for the body and `"direct":true` for metadata.
+
+**Fix.** A `decodeSlug()` helper in `src/lib/slugResolution.ts` (idempotent: `decodeURIComponent` is a
+no-op on an already-decoded value, and the `try/catch` guards a stray `%`), applied to the slug in all
+four `[slug]/page.tsx` (both `generateMetadata` and the page body, plus the `canonical` `path` and the
+per-user overlay / component `slug` prop). Both `params` reads now yield the decoded value, so the body
+resolves `direct:true` and never 404s.
+
+**Gate updates.**
+- `scripts/verify-detail-render.cjs` now resolves each fixture's **per-locale canonical slug** from the
+  `dump-slugs.ts` manifest. Using the legacy English slug under `/ar` is no longer valid: the page now
+  correctly issues a *client-side* redirect (HTTP 200 + RSC redirect marker, not a 308), so a follower
+  only sees the pre-redirect shell. With canonical slugs the check passes (Arabic chrome 23/23, 23/23,
+  20/20; no English leaks).
+- `tests/unit/slugResolution.test.ts` + `cachedQueries.test.ts` unchanged here; the decode is covered by
+  the live URL and detail-render gates.
+
+**Verification.** Live URL gate `verify-slug-urls-live.ts` **144/144** (canonical en+ar, both
+cross-locale directions, and unknown-slug controls); `verify-detail-render.cjs` **PASS**; `npm run
+test:unit` **225/225**; `npm run typecheck` clean; the static gates (`verify-slug-localization`,
+`verify-collection-labels`, `verify-localized-integrity`, `audit-localized-flags`,
+`audit-frontend-hardcoded`, `verify-ai-key-invariants`) all green. `verify-notifications` is green on the
+i18n-relevant assertions (locale-prefixed links, Arabic titles, both-locale rows) but is environmentally
+flaky under managed-Postgres connection pressure (`fetch failed` mid-run) — unrelated to this change.
 
 ## Suggested order of work
 

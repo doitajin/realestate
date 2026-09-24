@@ -120,11 +120,21 @@ Two things to know before you touch migrations:
 fails. Apply SQL with `scripts/apply-locale-migration.ts` instead:
 
 ```bash
-npx tsx scripts/apply-locale-migration.ts --target <content-locale|settings-review|ai-model-text> \
+npx tsx scripts/apply-locale-migration.ts --target <content-locale|settings-review|ai-model-text|unlocalize-identity|localize-slugs> \
   [--preflight] [--verify] [--dry-run] [--rollback]
 ```
 
-The script snapshots affected tables, applies inside a transaction, and diffs row counts.
+The script snapshots affected tables, applies inside a transaction, and diffs row counts. Always run
+`--preflight` first: it reports the current schema state, so "work still outstanding" is visible
+before anything is written. `--verify` checks postconditions (column types, `absentColumns`, relaxed
+`NOT NULL`, locale-table shape and backfill) separately from the apply — a committed transaction is
+not evidence that the intended shape is there.
+
+> **A schema change is not complete without `npm run build`.** `.env` sets `NODE_ENV=production`, so
+> the app on port 4000 is a `next start` production build and Payload's config is baked in at build
+> time. After a migration that moves or drops a column, the running build keeps querying the old
+> shape and every affected page 404s — with a **200** status, so a status-code check will not notice
+> (`09-known-gaps.md` §14).
 
 **`payload migrate:create` is unusable here.** To obtain a migration's shape, stand up a scratch
 database with `PAYLOAD_DB_PUSH=true` and diff. Migrations need no registration — they are picked up
@@ -141,7 +151,16 @@ Localizing a field **moves its column** into a `<table>_locales` table:
 - The migration must create the locale table and backfill it from the original column.
 - Never synthesise a locale row by hand. `ADD COLUMN IF NOT EXISTS` guards the column, not the
   table, so a hand-written shortcut can leave a table that does not exist.
-- `localized + required` forces the value into **every** locale row.
+- `localized + required` forces the value into **every** locale row — the column is `NOT NULL` in
+  `_locales`, so any write that omits it in that locale is a hard validation error.
+- `localized + unique` produces `UNIQUE (<field>, _locale)` — per-locale uniqueness, globally across
+  parents. The index **name** is derived from the *parent* table (`properties_slug_idx`), even though
+  the index lives on `properties_locales`. Do not hand-derive it: regenerate
+  `src/payload-generated-schema.ts` and read the result.
+- **`fallbackLocale` does not apply to queries**, only to reads. A `where` on a localized field
+  matches the requested locale's row and nothing else. Moving a field that is used in a `where`
+  clause (a `slug`, say) can therefore retire working URLs; backfill **every** locale row, and resolve
+  cross-locale misses explicitly (`src/lib/slugResolution.ts`).
 
 `src/payload-generated-schema.ts` is not imported at runtime. Regenerate it with
 `npx payload generate:db-schema` when the shape matters.
