@@ -1,4 +1,5 @@
 import { slugify, generateReference, nextReferenceSequence } from '@/lib/format'
+import { writeAudit } from '@/lib/audit'
 
 export const generatePropertySlug = async ({ data, originalDoc }: any) => {
   if (!data.slug && data.title) {
@@ -104,4 +105,59 @@ export const revalidatePropertyCaches = async () => {
   } catch {
     // Not inside a Next request context (scripts/seed CLI) — TTL handles it.
   }
+}
+
+/**
+ * On create, default `assignedAgent` to the authenticated user when the field
+ * was left empty — i.e. an agent listing their own property.
+ */
+export const defaultAssignedAgent = async ({ req, data, operation }: any) => {
+  if (operation === 'create' && req.user && data.assignedAgent === undefined) {
+    data.assignedAgent = req.user.id
+  }
+  return data
+}
+
+/**
+ * Audit trail for status and price changes. Only `update` is inspected: a create
+ * has no previous value to diff against, so there is nothing to record.
+ */
+export const writePropertyAudit = async ({ doc, previousDoc, req, operation }: any) => {
+  if (operation === 'update') {
+    if (previousDoc?.status !== doc.status) {
+      if (doc.status === 'published') {
+        await writeAudit(req.payload, {
+          actor: req.user,
+          action: 'property_published',
+          resource: 'properties',
+          resourceId: doc.id,
+          oldValue: { status: previousDoc?.status },
+          newValue: { status: doc.status },
+          req,
+        })
+      } else if (doc.status === 'archived') {
+        await writeAudit(req.payload, {
+          actor: req.user,
+          action: 'property_archived',
+          resource: 'properties',
+          resourceId: doc.id,
+          oldValue: { status: previousDoc?.status },
+          newValue: { status: doc.status },
+          req,
+        })
+      }
+    }
+    if (previousDoc?.price !== doc.price) {
+      await writeAudit(req.payload, {
+        actor: req.user,
+        action: 'price_changed',
+        resource: 'properties',
+        resourceId: doc.id,
+        oldValue: { price: previousDoc?.price },
+        newValue: { price: doc.price },
+        req,
+      })
+    }
+  }
+  return doc
 }
