@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { getLocalizedPath } from '@/i18n/path'
+import { getLocalizedPath, stripLocale } from '@/i18n/path'
+import { routing } from '@/i18n/routing'
 import { avatarInitials } from '@/lib/avatar'
 import { LogoutButton } from '@/components/LogoutButton'
 
@@ -24,6 +25,7 @@ function roleGroups(role: string, t: ReturnType<typeof useTranslations<'dashboar
         label: t('groups.manage'),
         links: [
           { href: '/dashboard/admin/reports', label: t('admin.reports') },
+          { href: '/dashboard/admin/users', label: t('admin.userManagement') },
           { href: '/admin/collections/properties', label: t('admin.approvals'), external: true },
           { href: '/admin/collections/enquiries', label: t('admin.leads'), external: true },
           { href: '/admin/collections/viewing-requests', label: t('admin.viewings'), external: true },
@@ -35,6 +37,7 @@ function roleGroups(role: string, t: ReturnType<typeof useTranslations<'dashboar
       {
         label: t('groups.tools'),
         links: [
+          { href: '/dashboard/admin/security', label: t('admin.securityAuditCenter') },
           { href: '/dashboard/mfa', label: t('admin.mfa') },
           { href: '/dashboard/admin/notification-templates', label: t('admin.notificationTemplates') },
         ],
@@ -86,12 +89,17 @@ function roleGroups(role: string, t: ReturnType<typeof useTranslations<'dashboar
   ]
 }
 
+// `href` arrives locale-prefixed (`/en/dashboard/admin/users`) while the exact-
+// match index routes are defined unprefixed — comparing the two directly made
+// the index branch dead, so "Control Center" highlighted on every child route.
+// Strip the locale from both sides before comparing.
 const isActive = (pathname: string, href: string) => {
-  const base = href.split('#')[0]
+  const base = stripLocale(href.split('#')[0], routing.locales)
+  const bare = stripLocale(pathname, routing.locales)
   if (base === '/dashboard/agent' || base === '/dashboard/customer' || base === '/dashboard/admin') {
-    return pathname === base
+    return bare === base
   }
-  return pathname === base || pathname.startsWith(base + '/')
+  return bare === base || bare.startsWith(base + '/')
 }
 
 export const DashboardNav = ({ role, name, avatarUrl }: { role: string; name: string; avatarUrl?: string | null }) => {

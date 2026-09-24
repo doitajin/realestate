@@ -12,7 +12,9 @@ import { DashboardSection } from '@/components/DashboardSection'
 import { ExportBar } from '@/components/ExportBar'
 import { BreakdownChart } from '@/components/charts/BreakdownChart'
 import { BarChartCard } from '@/components/charts/BarChartCard'
+import { TrendChart } from '@/components/charts/LazyCharts'
 import { getSiteBrand } from '@/lib/siteSettings'
+import { lastMonths } from '@/lib/chartData'
 
 export const dynamic = 'force-dynamic'
 
@@ -68,6 +70,31 @@ export default async function ReportsPage() {
 
   const { companyName } = await getSiteBrand()
   const brand = companyName || 'RealEstate.om'
+
+  // Signup trend — COUNT(*) per month server-side. The `tally()` helper above
+  // loads whole collections (up to 1000 docs); a 6-month trend must not, so it
+  // counts instead.
+  const months = lastMonths(6, locale)
+  const signupCounts = await Promise.all(
+    months.map((m) => {
+      const [y, mo] = m.key.split('-').map(Number)
+      const start = new Date(y, mo - 1, 1)
+      const end = new Date(y, mo, 1)
+      return payload
+        .count({
+          collection: 'users',
+          where: {
+            createdAt: {
+              greater_than_equal: start.toISOString(),
+              less_than: end.toISOString(),
+            },
+          },
+        })
+        .then((r) => r.totalDocs)
+        .catch(() => 0)
+    }),
+  )
+  const signupTrend = months.map((m, i) => ({ label: m.label, value: signupCounts[i] }))
 
   return (
     <div className="dash-content">
@@ -139,6 +166,15 @@ export default async function ReportsPage() {
           <StatCard label={t('admin.admins')} value={users.admin ?? 0} />
           <StatCard label={t('admin.superAdmins')} value={users.super_admin ?? 0} />
         </StatGrid>
+      </DashboardSection>
+
+      <DashboardSection title={t('admin.insightsTitle')} description={t('admin.last6Months')}>
+        <TrendChart
+          title={t('admin.userSignups')}
+          subtitle={t('admin.last6Months')}
+          data={signupTrend}
+          valueLabel={t('admin.signups')}
+        />
       </DashboardSection>
 
       <DashboardSection title={t('admin.visualBreakdown')} description={t('admin.visualBreakdownDesc')}>

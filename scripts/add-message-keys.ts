@@ -170,6 +170,66 @@ const ADDITIONS: Addition[] = [
     en: 'An account with this email already exists.',
     ar: 'يوجد حساب مسجّل بهذا البريد الإلكتروني بالفعل.',
   },
+
+  // --- Admin dashboard split -------------------------------------------------
+  // The old `/dashboard/admin` "Control Center" stacked the KPI header, the
+  // user table, the security feed and the audit log on one page, and every one
+  // of those sections was hardcoded English. Splitting it into an Overview hub
+  // plus `/dashboard/admin/users` and `/dashboard/admin/security` means all of
+  // that copy must now resolve through `t()` — so it lands here, en + ar
+  // together, rather than as literals that would render English on `/ar`.
+  //
+  // `dashboard.status.suspended` / `.disabled` are added because the user-status
+  // badges and `UserStatusToggle` render those two slugs, and neither existed.
+  { key: 'dashboard.status.suspended', en: 'Suspended', ar: 'موقوف' },
+  { key: 'dashboard.status.disabled', en: 'Disabled', ar: 'معطّل' },
+  {
+    key: 'dashboard.admin.controlCenterDesc',
+    en: 'Super Admin overview · Signed in as {role}',
+    ar: 'نظرة عامة للمسؤول الرئيسي · مسجّل الدخول باسم {role}',
+  },
+  { key: 'dashboard.admin.activeAdmins', en: 'Active admins', ar: 'المسؤولون النشطون' },
+  { key: 'dashboard.admin.auditEntries', en: 'Audit entries', ar: 'سجلات التدقيق' },
+  { key: 'dashboard.admin.adminTools', en: 'Admin Management Tools', ar: 'أدوات إدارة المسؤولين' },
+  { key: 'dashboard.admin.siteSettings', en: 'Site Settings', ar: 'إعدادات الموقع' },
+  { key: 'dashboard.admin.securityAuditCenter', en: 'Security & Audit Center', ar: 'مركز الأمان والتدقيق' },
+  {
+    key: 'dashboard.admin.securityAuditDesc',
+    en: 'Account verification and event monitoring',
+    ar: 'التحقق من الحساب ومراقبة الأحداث',
+  },
+  { key: 'dashboard.admin.usersTotal', en: '{count} total users', ar: '{count} إجمالي المستخدمين' },
+  { key: 'dashboard.admin.usersExportTitle', en: '{brand} — User Accounts', ar: '{brand} — حسابات المستخدمين' },
+  { key: 'dashboard.admin.auditExportTitle', en: '{brand} — Audit Log', ar: '{brand} — سجل التدقيق' },
+  { key: 'dashboard.admin.openInCms', en: 'Open in CMS', ar: 'فتح في نظام الإدارة' },
+  { key: 'dashboard.admin.viewAllInCms', en: 'View All in CMS', ar: 'عرض الكل في نظام الإدارة' },
+  { key: 'dashboard.admin.currentAccount', en: 'Current Account', ar: 'الحساب الحالي' },
+  { key: 'dashboard.admin.lastLogin', en: 'Last login', ar: 'آخر تسجيل دخول' },
+  { key: 'dashboard.admin.activeAdminsBadge', en: '{count} active admins', ar: '{count} مسؤول نشط' },
+  { key: 'dashboard.admin.recentSecurityEvents', en: 'Recent Security Events', ar: 'أحداث الأمان الأخيرة' },
+  { key: 'dashboard.admin.noSecurityEvents', en: 'No recent security events.', ar: 'لا توجد أحداث أمان حديثة.' },
+  { key: 'dashboard.admin.recentActivityAuditLog', en: 'Recent Activity Audit Log', ar: 'سجل النشاط الأخير' },
+  { key: 'dashboard.admin.noAuditEntries', en: 'No audit entries yet.', ar: 'لا توجد سجلات تدقيق بعد.' },
+  { key: 'dashboard.admin.colUser', en: 'User', ar: 'المستخدم' },
+  { key: 'dashboard.admin.colRole', en: 'Role', ar: 'الدور' },
+  { key: 'dashboard.admin.colStatus', en: 'Status', ar: 'الحالة' },
+  { key: 'dashboard.admin.colLastLogin', en: 'Last login', ar: 'آخر تسجيل دخول' },
+  { key: 'dashboard.admin.colAction', en: 'Action', ar: 'الإجراء' },
+  { key: 'dashboard.admin.colResource', en: 'Resource', ar: 'المورد' },
+  { key: 'dashboard.admin.colResourceId', en: 'Resource ID', ar: 'معرّف المورد' },
+  { key: 'dashboard.admin.colBy', en: 'By', ar: 'بواسطة' },
+  { key: 'dashboard.admin.colWhen', en: 'When', ar: 'الوقت' },
+  { key: 'dashboard.admin.edit', en: 'Edit', ar: 'تعديل' },
+  { key: 'dashboard.admin.suspend', en: 'Suspend', ar: 'تعليق' },
+  { key: 'dashboard.admin.reactivate', en: 'Reactivate', ar: 'إعادة التنشيط' },
+  { key: 'dashboard.admin.noUsers', en: 'No users found.', ar: 'لا يوجد مستخدمون.' },
+  { key: 'dashboard.admin.signups', en: 'Signups', ar: 'التسجيلات' },
+  { key: 'dashboard.admin.systemActor', en: 'system', ar: 'النظام' },
+  { key: 'dashboard.admin.byActor', en: 'by {name}', ar: 'بواسطة {name}' },
+  { key: 'dashboard.admin.roleSuperAdmin', en: 'Super Admin', ar: 'مسؤول رئيسي' },
+  { key: 'dashboard.admin.roleAdmin', en: 'Admin', ar: 'مسؤول' },
+  { key: 'dashboard.admin.roleAgent', en: 'Agent', ar: 'وكيل' },
+  { key: 'dashboard.admin.roleCustomer', en: 'Customer', ar: 'عميل' },
 ]
 
 // ---------------------------------------------------------------------------

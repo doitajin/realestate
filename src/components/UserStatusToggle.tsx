@@ -1,6 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
+import { useTranslations } from 'next-intl'
 
 export const UserStatusToggle = ({
   userId,
@@ -12,6 +13,7 @@ export const UserStatusToggle = ({
   onToggle: (id: number, next: 'active' | 'suspended') => Promise<void>
 }) => {
   const [pending, startTransition] = useTransition()
+  const t = useTranslations('dashboard')
   const isSuspended = currentStatus === 'suspended' || currentStatus === 'disabled'
   const next: 'active' | 'suspended' = isSuspended ? 'active' : 'suspended'
 
@@ -22,7 +24,7 @@ export const UserStatusToggle = ({
       disabled={pending}
       onClick={() => startTransition(() => onToggle(userId, next))}
     >
-      {pending ? '…' : isSuspended ? 'Reactivate' : 'Suspend'}
+      {pending ? '…' : isSuspended ? t('admin.reactivate') : t('admin.suspend')}
     </button>
   )
 }
