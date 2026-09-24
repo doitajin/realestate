@@ -11,6 +11,7 @@ import { sessionAuthStrategy } from '@/lib/auth'
 import { relationshipId } from '@/lib/documentAccess'
 import { deleteReplacedAvatar } from '@/lib/avatarCleanup'
 import { revalidateAgentCaches } from '@/hooks/entityCaches.hooks'
+import { stampLastLoginAt } from '@/hooks/userLogin.hooks'
 import { getServerUrl } from '@/lib/serverUrl'
 import { ratingSummaryField } from '@/lib/reviewFields'
 import { REVIEW_CRITERIA } from '@/lib/reviewShared'
@@ -363,6 +364,10 @@ export const Users: CollectionConfig = {
         if (user.mfaEnabled) req.user = null
         return user
       },
+      // Records `lastLoginAt`, which the Security & Audit Center reads. Keep it
+      // last: the hook above clears `req.user` for MFA-pending logins, and this
+      // one must not depend on the request being authenticated.
+      stampLastLoginAt,
     ],
     beforeLogin: [
       ({ user }) => {
