@@ -130,7 +130,10 @@ export const Users: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['users'].fields.phone },
+                // Deliberately NOT localized: a phone number is the same string in
+                // every locale, so `localized: true` only produced a parity-gate
+                // false positive. See migrations/20260924_140000_unlocalize_identity_fields.ts.
+                { name: 'phone', type: 'text', admin: { width: "50%" }, label: labels['users'].fields.phone },
                 {
                   name: 'preferredLanguage',
                   type: 'select',

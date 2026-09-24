@@ -215,6 +215,28 @@ async function main() {
     console.log(`  ✓ ${collection}: ${ok}/${Object.keys(values).length}`)
   }
 
+  // ───────────────────────────────────────────────────────────────────────────
+  // 4b. Document types — `name` AND `description` are both localized, so the
+  //     generic taxonomy loop above (which writes only `name`) cannot cover it.
+  // ───────────────────────────────────────────────────────────────────────────
+  console.log('\n[document-types]')
+  let docTypeOk = 0
+  for (const [slug, v] of Object.entries(DOCUMENT_TYPES)) {
+    const doc = await bySlug('document-types', slug)
+    if (!doc) {
+      log('✗', `document-types not found: ${slug}`)
+      continue
+    }
+    await payload.update({
+      collection: 'document-types',
+      id: doc.id,
+      locale: 'ar',
+      data: { name: v.name, description: v.description } as any,
+    })
+    docTypeOk++
+  }
+  console.log(`  ✓ document-types: ${docTypeOk}/${Object.keys(DOCUMENT_TYPES).length}`)
+
   console.log('\n[locations]')
   let locOk = 0
   for (const [slug, ar] of Object.entries(LOCATIONS)) {
@@ -263,25 +285,24 @@ async function main() {
   console.log(`  ✓ notification-templates: ${tplOk}/${Object.keys(NOTIFICATION_TEMPLATES).length}`)
 
   // ───────────────────────────────────────────────────────────────────────────
-  // 6. Agents — only `bio` is prose; `name`/`phone` are identity, not copy
+  // 6. Agents — `name` and `bio` are copy; `phone` is identity
   // ───────────────────────────────────────────────────────────────────────────
   // `agents` has no `slug`, so these are keyed by the (unique) login email.
-  // `name` and `phone` are deliberately NOT translated: a person's name and
-  // phone number are the same in every locale.
   //
-  // NOTE — this currently reports 0/5, and the reason is structural, not a typo.
+  // RESOLVED (2026-09-24). This block used to report 0/5 for a structural reason:
   // `agents.name` is `localized: true` **and** `required: true`, so Payload
-  // rejects an `ar` write that omits it ("This field is required"), and the bio
-  // cannot be written on its own. Resolving it needs a decision:
-  //   (a) un-localize the identity fields (`name`, `phone`, `fullName`,
-  //       `website`) — the correct model, but it needs a migration to move the
-  //       columns back; or
-  //   (b) duplicate the identity values into every locale, which satisfies
-  //       validation but makes every name change a two-locale edit.
-  // The translations below are ready for either outcome.
-  console.log('\n[agents — bio]')
-  let bioOk = 0
-  for (const [email, bio] of Object.entries(AGENT_BIOS)) {
+  // rejected an `ar` write that omitted it ("This field is required") and the bio
+  // could never be written on its own. The two options were (a) un-localize the
+  // identity fields or (b) duplicate the identity values per locale. The answer
+  // turned out to be a split:
+  //   • `phone`  → un-localized (migration 20260924_140000). A phone number is
+  //                the same string in every locale, so it is not written here.
+  //   • `name`   → stays localized and gets the Arabic *form* of the name. On an
+  //                Arabic-first site that is real content, not duplication — and
+  //                supplying it is what unblocks `bio`.
+  console.log('\n[agents — name + bio]')
+  let agentOk = 0
+  for (const [email, v] of Object.entries(AGENT_CONTENT)) {
     const res = await payload.find({
       collection: 'agents',
       where: { email: { equals: email } },
@@ -294,8 +315,13 @@ async function main() {
       continue
     }
     try {
-      await payload.update({ collection: 'agents', id: doc.id, locale: 'ar', data: { bio } as any })
-      bioOk++
+      await payload.update({
+        collection: 'agents',
+        id: doc.id,
+        locale: 'ar',
+        data: { name: v.name, bio: v.bio } as any,
+      })
+      agentOk++
     } catch (err: any) {
       // Surface the field-level detail: a bare `status: 400` hides which field
       // failed, and for localized+required fields that is the whole story.
@@ -304,8 +330,8 @@ async function main() {
       for (const d of details) console.log(`      ${d.path ?? d.field ?? '?'}: ${d.message}`)
     }
   }
-  const bioMark = bioOk === Object.keys(AGENT_BIOS).length ? '✓' : '!'
-  console.log(`  ${bioMark} agents.bio: ${bioOk}/${Object.keys(AGENT_BIOS).length}`)
+  const agentMark = agentOk === Object.keys(AGENT_CONTENT).length ? '✓' : '!'
+  console.log(`  ${agentMark} agents: ${agentOk}/${Object.keys(AGENT_CONTENT).length}`)
 
   console.log('\n--- Done ---')
   process.exit(0)
@@ -593,7 +619,68 @@ const TAXONOMIES: Array<{ collection: string; values: Record<string, string> }> 
       townhouse: 'تاون هاوس',
     },
   },
+  {
+    // The category taxonomies are separate collections from the leaf
+    // `amenities` / `features` above — seeding the leaves left these English.
+    collection: 'amenity-categories',
+    values: {
+      services: 'خدمات',
+      outdoor: 'مساحات خارجية',
+      'health-wellness': 'الصحة والعافية',
+      connectivity: 'الاتصال',
+      parking: 'المواقف',
+      security: 'الأمن',
+      recreation: 'الترفيه',
+    },
+  },
+  {
+    collection: 'feature-categories',
+    values: {
+      luxury: 'الفخامة',
+      comfort: 'الراحة',
+      sustainability: 'الاستدامة',
+      technology: 'التقنية',
+      exterior: 'التصميم الخارجي',
+      interior: 'التصميم الداخلي',
+    },
+  },
+  {
+    collection: 'utilities',
+    values: {
+      // Note: this collection's slugs are the lower-cased English names and
+      // contain a space — `waste management` is the real slug, not a typo.
+      'waste management': 'إدارة النفايات',
+      solar: 'الطاقة الشمسية',
+      heating: 'التدفئة',
+      ac: 'التكييف',
+      sewage: 'الصرف الصحي',
+      internet: 'الإنترنت',
+      gas: 'الغاز',
+      water: 'المياه',
+      electricity: 'الكهرباء',
+    },
+  },
+  {
+    collection: 'property-subtypes',
+    values: {
+      // The slug here is the un-normalised English name, capital I included.
+      Individual: 'فردي',
+    },
+  },
 ]
+
+/**
+ * `document-types` is the one taxonomy where `description` is localized as well
+ * as `name`, so it needs its own map — the generic TAXONOMIES loop writes only
+ * `name` and would leave `description` English.
+ */
+const DOCUMENT_TYPES: Record<string, { name: string; description: string }> = {
+  'title-deed': { name: 'سند الملكية', description: 'مستند سند ملكية العقار' },
+  'building-permit': { name: 'رخصة بناء', description: 'رخصة بناء إنشائية' },
+  'floor-plan': { name: 'مخطط الطابق', description: 'مخطط معماري للطابق' },
+  brochure: { name: 'كتيب تعريفي', description: 'كتيب تسويقي' },
+  'virtual-tour': { name: 'جولة افتراضية', description: 'رابط جولة افتراضية ٣٦٠ درجة' },
+}
 
 const LOCATIONS: Record<string, string> = {
   muscat: 'محافظة مسقط',
@@ -612,6 +699,10 @@ const LOCATIONS: Record<string, string> = {
   bawshar: 'بوشر',
   'sohar-area': 'صحار',
   'salalah-area': 'صلالة',
+  // The two "City" variants sit alongside the governorate rows and were the
+  // only locations left without Arabic (16/18 in the parity gate).
+  'salalah-city': 'مدينة صلالة',
+  'sohar-city': 'مدينة صحار',
 }
 
 /**
@@ -660,18 +751,35 @@ const NOTIFICATION_TEMPLATES: Record<string, { name: string; subject: string; bo
   },
 }
 
-/** Arabic biographies, keyed by the agent's login email. */
-const AGENT_BIOS: Record<string, string> = {
-  'ahmed.balushi@realestate.om':
-    'خبرة تتجاوز 12 عامًا في الفلل الفاخرة المطلة على الشاطئ واقتناء العقارات لصالح العملاء من ذوي الملاءة العالية في مسقط والموج.',
-  'fatma.harthi@realestate.om':
-    'مستشارة رائدة في البيع على الخارطة ومستشارة استثمارية، تتمتع بخبرة عميقة في المجتمعات السكنية ذات العائد المرتفع والبنتهاوسات الفاخرة.',
-  'khalid.rawahi@realestate.om':
-    'متخصص في العقارات التجارية، يمثل أبراج المكاتب من الفئة الأولى والمجمعات التجارية وأراضي التطوير المميزة.',
-  'youssef.maskari@realestate.om':
-    'خبير في العقارات السكنية بمعرفة واسعة بأحياء مسقط وبتقديم الإرشاد للمشترين لأول مرة.',
-  'aisha.zadjali@realestate.om':
-    'مستشارة عقارية فاخرة متخصصة في العقارات المطلة على الواجهات المائية وخدمات انتقال المقيمين الأجانب.',
+/**
+ * Arabic name + biography per agent, keyed by the agent's login email.
+ *
+ * `name` stays `localized: true` and holds the Arabic *form* of the name — on an
+ * Arabic-first site that is genuine content, not a duplicated value. It also has
+ * to be supplied, because the field is `required: true`: Payload rejects an `ar`
+ * write that omits it, which is what previously blocked `bio` entirely.
+ */
+const AGENT_CONTENT: Record<string, { name: string; bio: string }> = {
+  'ahmed.balushi@realestate.om': {
+    name: 'أحمد البلوشي',
+    bio: 'خبرة تتجاوز 12 عامًا في الفلل الفاخرة المطلة على الشاطئ واقتناء العقارات لصالح العملاء من ذوي الملاءة العالية في مسقط والموج.',
+  },
+  'fatma.harthi@realestate.om': {
+    name: 'فاطمة الحارثية',
+    bio: 'مستشارة رائدة في البيع على الخارطة ومستشارة استثمارية، تتمتع بخبرة عميقة في المجتمعات السكنية ذات العائد المرتفع والبنتهاوسات الفاخرة.',
+  },
+  'khalid.rawahi@realestate.om': {
+    name: 'خالد الرواحي',
+    bio: 'متخصص في العقارات التجارية، يمثل أبراج المكاتب من الفئة الأولى والمجمعات التجارية وأراضي التطوير المميزة.',
+  },
+  'youssef.maskari@realestate.om': {
+    name: 'يوسف المسكري',
+    bio: 'خبير في العقارات السكنية بمعرفة واسعة بأحياء مسقط وبتقديم الإرشاد للمشترين لأول مرة.',
+  },
+  'aisha.zadjali@realestate.om': {
+    name: 'عائشة الزدجالية',
+    bio: 'مستشارة عقارية فاخرة متخصصة في العقارات المطلة على الواجهات المائية وخدمات انتقال المقيمين الأجانب.',
+  },
 }
 
 main().catch((e) => {

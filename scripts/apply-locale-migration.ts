@@ -48,6 +48,11 @@ import {
   downStatements as aiModelDown,
   upStatements as aiModelUp,
 } from '../src/migrations/20260915_213000_ai_model_enum_to_text'
+import {
+  downStatements as unlocalizeDown,
+  UNLOCALIZE,
+  upStatements as unlocalizeUp,
+} from '../src/migrations/20260924_140000_unlocalize_identity_fields'
 
 type Target = {
   /** One-line description shown in the banner. */
@@ -200,6 +205,30 @@ const TARGETS: Record<string, Target> = {
     countChecks: ['site_settings'],
     columnTypes: [['site_settings', 'ai_model', 'varchar']],
     absentTypes: ['enum_site_settings_ai_model'],
+  },
+  'unlocalize-identity': {
+    about: '20260924_140000 — un-localize phone / website / customer-message fields',
+    up: unlocalizeUp,
+    down: unlocalizeDown,
+    affectedTables: [
+      'users',
+      'users_locales',
+      'agents',
+      'agents_locales',
+      'agent_applications',
+      'agent_applications_locales',
+      'developers',
+      'developers_locales',
+      'enquiries',
+      'enquiries_locales',
+    ],
+    countChecks: ['users', 'agents', 'agent_applications', 'developers', 'enquiries'],
+    // Sourced from the migration module so the postcondition check cannot drift
+    // from what the migration actually does. Each parent column must exist as
+    // `varchar` after the move — before it, every one of them is absent.
+    columnTypes: UNLOCALIZE.map(
+      (u) => [u.parent, u.column, 'varchar'] as [string, string, string],
+    ),
   },
 }
 

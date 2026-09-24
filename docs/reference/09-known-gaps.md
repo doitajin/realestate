@@ -76,13 +76,47 @@ instead of the localized label. Fixing it requires two things together:
 
 Partial fixes will not work: fixing the locale resolution alone still ships an English slug.
 
-## 5. `verify-locale-parity.ts` fails on roughly 20 pre-existing content gaps
+## 5. `verify-locale-parity.ts` fails on 4 pre-existing gaps
 
-**Status:** known red gate.
+**Status:** known red gate — reduced from 18 on 2026-09-24.
 
-The gate is correct — it fails on CMS **content** that has no Arabic translation yet. That is a data
-task (fill the Arabic content), not a code task. Until it is done, the gate cannot be used as a
-clean pass/fail signal, which weakens every other gate that runs alongside it.
+The gate is correct — it fails on CMS **content** that has no Arabic translation yet. Until it is
+done, the gate cannot be used as a clean pass/fail signal, which weakens every other gate that runs
+alongside it.
+
+**Resolved on 2026-09-24 (18 → 4).** Three distinct fixes, because the original 18 were not all the
+same kind of problem:
+
+1. **Missing content (7 paths).** `scripts/seed-arabic.ts` had never been extended to
+   `amenity-categories`, `feature-categories`, `utilities`, `property-subtypes`, `document-types`
+   (`name` **and** `description`) or the two `locations` rows `salalah-city` / `sohar-city`. Added.
+2. **Mis-modelled fields (5 paths).** `users.phone`, `agents.phone`, `agent-applications.phone`,
+   `developers.website` and `enquiries.message` were `localized: true` but are locale-independent by
+   nature: a phone number and a URL read identically in every language, and `message` is free text
+   the *customer* typed. Localizing `message` was wrong in **both** directions — an Arabic submission
+   leaves the `en` row empty, so the default locale renders blank. Un-localized by
+   `src/migrations/20260924_140000_unlocalize_identity_fields.ts`, applied with
+   `scripts/apply-locale-migration.ts --target unlocalize-identity`. This is the model
+   `audit-localized-flags.ts` already declared in its `IDENTIFIER_PATTERN`.
+3. **The `localized + required` blocker (2 paths).** `agents.bio` could never be written because
+   `agents.name` is `localized: true` **and** `required: true`, so Payload rejected an `ar` write that
+   omitted it ("This field is required"). Resolved by writing the Arabic *form* of each name
+   (`أحمد البلوشي`) — genuine content on an Arabic-first site, not a duplicated value. `phone` was
+   un-localized instead, per (2).
+
+**The 4 remaining paths are not translation gaps — they are data-quality gaps:**
+
+| Path | Rows | Why |
+|---|---|---|
+| `media.alt` | 112 | Values are filename-derived placeholders (`ChatGPT Image Sep 13, 2026, 02_28_54 PM.png`), not alt text |
+| `media.caption` | 111 | Same — the caption was seeded from the filename |
+| `users.name` | 26 | Mostly test fixtures (`Probe Cust`, `Agent a`, `C`) plus 5 real names. The field is `localized + required`, so a partial fill does not close the path |
+| `agent-applications.fullName` | 1 | A single test submission (`Ajin A`) |
+
+`media.alt` / `media.caption` are *correctly* localized fields — alt text should be translated for
+accessibility. The problem is that no real alt text was ever authored. Closing those two needs either
+real per-image alt text or a decision to un-localize the field; neither is a translation task.
+`users.name` and `agent-applications.fullName` need the test fixtures cleaned or removed first.
 
 ## 6. `npm run typecheck` is red for unrelated reasons
 
@@ -163,7 +197,9 @@ deliverability problem.
 2. ~~**Wire or remove `FeatureFlags`** — removed (2026-09-21). No runtime consumer existed, so the collection, nav link, i18n labels and the orphan DB tables were deleted.~~
 3. ~~**Playwright E2E coverage for auth, MFA and booking** — closed (2026-09-21). Six specs added (`tests/e2e/{auth,mfa,booking}.spec.ts` + helpers + global setup/teardown); typechecked and discovered by `npx playwright test --list`. A full run against a live server is still outstanding.~~
 4. **Fix the `tests/int` type errors** so `npm run typecheck` becomes a real gate again.
-5. **Fill the Arabic content** so `verify-locale-parity.ts` can go green.
+5. **Fill the Arabic content** so `verify-locale-parity.ts` can go green — mostly done (18 → 4
+   paths on 2026-09-24). The 4 that remain are data-quality gaps, not translations: placeholder
+   media alt/caption text and test-fixture names. See §5.
 6. **Per-locale `templateData` plus reachable enum labels** for the notification token leak.
 7. **`nextval`-based reference sequences** to close the last concurrency window.
 

@@ -282,7 +282,11 @@ export const Enquiries: CollectionConfig = {
                     },
                   ],
                 },
-                { name: 'message', type: 'textarea', required: true, localized: true, label: labels['enquiries'].fields.message },
+                // Deliberately NOT localized: this is free text the *customer*
+                // typed, not CMS copy. Localizing it was wrong in both directions —
+                // an Arabic submission left the `en` row empty, so the default
+                // locale rendered blank. See migrations/20260924_140000_unlocalize_identity_fields.ts.
+                { name: 'message', type: 'textarea', required: true, label: labels['enquiries'].fields.message },
               ],
             },
           ],

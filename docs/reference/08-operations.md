@@ -218,7 +218,7 @@ Run these before merging. Each one exists because a real defect slipped past a w
 | `scripts/audit-localized-flags.ts` | Every text-bearing field is flagged correctly. **Await the config Promise** or it inspects nothing |
 | `scripts/verify-admin-i18n-keys.cjs` | Every `t()` key exists in both catalogues with parity |
 | `scripts/verify-collection-labels.ts` | Admin labels are `{en, ar}` objects, not auto-labelled English strings |
-| `scripts/verify-locale-parity.ts` | Every localized field path has Arabic coverage. Fails on roughly 20 pre-existing CMS **content** gaps |
+| `scripts/verify-locale-parity.ts` | Every localized field path has Arabic coverage. Fails on 4 pre-existing CMS **content** gaps (was 18; see `09-known-gaps.md` §5) |
 | `scripts/verify-detail-render.cjs` | Property/project detail pages render localized chrome with no raw enum slugs. Needs `BASE_URL` and a running server |
 | `scripts/verify-ai-key-invariants.ts --round-trip` | The stored AI key is either absent or ciphertext, is never the mask or plaintext, and is header-sendable. `--round-trip` performs a save/read cycle and restores the original |
 | `scripts/verify-notifications.ts` | 58 checks: every notification trigger driven through its real entry point, the `notifyUser` contract, the consume APIs, and cross-user denial. Asserts no JSON-blob locale rows, no unresolved `{{token}}`, and per-locale links and templates. Needs the dev server and cleans up after itself |

@@ -94,7 +94,10 @@ export const Developers: CollectionConfig = {
           name: 'website',
           type: 'text',
           admin: { width: '50%' },
-          localized: true, label: labels['developers'].fields.website,
+          // Deliberately NOT localized — a URL reads identically in every locale,
+          // and `audit-localized-flags` already classifies it as an identifier.
+          // See migrations/20260924_140000_unlocalize_identity_fields.ts.
+          label: labels['developers'].fields.website,
         },
         {
           name: 'logo',

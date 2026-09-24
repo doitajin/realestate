@@ -105,6 +105,22 @@ const ADMIN_ONLY_PATHS = new Set([
   'notification-templates.variables.[].description',
 ])
 
+/**
+ * Paths that are locale-independent by *author* or by *format* rather than by
+ * field shape, so the leaf-name heuristics above cannot classify them. Verdict
+ * `IDENTITY` — "must never be localized" — which is what the bucket means.
+ *
+ *   • `enquiries.message` — free text the customer typed into the contact form,
+ *     not CMS copy. Localizing it was wrong in *both* directions: an Arabic
+ *     submission leaves the `en` row empty (the default locale then renders
+ *     blank) and an English one leaves `ar` empty. Un-localized by
+ *     `src/migrations/20260924_140000_unlocalize_identity_fields.ts`.
+ *   • `site-settings.ai.model` — a provider model id (`gemini-2.0-flash`), a
+ *     machine value. `ai.aiApiKey` is already covered by `SECRET_PREFIXES`, but
+ *     `model` is not a secret, so it needs naming here.
+ */
+const NON_COPY_PATHS = new Set(['enquiries.message', 'global:site-settings.ai.model'])
+
 function verdictFor(scope: string, path: string, type: string): Verdict {
   if (type === 'json' || type === 'code') return 'MACHINE'
   const leaf = (path.split('.').pop() ?? '').replace(/\[\]$/, '')
@@ -114,6 +130,7 @@ function verdictFor(scope: string, path: string, type: string): Verdict {
   if (MACHINE_SCOPES.has(scope)) return 'MACHINE'
   if (MACHINE_LEAVES.has(leaf)) return 'MACHINE'
   if (ADMIN_ONLY_PATHS.has(`${scope}.${path}`)) return 'ADMIN-ONLY'
+  if (NON_COPY_PATHS.has(`${scope}.${path}`)) return 'IDENTITY'
   // `properties.address.*` are match keys in `src/lib/propertyPreferenceMatch.ts`
   // — localizing them silently breaks preference matching.
   if (scope === 'properties' && path.startsWith('address.')) return 'IDENTITY'

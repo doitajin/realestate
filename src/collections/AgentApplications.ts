@@ -207,7 +207,9 @@ export const AgentApplications: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['agent-applications'].fields.phone },
+                // Deliberately NOT localized — a phone number is locale-independent.
+                // See migrations/20260924_140000_unlocalize_identity_fields.ts.
+                { name: 'phone', type: 'text', admin: { width: "50%" }, label: labels['agent-applications'].fields.phone },
                 { name: 'agency', type: 'text', localized: true, label: labels['agent-applications'].fields.agency, admin: { width: '50%' } },
               ],
             },

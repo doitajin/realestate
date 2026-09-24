@@ -64,7 +64,9 @@ export const Agents: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'phone', type: 'text', localized: true, admin: { width: "50%" }, label: labels['agents'].fields.phone },
+        // Deliberately NOT localized — a phone number is locale-independent.
+        // See migrations/20260924_140000_unlocalize_identity_fields.ts.
+        { name: 'phone', type: 'text', admin: { width: "50%" }, label: labels['agents'].fields.phone },
         { name: 'email', type: 'email', admin: { width: '50%' }, label: labels['agents'].fields.email },
       ],
     },

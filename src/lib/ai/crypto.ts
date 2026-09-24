@@ -18,7 +18,7 @@ const SEP = ':'
  *
  * It lives here, not in the global's config, because **three** places must agree
  * on the exact string and they cannot import each other:
- *   • `src/globals/SiteSettings.ts` — the field's `afterRead` returns it, and
+ *   • `src/globals/SiteSettings/` — the field's `afterRead` returns it, and
  *     `beforeChange` must recognise it to avoid overwriting the real key;
  *   • `src/lib/ai/config.ts` — must treat it as "no key", never as a credential
  *     (a bullet is U+2022, which `fetch` rejects as a header value: "Cannot

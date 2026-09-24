@@ -2,7 +2,7 @@
  * Backend-driven theme validation.
  *
  * Pure, dependency-free validators used by:
- *  - `src/globals/SiteSettings.ts` `beforeChange` hook (enforces brand rules on save)
+ *  - `src/globals/SiteSettings/index.ts` `beforeChange` hook (enforces brand rules on save)
  *  - `tests/int/themeValidation.int.spec.ts` (no DB needed)
  *
  * Guardrails (from design skills + product spec):
