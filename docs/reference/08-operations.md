@@ -147,21 +147,47 @@ For a push-mode dev database, `scripts/apply-migration-sql.ts` runs a migration 
 
 ### Connection pool sizing
 
-The managed Postgres instance behind production caps **`max_connections` at 20**, and that cap is
-shared between every app replica and Aiven's own management/backup backends. A per-process pool at
-or near 20 therefore claims the whole instance, and the first request that cannot get a connection
-fails as an opaque **500** on whatever endpoint happened to be serving — it looks like an endpoint
-bug, not a capacity problem.
+The managed Postgres instance behind production is small: **`max_connections = 20`**, of which only
+**16** are reachable by the app.
+
+| | |
+|---|---|
+| `max_connections` | 20 |
+| `superuser_reserved_connections` | 3 — a non-superuser role (`avnadmin`) cannot take these |
+| platform `client backend`s | 1 — Aiven's `management-agent` |
+| **usable by the app** | **16**, shared across *all* replicas |
+
+Over-committing makes the database refuse the connection outright (SQLSTATE **53300**), which breaks a
+query and surfaces as an opaque **500** on whatever endpoint happened to be serving. Both variants
+appear in practice:
+
+```
+sorry, too many clients already
+remaining connection slots are reserved for roles with the SUPERUSER attribute
+```
+
+> **Count only `client backend` rows.** `pg_stat_activity` lists ~14 rows here, but `checkpointer`,
+> `background writer`, `walwriter`, `io worker`, `archiver`, `autovacuum launcher`, the TimescaleDB
+> launcher and `pg_cron launcher` are postmaster processes and hold **no** connection slot. Counting
+> them understates the budget by half. Filter with `where backend_type = 'client backend'`.
 
 `src/lib/dbPool.ts` is the single source of truth. Precedence:
 
 1. `DB_POOL_MAX` — explicit override, always wins.
-2. `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` — the shared budget. The 4 reserved slots
-   cover superuser/admin/migration/monitoring needs.
-3. `8` — the default, deliberately below the instance cap.
+2. `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` — the shared budget. The 4 reserved slots are
+   the 3 superuser-reserved plus Aiven's management client.
+3. `8` — the default: half the usable 16, deliberately conservative, *safe for one instance* rather
+   than *all of it*.
 
-Raise `DB_INSTANCE_COUNT` when you add app replicas, or the replicas will collectively overdraw the
-instance again. `tests/unit/dbPool.test.ts` pins the arithmetic.
+**Raise `DB_INSTANCE_COUNT` when you add app replicas, or they will collectively overdraw the instance
+again.** `tests/unit/dbPool.test.ts` pins the arithmetic and
+`npx tsx scripts/verify-db-pool-budget.ts` re-derives the real budget from the live server and fails
+if the constants have drifted — run the latter after any Aiven plan or tuning change.
+
+`idleTimeoutMillis` is **10 s** (not 30 s): `max` is a *ceiling, not a floor*, so a process that once
+peaked keeps holding slots while `idle` — observed holding 9 for over 7 hours — and the next process to
+start is the one that gets refused. Reaping idle clients quickly is part of the fix, not a tuning
+detail.
 
 For a push-mode dev database, `scripts/apply-migration-sql.ts` runs a migration module's
 `upStatements()` directly through `pg`.

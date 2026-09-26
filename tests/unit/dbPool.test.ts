@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_POOL_MAX, RESERVED_CONNECTIONS, resolvePoolMax, type PoolEnv } from '@/lib/dbPool'
+import {
+  ASSUMED_INSTANCE_MAX,
+  ASSUMED_USABLE_CONNECTIONS,
+  DEFAULT_POOL_MAX,
+  RESERVED_CONNECTIONS,
+  resolvePoolMax,
+  type PoolEnv,
+} from '@/lib/dbPool'
 
 /**
  * Regression guard for the production outage mode: the app pool defaulted to 20
@@ -25,23 +32,34 @@ describe('resolvePoolMax', () => {
   })
 
   it('divides the shared remainder across instances', () => {
+    // (20 - 4) / 1 = 16
+    expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20' })).toBe(16)
     // (20 - 4) / 2 = 8
     expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20', DB_INSTANCE_COUNT: '2' })).toBe(8)
     // (20 - 4) / 4 = 4
     expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20', DB_INSTANCE_COUNT: '4' })).toBe(4)
   })
 
-  it('assumes a single instance when the count is not stated', () => {
+  it('reserves the slots the app provably cannot use', () => {
+    // 3 superuser_reserved_connections + 1 platform client backend, measured live.
+    // NOT the 7-11 background processes: those hold no connection slot.
+    expect(RESERVED_CONNECTIONS).toBe(4)
     expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20' })).toBe(20 - RESERVED_CONNECTIONS)
   })
 
-  it('never exceeds the stated instance cap', () => {
-    const max = resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20' })
-    expect(max).toBeLessThanOrEqual(20)
+  it('never hands out more than the instance can give', () => {
+    expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20' })).toBeLessThanOrEqual(
+      ASSUMED_INSTANCE_MAX,
+    )
+    // The default must fit inside the *usable* slice, not the raw cap.
+    expect(DEFAULT_POOL_MAX).toBeLessThanOrEqual(ASSUMED_USABLE_CONNECTIONS)
   })
 
   it('never returns less than one connection', () => {
     expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '20', DB_INSTANCE_COUNT: '99' })).toBe(1)
+    // A cap at or below the reserve must clamp to 1, never zero/negative.
+    expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '4' })).toBe(1)
+    expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '1' })).toBe(1)
     // A cap smaller than the reserve must not go negative.
     expect(resolvePoolMax({ DB_POOL_TOTAL_CONNECTIONS: '2' })).toBe(1)
   })

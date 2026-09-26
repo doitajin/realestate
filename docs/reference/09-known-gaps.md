@@ -335,43 +335,87 @@ must be present in `FRAME_SRC`, `FRAME_SRC` must actually be interpolated into t
 constant cannot go unused), every host an embed URL can resolve to must be covered, and an unknown
 host must resolve to `null`. Break-tested by removing `'self'` — the suite fails 2/9.
 
-### 17.2 `DB_POOL_MAX` defaulted to 20 while the instance caps `max_connections` at 20
+### 17.2 The DB pool over-subscribed the instance — fixed (2026-09-26)
 
-The other symptom was a lone `500` on `GET /api/reviews?targetType=property&targetId=25&page=1`. The
-endpoint is healthy: it returns `200` anonymously, under 60 concurrent requests, and with a malformed
-`Authorization` header. The failure was **capacity, not logic**.
+The other symptom was an opaque **500** on `GET /api/reviews?targetType=property&targetId=25&page=1`.
+The endpoint is healthy: it returns `200` anonymously, under 60 concurrent requests, and with a
+malformed `Authorization` header. The failure was **connection capacity, not logic**. Container logs
+later confirmed it on an unrelated route — the `property-detail` cache-tag revalidation — with both
+of Postgres's 53300 variants:
 
-`payload.config.ts` set `max: Number(process.env.DB_POOL_MAX || 20)`, but the managed Aiven instance
-reports **`max_connections = 20`** — a global cap shared with every app replica *and* Aiven's own
-management/backup backends (`pg_stat_activity` shows `management-agent`, `pg_cron scheduler`, the
-failover worker). A single process at 20 therefore claims the entire database. When the pool is
-saturated, `pg-pool` rejects the next checkout with
-`Error('timeout exceeded when trying to connect')` after `connectionTimeoutMillis`; the route's
-`catch` turns that into `{ error: <message> }` with **status 500**. It presents as an
-endpoint-specific bug and is invisible in aggregate because the request that fails is whichever one
-arrives last.
+```
+sorry, too many clients already
+remaining connection slots are reserved for roles with the SUPERUSER attribute
+```
 
-**Fix.** `src/lib/dbPool.ts` is now the single source of truth, with precedence:
-`DB_POOL_MAX` (explicit override) → `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` (shared
-budget, 4 slots reserved for superuser/admin/migration/monitoring) → **`8`** (default). Malformed
-values are ignored rather than producing `NaN`, and the result is always a positive integer.
+#### The measured budget
 
-**Gate.** `tests/unit/dbPool.test.ts` (9 tests) pins the arithmetic, the default being below the
-instance cap, the override precedence, and the malformed-input fallbacks.
+`payload.config.ts` had `max: Number(process.env.DB_POOL_MAX || 20)` — the full instance cap. The
+truth, read from `pg_settings` + `pg_stat_activity`:
 
-> **Sizing is per process.** Adding replicas without raising `DB_INSTANCE_COUNT` re-creates the
-> outage. Documented in `08-operations.md` §4 "Connection pool sizing".
+| | |
+|---|---|
+| `max_connections` | 20 |
+| `superuser_reserved_connections` | 3 — withheld from `avnadmin` (non-superuser) |
+| platform `client backend`s | 1 — Aiven's `management-agent` |
+| **usable by the app** | **16**, for *all* replicas combined |
+
+**Only `client backend` rows consume a slot.** This is the trap that cost the most time:
+`pg_stat_activity` shows ~11–14 rows on this instance, but the `checkpointer`, `background writer`,
+`walwriter`, `io worker` (×3), `archiver`, `autovacuum launcher`, `logical replication launcher`,
+`TimescaleDB Background Worker Launcher` and `pg_cron launcher` rows are **postmaster processes**, not
+client sessions, and hold no connection. Counting them gives a reserve of 9–13 instead of 4 and
+understates the budget by half. The working rule is `where backend_type = 'client backend'`.
+
+The two 53300 messages are distinct and both fatal: one is the full `max_connections` ceiling, the
+other is that ceiling *minus* `superuser_reserved_connections` (so the count is only 17 and the last 3
+are refused to a non-superuser login). Neither is a pool timeout — `pg-pool`'s own
+`Error('timeout exceeded when trying to connect')` is a *separate*, benign-looking failure. Seeing
+`53300` means the database itself said no.
+
+#### The compounding factor: connections leak as `idle`, not in code
+
+Re-sampling the live instance during this investigation showed 9 connections held by 8 code paths
+against a 16 budget — and the instance *still* refusing new ones. The reason was `idleTimeoutMillis:
+30000` combined with `max` being a **ceiling, not a floor**: two app processes (two client IPs) had
+each once peaked, and connections were sitting **`idle` for 7+13 minutes and 39 minutes** while still
+holding slots. A process never returns slots it has already opened until they time out, so the *next*
+process to start is the one that gets `53300` — and Payload's standalone server adds a second failing
+bootstrap path on top. This is why the symptom looked arbitrary and route-specific.
+
+#### Fix
+
+- `src/lib/dbPool.ts` is the single source of truth: `DB_POOL_MAX` (explicit override) →
+  `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` → **8** (a conservative half of the usable 16;
+  *safe for one instance*, deliberately not *all of it*). Malformed values are ignored rather than
+  producing `NaN`; the result is always a positive integer.
+- `idleTimeoutMillis` lowered **30 s → 10 s**, so a process relinquishes slots within seconds of
+  going quiet instead of hoarding them for the next process's boot.
+
+#### Gates
+
+- `tests/unit/dbPool.test.ts` (9 tests) pins the arithmetic, the reserve, the default fitting inside
+  the *usable* slice (not the raw cap), the clamp at ≥ 1, and the malformed-input fallbacks.
+- `scripts/verify-db-pool-budget.ts` (**new, needs a DB**) re-derives the budget from the live
+  instance and fails if `RESERVED_CONNECTIONS` / the usable total no longer match — so an Aiven re-tune
+  is caught by a gate, not by a customer. Break-tested: reverting the reserve reproduces
+  `remaining connection slots are reserved for roles with the SUPERUSER attribute` verbatim.
+
+> **Sizing is per process.** Adding a replica without setting `DB_INSTANCE_COUNT` divides nothing and
+> re-creates the outage. Documented in `08-operations.md` §4.
 
 ### Verification
 
-`npm run typecheck` clean; `npm run test:unit` **243/243** (225 → 243: the 18 tests added here);
-`npm run lint` 0 errors; `npm run build` succeeds and the emitted chunk carries
-`max: resolvePoolMax()`.
+`npm run typecheck` clean; `npm run test:unit` **243/243**; `npm run lint` 0 errors; `npm run build`
+succeeds and the emitted chunk carries `max: resolvePoolMax()`; `scripts/verify-db-pool-budget.ts`
+**PASS** against the live instance.
 
 **Still open.** Neither symptom had a durable trace: `SENTRY_DSN` is unset, so the 500's stack exists
 only in container logs, and there is no alert on 5xx rate. Setting `NEXT_PUBLIC_SENTRY_DSN` and
-alerting on `/api/reviews` (and any 5xx) would make the next occurrence diagnosable without a browser
-console screenshot.
+alerting on 5xx (and on `scripts/verify-db-pool-budget.ts` in CI) would make the next occurrence
+diagnosable without a browser console screenshot. Worth noting that **`max_connections = 20` is very
+small for this workload** — moving to an Aiven plan (or a `pgbouncer` in front) with more headroom
+removes the class of failure rather than managing it.
 
 ## Suggested order of work
 

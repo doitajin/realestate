@@ -376,13 +376,19 @@ export default buildConfigWithRbacTweaks({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
-      // The managed instance caps `max_connections` at 20 (shared with Aiven's
-      // own backends and every app replica), so a per-process pool of 20 would
-      // claim the whole database and turn the next connection request into an
-      // opaque 500. See src/lib/dbPool.ts for the sizing rule.
+      // The managed instance caps `max_connections` at 20, of which 4 are not ours
+      // (3 superuser-reserved + Aiven's own management client), so the app's whole
+      // budget across every replica is **16**. See src/lib/dbPool.ts for the measured
+      // arithmetic and `scripts/verify-db-pool-budget.ts` for the live gate.
       max: resolvePoolMax(),
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 10000,
+      // Reap idle clients aggressively. The instance is tiny, and evidence showed
+      // connections sitting `idle` for 7+ HOURS: `max` is a ceiling, not a floor, so a
+      // process that once peaked never gives the slots back and the *next* process to
+      // start is refused (`53300`) — a self-inflicted outage with no leak in the code.
+      idleTimeoutMillis: 10_000,
+      // A connect that cannot get a slot must fail loudly and fast rather than
+      // holding a request open.
+      connectionTimeoutMillis: 10_000,
     },
     push: process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_DB_PUSH === 'true',
   }),
