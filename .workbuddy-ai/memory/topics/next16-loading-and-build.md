@@ -38,34 +38,62 @@
   with a ServiceWorkerGlobalScope shim. `.cjs` is deliberate — a data-URL worker is loaded as ESM
   and cannot `require('node:worker_threads')`.
 
-## CSS route groups and the `<link rel=preload as=style>` warning
-- **Cause:** `(dashboard)/[locale]/layout.tsx` imports `dashboard.css`. Next emits it as its own chunk
-  and preloads it on every document that pulls that layout graph in. Chrome then warns if nothing
-  consumes the preload within a few seconds of `load`:
-  *"The resource …css was preloaded using link preload but not used within a few seconds…"*
-  `as="style"` is already correct — do **not** hunt for a bad `as` value, and do not add
-  `onload="this.rel='stylesheet'"`. The message is truthful: the preload is orphaned.
-- **It is not "the storefront preloads the dashboard's CSS".** Verified 2026-09-26: the storefront
-  layout graph carries only `1fscgavok9sa8.css` (globals); the dashboard adds
-  `23g5mb_mlmrkn.css` (dashboard). The warning fires on **/dashboard** documents, every one of
-  them, where `globals.css` and `dashboard.css` are both render-blocking.
-- **Why `preload` instead of `stylesheet`:** Next emits `<link rel="preload" as="style">` for
-  chunks that are *not* part of the initial HTML pass; for chunks in the HTML pass it emits
-  `<link rel="stylesheet" data-precedence>` which is genuinely used. Nothing in the app requests a
-  preload. Low severity — a duplicate fetch signal, wasted bytes (~6.5 kB). **Left unfixed
-  deliberately**: the fix is "stop importing CSS from a route-group layout", which changes CSS
-  cascade order app-wide (Tailwind `@layer` position) for a warning-only gain.
+## CSS route groups and the `<link rel=preload as=style>` warning — see `docs/reference/09` §19
+- **`as` is never the bug.** The tag is already `<link rel="preload" as="style">`; Chrome prints that
+  clause for *any unconsumed* preload. Do **not** add `onload="this.rel='stylesheet'"` — that is for
+  preloads the app injects itself, and **this app emits no preload at all**
+  (`grep -rn 'rel="preload"' src/` → nothing).
+- **It is NOT in the server HTML.** Verified 2026-09-27 by fetching both pages and reading `<head>`:
+  `/en/login` → stylesheet `16_vu-ydc_9p5.css`, no CSS preload; `/en/dashboard` → stylesheets
+  `16_vu-…` + `23g5mb_mlmrkn.css`, still no CSS preload. **Do not diagnose this from `curl`ing the
+  page — the preload will not be there.**
+- **It is created client-side by React on a `next/link` navigation.** In `react-dom-client`, the
+  `"style"` resource case calls `preloadStylesheet()` (creating `link[rel=preload][as=style]`) *and*
+  appends `<link rel=stylesheet data-precedence=next>`. The browser keys a preload by `as`, so those
+  are **two different resources** — the preload is never consumed and Chrome's timer fires. Next's
+  `client/app-link-gc.js` manages these same tags, evidence the duplication is known upstream.
+- **Reproduced live** (Playwright → `/en/login` → `/en/dashboard/admin`, build `HmuaClzSJGOxN…`):
+  each of `16_vu-…css` and `23g5mb_mlmrkn.css` is requested **twice** (once as preload, once as the
+  stylesheet); the final DOM contains **stylesheets only**. Console messages during the navigation:
+  **zero** preload warnings — Chrome's warning is a DevTools *network* entry, not a `console.warn`.
+  **A Playwright `page.on('console')` check cannot see it.**
+- **Severity: cosmetic.** The second request hits the HTTP cache / coalesces, so bytes are fetched
+  once. No layout shift, no rendering defect. `dashboard.css` loads only where used.
+- **Left unfixed deliberately.** The only real fix is to stop importing CSS from a route-group
+  layout (fold `dashboard.css` into `globals.css`), which changes **cascade order app-wide** —
+  Tailwind's `@layer` position depends on where the `@import` lands in the concatenated bundle, so
+  `.dash-shell`/`.field-error` move relative to utilities. Real regression risk on every page, taken
+  to silence a DevTools timer.
 - **The gate is `CSS route-group isolation` in `tests/unit/serviceWorkerOfflineFallback.test.ts`.**
-  It reads `entryCSSFiles` (the real source of truth, keyed by project path) from
+  It reads `entryCSSFiles` (keyed by project path) from
   `.next/server/app/<route>/page_client-reference-manifest.js`. Rules asserted: no dashboard-only
   chunk reaches the storefront; the dashboard layout still gets its private CSS; exactly **one**
   chunk (`globals.css`) is shared between `(frontend)` and `(dashboard)`. Break-tested by adding
   `import '../../(dashboard)/[locale]/dashboard.css'` to the storefront layout → 3 tests fail with
-  `unexpectedly shared CSS chunk(s): 1fscgavok9sa8.css, 23g5mb_mlmrkn.css`.
+  `unexpectedly shared CSS chunk(s): 16_vu-ydc_9p5.css, 23g5mb_mlmrkn.css`.
+  **The gate guards the split, not the duplicate fetch** — the duplication is a React-client
+  property, unobservable from the build graph.
 - **How to read `entryCSSFiles` from the CLI** (the manifest is a JS assignment, not JSON):
-  strip everything up to `= {` and parse to the last `}`. `entryCSSFiles` is keyed by project path
-  *per route*, so one route's manifest already contains every ancestor layout's CSS — one
-  storefront route + one dashboard route is a sufficient sample.
+  strip everything up to `= {` and parse to the last `}`. It is keyed by project path *per route*, so
+  one route's manifest already contains every ancestor layout's CSS — one storefront route + one
+  dashboard route is a sufficient sample.
+- **Chunk hashes change every build.** `16_vu-ydc_9p5.css` = globals, `23g5mb_mlmrkn.css` =
+  dashboard **for build `HmuaClzSJGOxNHZ4xdqEi` only**. Never hardcode these in a test; compare
+  *sets*, as the gate does.
 - **`.next/app-build-manifest.json` does NOT exist in this Next 16 + Turbopack setup**, and
   `.next/build-manifest.json` has a single `/_app` key with no CSS. `entryCSSFiles` in the
   per-route client-reference manifest is the only reliable map.
+
+## Verifying anything against the running demo
+- The local server is `next start` on **:4000** with `NODE_ENV=production` in `.env`, so its config is
+  baked at build time — **a schema or config change needs `npm run build` before the server sees it.**
+- **Confirm the server matches the build before trusting a probe:** compare `.next/BUILD_ID` mtime
+  with the process start, and `curl -o /dev/null -w '%{http_code}'` one chunk hash from the build. A
+  server left running across a rebuild serves stale HTML against fresh chunk filenames.
+- **Demo login** (`docs/platform-overview.html`, in the deliberate delete-before-publishing block):
+  `ajin@bitzburg.com` / `Ajin@Bitzburg2026!` — a **Super Admin**, so it reaches `/dashboard/admin`.
+  `POST /api/users/login` sets `payload-token`; use a cookie jar with `curl` or a Playwright login to
+  read authenticated HTML.
+- **Chrome's preload warning is not observable from Playwright's console API** — it is a DevTools
+  network-panel entry. Reproduce the *request pattern* instead (count `page.on('request')` for the
+  chunk) and reason from that.

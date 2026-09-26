@@ -46,6 +46,24 @@ export function toPublicMedia(media: RecordData | null | undefined) {
 const namedEntity = (value: RecordData | null | undefined) =>
   publicFields(value, ['id', 'name', 'slug', 'icon'])
 
+/**
+ * Amenities/features carry their taxonomy so the badge block can group by
+ * category instead of rendering one flat cloud. `category` is dropped unless
+ * we copy it explicitly — the DTO is an allow-list, not a passthrough — and
+ * the category row itself must go through `namedEntity` so its own localized
+ * `name` is normalized rather than carried through raw.
+ *
+ * `sortOrder` is copied for both levels: it is the only ordering signal the
+ * editors set, and nothing downstream can recover it once dropped.
+ */
+const categorizedEntity = (value: RecordData | null | undefined) => {
+  const category = typeof value?.category === 'object' ? namedEntity(value.category) : undefined
+  return {
+    ...publicFields(value, ['id', 'name', 'slug', 'icon', 'sortOrder']),
+    ...(category ? { category } : {}),
+  }
+}
+
 export function toPublicAgent(agent: RecordData | null | undefined) {
   if (!agent || typeof agent !== 'object') return null
   return {
@@ -74,8 +92,8 @@ export function toPublicProperty(property: RecordData, role?: string | null) {
     // Users are private. The page resolves the separate public agent profile.
     assignedAgent: null as ReturnType<typeof toPublicAgent>,
     viewType: Array.isArray(property.viewType) ? property.viewType.filter((v: unknown) => typeof v === 'string') : [],
-    features: rows(property.features).map(namedEntity),
-    amenities: rows(property.amenities).map(namedEntity),
+    features: rows(property.features).map(categorizedEntity),
+    amenities: rows(property.amenities).map(categorizedEntity),
     propertyMedia: rows(property.propertyMedia).map((row) => ({
       ...publicFields(row, ['id', 'isPrimary', 'sortOrder', 'altText', 'caption']),
       media: toPublicMedia(row.media),

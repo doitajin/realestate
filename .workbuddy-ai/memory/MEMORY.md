@@ -16,6 +16,8 @@ Architecture reference → `docs/reference/*.md` (01…09; 09 = known gaps & fix
 ## Working rules
 - Never run `git` unless asked; never delete/reorganise `.workbuddy-ai/`.
 - Never parallel-`Edit` one file (stale-read race) — sequential, or `Write`.
+- **Never `Write` a multi-section file to change one section** — it silently destroys the rest. Use
+  `Edit`. (Cost a full recovery of `topics/next16-loading-and-build.md` on 2026-09-27.)
 - No English string as a prop default. No `*/` inside a JSDoc block.
 - **A PASS is not coverage** — break-test every gate that passes. **One bug has many shapes** —
   enumerate before closing the class. **A unit test can encode the bug** — grep tests for the old

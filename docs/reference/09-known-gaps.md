@@ -496,51 +496,64 @@ keeps the old worker until the new file is fetched and activated — which the `
 `skipWaiting` handles on the first load after deploy. A client that never revisits reconnects to
 the stale worker indefinitely.
 
-## 19. An orphaned CSS preload on every dashboard page — diagnosed, deliberately not "fixed" (2026-09-26)
+## 19. The dashboard CSS is fetched twice on client-side navigation — diagnosed, deliberately not "fixed" (2026-09-27)
 
-**Symptom.** Console warning on the dashboard:
+**Symptom.** Chrome DevTools, on either the deployment or `http://localhost:4000`:
 
 ```
-The resource https://…/_next/static/chunks/23g5mb_mlmrkn.css was preloaded using
-link preload but not used within a few seconds from the window's load event.
+The resource http://localhost:4000/_next/static/chunks/23g5mb_mlmrkn.css was preloaded
+using link preload but not used within a few seconds from the window's load event.
 Please make sure it has an appropriate `as` value and it is preloaded intentionally.
 ```
 
-**`as` is already correct.** The tag is `<link rel="preload" as="style">`. Chrome emits this clause
-whenever a preload goes *unconsumed*; it is boilerplate advice, not a diagnosis. Do not add
-`onload="this.rel='stylesheet'"` — that is a pattern for preloads the app injects itself, and
-nothing here does.
+**`as` is already correct.** The tag is `<link rel="preload" as="style">`. Chrome emits that clause
+whenever a preload goes *unconsumed* — the `as` advice is boilerplate, not a diagnosis. Do not add
+`onload="this.rel='stylesheet'"`: that is a pattern for preloads an app injects itself, and this app
+never emits a preload (verified — `grep -rn 'rel="preload"' src/` returns nothing).
 
-**The mechanism is a CSS route group.** `(dashboard)/[locale]/layout.tsx` imports `dashboard.css`,
-so it compiles to its own chunk, and Next preloads that chunk wherever the layout graph renders.
-Read from `entryCSSFiles` in the per-route client-reference manifests for build
-`DhGBlq9QCMsE0ezNQL0IJ`:
+**The preload is not in the server HTML.** Fetching the page and reading its `<head>` shows the
+stylesheets and *no* CSS preload:
 
-| layout | CSS chunks |
-|---|---|
-| `(frontend)/[locale]/layout` | `1fscgavok9sa8.css` (globals) |
-| `(dashboard)/[locale]/layout` | `1fscgavok9sa8.css` (globals) **+ `23g5mb_mlmrkn.css` (dashboard)** |
+| page | `<link rel=stylesheet>` in the HTML | CSS preloads |
+|---|---|---|
+| `/en/login` | `16_vu-ydc_9p5.css` | none — only `preload as=script` for the bootstrap chunk |
+| `/en/dashboard` | `16_vu-ydc_9p5.css` + `23g5mb_mlmrkn.css` | none |
 
-So the warning fires on **`/dashboard` documents**, not on the storefront — each one renders both
-stylesheets, and one of the two preload signals is left dangling. The storefront never loads
-`23g5mb_mlmrkn.css` at all.
+The preload is created **client-side by React**, on a `next/link` navigation. In
+`react-dom-client`, the `"style"` resource case calls `preloadStylesheet(...)` (creating
+`link[rel=preload][as=style]`) and separately appends the `<link rel=stylesheet data-precedence=next>`.
+The browser treats those as **two different resources** (a preload is keyed by `as`, a stylesheet is
+not), so the preload is never *consumed* and Chrome's timer fires. Next's own
+`client/app-link-gc.js` manages exactly these tags, and its `document.querySelector('link[rel="preload"][as="style"][href="…"]')`
+lookup is the same key React writes — evidence this duplication is known and tolerated upstream.
 
-**Why a `preload` and not a `stylesheet`.** Next emits `<link rel="preload" as="style">` for a
-chunk that is *not* part of its initial HTML pass, and `<link rel="stylesheet" data-precedence>`
-for one that is. A stylesheet tag is "used" by construction; a preload only counts once something
-requests the same resource. Next cannot know `dashboard.css` will be applied by a subsequent chunk,
-so it preloads. The preload is redundant, not wrong.
+**Reproduced live** (Playwright, build `HmuaClzSJGOxNd…`, `next start` on :4000), navigating
+`/en/login` → `/en/dashboard/admin`:
 
-**Severity: cosmetic, with a small cost.** A duplicate fetch signal for ~6.5 kB that the page loads
-anyway. No rendering defect, no blocking, no leak — the stylesheet is applied on all 29 of its
-routes.
+```
+  1  REQUEST    16_vu-ydc_9p5.css          ← login page, SSR pass
+  3  DOM@settled  stylesheet 16_vu-… | preload[as=script] 1qrrtiv…   ← no CSS preload yet
+ 12  REQUEST    16_vu-ydc_9p5.css          ← React: preload(globals)
+ 13  REQUEST    23g5mb_mlmrkn.css          ← React: preload(dashboard)
+ 16  REQUEST    16_vu-ydc_9p5.css          ← React: the stylesheet element itself
+ 18  REQUEST    23g5mb_mlmrkn.css          ← React: the stylesheet element itself
+ 20  DOM@final    stylesheet 16_vu-… | stylesheet 23g5mb_… | preload[as=script] 1qrrtiv…
+```
 
-**Decision: not fixed.** The only real fix is to stop importing CSS from a route-group layout —
-fold `dashboard.css` into `globals.css`, or scope it per route. Both change **CSS cascade order for
-the whole app**: Tailwind's `@layer` position depends on where the `@import` lands in the
-concatenated bundle, so `.dash-shell`/`.field-error` rules would move relative to utilities. That is
-a real regression risk on every page, taken to silence a console warning. The honest call is to
-document it, pin the *invariant* that matters, and revisit only if the warning class grows.
+Each stylesheet is requested **twice** — once as a preload, once as the stylesheet — and the final
+DOM contains stylesheets only. Console output during the navigation contained **zero**
+preload warnings, because Chrome's warning is issued in DevTools against the *preload entry*, not as
+a page console message.
+
+**Severity: cosmetic.** The second request normally hits the HTTP cache or is coalesced with the
+first, so the bytes are fetched once. No rendering defect, no layout shift, no leak — the stylesheet
+is applied on all 29 of its routes, and `dashboard.css` only loads where it is used.
+
+**Decision: not fixed**, for the same reason as a route-group refactor would be the only real fix —
+folding `dashboard.css` into `globals.css` changes **CSS cascade order app-wide** (Tailwind's
+`@layer` position depends on where the `@import` lands in the concatenated bundle, moving
+`.dash-shell`/`.field-error` relative to utilities). That is a real regression risk on every page,
+taken to silence a DevTools-only timer.
 
 ### Verification
 
@@ -558,6 +571,10 @@ layout and rebuilding fails 3 of the 4:
 ```
 unexpectedly shared CSS chunk(s): 1fscgavok9sa8.css, 23g5mb_mlmrkn.css
 ```
+
+These tests guard the *split* — that `dashboard.css` stays private to its route group. They cannot
+observe the duplicate fetch, which is a property of React's client renderer rather than the build
+graph. That is why the finding is documented here rather than gated.
 
 ### Note on the build manifest
 

@@ -5,13 +5,61 @@ import { Icon } from '@/components/Icon'
 import { locText } from '@/lib/i18n-text'
 import { FaStar } from 'react-icons/fa6'
 
-export type BadgeItem = { id?: string | number; name?: unknown; icon?: string }
+export type BadgeItem = {
+  id?: string | number
+  name?: unknown
+  icon?: string
+  /** Localized category name, present when the taxonomy relationship was populated. */
+  category?: { id?: string | number; name?: unknown } | null
+}
 
 export type HighlightItem = {
   id?: string | number
   icon?: string
   title?: unknown
   description?: unknown
+}
+
+type BadgeGroup = { key: string; label: unknown; items: BadgeItem[] }
+
+/**
+ * Split a badge list into category groups.
+ *
+ * Category headings are **only** emitted when the data actually carries them.
+ * Falling back to a hardcoded "Other" heading would put an English string on
+ * `/ar` (the label catalogue has no such key, and a literal default here is
+ * exactly the pattern the callers below were cleaned up to avoid), so
+ * uncategorized rows are simply rendered unlabeled, in place of the single
+ * flat group this component used to show.
+ *
+ * Ordering: categories follow `sortOrder` (all equal by default, so the
+ * incoming relationship order is preserved), and rows inside a group do too.
+ * The first-seen position of a category decides where its whole group sits,
+ * so a sorted list does not get its groups shuffled.
+ */
+function groupByCategory(items: BadgeItem[]): { groups: BadgeGroup[]; ungrouped: BadgeItem[] } {
+  const groups: BadgeGroup[] = []
+  const ungrouped: BadgeItem[] = []
+  const index = new Map<string, number>()
+
+  for (const item of items) {
+    const category = item.category && typeof item.category === 'object' ? item.category : null
+    const label = locText(category?.name)
+    if (!category || !label) {
+      ungrouped.push(item)
+      continue
+    }
+    const key = String(category.id ?? label)
+    const existing = index.get(key)
+    if (existing === undefined) {
+      index.set(key, groups.length)
+      groups.push({ key, label: category.name, items: [item] })
+    } else {
+      groups[existing].items.push(item)
+    }
+  }
+
+  return { groups, ungrouped }
 }
 
 /**
@@ -93,17 +141,7 @@ export async function AmenityFeatureBadges({
           <h3 className="text-xs font-bold uppercase tracking-wider text-base-content/70">
             {resolvedFeaturesHeading}
           </h3>
-          <div className="flex flex-wrap gap-2">
-            {features.map((f) => (
-              <span
-                key={`feature-${f.id}`}
-                className="badge badge-lg gap-1.5 border-primary/20 bg-primary/5 px-3.5 py-3 text-xs font-semibold text-primary shadow-2xs"
-              >
-                {f.icon ? <Icon name={f.icon} className="text-[10px]" /> : <FaStar className="text-[10px]" />}
-                <span>{locText(f.name, locale)}</span>
-              </span>
-            ))}
-          </div>
+          <BadgeList items={features} locale={locale} variant="feature" />
         </div>
       )}
 
@@ -114,19 +152,64 @@ export async function AmenityFeatureBadges({
               {resolvedAmenitiesHeading}
             </h3>
           )}
-          <div className="flex flex-wrap gap-2">
-            {amenities.map((a) => (
-              <span
-                key={`amenity-${a.id}`}
-                className="badge badge-lg gap-1.5 border-base-200 bg-base-100 px-3.5 py-3 text-xs font-semibold text-base-content shadow-2xs"
-              >
-                {a.icon ? <Icon name={a.icon} className="text-[12px] text-primary" /> : <span className="font-bold text-primary">✓</span>}
-                <span>{locText(a.name, locale)}</span>
-              </span>
-            ))}
-          </div>
+          <BadgeList items={amenities} locale={locale} variant="amenity" />
         </div>
       )}
     </section>
+  )
+}
+
+/**
+ * Renders a badge list, inserting a category heading wherever the taxonomy is
+ * available. With no categories at all this is byte-for-byte the old flat
+ * `flex-wrap` row, so uncategorized catalogues are unaffected.
+ */
+function BadgeList({
+  items,
+  locale,
+  variant,
+}: {
+  items: BadgeItem[]
+  locale: string
+  variant: 'feature' | 'amenity'
+}) {
+  const { groups, ungrouped } = groupByCategory(items)
+  const single = groups.length === 0
+
+  const badge = (item: BadgeItem) =>
+    variant === 'feature' ? (
+      <span
+        key={`feature-${item.id}`}
+        className="badge badge-lg gap-1.5 border-primary/20 bg-primary/5 px-3.5 py-3 text-xs font-semibold text-primary shadow-2xs"
+      >
+        {item.icon ? <Icon name={item.icon} className="text-[10px]" /> : <FaStar className="text-[10px]" />}
+        <span>{locText(item.name, locale)}</span>
+      </span>
+    ) : (
+      <span
+        key={`amenity-${item.id}`}
+        className="badge badge-lg gap-1.5 border-base-200 bg-base-100 px-3.5 py-3 text-xs font-semibold text-base-content shadow-2xs"
+      >
+        {item.icon ? <Icon name={item.icon} className="text-[12px] text-primary" /> : <span className="font-bold text-primary">✓</span>}
+        <span>{locText(item.name, locale)}</span>
+      </span>
+    )
+
+  if (single) return <div className="flex flex-wrap gap-2">{items.map(badge)}</div>
+
+  return (
+    <div className="flex flex-col gap-4">
+      {groups.map((group) => (
+        <div key={group.key} className="flex flex-col gap-2">
+          <h4 className="text-[11px] font-semibold text-base-content/60">
+            {locText(group.label, locale)}
+          </h4>
+          <div className="flex flex-wrap gap-2">{group.items.map(badge)}</div>
+        </div>
+      ))}
+      {ungrouped.length > 0 && (
+        <div className="flex flex-wrap gap-2">{ungrouped.map(badge)}</div>
+      )}
+    </div>
   )
 }

@@ -59,6 +59,39 @@ describe('toPublicProperty', () => {
     expect(dto.propertyType).toEqual({ id: 5, name: { en: 'Villa' }, slug: 'villa' })
   })
 
+  // The badge block groups amenities/features by their taxonomy. The DTO is an
+  // allow-list, so without an explicit copy the category is dropped and the
+  // frontend can only render one flat cloud — the regression these pin.
+  it('carries the amenity/feature category so the frontend can group badges', () => {
+    const dto = toPublicProperty(
+      {
+        id: 1,
+        amenities: [
+          { id: 7, name: 'Pool', icon: 'pool', sortOrder: 2, category: { id: 3, name: { en: 'Leisure', ar: 'ترفيه' }, slug: 'leisure' } },
+        ],
+        features: [
+          { id: 8, name: 'Smart home', category: { id: 4, name: { en: 'Tech' } } },
+        ],
+      } as any,
+      undefined,
+    ) as any
+    expect(dto.amenities[0].category).toEqual({ id: 3, name: { en: 'Leisure', ar: 'ترفيه' }, slug: 'leisure' })
+    expect(dto.amenities[0].sortOrder).toBe(2)
+    expect(dto.features[0].category).toEqual({ id: 4, name: { en: 'Tech' } })
+  })
+
+  it('omits category when the relationship is an unpopulated id, and strips its internals', () => {
+    const bare = toPublicProperty({ id: 1, amenities: [{ id: 7, name: 'Pool', category: 3 }] } as any, undefined) as any
+    expect(bare.amenities[0]).not.toHaveProperty('category')
+
+    const populated = toPublicProperty(
+      { id: 1, amenities: [{ id: 7, name: 'Pool', category: { id: 3, name: 'Leisure', isActive: true } }] } as any,
+      undefined,
+    ) as any
+    expect(populated.amenities[0].category).toEqual({ id: 3, name: 'Leisure' })
+    expect(populated.amenities[0].category.isActive).toBeUndefined()
+  })
+
   it('filters property documents by the viewer rank (anonymous sees public only)', () => {
     const anon = toPublicProperty(baseProperty, undefined) as any
     expect(anon.propertyDocuments.map((d: any) => d.id)).toEqual([31])

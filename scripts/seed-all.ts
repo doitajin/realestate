@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
+import { relationshipId } from '../src/lib/documentAccess'
 
 const IMG = 'public/images'
 
@@ -187,21 +188,42 @@ async function main() {
     'Covered Basement Parking', 'Sauna & Steam Room', 'High-Speed Elevators', 'Barbecue Terrace',
     'Community Pool', 'Tennis Court', 'Pet Friendly', 'Close to Schools'
   ]
-  const amenityMapping: Record<string, { name: string; category: string }> = {
+  // 'smart-home-system' is an amenity, so its category must exist in
+  // amenityCatDocs. It previously mapped to 'technology', which is a
+  // *feature* category slug — the lookup returned undefined and the row
+  // silently landed with no category (and the `|| 'recreation'` fallback
+  // never fired, because the key *was* present, just wrong).
+  // Values are category SLUGS, not objects. Typing them as
+  // `{ name, category }` made `amenityMapping[s].category` compile fine and
+  // resolve to `undefined` at runtime, so every row silently got no category.
+  const amenityMapping: Record<string, string> = {
     'private-beach-access': 'outdoor', 'infinity-swimming-pool': 'recreation', 'fully-equipped-gym': 'health-wellness',
     '24-7-security-concierge': 'security', 'marina-berth-available': 'outdoor', 'children-play-area': 'recreation',
-    'landscaped-private-garden': 'outdoor', 'smart-home-system': 'technology', 'covered-basement-parking': 'parking',
+    'landscaped-private-garden': 'outdoor', 'smart-home-system': 'connectivity', 'covered-basement-parking': 'parking',
     'sauna-steam-room': 'health-wellness', 'high-speed-elevators': 'services', 'barbecue-terrace': 'outdoor',
     'community-pool': 'recreation', 'tennis-court': 'recreation', 'pet-friendly': 'recreation',
     'close-to-schools': 'services',
   }
+  // Backfill, don't just insert: an amenity created before its category was
+  // assigned keeps its (absent) category forever otherwise, and the frontend
+  // badge grouping has nothing to group by. The update is skipped when the
+  // row already points at the right category, so this stays idempotent.
+  //
+  // A `relationship` comes back *populated* (an object) from `payload.find`,
+  // not as the bare id — comparing the raw value to `categoryId` is always
+  // true, which re-wrote every row on every run. Normalize first.
   for (const n of amenitiesList) {
     const s = n.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const categoryId = amenityCatDocs[amenityMapping[s]]?.id
     const ex = await payload.find({ collection: 'amenities', where: { slug: { equals: s } }, limit: 1 })
     if (!ex.docs[0]) {
-      await payload.create({ collection: 'amenities', data: { name: n, slug: s, isActive: true, category: amenityCatDocs[amenityMapping[s]?.category || 'recreation']?.id } })
+      await payload.create({ collection: 'amenities', data: { name: n, slug: s, isActive: true, category: categoryId } })
       console.log('✓ Amenity:', n)
       created++
+    } else if (categoryId && relationshipId((ex.docs[0] as any).category) !== categoryId) {
+      await payload.update({ collection: 'amenities', id: ex.docs[0].id, data: { category: categoryId } })
+      console.log('↻ Amenity category set:', n)
+      updated++
     }
   }
 
@@ -213,21 +235,30 @@ async function main() {
     'Smart Home Automation', 'Underground Parking', 'Central Air Conditioning', 'Double Height Ceilings',
     'Built-in Wardrobes', 'Energy Efficient Windows'
   ]
-  const featureMapping: Record<string, { name: string; category: string }> = {
-    'italian-marble-flooring': 'interior', 'floor-to-ceiling-panoramic-windows': 'luxury',
-    'private-plunge-pool': 'recreation', 'maid-room-with-en-suite': 'comfort', 'german-fitted-kitchen-appliances': 'interior',
+  // Feature categories are interior/exterior/technology/sustainability/
+  // comfort/luxury. The old mapping pointed six entries at *amenity* category
+  // slugs ('recreation', 'outdoor', 'services'), so those lookups returned
+  // undefined and the features were created with no category at all.
+  const featureMapping: Record<string, string> = {
+    'italian-marble-flooring': 'interior', 'floor-to-ceiling-panoramic-windows': 'exterior',
+    'private-plunge-pool': 'luxury', 'maid-room-with-en-suite': 'comfort', 'german-fitted-kitchen-appliances': 'interior',
     'sea-marina-view-balcony': 'exterior', 'walk-in-dressing-suites': 'interior', 'ducted-central-air-conditioning': 'technology',
-    'rooftop-entertaining-terrace': 'outdoor', 'smart-home-automation': 'technology', 'underground-parking': 'services',
+    'rooftop-entertaining-terrace': 'exterior', 'smart-home-automation': 'technology', 'underground-parking': 'exterior',
     'central-air-conditioning': 'comfort', 'double-height-ceilings': 'luxury', 'built-in-wardrobes': 'interior',
     'energy-efficient-windows': 'sustainability',
   }
   for (const n of featuresList) {
     const s = n.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const categoryId = featureCatDocs[featureMapping[s]]?.id
     const ex = await payload.find({ collection: 'features', where: { slug: { equals: s } }, limit: 1 })
     if (!ex.docs[0]) {
-      await payload.create({ collection: 'features', data: { name: n, slug: s, isActive: true, category: featureCatDocs[featureMapping[s]?.category || 'interior']?.id } })
+      await payload.create({ collection: 'features', data: { name: n, slug: s, isActive: true, category: categoryId } })
       console.log('✓ Feature:', n)
       created++
+    } else if (categoryId && relationshipId((ex.docs[0] as any).category) !== categoryId) {
+      await payload.update({ collection: 'features', id: ex.docs[0].id, data: { category: categoryId } })
+      console.log('↻ Feature category set:', n)
+      updated++
     }
   }
 
@@ -286,6 +317,7 @@ async function main() {
 
   console.log(`\n--- Summary ---`)
   console.log(`Created: ${created} records`)
+  console.log(`Category backfills: ${updated}`)
   console.log('--- Seed Complete ---')
   process.exit(0)
 }
