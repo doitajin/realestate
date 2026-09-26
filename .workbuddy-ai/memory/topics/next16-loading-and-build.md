@@ -14,6 +14,8 @@
 ## Build / artifact inspection
 - **Safe-delete hook blocks `rm -rf .next`** (bulk >50 files → "Permission denied" / SIGTERM non-interactively). A clean rebuild via `rm` needs the user's interactive confirmation; otherwise build WITHOUT `rm`, or use a temporary `distDir`. A frozen `.next` can mask newly-added route files in artifact greps.
 - **Never `TaskStop` a `next build` during "Finalizing page optimization"** — it truncates `.next/dev/types/validator.ts` (tsconfig `include`s `.next/dev/types/**/*.ts`), breaking `tsc`/`next build` type-check until that single file is deleted (`rm -f .next/dev/types/validator.ts`).
+- **A killed build leaves a stale `.next/lock` that can hang an entire `npm run test:unit` run — but the hang is *not* deterministic.** Observed 2026-09-26: after the lock appeared, one full run hung 16 min (killed) while the next completed normally in 54 s, with `.next` untouched by either. Individual files under `timeout 60` also reported 124 for `cachedQueries`/`dbPool`/`localized`, yet each passed in ~10 ms inside a full run. **Do not spend time hunting a per-file hang on this evidence** — if a suite run stalls, first `rm -f .next/lock` and re-run; only if it stalls *again* is it real. The smoke test is `npm run test:unit` (~54 s, 19 files); treat anything past ~3 min as the lock, not as a failing test.
+- **Killing `npm run test:unit` mid-build can take `next build` with it** (npm lifecycle + shared process group), leaving `.next/server` **empty** with a 0-byte `.next/lock` behind. Recovery: `rm -f .next/lock && npm run build` (~5 min cold). Symptom of the damaged state: the CSS gate tests in `serviceWorkerOfflineFallback.test.ts` **skip** rather than fail, because their `*_client-reference-manifest.js` inputs are gone.
 - **`.next/static/chunks` accumulates stale chunks across builds** — "N chunks contain X" is not a freshness proof. Grep for the *absence* of a string you removed, not just its presence.
 - **Never import `messages/{en,ar}.json` into client-reachable code.** next-intl delivers the catalogue as RSC *data*; a direct import puts the whole ~66 kB catalogue into a client chunk. `src/lib/validation.ts` imports the generated `src/i18n/validation.en.json` slice (~1.3 kB) instead.
 
@@ -35,3 +37,35 @@
   imported. `tests/unit/helpers/swHarness.cjs` runs the **real file** in a `worker_threads` worker
   with a ServiceWorkerGlobalScope shim. `.cjs` is deliberate — a data-URL worker is loaded as ESM
   and cannot `require('node:worker_threads')`.
+
+## CSS route groups and the `<link rel=preload as=style>` warning
+- **Cause:** `(dashboard)/[locale]/layout.tsx` imports `dashboard.css`. Next emits it as its own chunk
+  and preloads it on every document that pulls that layout graph in. Chrome then warns if nothing
+  consumes the preload within a few seconds of `load`:
+  *"The resource …css was preloaded using link preload but not used within a few seconds…"*
+  `as="style"` is already correct — do **not** hunt for a bad `as` value, and do not add
+  `onload="this.rel='stylesheet'"`. The message is truthful: the preload is orphaned.
+- **It is not "the storefront preloads the dashboard's CSS".** Verified 2026-09-26: the storefront
+  layout graph carries only `1fscgavok9sa8.css` (globals); the dashboard adds
+  `23g5mb_mlmrkn.css` (dashboard). The warning fires on **/dashboard** documents, every one of
+  them, where `globals.css` and `dashboard.css` are both render-blocking.
+- **Why `preload` instead of `stylesheet`:** Next emits `<link rel="preload" as="style">` for
+  chunks that are *not* part of the initial HTML pass; for chunks in the HTML pass it emits
+  `<link rel="stylesheet" data-precedence>` which is genuinely used. Nothing in the app requests a
+  preload. Low severity — a duplicate fetch signal, wasted bytes (~6.5 kB). **Left unfixed
+  deliberately**: the fix is "stop importing CSS from a route-group layout", which changes CSS
+  cascade order app-wide (Tailwind `@layer` position) for a warning-only gain.
+- **The gate is `CSS route-group isolation` in `tests/unit/serviceWorkerOfflineFallback.test.ts`.**
+  It reads `entryCSSFiles` (the real source of truth, keyed by project path) from
+  `.next/server/app/<route>/page_client-reference-manifest.js`. Rules asserted: no dashboard-only
+  chunk reaches the storefront; the dashboard layout still gets its private CSS; exactly **one**
+  chunk (`globals.css`) is shared between `(frontend)` and `(dashboard)`. Break-tested by adding
+  `import '../../(dashboard)/[locale]/dashboard.css'` to the storefront layout → 3 tests fail with
+  `unexpectedly shared CSS chunk(s): 1fscgavok9sa8.css, 23g5mb_mlmrkn.css`.
+- **How to read `entryCSSFiles` from the CLI** (the manifest is a JS assignment, not JSON):
+  strip everything up to `= {` and parse to the last `}`. `entryCSSFiles` is keyed by project path
+  *per route*, so one route's manifest already contains every ancestor layout's CSS — one
+  storefront route + one dashboard route is a sufficient sample.
+- **`.next/app-build-manifest.json` does NOT exist in this Next 16 + Turbopack setup**, and
+  `.next/build-manifest.json` has a single `/_app` key with no CSS. `entryCSSFiles` in the
+  per-route client-reference manifest is the only reliable map.

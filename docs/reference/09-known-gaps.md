@@ -496,6 +496,77 @@ keeps the old worker until the new file is fetched and activated — which the `
 `skipWaiting` handles on the first load after deploy. A client that never revisits reconnects to
 the stale worker indefinitely.
 
+## 19. An orphaned CSS preload on every dashboard page — diagnosed, deliberately not "fixed" (2026-09-26)
+
+**Symptom.** Console warning on the dashboard:
+
+```
+The resource https://…/_next/static/chunks/23g5mb_mlmrkn.css was preloaded using
+link preload but not used within a few seconds from the window's load event.
+Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+```
+
+**`as` is already correct.** The tag is `<link rel="preload" as="style">`. Chrome emits this clause
+whenever a preload goes *unconsumed*; it is boilerplate advice, not a diagnosis. Do not add
+`onload="this.rel='stylesheet'"` — that is a pattern for preloads the app injects itself, and
+nothing here does.
+
+**The mechanism is a CSS route group.** `(dashboard)/[locale]/layout.tsx` imports `dashboard.css`,
+so it compiles to its own chunk, and Next preloads that chunk wherever the layout graph renders.
+Read from `entryCSSFiles` in the per-route client-reference manifests for build
+`DhGBlq9QCMsE0ezNQL0IJ`:
+
+| layout | CSS chunks |
+|---|---|
+| `(frontend)/[locale]/layout` | `1fscgavok9sa8.css` (globals) |
+| `(dashboard)/[locale]/layout` | `1fscgavok9sa8.css` (globals) **+ `23g5mb_mlmrkn.css` (dashboard)** |
+
+So the warning fires on **`/dashboard` documents**, not on the storefront — each one renders both
+stylesheets, and one of the two preload signals is left dangling. The storefront never loads
+`23g5mb_mlmrkn.css` at all.
+
+**Why a `preload` and not a `stylesheet`.** Next emits `<link rel="preload" as="style">` for a
+chunk that is *not* part of its initial HTML pass, and `<link rel="stylesheet" data-precedence>`
+for one that is. A stylesheet tag is "used" by construction; a preload only counts once something
+requests the same resource. Next cannot know `dashboard.css` will be applied by a subsequent chunk,
+so it preloads. The preload is redundant, not wrong.
+
+**Severity: cosmetic, with a small cost.** A duplicate fetch signal for ~6.5 kB that the page loads
+anyway. No rendering defect, no blocking, no leak — the stylesheet is applied on all 29 of its
+routes.
+
+**Decision: not fixed.** The only real fix is to stop importing CSS from a route-group layout —
+fold `dashboard.css` into `globals.css`, or scope it per route. Both change **CSS cascade order for
+the whole app**: Tailwind's `@layer` position depends on where the `@import` lands in the
+concatenated bundle, so `.dash-shell`/`.field-error` rules would move relative to utilities. That is
+a real regression risk on every page, taken to silence a console warning. The honest call is to
+document it, pin the *invariant* that matters, and revisit only if the warning class grows.
+
+### Verification
+
+`CSS route-group isolation` in `tests/unit/serviceWorkerOfflineFallback.test.ts` (4 of that file's
+23 tests). It parses `entryCSSFiles` from
+`.next/server/app/<route>/page_client-reference-manifest.js` and asserts:
+
+- no dashboard-only chunk reaches the storefront layout graph;
+- the dashboard layout still pulls in its private stylesheet (a "fix" that deletes the import fails);
+- exactly **one** chunk — `globals.css` — is shared between `(frontend)` and `(dashboard)`.
+
+**Break-tested.** Adding `import '../../(dashboard)/[locale]/dashboard.css'` to the storefront
+layout and rebuilding fails 3 of the 4:
+
+```
+unexpectedly shared CSS chunk(s): 1fscgavok9sa8.css, 23g5mb_mlmrkn.css
+```
+
+### Note on the build manifest
+
+`.next/app-build-manifest.json` **does not exist** under Next 16 + Turbopack here, and
+`.next/build-manifest.json` has a single `/_app` key carrying no CSS. `entryCSSFiles` in the
+per-route client-reference manifest is the only reliable CSS-to-route map — but it is emitted
+**after** `next build`, so these four tests **skip** on a checkout that has not been built. A skip
+is not a pass: build before trusting them.
+
 ## Suggested order of work
 
 1. ~~**`retention-cleanup.ts` plus a scheduler** — done (2026-09-21). The only item with a regulatory deadline attached.~~

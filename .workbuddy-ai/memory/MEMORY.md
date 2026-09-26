@@ -77,7 +77,7 @@ Architecture reference → `docs/reference/*.md` (01…09; 09 = known gaps & fix
   text), not a content gap. A person's *name* stays localized.
 
 ## Gates
-`npm run typecheck` · `npm run test:unit` (**261 tests / 19 files**) · `npm run lint` (0 errors,
+`npm run typecheck` · `npm run test:unit` (**266 tests / 19 files**) · `npm run lint` (0 errors,
 ~950 pre-existing `no-explicit-any` warnings) · `npm run build` ·
 `audit-frontend-hardcoded` · `audit-localized-flags` · `verify-admin-i18n-keys` ·
 `verify-collection-labels` · `verify-ai-key-invariants` · `verify-localized-integrity --fix` ·
