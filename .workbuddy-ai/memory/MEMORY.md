@@ -5,7 +5,7 @@
 
 | topic file | covers |
 |---|---|
-| `next16-loading-and-build.md` | standalone output, `npm run start` is broken, `tests/int`/jsdom, skeleton rules |
+| `next16-loading-and-build.md` | standalone output, `npm run start` is broken, `tests/int`/jsdom, skeleton rules, `sw.js`/`respondWith` rules |
 | `payload-and-db.md` | Aiven vs local DB, migrations, pooling, gateway traps |
 | `conventions-and-testing.md` | the i18n/validation debt list, form + API error conventions |
 | `deck-building.md` | pitch deck pipeline |
@@ -49,6 +49,12 @@ Architecture reference → `docs/reference/*.md` (01…09; 09 = known gaps & fix
 - **A secret is correct only if you can name its single decrypt site** (`src/lib/ai/crypto.ts`).
 - **CSP `frame-src` must include `'self'`** — PDF floor plans are framed same-origin
   (`/api/media/file/…`). Pinned by `tests/unit/cspFrameSrc.test.ts`; `docs/reference/09` §17.1.
+- **A service worker's `respondWith` promise *is* the page's `fetch()` promise.** Never reject from
+  inside it (`Uncaught (in promise)` blamed on `sw.js`, and it masks `TypeError: Failed to fetch`);
+  never hand it `undefined` (the fetch never settles). Passthrough branches must `return` *before*
+  entering `respondWith`, and any branch that enters it must end in a Response — `Response.error()`
+  as the last resort. Pinned by `tests/unit/serviceWorkerOfflineFallback.test.ts` (18, break-tested);
+  `docs/reference/09` §18.
 - **Pool sizing is per process**: `DB_POOL_MAX` → `(DB_POOL_TOTAL_CONNECTIONS − 4) /
   DB_INSTANCE_COUNT` → **8** (`src/lib/dbPool.ts`). The Aiven instance caps `max_connections` at 20
   and a saturated pool surfaces as a bare **500** on whichever endpoint is serving. Raise
@@ -71,7 +77,7 @@ Architecture reference → `docs/reference/*.md` (01…09; 09 = known gaps & fix
   text), not a content gap. A person's *name* stays localized.
 
 ## Gates
-`npm run typecheck` · `npm run test:unit` (**243 tests / 18 files**) · `npm run lint` (0 errors,
+`npm run typecheck` · `npm run test:unit` (**261 tests / 19 files**) · `npm run lint` (0 errors,
 ~950 pre-existing `no-explicit-any` warnings) · `npm run build` ·
 `audit-frontend-hardcoded` · `audit-localized-flags` · `verify-admin-i18n-keys` ·
 `verify-collection-labels` · `verify-ai-key-invariants` · `verify-localized-integrity --fix` ·

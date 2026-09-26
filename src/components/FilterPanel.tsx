@@ -169,8 +169,9 @@ export const FilterPanel = ({
           </fieldset>
 
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('locationLabel')}</legend>
+            <legend id="fp-location-label" className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('locationLabel')}</legend>
             <select
+              aria-labelledby="fp-location-label"
               defaultValue={params.location ?? ''}
               onChange={(e) => apply({ location: e.target.value })}
               className="select select-sm select-bordered w-full"
@@ -185,8 +186,9 @@ export const FilterPanel = ({
           </fieldset>
 
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('type')}</legend>
+            <legend id="fp-type-label" className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('type')}</legend>
             <select
+              aria-labelledby="fp-type-label"
               defaultValue={params.propertyType ?? ''}
               onChange={(e) => apply({ propertyType: e.target.value })}
               className="select select-sm select-bordered w-full"
@@ -240,8 +242,9 @@ export const FilterPanel = ({
           </fieldset>
 
           <fieldset className="fieldset !m-0">
-            <legend className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('furnished')}</legend>
+            <legend id="fp-furnished-label" className="fieldset-legend text-xs font-bold uppercase tracking-wider text-base-content/60">{t('furnished')}</legend>
             <select
+              aria-labelledby="fp-furnished-label"
               defaultValue={params.furnished ?? ''}
               onChange={(e) => apply({ furnished: e.target.value })}
               className="select select-sm select-bordered w-full"

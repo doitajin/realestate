@@ -417,6 +417,85 @@ diagnosable without a browser console screenshot. Worth noting that **`max_conne
 small for this workload** — moving to an Aiven plan (or a `pgbouncer` in front) with more headroom
 removes the class of failure rather than managing it.
 
+## 18. `sw.js` rejected the page's `fetch()` with `Uncaught (in promise) Error: offline` — fixed (2026-09-26)
+
+**Symptom.** Browser console:
+
+```
+Uncaught (in promise) Error: offline
+    at sw.js:95:15
+```
+
+The line is inside `public/sw.js`, but the error is **not** the service worker's own. It is the
+promise the *page* is awaiting.
+
+**Cause.** `FetchEvent.respondWith()` accepts a promise of a `Response` — and the page's `fetch()`
+resolves or rejects with exactly whatever that promise does. The generic branch ended:
+
+```js
+const hit = await caches.match(request)
+if (hit) return hit
+throw new Error('offline')          // ← reaches the page as a rejection
+```
+
+So every sub-resource the SW had intercepted but could not answer — an uncached RSC payload
+(`?_rsc=…`), a route prefetch, an XHR, an uncached image on a flaky connection — surfaced in
+application code as a rejected `fetch()`, blamed on `sw.js:95`. It also **replaced the honest
+error**: callers previously saw `TypeError: Failed to fetch`, which is what tells you "the network
+dropped" rather than "the app broke".
+
+**Two rules, and the fixed file follows both.**
+
+1. **A passthrough branch must not call `respondWith`.** If a request should behave as if no service
+   worker were installed, the handler returns *before* anything is passed in. Entering `respondWith`
+   is a promise that a `Response` is coming.
+2. **A branch that does enter it must be a total function.** Never leave a path that can resolve to
+   `undefined` — `respondWith(undefined)` is worse than a rejection: the page's `fetch()` never
+   settles and the browser aborts the handler with *"… did not respond with a Response within the
+   timeout period"*.
+
+**Two instances of rule 2 were present**, and the second was latent:
+
+| branch | before | after |
+|---|---|---|
+| generic | `throw new Error('offline')` | resolve to `Response.error()` — a *failed fetch*, identical to no-SW behaviour |
+| images/fonts | `.catch(() => hit)` → `hit \|\| network` resolved to `undefined` on a cache miss | `.catch(() => hit \|\| OFFLINE_RESPONSE())` |
+
+Related corrections in the same pass:
+
+- **Only 200s are cached.** `if (res.ok)` guards `cache.put`; a 5xx or opaque response must not
+  become a hashed asset's permanent answer.
+- **Cached-first HTML for offline navigations.** The branch previously answered *every* offline
+  navigation with the generic offline page, discarding a perfectly good cached document. It now
+  tries `caches.match` first.
+- **5xx is not "offline".** `type: 'status503'` distinguishes "origin is reachable but broken"
+  (pass the response through) from `TypeError` (the actual offline signal). The SW no longer lies
+  about which one happened.
+- **The Cache API is optional.** `caches.open`/`match` can throw (private mode, storage eviction);
+  every call site is wrapped so a cache failure degrades to the network rather than failing the
+  request. `activate` also uses `skipWaiting()` + `clients.claim()` — which it already did — so the
+  fixed worker takes over without a manual unregister.
+- `VERSION` bumped `v2` → `v3`, so the old poisoned runtime cache is dropped on activate.
+
+### Verification
+
+`tests/unit/serviceWorkerOfflineFallback.test.ts` (**18 tests**). `sw.js` is plain script source with
+top-level `self.addEventListener` calls, so it cannot be imported; the suite runs the **real file**
+inside a worker with a minimal ServiceWorkerGlobalScope shim (`tests/unit/helpers/swHarness.cjs`)
+and asserts on what the page's `fetch()` would have observed.
+
+**Break-tested.** Restoring the old generic branch fails 3/18 — including
+`settles (never rejects) for an uncached RSC payload when offline`, which reproduces the reported
+error. Restoring the old image catch fails 1/18.
+
+`npm run typecheck` clean · `npm run test:unit` **261/261, 19 files** · `npm run lint` 0 errors on
+the changed files.
+
+**Not live until redeploy.** `public/sw.js` is served from the build root, and an installed client
+keeps the old worker until the new file is fetched and activated — which the `v3` bump plus
+`skipWaiting` handles on the first load after deploy. A client that never revisits reconnects to
+the stale worker indefinitely.
+
 ## Suggested order of work
 
 1. ~~**`retention-cleanup.ts` plus a scheduler** — done (2026-09-21). The only item with a regulatory deadline attached.~~

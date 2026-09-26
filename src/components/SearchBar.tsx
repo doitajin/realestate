@@ -107,18 +107,22 @@ export const SearchBar = ({
         </div>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
-          <select
-            name="location"
-            defaultValue={initial?.location ?? ''}
-            className="select select-sm select-bordered w-full sm:col-span-2 xl:col-span-1"
-          >
-            <option value="">{t('locationLabel')}</option>
-            {locations.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+          <div className="sm:col-span-2 xl:col-span-1">
+            <label htmlFor="search-location" className="sr-only">{t('locationLabel')}</label>
+            <select
+              id="search-location"
+              name="location"
+              defaultValue={initial?.location ?? ''}
+              className="select select-sm select-bordered w-full"
+            >
+              <option value="">{t('locationLabel')}</option>
+              {locations.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <input
             name="minPrice"
             type="number"
@@ -133,17 +137,21 @@ export const SearchBar = ({
             defaultValue={initial?.maxPrice ?? ''}
             className="input input-sm input-bordered w-full xl:col-span-1"
           />
-          <select
-            name="bedrooms"
-            defaultValue={initial?.bedrooms ?? ''}
-            className="select select-sm select-bordered w-full sm:col-span-2 xl:col-span-1"
-          >
-            {_bedrooms.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <div className="sm:col-span-2 xl:col-span-1">
+            <label htmlFor="search-bedrooms" className="sr-only">{t('anyBeds')}</label>
+            <select
+              id="search-bedrooms"
+              name="bedrooms"
+              defaultValue={initial?.bedrooms ?? ''}
+              className="select select-sm select-bordered w-full"
+            >
+              {_bedrooms.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <button type="submit" className="btn btn-sm btn-primary w-full sm:col-span-2 xl:col-span-1 xl:w-auto">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="11" cy="11" r="8" />

@@ -19,3 +19,19 @@
 
 ## jsdom is unusable in this environment
 `jsdom@28` requires `undici`, which is **not installed** — `Error: Cannot find module 'undici/lib/handler/wrap-handler.js'`. So `vitest.config.mts` (`environment: 'jsdom'`, i.e. `npm run test:int`) cannot boot. Pure specs therefore live in `vitest.unit.config.mts` (`environment: 'node'`) — keep new DOM-free specs there. Anything needing a real DOM must be verified in a browser instead.
+
+## Service worker (`public/sw.js`) — see `docs/reference/09` §18
+- **`respondWith`'s promise IS the page's `fetch()` promise.** A branch that rejects surfaces as
+  `Uncaught (in promise) … at sw.js:<line>` in *application* code, and it hides the honest
+  `TypeError: Failed to fetch`. Never reject from inside `respondWith`.
+- **A passthrough branch must not call `respondWith` at all** — `return` before entering it.
+- **`respondWith(undefined)` is worse than a rejection**: the page's fetch never settles and the
+  browser aborts the handler with "did not respond with a Response within the timeout period".
+  Guard `x || y` chains where `y` can be `undefined` (a cache-miss `catch` handler).
+- Use `Response.error()` for "could not answer" — a *failed fetch*, exactly like no SW installed.
+- Only `res.ok` is cacheable; a 5xx/opaque response must not become a hashed asset's permanent answer.
+- `caches.open`/`match` can throw (private mode, eviction) — wrap, degrade to network.
+- Test route: `sw.js` is plain script source (top-level `self.addEventListener`), so it cannot be
+  imported. `tests/unit/helpers/swHarness.cjs` runs the **real file** in a `worker_threads` worker
+  with a ServiceWorkerGlobalScope shim. `.cjs` is deliberate — a data-URL worker is loaded as ESM
+  and cannot `require('node:worker_threads')`.

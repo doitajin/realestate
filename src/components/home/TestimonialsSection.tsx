@@ -56,7 +56,7 @@ export async function TestimonialsSection() {
                       </div>
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold leading-none text-base-content">{item.author}</h4>
+                      <p className="text-sm font-bold leading-none text-base-content">{item.author}</p>
                       <span className="mt-1 block text-xs text-base-content/60">
                         {t(item.roleKey)} · {item.location}
                       </span>

@@ -130,6 +130,12 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={appLocale} dir={dir} suppressHydrationWarning>
       <head>
+        {/* Preconnect to font providers to eliminate DNS+TLS latency from FCP critical path */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* DNS-prefetch for third-party analytics so the first request is faster */}
+        <link rel="dns-prefetch" href="https://systerp.com" />
+        <link rel="dns-prefetch" href="https://static.cloudflareinsights.com" />
         <PublicEnvScript />
         <ThemeInitScript />
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />

@@ -1013,7 +1013,7 @@ html[dir='rtl'] .nav-drawer[data-closing='true'] {
   font-size: 0.875rem;
   line-height: 1.65;
   color: var(--color-base-content);
-  opacity: 0.68;
+  opacity: 0.8;
 }
 
 .site-footer__badge {
@@ -1230,7 +1230,7 @@ a.site-footer__contact:hover {
   font-size: 0.78rem;
   line-height: 1.6;
   color: var(--color-base-content);
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .site-footer__meta p {

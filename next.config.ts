@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   compress: true,
   experimental: {
-    optimizePackageImports: ['react-icons', 'daisyui', 'recharts'],
+    optimizePackageImports: ['react-icons', 'daisyui', 'recharts', 'lucide-react', '@radix-ui/react-icons'],
   },
   async headers() {
     return [

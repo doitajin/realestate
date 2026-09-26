@@ -23,8 +23,9 @@ export async function HeroSection({
         alt={t('heroSubtitle')}
         fill
         priority
+        fetchPriority="high"
         loading="eager"
-        sizes="50vw"
+        sizes="(max-width: 1023px) 0px, 50vw"
         className="hidden object-cover lg:block !left-auto !right-0 !w-1/2"
       />
       <div className="absolute inset-0 bg-gradient-to-r from-base-100 via-base-100/95 to-base-100/40 lg:to-transparent" />
