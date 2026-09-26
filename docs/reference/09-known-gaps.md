@@ -296,6 +296,83 @@ test:unit` **225/225**; `npm run typecheck` clean; the static gates (`verify-slu
 i18n-relevant assertions (locale-prefixed links, Arabic titles, both-locale rows) but is environmentally
 flaky under managed-Postgres connection pressure (`fetch failed` mid-run) — unrelated to this change.
 
+## 17. A PDF floor plan tripped the CSP, and the DB pool over-subscribed the instance — fixed (2026-09-26)
+
+Two production symptoms, reported together from one listing page
+(`/properties/luxury-3-bed-apartment-salalah`).
+
+### 17.1 `frame-src` had no `'self'`, so every PDF floor plan violated the policy
+
+The browser logged, for the same URL four times:
+
+```
+Framing 'https://…/api/media/file/SAL-ORD-2026-00003 (1)-2.pdf?prefix=media'
+violates the following report-only Content Security Policy directive:
+"frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com"
+```
+
+`components/property/FloorPlanList.tsx` renders a PDF floor plan as
+`<iframe src={plan.imageUrl}>`, and `plan.imageUrl` is the media file's `url`. With local disk storage
+that is **same-origin** (`/api/media/file/…`, `content-type: application/pdf` — verified live). The
+`frame-src` allowlist was an explicit list of third-party video hosts and **omitted `'self'`**, so the
+app's own PDF was never matched. The policy is report-only in production, hence a console warning
+rather than a blank frame — but a later `CSP_MODE=enforce` would have silently removed every floor
+plan from every listing.
+
+`img-src` already carried a bare `https:` for admin-configured S3/CDN media; `frame-src` did not, so
+the same iframe would also have been reported once media moved off local disk.
+
+**Fix.** `FRAME_SRC` (`src/proxy.ts`) is now `'self' https:` plus the existing video/Google-Maps
+hosts. `'self'` covers the local-disk path, `https:` covers a configured bucket/CDN.
+
+A second, related hole was closed in `src/lib/embed.ts`: `getEmbedVideoUrl` returned **any**
+unrecognised URL verbatim, which made `MediaEmbedList` frame a host the allowlist cannot match — a
+guaranteed violation. It now returns `null` for anything that is not YouTube / Vimeo / Google Maps,
+routing that input to the component's existing "watch video" link fallback.
+
+**Gate.** `tests/unit/cspFrameSrc.test.ts` pins the contract in both directions: `'self'` and `https:`
+must be present in `FRAME_SRC`, `FRAME_SRC` must actually be interpolated into the policy (so the
+constant cannot go unused), every host an embed URL can resolve to must be covered, and an unknown
+host must resolve to `null`. Break-tested by removing `'self'` — the suite fails 2/9.
+
+### 17.2 `DB_POOL_MAX` defaulted to 20 while the instance caps `max_connections` at 20
+
+The other symptom was a lone `500` on `GET /api/reviews?targetType=property&targetId=25&page=1`. The
+endpoint is healthy: it returns `200` anonymously, under 60 concurrent requests, and with a malformed
+`Authorization` header. The failure was **capacity, not logic**.
+
+`payload.config.ts` set `max: Number(process.env.DB_POOL_MAX || 20)`, but the managed Aiven instance
+reports **`max_connections = 20`** — a global cap shared with every app replica *and* Aiven's own
+management/backup backends (`pg_stat_activity` shows `management-agent`, `pg_cron scheduler`, the
+failover worker). A single process at 20 therefore claims the entire database. When the pool is
+saturated, `pg-pool` rejects the next checkout with
+`Error('timeout exceeded when trying to connect')` after `connectionTimeoutMillis`; the route's
+`catch` turns that into `{ error: <message> }` with **status 500**. It presents as an
+endpoint-specific bug and is invisible in aggregate because the request that fails is whichever one
+arrives last.
+
+**Fix.** `src/lib/dbPool.ts` is now the single source of truth, with precedence:
+`DB_POOL_MAX` (explicit override) → `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` (shared
+budget, 4 slots reserved for superuser/admin/migration/monitoring) → **`8`** (default). Malformed
+values are ignored rather than producing `NaN`, and the result is always a positive integer.
+
+**Gate.** `tests/unit/dbPool.test.ts` (9 tests) pins the arithmetic, the default being below the
+instance cap, the override precedence, and the malformed-input fallbacks.
+
+> **Sizing is per process.** Adding replicas without raising `DB_INSTANCE_COUNT` re-creates the
+> outage. Documented in `08-operations.md` §4 "Connection pool sizing".
+
+### Verification
+
+`npm run typecheck` clean; `npm run test:unit` **243/243** (225 → 243: the 18 tests added here);
+`npm run lint` 0 errors; `npm run build` succeeds and the emitted chunk carries
+`max: resolvePoolMax()`.
+
+**Still open.** Neither symptom had a durable trace: `SENTRY_DSN` is unset, so the 500's stack exists
+only in container logs, and there is no alert on 5xx rate. Setting `NEXT_PUBLIC_SENTRY_DSN` and
+alerting on `/api/reviews` (and any 5xx) would make the next occurrence diagnosable without a browser
+console screenshot.
+
 ## Suggested order of work
 
 1. ~~**`retention-cleanup.ts` plus a scheduler** — done (2026-09-21). The only item with a regulatory deadline attached.~~

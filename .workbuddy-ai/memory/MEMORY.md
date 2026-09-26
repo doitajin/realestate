@@ -1,52 +1,97 @@
 # Project memory — realestate (Payload 3.88 + Next 16 + Postgres)
 
-Long-form reference → `.workbuddy-ai/memory/topics/*.md` (read on demand):
-`next16-loading-and-build` · `payload-and-db` · `conventions-and-testing` · `deck-building`.
-Narrative → daily logs; i18n audit method → `i18n-coverage-audit` skill.
+**This file is deliberately short.** Full detail lives in
+`.workbuddy-ai/memory/topics/*.md` (read on demand) and the daily logs:
 
-## Hard rules
+| topic file | covers |
+|---|---|
+| `next16-loading-and-build.md` | standalone output, `npm run start` is broken, `tests/int`/jsdom, skeleton rules |
+| `payload-and-db.md` | Aiven vs local DB, migrations, pooling, gateway traps |
+| `conventions-and-testing.md` | the i18n/validation debt list, form + API error conventions |
+| `deck-building.md` | pitch deck pipeline |
+
+Narrative → `.workbuddy-ai/memory/YYYY-MM-DD.md`. i18n audit method → `i18n-coverage-audit` skill.
+Architecture reference → `docs/reference/*.md` (01…09; 09 = known gaps & fixed incidents).
+
+## Working rules
 - Never run `git` unless asked; never delete/reorganise `.workbuddy-ai/`.
 - Never parallel-`Edit` one file (stale-read race) — sequential, or `Write`.
 - No English string as a prop default. No `*/` inside a JSDoc block.
-- **A PASS is not coverage** — break-test every gate that passes. **One bug has many shapes** — enumerate before closing the class.
-- A display filter is not an access boundary — check the *field*'s `access`.
-- A `json` field enforces nothing inside itself — use `beforeValidate`.
-- A secret is correct only if you can name its single decrypt site (`src/lib/ai/crypto.ts`).
-- Anything changing *who is signed in* → `hardNavigate()` (`src/lib/sessionNav.ts`), never `router.push()`+`refresh()`.
-- A count is not a sequence — `generateReference(prefix, count+1)` re-issues taken numbers after any gap → 500 on the public lead form. Use `nextReferenceSequence()` (`lib/format.ts`).
-- A unit test can encode the bug — grep tests for the old contract when you change one.
-- **`z.string().min(1, msg)` localises only the empty case** — an absent/non-string value falls through to Zod's English `Invalid input: expected string…`. Use `requiredField(label, t)` (`src/lib/validation.ts`).
-- **`useInlineForm.revalidate(name)` reads the render closure — the *previous* keystroke when called from a change handler.** The message then lags one character, and a `maxLength` error survives its own fix. Pass the next values: `revalidate(name, next)`. `validateValues()` is that precedence rule; `tests/unit/useInlineForm.test.ts` pins it. **~14 other forms still use the lagging form** (self-heals on blur) — see `conventions-and-testing`.
-- **A field the form collects but the schema lacks can never show an error** — `revalidate(name)` only reports issues whose `path[0]` is that name. Pin the two key sets (alignment guard, `tests/int/schemas.int.spec.ts`).
-- **`messages/{en,ar}.json` are edited through `scripts/add-message-keys.ts`**, never by hand — it refuses a key that exists with a *different* value, so changing one means editing both JSON files **and** `ADDITIONS`. It generates nothing else: the old `src/i18n/validation.en.json` slice is gone.
-- **There is no English validation default, and no per-locale file under `src/i18n/`.** `t` is a **required** parameter on every `make*(t)` factory and helper — omitting it is a compile error (`TS2554`), not silent English on `/ar`. Copy lives only in `messages/{en,ar}.json`; tests build English via `tests/int/helpers/enValidation.ts`. Never reintroduce a default or a slice.
-- **The API returns codes, never user-facing prose.** The app's convention is `setError(data.error ?? t('errorBody'))` — the server's string is *preferred*, so an English sentence **wins** over the localised fallback and renders verbatim on `/ar`. Emit `API_ERRORS.*` (`src/lib/apiErrors.ts`), localise in the client. **~28 client sites still render `data.error` directly** — see `conventions-and-testing`.
-- **A server-side `Validate` message cannot live in the label catalogue.** `applyCatalogLabels()` (`payload.config.ts`) applies catalogue entries *only* to `field.label` and `admin.description`, so a `{en, ar}` map for a validation error is invisible to it; and an inline `{en, ar}` literal in `src/collections/**` or `src/globals/**` is rejected by `verify-collection-labels` PART D. Put the copy in a `src/lib/*` module and read it via `pickLocalized()` — precedent `UPLOAD_MESSAGES` (`src/lib/uploadConstraints.ts`), then `PAGE_SEO_MESSAGES` (`src/lib/pageSeoValidation.ts`). The gate only scans `src/collections` + `src/globals`, so `src/lib` is the sanctioned home.
-- **Never hardcode `preferredLanguage: 'en'`** — that field decides the language of every email and notification the account receives (`collections/Users.ts`, `Agents.ts`). Take it from the request locale.
-- `dateStringSchema` (past allowed) vs `futureDateSchema` (future only) is deliberate: a customer booking cannot be historical, a back-filled agent follow-up can.
-- **A hook that writes the user row on the login path MUST forward `req`.** Payload's login runs in a transaction and `addSessionToUser` locks that row before `beforeLogin`/`afterLogin` fire, so a write on its own connection self-deadlocks — no timeout, the login request hangs forever and nobody can sign in. Symptom: one backend `idle in transaction` (last query = the `users_sessions` insert) plus another `active` on `Lock`/`transactionid` in `pg_stat_activity`. Method: `payload-auth-hook-row-lock` skill.
-- **`users.lastLoginAt` was written by nothing at all** (0/26 rows) — the Security & Audit Center's "Last login" showed "—" for every account, including the signed-in super admin. Now stamped on every credential login by `stampLastLoginAt` (`src/hooks/userLogin.hooks.ts`); pre-existing rows were backfilled from `max(users_sessions.created_at)` by `scripts/backfill-last-login.ts` (`--apply`; dry-run by default).
-- **Splitting a large Payload config is a *pure move* — prove it byte-identical.** Snapshot `src/payload-types.ts` + `src/payload-generated-schema.ts` to `/tmp`, regenerate after (`npm run generate:types`; `payload generate:db-schema`), then `diff` — **not** `git`. Acceptance test is two zero-byte diffs. `payload.config.ts` needs **no** change: `'./collections/Properties'` / `'./globals/SiteSettings'` already resolve to the new folder's `index.ts`. Extract with `sed -n 'a,b p' | sed 's/^        //'` so the move is deterministic, never retyped — and **do not start an extraction range on the tab's own opening `{` line**, or you emit `= { {`.
-- **`src/payload-types.ts` is not splittable** — one `outputFile` plus module augmentation, regenerated wholesale by `npm run generate:types`. It is committed (not gitignored), so splitting it would add diff churn to every schema change for no gain: only 2 direct importers. Same for `src/payload-generated-schema.ts` (gitignored, 5935 lines). These are the **only** files in `src/` over 800 lines — every hand-written file is now under it.
-- **`fallbackLocale` does NOT apply to queries — only to `afterRead`.** `getTableColumnFromPath` pins `eq(<table>_locales._locale, locale)` onto every localized path, and `collections/operations/find` passes `fallbackLocale` only to the read stage. So a localized field's **value** falls back across locales but its **lookup** never does: `{ slug: { equals: 'english-slug' } }` with `locale: 'ar'` matches nothing, even with `fallbackLocale: 'en'` explicitly set. Consequence: localizing `slug` silently retires every URL that used the other locale's value. Fixed by `resolveSlugWithFallback()` (`src/lib/slugResolution.ts`) — 308 to this locale's slug when it has one, otherwise render from the fallback locale; never a bare 404.
-- **Next 16.3.4 hands `params.slug` to `generateMetadata` percent-DECODED but to the page BODY percent-ENCODED for any non-ASCII segment** (`%D8%B4…` vs `شقه-…`). The body's encoded value misses the localized-slug DB lookup → `notFound()` → a **soft 404** (HTTP 200 + Arabic not-found DOM) that *looks* intermittent, because the route renders more than once — one encoded pass 404s, a later decoded pass succeeds; a `curl %{http_code}` gate therefore "passes" while the page is actually broken. Fixed by `decodeSlug()` (`src/lib/slugResolution.ts` — idempotent `decodeURIComponent` with `try/catch`) applied to the `slug` param read in **all four** `[slug]/page.tsx` (`properties`, `locations`, `projects`, `developers`), in BOTH `generateMetadata` and the body. **Rule: any dynamic segment that can be non-ASCII must be run through `decodeSlug()` before it touches a resolver or is written into a canonical `path`.** Root-cause evidence + fix recorded in `docs/reference/09-known-gaps.md` §16.
-- **A localized + `required` field is `NOT NULL` in `_locales`** — so any write that omits it in that locale is a hard validation error (the `localized + required` trap). That is why `slug` is `localized` but **not** `required` on all four collections: a missing locale slug degrades to a fallback URL, it does not 500 the write.
-- **A localized `unique` field indexes `(slug, _locale)`** — per-locale uniqueness, globally across parents. The index name comes from the **parent** table, not the locales table (`properties_slug_idx` on `properties_locales`, same pattern as `properties_title_idx`). Never hand-derive it: regenerate `payload-generated-schema.ts` and read the result.
-- **Only 4 of the 13 `slug` fields are URL-addressed** (`properties`, `projects`, `developers`, `locations`). The other 9 are taxonomy keys the search page filters by **id** (`?propertyType=5`), and `audit-localized-flags` already classifies them `[id]`/identifier. Localizing them buys nothing and adds 9 write-failure surfaces.
-- **`NODE_ENV=production` in `.env`, so port 4000 is a `next start` production build** — Payload's config is baked at build time. After any schema change, `npm run build` is **required** or every detail page 404s while the Local API resolves fine.
-- **HTTP 200 is not proof a page resolved.** The app renders its not-found page with status **200**, so `curl -w '%{http_code}'` passes for a garbage slug — a gate built on it proves nothing. Assert on `<title>` or query the Local API directly. (Found by break-testing a gate that had "passed" 68/68.)
+- **A PASS is not coverage** — break-test every gate that passes. **One bug has many shapes** —
+  enumerate before closing the class. **A unit test can encode the bug** — grep tests for the old
+  contract when you change one.
+- **`http_code` is not evidence.** The app renders its not-found page with **200**, so a status-code
+  gate proves nothing; assert on `<title>`/body or query the Local API. (`docs/reference/09` §14, §16.)
+
+## Highest-value traps
+- **`NODE_ENV=production` in `.env`** → port 4000 is a `next start` production build and Payload's
+  config is baked at build time. After any schema change `npm run build` is **required**, or every
+  detail page 404s while the Local API still resolves.
+- **Localizing a field moves its column** into `<table>_locales`. `fallbackLocale` falls back the
+  *value*, never the *lookup* (`getTableColumnFromPath` pins `_locale = locale`) — so localizing
+  `slug` retires every URL that used the other locale's value. Use `resolveSlugWithFallback()`.
+- **A localized + `required` field is `NOT NULL` in `_locales`** — omitting it in that locale is a
+  hard validation error. That is why `slug` is localized but **not** required.
+- **Next 16.3.4 gives `generateMetadata` a decoded `params.slug` but the body an encoded one** for
+  non-ASCII segments → soft 404. Run every dynamic segment through `decodeSlug()` in **both**.
+- **Only 4 of 13 `slug` fields are URL-addressed** (`properties`/`projects`/`developers`/`locations`);
+  the other 9 are taxonomy keys filtered by **id**.
+- **A hook writing the user row on the login path MUST forward `req`** (Payload's login holds that
+  row locked in its own transaction → silent self-deadlock, login hangs forever). Method:
+  `payload-auth-hook-row-lock` skill.
+- **A display filter is not an access boundary** — check the *field*'s `access`. A `json` field
+  enforces nothing inside itself — use `beforeValidate`.
+- **A count is not a sequence** — `generateReference(prefix, count+1)` re-issues taken numbers after a
+  gap → 500 on the public lead form. Use `nextReferenceSequence()`.
+- **Never hardcode `preferredLanguage: 'en'`** — it decides the language of every email/notification
+  the account receives. Take it from the request locale.
+- **Anything changing *who is signed in*** → `hardNavigate()` (`src/lib/sessionNav.ts`).
+- **A secret is correct only if you can name its single decrypt site** (`src/lib/ai/crypto.ts`).
+- **CSP `frame-src` must include `'self'`** — PDF floor plans are framed same-origin
+  (`/api/media/file/…`). Pinned by `tests/unit/cspFrameSrc.test.ts`; `docs/reference/09` §17.1.
+- **Pool sizing is per process**: `DB_POOL_MAX` → `(DB_POOL_TOTAL_CONNECTIONS − 4) /
+  DB_INSTANCE_COUNT` → **8** (`src/lib/dbPool.ts`). The Aiven instance caps `max_connections` at 20
+  and a saturated pool surfaces as a bare **500** on whichever endpoint is serving. Raise
+  `DB_INSTANCE_COUNT` when adding replicas. `docs/reference/09` §17.2.
+
+### i18n / validation conventions (the debt list)
+- `messages/{en,ar}.json` are edited **only** through `scripts/add-message-keys.ts`.
+- **There is no English validation default and no per-locale file under `src/i18n/`.** `t` is a
+  **required** param on every `make*(t)` factory — omitting it is `TS2554`, not silent English.
+- **The API returns codes, never prose.** Emit `API_ERRORS.*` (`src/lib/apiErrors.ts`) and localize
+  client-side (`.workbuddy-ai/memory/topics/conventions-and-testing.md` lists the sites that still
+  do not).
+- **A server-side `Validate` message cannot live in the label catalogue** (`applyCatalogLabels` only
+  touches `label`/`admin.description`, and `verify-collection-labels` PART D rejects inline
+  `{en, ar}` in `src/collections|globals`). Put it in a `src/lib/*` module + `pickLocalized()`;
+  precedent `UPLOAD_MESSAGES`, `PAGE_SEO_MESSAGES`.
+- `z.string().min(1, msg)` localizes only the *empty* case — use `requiredField(label, t)`.
+- `useInlineForm.revalidate(name)` reads the render closure (a keystroke behind) — pass `(name, next)`.
+- **`localized: true` on a locale-independent field is a modelling error** (phone, URL, customer free
+  text), not a content gap. A person's *name* stays localized.
 
 ## Gates
-`npm run typecheck` · `npm run test:unit` (225 tests / 15 files) · `audit-frontend-hardcoded` · `audit-localized-flags` · `verify-admin-i18n-keys` · `verify-collection-labels` · `verify-ai-key-invariants` · `verify-localized-integrity --fix` · `verify-slug-localization` (needs a DB; asserts the 4 slugs moved to `_locales` with `UNIQUE (slug,_locale)`, break-tests the index both ways, and proves no English URL changed against the migration's own backup) · `verify-notifications` + `verify-detail-render` (need a dev server) · `verify-locale-parity` (**GREEN** as of 2026-09-24 — was 18, then 4 data-quality gaps, now 0. The 4 were a *missing `ar` locale row*, not missing content; closed by `scripts/backfill-arabic-data-quality.ts`, which mirrors every localized column from `en` into a new `ar` row. Caveat: that is coverage, not translation — `media.alt`/`caption` are still filename placeholders and the user/agent-application names are still test fixtures; the two real product fixes (author Arabic alt text or un-localize `media.alt`/`caption`; delete the test fixtures) remain open but no longer break the gate. See `09-known-gaps.md` §5).
+`npm run typecheck` · `npm run test:unit` (**243 tests / 18 files**) · `npm run lint` (0 errors,
+~950 pre-existing `no-explicit-any` warnings) · `npm run build` ·
+`audit-frontend-hardcoded` · `audit-localized-flags` · `verify-admin-i18n-keys` ·
+`verify-collection-labels` · `verify-ai-key-invariants` · `verify-localized-integrity --fix` ·
+`verify-slug-localization` (needs a DB) · `verify-locale-parity` (**GREEN**) ·
+`verify-notifications` + `verify-detail-render` (need a dev server) ·
+`verify-slug-urls-live.ts` (144/144).
 
-**Arabic content lives in `scripts/seed-arabic.ts`** (idempotent, additive — writes `ar` rows only, never touches `en`). Extend it; never patch the DB by hand or the fix evaporates on the next seed.
+**The DB is remote Aiven, not local docker** (`.env` → `DATABASE_URL`, *not* `DATABASE_URI`;
+`Glob` for `.env*` silently skips it — use `ls`). `pg_dump`/`docker` are absent, so
+`scripts/backup-db.sh` cannot run; `apply-locale-migration.ts` snapshots to
+`.workbuddy-ai/backups/<ts>/` and that is the rollback artefact. `npm run test:int` cannot run here.
 
-**URL slugs are Arabic now** (`/ar/properties/فيلا-فاخره-...`). Migration `20260924_160000_localize_url_slugs` (target `localize-slugs`) moved `slug` into `_locales` for the four URL-addressed collections and backfilled **both** locales with the value each was already serving — so the migration itself cannot break a URL. The Arabic slugs were then applied by `seed-arabic.ts`, which **derives** them with `slugifyLocale(arTitle, 'ar')` rather than hardcoding them (one source of truth; re-running after a copy edit re-derives). `slugifyLocale` (`src/lib/format.ts`) is the locale-aware sibling of the ASCII-only `slugify`, which returns `''` for Arabic; it strips tashkeel/tatweel, folds آأإٱ→ا, ة→ه, ى→ي, and maps Arabic-Indic digits. `generatePropertySlug`/`generateProjectSlug` are now locale-aware and read the write locale via `pickLocalized`. All 34 documents produce distinct, collision-free slugs.
-
-**`localized: true` on a locale-independent field is a modelling error, not a content gap.** `phone` ×3, `developers.website` and `enquiries.message` were un-localized by migration `20260924_140000`, applied via `scripts/apply-locale-migration.ts --target unlocalize-identity`. A phone/URL reads the same in every language; `message` is customer-authored free text, and localizing it broke the **default** locale (an Arabic submission left the `en` row empty). `audit-localized-flags.ts` already classified phone/URL as identifiers — the two gates disagreed until the config was corrected. A person's *name* is different: it stays localized and gets the Arabic form.
-
-**The DB is remote Aiven, not local docker** (`DATABASE_URL` in `.env` — note the var is `DATABASE_URL`, not `DATABASE_URI`). `pg_dump` and `docker` are both absent here, so `scripts/backup-db.sh` cannot run; `apply-locale-migration.ts` snapshots affected tables to `.workbuddy-ai/backups/<timestamp>/` as JSON, and that is the rollback artefact. A `.env` DOES exist — `Glob` for `.env*` silently skips it, so verify with `ls`.
-`npm run test:int` **cannot run here** — jsdom needs the absent `undici` (`topics/next16-loading-and-build.md`).
+**Arabic content lives in `scripts/seed-arabic.ts`** (idempotent, additive — writes `ar` rows only).
+Extend it; never patch the DB by hand or the fix evaporates on the next seed. Arabic URL slugs are
+**derived** there via `slugifyLocale(arTitle, 'ar')`, not hardcoded. Caveat: `verify-locale-parity`
+being green is *coverage*, not translation — `media.alt`/`caption` are still filename placeholders.
 
 ## Demo
-`https://realestate.gazellespc.com` (root 307 → `/en`). Credentials in `docs/platform-overview.html`. The demo login is a **Super Admin**: reaches `/dashboard/admin*`, not the customer dashboard (by design), and the agent overview currently errors.
+`https://realestate.gazellespc.com` (root 307 → `/en`). Credentials in
+`docs/platform-overview.html`. The demo login is a **Super Admin**: reaches `/dashboard/admin*`, not
+the customer dashboard (by design), and the agent overview currently errors.
+
+**Open risk:** `SENTRY_DSN` is unset → 500s leave no durable trace, and there is no 5xx alert.

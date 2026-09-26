@@ -172,6 +172,14 @@ Admins and super-admins must enrol a TOTP second factor.
 `off` / `report` / `enforce`; production defaults to report-only so a policy mistake cannot take the
 site down. `CSP_REPORT_URI` receives violation reports.
 
+**`frame-src` must include `'self'`.** Floor-plan PDFs are framed from the app's own origin
+(`<iframe src={file.url}>` where the media file is `/api/media/file/…` under local-disk storage), so
+an allowlist of third-party video hosts alone silently drops every floor plan. `FRAME_SRC` is
+`'self' https:` plus the YouTube / Vimeo / Google-Maps embed hosts, and `getEmbedVideoUrl`
+(`src/lib/embed.ts`) refuses to return an unrecognised host — otherwise `MediaEmbedList` would frame
+something the policy can never match. `tests/unit/cspFrameSrc.test.ts` pins both halves. See
+`09-known-gaps.md` §17.1.
+
 ## 10. Rate limiting and quotas
 
 - `src/lib/rateLimit.ts` is a fixed-window 60-second limiter. It uses Redis when `REDIS_URL` is set

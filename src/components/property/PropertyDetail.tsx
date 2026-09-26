@@ -347,6 +347,12 @@ export async function PropertyDetail({
             />
           )}
 
+          {/* The global AI concierge is already rendered by the locale layout on
+              every other route. Here it would float on top of this sticky
+              sidebar (the one place a listing-scoped assistant exists), so the
+              layout suppresses it on property detail pages via
+              `isPropertyDetailRoute()` — see `[locale]/layout.tsx`. */}
+
           <ShareBox url={shareUrl} title={title} label={t('shareListing')} />
         </aside>
       </div>

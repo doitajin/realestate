@@ -115,10 +115,15 @@ function applySecurityHeaders(res: NextResponse) {
 //  - img: https: — media may live on an admin-configured S3/CDN host.
 //  - connect: https:/wss: — MapLibre style URLs and tile servers are
 //    admin-configured (any host), Google Maps SDK fetches googleapis.com.
-//  - frame: YouTube/Vimeo walkthrough embeds (src/lib/embed.ts) and the
-//    Google Maps embed API.
+//  - frame: `'self'` PLUS the third-party embeds. Floor-plan PDFs are rendered
+//    as `<iframe src={file.url}>` (components/property/FloorPlanList.tsx) and a
+//    media file is same-origin (`/api/media/file/…`) when local storage is in
+//    use — so omitting `'self'` from frame-src reports/blocks every PDF floor
+//    plan. Video walkthroughs (src/lib/embed.ts) and the Google Maps embed API
+//    need their own hosts. `https:` mirrors img-src: media may live on an
+//    admin-configured S3/CDN host, which is also framed by those iframes.
+const FRAME_SRC = "'self' https: https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com"
 //  - worker: blob: — MapLibre spawns a blob worker.
-const VIDEO_FRAMES = 'https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com'
 
 function buildCsp(nonce: string, mode: 'off' | 'report' | 'enforce'): string {
   const isProd = process.env.NODE_ENV === 'production'
@@ -132,7 +137,7 @@ function buildCsp(nonce: string, mode: 'off' | 'report' | 'enforce'): string {
     `img-src 'self' data: blob: https:`,
     `font-src 'self' data:`,
     `connect-src 'self' https: wss:`,
-    `frame-src ${VIDEO_FRAMES}`,
+    `frame-src ${FRAME_SRC}`,
     `worker-src 'self' blob:`,
     `object-src 'none'`,
     `base-uri 'self'`,
@@ -174,6 +179,18 @@ function primeRequest(csp: NonNullable<ReturnType<typeof newCsp>>, headers: Head
   if (csp.header === 'Content-Security-Policy') headers.set(csp.header, csp.policy)
 }
 
+/**
+ * Forward the resolved pathname to the server component tree as `x-pathname`.
+ *
+ * Server components cannot read the URL (Next dropped `x-invoke-path`), so a
+ * layout that must branch on the route — e.g. suppressing the global AI chat
+ * widget on a listing detail page — has no other way to see it. Do NOT
+ * conflict with Auth.js: it reads `x-split-url` if present.
+ */
+function stampPathname(headers: Headers, pathname: string) {
+  headers.set('x-pathname', pathname)
+}
+
 function respondWithCsp(res: NextResponse, csp: NonNullable<ReturnType<typeof newCsp>>) {
   res.headers.set(csp.header, csp.policy)
   if (process.env.CSP_REPORT_URI) res.headers.append(csp.header, `report-uri ${process.env.CSP_REPORT_URI}`)
@@ -188,6 +205,7 @@ export async function proxy(req: NextRequest) {
   const locale = detectLocale(pathname)
 
   const headers = authHeaders(req.headers)
+  stampPathname(headers, pathname)
 
   if (pathname.startsWith('/api')) {
     const ip = clientIp(req)

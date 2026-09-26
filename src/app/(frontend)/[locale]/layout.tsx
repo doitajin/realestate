@@ -23,8 +23,9 @@ import { GlobalChatWidget } from '@/components/chat/GlobalChatWidget'
 import { CookieConsentProvider } from '@/components/consent/CookieConsent'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server'
-import { notFound } from 'next/navigation'
 import { routing, getDir, type AppLocale } from '@/i18n/routing'
+import { isPropertyDetailRoute } from '@/i18n/path'
+import { notFound } from 'next/navigation'
 import { resolveAvatarUrl, type AvatarValue } from '@/lib/avatar'
 import './globals.css'
 
@@ -84,7 +85,9 @@ export default async function LocaleLayout({ children, params }: Props) {
   ])
 
   const { user } = await authenticate(payload, await headers())
-  const aiAvailable = isAIPluginConfigured()
+  // Property detail pages render their own listing-scoped assistant in the
+  // sidebar; the global floating concierge would sit on top of it.
+  const aiAvailable = isAIPluginConfigured() && !(await isPropertyDetailRoute())
   const themeStyle = themeToCssVars(settings?.theme)
 
   await loadCurrencyConfig(settings)

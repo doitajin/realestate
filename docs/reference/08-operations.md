@@ -54,6 +54,8 @@ self-disable.
 |---|---|
 | `QDRANT_URL`, `QDRANT_API_KEY`, `QDRANT_COLLECTION` | Vector search. Unset → semantic retrieval and the sync hook no-op |
 | `REDIS_URL` | Shared rate limiter. Unset → in-process `Map` |
+| `DB_POOL_MAX` | Postgres connections this process may open. Explicit override — wins over the shared budget below |
+| `DB_POOL_TOTAL_CONNECTIONS`, `DB_INSTANCE_COUNT` | Instance cap and how many app processes share it; the pool becomes `(total − 4) / instances`. Use these when replicas scale |
 | `MCP_ENABLED`, `MCP_COLLECTIONS` | Read-only MCP server at `/api/mcp` |
 | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_TRACES_SAMPLE_RATE` | Error reporting. Unset → Sentry modules no-op |
 | `CSP_MODE`, `CSP_REPORT_URI` | `off` / `report` / `enforce`; production defaults to report-only |
@@ -139,6 +141,27 @@ not evidence that the intended shape is there.
 **`payload migrate:create` is unusable here.** To obtain a migration's shape, stand up a scratch
 database with `PAYLOAD_DB_PUSH=true` and diff. Migrations need no registration — they are picked up
 by their `up` / `down` named exports.
+
+For a push-mode dev database, `scripts/apply-migration-sql.ts` runs a migration module's
+`upStatements()` directly through `pg`.
+
+### Connection pool sizing
+
+The managed Postgres instance behind production caps **`max_connections` at 20**, and that cap is
+shared between every app replica and Aiven's own management/backup backends. A per-process pool at
+or near 20 therefore claims the whole instance, and the first request that cannot get a connection
+fails as an opaque **500** on whatever endpoint happened to be serving — it looks like an endpoint
+bug, not a capacity problem.
+
+`src/lib/dbPool.ts` is the single source of truth. Precedence:
+
+1. `DB_POOL_MAX` — explicit override, always wins.
+2. `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` — the shared budget. The 4 reserved slots
+   cover superuser/admin/migration/monitoring needs.
+3. `8` — the default, deliberately below the instance cap.
+
+Raise `DB_INSTANCE_COUNT` when you add app replicas, or the replicas will collectively overdraw the
+instance again. `tests/unit/dbPool.test.ts` pins the arithmetic.
 
 For a push-mode dev database, `scripts/apply-migration-sql.ts` runs a migration module's
 `upStatements()` directly through `pg`.

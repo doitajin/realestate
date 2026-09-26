@@ -10,6 +10,7 @@ import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { payloadAiPlugin } from '@ai-stack/payloadcms'
 import { centralGenerationModels } from '@/lib/ai/pluginModel'
+import { resolvePoolMax } from '@/lib/dbPool'
 import type { DefaultTranslationsObject, Language } from '@payloadcms/translations'
 import { translations as payloadTranslations } from '@payloadcms/translations/all'
 import { enCollections, arCollections } from '@/i18n'
@@ -375,7 +376,11 @@ export default buildConfigWithRbacTweaks({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
-      max: Number(process.env.DB_POOL_MAX || 20),
+      // The managed instance caps `max_connections` at 20 (shared with Aiven's
+      // own backends and every app replica), so a per-process pool of 20 would
+      // claim the whole database and turn the next connection request into an
+      // opaque 500. See src/lib/dbPool.ts for the sizing rule.
+      max: resolvePoolMax(),
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
     },

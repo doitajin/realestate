@@ -14,6 +14,8 @@
 - A `select` field is a Postgres ENUM — cannot hold discovered values; use `text`.
 - Localizing a field MOVES its column to `<table>_locales` → migrate + backfill.
 - psql/pg_dump/pg_restore: `C:\Program Files\PostgreSQL\18\bin`. **Node `pg` ≠ libpq**: `sslmode=require` is read as `verify-full` and fails on Aiven's self-signed Project CA — append `uselibpqcompat=true`.
+- **Connection pool (`src/lib/dbPool.ts`).** The Aiven instance reports `max_connections = 20`, shared with `management-agent`, `pg_cron`, the failover worker *and every app replica*. A per-process pool at 20 claims the whole DB; once full, `pg-pool` rejects the next checkout with `Error('timeout exceeded when trying to connect')` (`connectionTimeoutMillis`, not the DB error), which a route `catch` turns into a bare **500** on whichever endpoint was serving. Precedence: `DB_POOL_MAX` → `(DB_POOL_TOTAL_CONNECTIONS − 4) / DB_INSTANCE_COUNT` → `8`. **Sizing is per process** — add a replica, raise `DB_INSTANCE_COUNT`. A saturated pool looks like an endpoint bug, so check capacity before "fixing" an isolated 500. Pinned by `tests/unit/dbPool.test.ts`; `docs/reference/09` §17.2.
+- To read the live instance: connect with `pg` from the project root (a temp `.mjs` importing `pg` fails from `/tmp` — module resolution) and query `pg_settings`/`pg_stat_activity`.
 
 ## Known leaking test rows
 - `tests/int/reviews.int.spec.ts` times out → `afterAll` never runs → leaks `it-rev-*` rows. Open.
