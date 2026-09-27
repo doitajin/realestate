@@ -8,8 +8,6 @@ import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
-import { payloadAiPlugin } from '@ai-stack/payloadcms'
-import { centralGenerationModels } from '@/lib/ai/pluginModel'
 import { resolvePoolMax } from '@/lib/dbPool'
 import type { DefaultTranslationsObject, Language } from '@payloadcms/translations'
 import { translations as payloadTranslations } from '@payloadcms/translations/all'
@@ -129,137 +127,7 @@ const mcpCollections = (process.env.MCP_COLLECTIONS || '')
   'properties' | 'projects' | 'developers' | 'enquiries' | 'media' | 'users'
 >
 
-const mcpPluginInstance = mcpEnabled
-  ? mcpPlugin({
-      collections: mcpCollections.reduce<Record<string, { enabled: { find: boolean } }>>(
-        (acc, slug) => {
-          acc[slug] = { enabled: { find: true } }
-          return acc
-        },
-        {},
-      ),
-      globals: {
-        'site-settings': { enabled: { find: true, update: false } },
-        'seo-settings': { enabled: { find: true, update: false } },
-      },
-      mcp: {
-        resources: [
-          {
-            name: 'market-snapshot',
-            title: 'Market Snapshot',
-            description:
-              'Live counts of published, publicly-visible properties grouped by location and purpose (sale/rent).',
-            uri: 'market://snapshot',
-            mimeType: 'application/json',
-            handler: async (_uri: string, req: any) => {
-              const payload = req?.payload
-              if (!payload) {
-                return {
-                  contents: [
-                    {
-                      uri: 'market://snapshot',
-                      text: JSON.stringify({ error: 'payload unavailable' }),
-                      mimeType: 'application/json',
-                    },
-                  ],
-                }
-              }
-              const { docs } = await payload.find({
-                collection: 'properties',
-                where: { status: { equals: 'published' }, visibility: { equals: 'public' } },
-                limit: 0,
-                depth: 0,
-                locale: 'en',
-              })
-              const byLocationPurpose: Record<string, number> = {}
-              for (const p of docs as Array<Record<string, any>>) {
-                const loc =
-                  p.location?.name && typeof p.location.name === 'string'
-                    ? p.location.name
-                    : (p.location?.name?.en as string) || 'Unknown'
-                const purpose = p.purpose || 'unknown'
-                const key = `${loc} :: ${purpose}`
-                byLocationPurpose[key] = (byLocationPurpose[key] || 0) + 1
-              }
-              const body = {
-                total: docs.length,
-                byLocationPurpose,
-                generatedAt: new Date().toISOString(),
-              }
-              return {
-                contents: [
-                  {
-                    uri: 'market://snapshot',
-                    text: JSON.stringify(body, null, 2),
-                    mimeType: 'application/json',
-                  },
-                ],
-              }
-            },
-          },
-        ],
-      },
-    })
-  : undefined
-
-// ─────────────────────────────────────────────────────────────
-// Payload AI plugin (@ai-stack/payloadcms — ashbuilds/payload-ai)
-// ─────────────────────────────────────────────────────────────
-// Field-level AI actions (Compose / Proofread / Translate / Rephrase / image
-// generation) for content collections. Provider keys are resolved from
-// process.env at boot (OPENAI_API_KEY, ANTHROPIC_API_KEY,
-// GOOGLE_GENERATIVE_AI_API_KEY, …) — syncAIEnv() keeps those in sync with the
-// central Site Settings → AI config, so saving the key there makes the plugin
-// active on the next boot. generatePromptOnInit seeds a default prompt per field
-// once (dev only, per the plugin's README) so the AI actions work out of the box;
-// production relies on admins configuring prompts per field via Settings.
-//
-// NOTE: the plugin manages its own per-field model settings. To keep the "one
-// central model" rule (Site Settings → AI drives generation), the per-field
-// Settings menu item — which contains the model picker — is disabled for all
-// roles; generation uses the CENTRAL model (injected via generationModels).
-// AI_PLUGIN_ENABLED=true is required to activate the @ai-stack/payloadcms field-level
-// AI plugin. This is kept separate from AI_API_KEY (which drives the AI assistant and
-// central model) because @ai-stack/payloadcms 3.68.0 is NOT yet compatible with
-// payload 3.88.0 and causes blank admin form fields when active.
-// Only set AI_PLUGIN_ENABLED=true once @ai-stack/payloadcms releases a version that
-// supports payload >=3.88.0.
-const aiConfigured = Boolean(
-  process.env.AI_PLUGIN_ENABLED === 'true' &&
-  (
-    process.env.AI_API_KEY ||
-    process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-    process.env.OPENAI_API_KEY ||
-    process.env.ANTHROPIC_API_KEY ||
-    process.env.MISTRAL_API_KEY ||
-    process.env.OPENROUTER_API_KEY
-  ),
-)
-
-const aiPlugin = aiConfigured
-  ? payloadAiPlugin({
-      collections: {
-        properties: true,
-        projects: true,
-        developers: true,
-      },
-      uploadCollectionSlug: 'media',
-      generatePromptOnInit: false,
-      disableSponsorMessage: true,
-      // generationModels injects the CENTRAL Site Settings → AI model (resolved live
-      // per request) ahead of the plugin's default models, so all field-level text
-      // generation follows the central provider/model instead of the plugin's
-      // hardcoded defaults (see src/lib/ai/pluginModel.ts).
-      generationModels: centralGenerationModels,
-      access: {
-        generate: ({ req }) => {
-          const role = (req.user as { role?: string } | null)?.role
-          return Boolean(req.user) && (role === 'super_admin' || role === 'admin')
-        },
-        settings: () => false,
-      },
-    })
-  : undefined
+const mcpPluginInstance = undefined
 
 const plugins = [
   seoPlugin({
@@ -278,7 +146,6 @@ const plugins = [
   }),
   ...(storagePlugin ? [storagePlugin] : []),
   ...(mcpPluginInstance ? [mcpPluginInstance] : []),
-  ...(aiPlugin ? [aiPlugin] : []),
 ]
 
 // S3 / MCP / AI plugins above are env-gated; when their env vars are unset the

@@ -1,7 +1,6 @@
 import type { Tab } from 'payload'
 import { collections as labels } from '@/i18n'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { PayloadAiPluginLexicalEditorFeature } from '@ai-stack/payloadcms'
 import { fieldAdminOnly } from '@/access'
 import { coerceRichText } from '@/lib/richtext'
 
@@ -91,7 +90,6 @@ export const propertyListingTab: Tab = {
       editor: lexicalEditor({
         features: ({ defaultFeatures }) => [
           ...defaultFeatures,
-          PayloadAiPluginLexicalEditorFeature(),
         ],
       }),
       admin: {

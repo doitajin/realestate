@@ -46,7 +46,7 @@ export async function generateTOTP(secret: string, digits = 6, period = 30, time
   view.setUint32(4, counter)
   const key = await crypto.subtle.importKey(
     'raw',
-    base32Decode(secret),
+    base32Decode(secret) as unknown as BufferSource,
     { name: 'HMAC', hash: 'SHA-1' },
     false,
     ['sign'],

@@ -32,6 +32,15 @@ Architecture reference → `docs/reference/*.md` (01…09; 09 = known gaps & fix
 - **Localizing a field moves its column** into `<table>_locales`. `fallbackLocale` falls back the
   *value*, never the *lookup* (`getTableColumnFromPath` pins `_locale = locale`) — so localizing
   `slug` retires every URL that used the other locale's value. Use `resolveSlugWithFallback()`.
+- **A relationship comes back POPULATED** from `payload.find` (an object, not an id), so
+  `row.category !== id` is always true and re-writes every row — normalize with `relationshipId()`.
+  And a relation reaches the frontend **only if `publicDto.ts` copies it**: adding it to a
+  collection config does nothing, because the DTO is an allow-list. Grep the DTO when a field
+  "isn't showing". Topic: `topics/payload-and-db.md`.
+- **`scripts/seed-all.ts` is create-only** — a row that predates a new field keeps it empty forever
+  unless you add a backfill branch. Its mapping tables were typed as objects holding strings, so
+  every lookup silently yielded `undefined`; and `featureMapping` cross-referenced *amenity*
+  category slugs. Detail in `topics/payload-and-db.md`.
 - **A localized + `required` field is `NOT NULL` in `_locales`** — omitting it in that locale is a
   hard validation error. That is why `slug` is localized but **not** required.
 - **Next 16.3.4 gives `generateMetadata` a decoded `params.slug` but the body an encoded one** for
