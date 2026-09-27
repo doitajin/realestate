@@ -629,12 +629,14 @@ Ajin@Bitzburg2026!">
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-search"/></svg></span>
           <h4><span data-en>Search &amp; filters</span><span data-ar>البحث والتصفية</span></h4>
-          <p><span data-en>Filter by buy or rent, property type, location, price, rooms, area, furnishing and amenities. Sort by price, size, newest or featured.</span><span data-ar>صفِّ حسب الشراء أو الإيجار والنوع والموقع والسعر والغرف والمساحة والفرش والمرافق. ورتّب حسب السعر أو المساحة أو الأحدث أو المميّز.</span></p>
+          <p><span data-en>Filter by buy or rent, property type, location, price, rooms, area, furnishing and amenities. Sort by newest, price or size — and by distance when you have shared your location.</span><span data-ar>صفِّ حسب الشراء أو الإيجار والنوع والموقع والسعر والغرف والمساحة والفرش والمرافق. ورتّب حسب الأحدث أو السعر أو المساحة — وحسب المسافة عند مشاركة موقعك.</span></p>
+          <p><span data-en><strong>Not here yet:</strong> there is no "featured" sort — the list orders by newest, price, size or distance only.</span><span data-ar><strong>غير متاح بعد:</strong> لا يوجد ترتيب «مميّز» — فالقائمة تُرتَّب حسب الأحدث أو السعر أو المساحة أو المسافة فقط.</span></p>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-map"/></svg></span>
-          <h4><span data-en>Map view</span><span data-ar>العرض على الخريطة</span></h4>
-          <p><span data-en>Switch between the list and a map, move the map to an area and results refresh for what is on screen. Pins open the property. The provider is chosen in settings.</span><span data-ar>بدّل بين القائمة والخريطة، وحرّك الخريطة إلى منطقة لتتحدّث النتائج بما يظهر عليها. وكل دبوس يفتح العقار. والمزوّد يُختار من الإعدادات.</span></p>
+          <h4><span data-en>Location map</span><span data-ar>خريطة الموقع</span></h4>
+          <p><span data-en>A property's location is shown on a map with a single pin, on the property page and on the project page. The map provider is chosen in settings — OpenStreetMap, MapLibre or Google Maps.</span><span data-ar>يُعرض موقع العقار على خريطة بدبوس واحد، في صفحة العقار وفي صفحة المشروع. ويُختار مزوّد الخريطة من الإعدادات — OpenStreetMap أو MapLibre أو Google Maps.</span></p>
+          <p><span data-en><strong>Not here yet:</strong> the map does not appear on the search results page, and there is no list-to-map toggle or map that reloads as you move it.</span><span data-ar><strong>غير متاح بعد:</strong> لا تظهر الخريطة في صفحة نتائج البحث، ولا يوجد تبديل بين القائمة والخريطة أو خريطة تُحدَّث عند تحريكها.</span></p>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-home"/></svg></span>
@@ -742,6 +744,7 @@ Ajin@Bitzburg2026!">
           <h4><span data-en>Two-factor authentication</span><span data-ar>المصادقة الثنائية</span></h4>
           <p><span data-en>Optional extra step: after your password, a one-time code from your authenticator app is required. Available to any account.</span><span data-ar>خطوة إضافية اختيارية: بعد كلمة المرور يُطلب رمز لمرة واحدة من تطبيق المصادقة. ومتاحة لأي حساب.</span></p>
           <span class="where">/dashboard/mfa</span>
+          <p style="font-size:12.5px;opacity:.75;margin-top:8px"><span data-en>Your own settings live at /dashboard/mfa. Administrators use the same page to enrol or reset staff — there is no separate /dashboard/admin/mfa screen.</span><span data-ar>إعداداتك الخاصة على /dashboard/mfa، ويستخدم المديرون الصفحة نفسها لتسجيل الموظفين أو إعادة ضبطهم — فلا توجد شاشة منفصلة على /dashboard/admin/mfa.</span></p>
         </div>
       </div>
 
@@ -839,15 +842,15 @@ Ajin@Bitzburg2026!">
         <div class="card">
           <ol class="steps">
             <li><b><span data-en>Pick a property</span><span data-ar>اختر عقارًا</span></b><span data-en>And choose "Schedule viewing".</span><span data-ar>ثم اختر «جدولة معاينة».</span></li>
-            <li><b><span data-en>Choose a date</span><span data-ar>اختر تاريخًا</span></b><span data-en>Only genuinely free times are loaded.</span><span data-ar>تُعرض الأوقات المتاحة فعلًا فقط.</span></li>
-            <li><b><span data-en>Pick a time slot</span><span data-ar>اختر وقتًا</span></b><span data-en>From the slots shown.</span><span data-ar>من الأوقات المعروضة.</span></li>
+            <li><b><span data-en>Choose a date</span><span data-ar>اختر تاريخًا</span></b><span data-en>Any date from today onwards — the field will not accept a past date.</span><span data-ar>أي تاريخ من اليوم فصاعدًا — فالحقل لا يقبل تاريخًا سابقًا.</span></li>
+            <li><b><span data-en>Pick a time</span><span data-ar>اختر وقتًا</span></b><span data-en>The time you would prefer to visit.</span><span data-ar>الوقت الذي تفضّل الزيارة فيه.</span></li>
             <li><b><span data-en>Add a note if you want</span><span data-ar>أضف ملاحظة إن أردت</span></b><span data-en>Parking, access, or who is coming with you.</span><span data-ar>المواقف أو طريقة الوصول أو من سيحضر معك.</span></li>
-            <li><b><span data-en>Confirm</span><span data-ar>أكّد الحجز</span></b><span data-en>You receive a confirmation, and a reminder before the visit.</span><span data-ar>تصلك رسالة تأكيد، وتذكير قبل الزيارة.</span></li>
+            <li><b><span data-en>Confirm</span><span data-ar>أكّد الحجز</span></b><span data-en>You receive a confirmation, and the agent is notified. They reply to confirm the exact time.</span><span data-ar>تصلك رسالة تأكيد، ويُبلَّغ الوسيط. ثم يردّ لتأكيد الوقت المحدّد.</span></li>
           </ol>
         </div>
         <div class="card">
-          <h4><span data-en>No double bookings, ever</span><span data-ar>لا حجز مزدوج أبدًا</span></h4>
-          <p><span data-en>Available times are calculated on the server from the agent's working hours, their blocked time, existing bookings, company holidays and a buffer between visits. Two people cannot take the same slot.</span><span data-ar>تُحسب الأوقات المتاحة على الخادم من ساعات عمل الوسيط وفتراته المحجوبة والحجوزات القائمة والعطلات الرسمية وفترة فاصلة بين الزيارات. ولا يمكن لشخصين أخذ الوقت نفسه.</span></p>
+          <h4><span data-en>No double bookings per property</span><span data-ar>لا حجز مزدوج للعقار نفسه</span></h4>
+          <p><span data-en>The server checks for a clash before accepting a request: a property cannot have two active viewings on the same day. A date in the past is rejected outright. Once booked, the appointment is linked to the responsible agent's calendar.</span><span data-ar>يتحقق الخادم من التعارض قبل قبول الطلب: لا يمكن أن يكون للعقار نفسه معاينتان نشطتان في اليوم نفسه. ويُرفض التاريخ السابق مباشرة. وبعد الحجز يُربط الموعد بتقويم الوسيط المسؤول.</span></p>
           <p><span data-en>You can reschedule or cancel from your viewings page, and each appointment shows the property, date, time, location, the agent's name and any instructions.</span><span data-ar>يمكنك إعادة الجدولة أو الإلغاء من صفحة معايناتك، ويوضّح كل موعد العقار والتاريخ والوقت والموقع واسم الوسيط وأي تعليمات.</span></p>
           <span class="where">/dashboard/customer/viewings/[id]</span>
         </div>
@@ -859,14 +862,14 @@ Ajin@Bitzburg2026!">
           <strong>Booking a viewing</strong>
           <span>Save as <code>shots/cust-02-viewing.png</code></span>
         </div>
-        <figcaption><span data-en>Choosing a date and one of the available time slots.</span><span data-ar>اختيار التاريخ وأحد الأوقات المتاحة.</span></figcaption>
+        <figcaption><span data-en>Choosing a date and time for the visit.</span><span data-ar>اختيار تاريخ ووقت الزيارة.</span></figcaption>
       </figure>
 
       <h3><svg class="i"><use href="#i-heart"/></svg><span data-en>Favourites, alerts and reviews</span><span data-ar>المفضّلة والتنبيهات والتقييمات</span></h3>
       <ul class="checks">
         <li><span data-en><strong>Favourites</strong> — a shortlist saved across devices, with enquire and book actions straight from the list.</span><span data-ar><strong>المفضّلة</strong> — قائمة مختصرة محفوظة على جميع الأجهزة، مع إمكانية الاستفسار والحجز مباشرة منها.</span></li>
         <li><span data-en><strong>Saved searches with alerts</strong> — name a search, edit its filters, run it again, and switch its alerts on or off individually.</span><span data-ar><strong>بحوث محفوظة مع تنبيهات</strong> — سمِّ البحث وعدّل مرشّحاته وأعد تشغيله، وشغّل تنبيهاته أو أوقفها لكل بحث على حدة.</span></li>
-        <li><span data-en><strong>Choose your channels</strong> — in-app, email, WhatsApp or SMS, set separately for viewing updates, enquiry updates, property alerts and marketing.</span><span data-ar><strong>اختر قنواتك</strong> — داخل التطبيق أو البريد أو واتساب أو الرسائل النصية، وتُضبط بشكل منفصل لتحديثات المعاينات والاستفسارات وتنبيهات العقارات والتسويق.</span></li>
+        <li><span data-en><strong>Channels are configured by the company</strong> — in-app, email, WhatsApp and SMS sit behind one dispatch layer, and each message template is switched on or off centrally. You control marketing consent separately from your profile.</span><span data-ar><strong>القنوات تُضبط من الشركة</strong> — الإشعارات داخل التطبيق والبريد وواتساب والرسائل النصية خلف طبقة إرسال واحدة، ولكل قالب رسالة مفتاح تشغيل مركزي. أما موافقتك على التسويق فتُضبط بشكل منفصل من ملفك.</span></li>
         <li><span data-en><strong>Write a review</strong> — after a completed viewing you can rate and review the property, the agent or the project, then edit or delete your own review later.</span><span data-ar><strong>اكتب تقييمًا</strong> — بعد معاينة مكتملة يمكنك تقييم العقار أو الوسيط أو المشروع، ثم تعديل تقييمك أو حذفه لاحقًا.</span></li>
         <li><span data-en><strong>Mark reviews helpful</strong> — flag reviews by others that helped you decide.</span><span data-ar><strong>الإشارة إلى تقييم مفيد</strong> — أشِر إلى تقييمات الآخرين التي ساعدتك في القرار.</span></li>
         <li><span data-en><strong>Share a property</strong> — WhatsApp, email, or copy the link. The shared link always opens the same listing.</span><span data-ar><strong>مشاركة عقار</strong> — واتساب أو البريد أو نسخ الرابط. والرابط المشترك يفتح الإعلان نفسه دائمًا.</span></li>
@@ -1014,13 +1017,13 @@ Ajin@Bitzburg2026!">
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-clock"/></svg></span>
           <h4><span data-en>When customers can book you</span><span data-ar>متى يمكن للعملاء حجز موعدك</span></h4>
-          <p><span data-en>Set recurring working hours per day of the week with a start and end time. Change it once and the booking page updates immediately.</span><span data-ar>حدّد ساعات عمل متكررة لكل يوم من أيام الأسبوع مع وقت البداية والنهاية. وغيّرها مرة واحدة لتتحدّث صفحة الحجز فورًا.</span></p>
+          <p><span data-en>Set recurring working hours per day of the week with a start and end time, and a timezone. This is your published availability.</span><span data-ar>حدّد ساعات عمل متكررة لكل يوم من أيام الأسبوع مع وقت البداية والنهاية والمنطقة الزمنية. وهذه هي ساعات توفرك المعلنة.</span></p>
           <span class="where">/dashboard/agent/availability</span>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-lock"/></svg></span>
           <h4><span data-en>Block time off</span><span data-ar>حجب أوقات</span></h4>
-          <p><span data-en>Block leave, meetings, training or personal time with a start, end and reason. Blocked periods are subtracted from bookable slots automatically.</span><span data-ar>احجب إجازة أو اجتماعًا أو تدريبًا أو وقتًا شخصيًا بتحديد البداية والنهاية والسبب. وتُستبعد الفترات المحجوبة من الأوقات المتاحة تلقائيًا.</span></p>
+          <p><span data-en>Block leave, meetings, training or personal time with a start, end and reason, so the team can see when you are unavailable.</span><span data-ar>احجب إجازة أو اجتماعًا أو تدريبًا أو وقتًا شخصيًا بتحديد البداية والنهاية والسبب، ليعرف الفريق متى تكون غير متاح.</span></p>
         </div>
       </div>
 
@@ -1051,8 +1054,9 @@ Ajin@Bitzburg2026!">
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
-          <h4><span data-en>Public profile</span><span data-ar>الملف العام</span></h4>
-          <p><span data-en>Name, photo, phone, email, job title, short bio and working hours — this is what customers see on your agent card.</span><span data-ar>الاسم والصورة والهاتف والبريد والمسمى الوظيفي ونبذة مختصرة وساعات العمل — وهذا ما يراه العملاء على بطاقتك.</span></p>
+          <h4><span data-en>Your profile</span><span data-ar>ملفك الشخصي</span></h4>
+          <p><span data-en>Your name, photo, phone, email and preferred language — the details customers see on your agent card. Your licence number and its expiry date, taken from your agent record, are published alongside them.</span><span data-ar>اسمك وصورتك وهاتفك وبريدك ولغتك المفضّلة — وهي البيانات التي يراها العملاء على بطاقتك. ويُنشر معها رقم ترخيصك وتاريخ انتهائه من سجل الوسيط.</span></p>
+          <p><span data-en><strong>Not here yet:</strong> this page does not let you edit a job title, a biography or your working hours.</span><span data-ar><strong>غير متاح بعد:</strong> لا تتيح هذه الصفحة تعديل المسمى الوظيفي أو نبذة تعريفية أو ساعات العمل.</span></p>
           <span class="where">/dashboard/agent/profile</span>
         </div>
         <div class="card">
@@ -1137,12 +1141,13 @@ Ajin@Bitzburg2026!">
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-users"/></svg></span>
           <h4><span data-en>Users &amp; roles</span><span data-ar>المستخدمون والأدوار</span></h4>
-          <p><span data-en>Create staff accounts, assign a role, suspend or disable when needed, and control which collections and actions each role can reach. The last super admin cannot be removed.</span><span data-ar>أنشئ حسابات الموظفين، وأسند الأدوار، وأوقف أو عطّل عند الحاجة، وتحكّم في المجموعات والإجراءات المتاحة لكل دور. ولا يمكن إزالة آخر مدير عام.</span></p>
+          <p><span data-en>Create staff accounts, assign a role, suspend or disable when needed, and control which collections and actions each role can reach. Only a super admin can grant the super-admin role or delete records.</span><span data-ar>أنشئ حسابات الموظفين، وأسند الأدوار، وأوقف أو عطّل عند الحاجة، وتحكّم في المجموعات والإجراءات المتاحة لكل دور. ولا يمكن إلا للمدير العام منح صلاحية المدير العام أو حذف السجلات.</span></p>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-user"/></svg></span>
           <h4><span data-en>Agent records</span><span data-ar>سجلات الوسطاء</span></h4>
-          <p><span data-en>Each agent has a profile, contact details, licence number and expiry date, working hours, permissions and commission configuration — linked to the properties and leads assigned to them.</span><span data-ar>لكل وسيط ملف تعريفي وبيانات تواصل ورقم ترخيص وتاريخ انتهائه وساعات عمل وصلاحيات وإعدادات عمولة — مرتبطة بالعقارات والعملاء المسندين إليه.</span></p>
+          <p><span data-en>Each agent has a profile, contact details and a licence number with its expiry date, plus their own working hours and blocked time. Their properties, leads and viewings are linked to the account.</span><span data-ar>لكل وسيط ملف تعريفي وبيانات تواصل ورقم ترخيص مع تاريخ انتهائه، إضافة إلى ساعات عمله وفتراته المحجوبة. وتُربط بحسابه عقاراته وعملاؤه ومعايناته.</span></p>
+          <p><span data-en>Fixed commission rates or per-agent permissions are not managed here — the licence and its expiry live on the agent record, and working hours live in the agent's own availability.</span><span data-ar>لا تُدار هنا نسب العمولة أو صلاحيات كل وسيط — فرقم الترخيص وتاريخ انتهائه في سجل الوسيط، وساعات العمل في سجل توفر الوسيط نفسه.</span></p>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
@@ -1153,7 +1158,8 @@ Ajin@Bitzburg2026!">
           <span class="ico"><svg class="i"><use href="#i-lock"/></svg></span>
           <h4><span data-en>MFA administration</span><span data-ar>إدارة المصادقة الثنائية</span></h4>
           <p><span data-en>Enrolment and reset for staff accounts, with two-step verification enforced for administrators.</span><span data-ar>التسجيل وإعادة الضبط لحسابات الموظفين، مع فرض التحقق بخطوتين على المديرين.</span></p>
-          <span class="where">/dashboard/admin/mfa</span>
+          <span class="where">/dashboard/mfa</span>
+          <p style="font-size:12.5px;opacity:.75;margin-top:8px"><span data-en>Note the route: the page itself is /dashboard/mfa — the admin path holds only the enable and reset endpoints.</span><span data-ar>لاحظ المسار: الصفحة نفسها على /dashboard/mfa — أما مسار الإدارة فيحتوي فقط على واجهتي التمكين وإعادة الضبط.</span></p>
         </div>
       </div>
 
@@ -1163,16 +1169,19 @@ Ajin@Bitzburg2026!">
           <span class="ico"><svg class="i"><use href="#i-mail"/></svg></span>
           <h4><span data-en>Every enquiry, with an owner</span><span data-ar>كل استفسار بمسؤول واضح</span></h4>
           <p><span data-en>See every enquiry that comes in, its property, source, status and owner. Assign or reassign to an agent and change priority.</span><span data-ar>اطّلع على كل استفسار وارد وعقاره ومصدره وحالته والمسؤول عنه. وأسنده أو أعد إسناده إلى وسيط وغيّر الأولوية.</span></p>
+          <span class="where">/admin/collections/enquiries</span>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-chart"/></svg></span>
-          <h4><span data-en>Pipeline view</span><span data-ar>عرض المسار</span></h4>
-          <p><span data-en>Leads grouped by stage, so you can see what is progressing, what is stuck, and where an agent needs help.</span><span data-ar>العملاء المحتملون مجمّعون حسب المرحلة، لترى ما يتقدّم وما يتعثّر وأين يحتاج وسيط إلى دعم.</span></p>
+          <h4><span data-en>Pipeline breakdown</span><span data-ar>تحليل المسار</span></h4>
+          <p><span data-en>Leads counted by stage, viewings by status, properties by status and users by role — so you can see what is progressing and what is stuck, as numbers and as charts.</span><span data-ar>العملاء المحتملون محسوبون حسب المرحلة، والمعاينات حسب الحالة، والعقارات حسب الحالة، والمستخدمون حسب الدور — لترى ما يتقدّم وما يتعثّر، كأرقام وكرسوم بيانية.</span></p>
+          <span class="where">/dashboard/admin/reports</span>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-cal"/></svg></span>
-          <h4><span data-en>Company-wide viewings</span><span data-ar>معاينات الشركة</span></h4>
-          <p><span data-en>A calendar of all visits across the company, with the outcome of each one.</span><span data-ar>تقويم يضم كل زيارات الشركة، مع نتيجة كل زيارة.</span></p>
+          <h4><span data-en>Every viewing</span><span data-ar>كل المعاينات</span></h4>
+          <p><span data-en>A full list of every visit requested across the company with its property, customer, assigned agent, date and status — with counts by status in Reports.</span><span data-ar>قائمة كاملة بكل زيارة مطلوبة في الشركة مع عقارها وعميلها والوسيط المسؤول عنها وتاريخها وحالتها — مع أعداد حسب الحالة في التقارير.</span></p>
+          <span class="where">/admin/collections/viewing-requests</span>
         </div>
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-star"/></svg></span>
@@ -1202,7 +1211,7 @@ Ajin@Bitzburg2026!">
         <div class="card">
           <span class="ico"><svg class="i"><use href="#i-doc"/></svg></span>
           <h4><span data-en>Editable bilingual templates</span><span data-ar>قوالب ثنائية اللغة قابلة للتحرير</span></h4>
-          <p><span data-en>Write the wording once for each event — viewing confirmed, viewing reminder, new property alert, enquiry received — in English and Arabic, with live preview and automatic substitution of names, references and dates.</span><span data-ar>اكتب النص مرة واحدة لكل حدث — تأكيد معاينة، تذكير بمعاينة، تنبيه عقار جديد، استلام استفسار — بالإنجليزية والعربية، مع معاينة فورية واستبدال تلقائي للأسماء والأرقام المرجعية والتواريخ.</span></p>
+          <p><span data-en>Write the wording once for each event — enquiry received, viewing requested, viewing status changed, viewing cancelled or rescheduled, viewing completed, saved-search match — in English and Arabic, with live preview and automatic substitution of names, references and dates.</span><span data-ar>اكتب النص مرة واحدة لكل حدث — استلام استفسار، طلب معاينة، تغيّر حالة المعاينة، إلغاء المعاينة أو إعادة جدولتها، إكمال المعاينة، مطابقة بحث محفوظ — بالإنجليزية والعربية، مع معاينة فورية واستبدال تلقائي للأسماء والأرقام المرجعية والتواريخ.</span></p>
           <span class="where">/dashboard/admin/notification-templates</span>
         </div>
       </div>
@@ -1405,7 +1414,7 @@ Ajin@Bitzburg2026!">
               <td><span data-en>Interactive components are used only where interaction genuinely requires them; everything else stays on the server.</span><span data-ar>تُستخدم المكوّنات التفاعلية فقط حيث تتطلب التفاعل فعلًا؛ ويبقى ما عداها على الخادم.</span></td>
             </tr>
             <tr>
-              <td class="tech" data-both>TypeScript 5.7</td>
+              <td class="tech" data-both>TypeScript 5.9</td>
               <td><span data-en>Language</span><span data-ar>لغة البرمجة</span></td>
               <td><span data-en>Strict mode, with types generated from the CMS config so a schema change that breaks code becomes a build error rather than a runtime surprise.</span><span data-ar>الوضع الصارم، مع أنواع مُولَّدة من إعدادات نظام المحتوى، فأي تغيير في البنية يكسر الشيفرة يظهر كخطأ في البناء لا كمفاجأة أثناء التشغيل.</span></td>
             </tr>
@@ -1631,7 +1640,7 @@ Ajin@Bitzburg2026!">
             <tr>
               <td class="tech" data-both>cust-02-viewing.png</td>
               <td><span data-en>Customer</span><span data-ar>العميل</span></td>
-              <td><span data-en>Booking a viewing: date chosen and time slots listed</span><span data-ar>حجز معاينة: التاريخ المختار والأوقات المعروضة</span></td>
+              <td><span data-en>Booking a viewing: date and time chosen, note field</span><span data-ar>حجز معاينة: التاريخ والوقت المختاران وحقل الملاحظة</span></td>
             </tr>
             <tr>
               <td class="tech" data-both>agent-01-dashboard.png</td>
@@ -1677,7 +1686,7 @@ Ajin@Bitzburg2026!">
 <footer>
   <div class="wrap">
     <span>
-      <strong><span data-en>Platform overview · September 2026</span><span data-ar>نظرة عامة على المنصة · سبتمبر 2026</span></strong><br />
+      <strong><span data-en>Platform overview · 27 September 2026</span><span data-ar>نظرة عامة على المنصة · 27 سبتمبر 2026</span></strong><br />
       <span data-en>Features listed here are live today. Companion document: the customer guide, for property seekers.</span>
       <span data-ar>المزايا المذكورة هنا متاحة اليوم. مستند مرافق: دليل العملاء، للباحثين عن عقار.</span>
     </span>
