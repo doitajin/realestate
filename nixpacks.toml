@@ -2,12 +2,12 @@
 nixPkgs = ["nodejs_22"]
 
 [variables]
-NIXPACKS_NODE_VERSION = "22.13.0"
+NIXPACKS_NODE_VERSION = "22.22.2"
 PORT = "30013"
 HOSTNAME = "0.0.0.0"
 
 [phases.install]
-cmds = ["npm install"]
+cmds = ["npm ci"]
 
 [phases.build]
 cmds = ["npm run build"]

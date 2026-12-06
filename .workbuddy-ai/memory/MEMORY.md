@@ -111,4 +111,20 @@ being green is *coverage*, not translation — `media.alt`/`caption` are still f
 `docs/platform-overview.html`. The demo login is a **Super Admin**: reaches `/dashboard/admin*`, not
 the customer dashboard (by design), and the agent overview currently errors.
 
+**One password covers one role.** The demo account is a super_admin, so it can photograph the admin
+surfaces *and* the public site — but `customer/page.tsx` guards `role !== 'customer' → redirect`, so
+`/dashboard/customer` **silently renders the admin Control Center** for it. Never trust a capture run
+that "succeeded": open the PNG. The agent accounts (`*.realestate.om`) were created outside the seed
+scripts, so no password is recoverable from the repo.
+
+## Screenshots for `docs/platform-overview.html`
+`scripts/_shot-capture.ts` — reads `SHOT_ADMIN_EMAIL` / `SHOT_ADMIN_PASSWORD` / `SHOT_AGENT_*` from
+`.env.shots` (which `.gitignore` does **not** cover: only `.env` and `.env*.local` are ignored, so
+delete it afterwards), logs in through the UI, then writes the 8 PNGs into `docs/shots/`.
+Downscale to 1440 px with `sharp` before committing — the 2× device-scale captures are ~6 MB, 1440 px
+is ~2.3 MB and still crisp.
+
+The doc's loader walks `png → jpg → jpeg → webp` for `shots/<data-shot>.png`; a figure with no file
+keeps its labelled placeholder. A missing id therefore costs 4 404s — expected, not a fault.
+
 **Open risk:** `SENTRY_DSN` is unset → 500s leave no durable trace, and there is no 5xx alert.
