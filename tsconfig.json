@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
+    "target": "ES2022",
     "lib": [
-      "DOM",
-      "DOM.Iterable",
-      "ES2022"
+      "dom",
+      "dom.iterable",
+      "esnext"
     ],
     "allowJs": true,
     "skipLibCheck": true,
@@ -24,28 +25,28 @@
     "paths": {
       "@/*": [
         "./src/*"
-      ],
-      "@payload-config": [
-        "./src/payload.config.ts"
       ]
-    },
-    "target": "ES2022"
+    }
   },
   "include": [
     "next-env.d.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    ".next/dev/dev/types/**/*.ts",
-    ".next-verify/types/**/*.ts",
-    ".next-verify/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "scripts",
-    // Unimported generated artifact; escaping is patched and parser-tested separately.
-    // Keep excluded until full schema type compatibility is verified.
-    "src/payload-generated-schema.ts"
+    ".agents",
+    ".claude",
+    ".hermes",
+    ".impeccable",
+    ".kilo",
+    ".playwright-cli",
+    ".playwright-mcp",
+    ".scripts",
+    ".vscode",
+    ".workbuddy-ai",
+    ".zcode"
   ]
 }

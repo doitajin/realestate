@@ -1,107 +1,135 @@
-import { authenticate } from '@/lib/auth'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
-import { headers } from 'next/headers'
-import { NextResponse } from 'next/server'
-import { unauthorized } from '@/lib/routeGuard'
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { getAuthContext, guardMutationOrigin } from '@/lib/auth'
+import { addViewingRecord, listAgents, listViewings, updateViewingRecord } from '@/lib/repo'
+import { checkRateLimit, clientIp } from '@/lib/security'
+import type { ViewingStatus } from '@/lib/types'
 
-export const POST = async (request: Request) => {
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
-  if (!user) return unauthorized()
+export const dynamic = 'force-dynamic'
 
-  let body: any
+const createViewingSchema = z.object({
+  propertyId: z.number(),
+  requestedDate: z.string().min(4),
+  requestedTime: z.string().min(2),
+  customerNotes: z.string().optional(),
+})
+
+export async function GET(req: NextRequest) {
+  const ctx = await getAuthContext(req)
+  if (!ctx) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  }
+
+  const all = await listViewings()
+  if (ctx.user.role === 'customer') {
+    return NextResponse.json({ docs: all.filter((v) => v.customerId === ctx.user.id) })
+  }
+  if (ctx.user.role === 'agent') {
+    const agents = await listAgents()
+    const myAgent = agents.find((a) => a.userId === ctx.user.id)
+    return NextResponse.json({ docs: all.filter((v) => (myAgent ? v.assignedAgentId === myAgent.id : false)) })
+  }
+  if (!ctx.mfaVerified) {
+    return NextResponse.json({ error: 'MFA verification required' }, { status: 403 })
+  }
+  return NextResponse.json({ docs: all })
+}
+
+export async function POST(req: NextRequest) {
+  const csrfErr = guardMutationOrigin(req)
+  if (csrfErr) return csrfErr
+
+  const ctx = await getAuthContext(req)
+  if (!ctx) {
+    return NextResponse.json({ error: 'Please sign in to schedule a private viewing' }, { status: 401 })
+  }
+  if (!checkRateLimit(`viewings:${ctx.user.id}:${clientIp(req)}`, 15, 60_000)) {
+    return NextResponse.json({ error: 'Too many viewing requests' }, { status: 429 })
+  }
+
   try {
-    body = await request.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
-  }
-
-  const { property, date, time, customerNotes } = body
-  if (!property) return NextResponse.json({ field: 'property', error: 'Property is required.' }, { status: 400 })
-  if (!date) return NextResponse.json({ field: 'date', error: 'Date is required.' }, { status: 400 })
-  const propertyId = Number(property)
-  if (Number.isNaN(propertyId))
-    return NextResponse.json({ field: 'property', error: 'Invalid property.' }, { status: 400 })
-
-  const requestedDate = new Date(`${date}T${time || '10:00'}:00`)
-  if (Number.isNaN(requestedDate.getTime())) {
-    return NextResponse.json({ error: 'Invalid date.' }, { status: 400 })
-  }
-  if (requestedDate.getTime() <= Date.now()) {
-    return NextResponse.json({ error: 'Viewing date must be in the future.' }, { status: 400 })
-  }
-
-  try {
-    const prop = await payload
-      .findByID({ collection: 'properties', id: propertyId, depth: 0, overrideAccess: true })
-      .catch(() => null)
-    if (!prop) return NextResponse.json({ error: 'Property not found.' }, { status: 404 })
-
-    // Basic conflict check: one active viewing per property per day.
-    const startOfDay = new Date(requestedDate)
-    startOfDay.setHours(0, 0, 0, 0)
-    const endOfDay = new Date(startOfDay)
-    endOfDay.setDate(endOfDay.getDate() + 1)
-
-    const existing = await payload.find({
-      collection: 'viewing-requests',
-      where: {
-        and: [
-          { property: { equals: propertyId } },
-          { requestedDate: { greater_than_equal: startOfDay.toISOString() } },
-          { requestedDate: { less_than: endOfDay.toISOString() } },
-          { status: { not_in: ['cancelled', 'completed', 'no_show'] } },
-        ],
-      },
-      limit: 1,
-      depth: 0,
-      overrideAccess: true,
-    })
-    if (existing.totalDocs > 0) {
+    const json = await req.json()
+    const parsed = createViewingSchema.safeParse(json)
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: 'A viewing for this property is already booked on this date.' },
+        { error: parsed.error.issues[0]?.message || 'Invalid viewing request' },
+        { status: 400 },
+      )
+    }
+
+    const existing = await listViewings()
+    const duplicate = existing.find(
+      (v) =>
+        v.customerId === ctx.user.id &&
+        v.propertyId === parsed.data.propertyId &&
+        v.requestedDate === parsed.data.requestedDate &&
+        v.status !== 'cancelled',
+    )
+    if (duplicate) {
+      return NextResponse.json(
+        { error: 'You already have an active viewing scheduled for this property on that date.' },
         { status: 409 },
       )
     }
 
-    // Try to link the viewing to an existing lead for this customer+property.
-    let leadId: number | undefined
-    if (user.id) {
-      const leadRes = await payload.find({
-        collection: 'enquiries',
-        where: {
-          and: [
-            { customer: { equals: user.id } },
-            { property: { equals: propertyId } },
-          ],
-        },
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
-      }).catch(() => ({ docs: [] as any[] }))
-      if (leadRes.docs[0]) leadId = Number(leadRes.docs[0].id)
-    }
-
-    // `overrideAccess: true` is intentional: the `customer` field has
-    // `create: fieldWriteAdminOrAgent`. Using `overrideAccess: false` would
-    // strip that field for authenticated customers and break the link between
-    // the request and the logged-in user.
-    const viewing = await payload.create({
-      collection: 'viewing-requests',
-      data: {
-        customer: user.id,
-        lead: leadId,
-        property: propertyId,
-        requestedDate: requestedDate.toISOString(),
-        assignedAgent: prop.assignedAgent ? Number(prop.assignedAgent) : undefined,
-        customerNotes: customerNotes ?? undefined,
-      } as any,
-      user,
-      overrideAccess: true,
+    const viewing = await addViewingRecord({
+      propertyId: parsed.data.propertyId,
+      customerId: ctx.user.id,
+      customerName: ctx.user.name.en,
+      customerEmail: ctx.user.email,
+      requestedDate: parsed.data.requestedDate,
+      requestedTime: parsed.data.requestedTime,
+      customerNotes: parsed.data.customerNotes,
     })
-    return NextResponse.json({ id: viewing.id, status: 'requested' }, { status: 201 })
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? 'Could not create viewing request.' }, { status: 500 })
+
+    return NextResponse.json({ viewing }, { status: 201 })
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
   }
+}
+
+export async function PATCH(req: NextRequest) {
+  const csrfErr = guardMutationOrigin(req)
+  if (csrfErr) return csrfErr
+
+  const ctx = await getAuthContext(req)
+  if (!ctx) {
+    return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  }
+
+  const body = (await req.json()) as {
+    id?: number
+    status?: ViewingStatus
+    requestedDate?: string
+    requestedTime?: string
+  }
+  if (!body.id || !body.status) {
+    return NextResponse.json({ error: 'id and status are required' }, { status: 400 })
+  }
+
+  const all = await listViewings()
+  const target = all.find((v) => v.id === body.id)
+  if (!target) {
+    return NextResponse.json({ error: 'Viewing request not found' }, { status: 404 })
+  }
+
+  if (ctx.user.role === 'customer') {
+    if (target.customerId !== ctx.user.id) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+    if (body.status !== 'cancelled' && body.status !== 'rescheduled') {
+      return NextResponse.json({ error: 'Customers may only cancel or reschedule viewings' }, { status: 403 })
+    }
+  } else if (ctx.user.role === 'agent') {
+    const agents = await listAgents()
+    const myAgent = agents.find((a) => a.userId === ctx.user.id)
+    if (!myAgent || target.assignedAgentId !== myAgent.id) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+  } else if (!ctx.mfaVerified) {
+    return NextResponse.json({ error: 'MFA verification required' }, { status: 403 })
+  }
+
+  const updated = await updateViewingRecord(body.id, body.status, body.requestedDate, body.requestedTime)
+  return NextResponse.json({ viewing: updated })
 }

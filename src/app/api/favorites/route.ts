@@ -1,86 +1,33 @@
-import { authenticate } from '@/lib/auth'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
-import { headers } from 'next/headers'
-import { NextResponse } from 'next/server'
-import { unauthorized } from '@/lib/routeGuard'
+import { NextRequest, NextResponse } from 'next/server'
+import { getAuthContext, guardMutationOrigin } from '@/lib/auth'
+import { getFavorites, toggleFavoriteRecord } from '@/lib/repo'
 
-export const GET = async () => {
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
-  if (!user) return NextResponse.json({ ids: [] })
+export const dynamic = 'force-dynamic'
 
-  try {
-    const result = await payload.find({
-      collection: 'favorites',
-      where: { customer: { equals: user.id } },
-      limit: 500,
-      user,
-      depth: 0,
-    })
-    return NextResponse.json({ ids: result.docs.map((f) => String(f.property)) })
-  } catch (err: any) {
-    return NextResponse.json({ ids: [], error: err?.message ?? 'Could not load favorites.' }, { status: 500 })
+export async function GET(req: NextRequest) {
+  const ctx = await getAuthContext(req)
+  if (!ctx) {
+    return NextResponse.json({ ids: [] })
   }
+  const ids = await getFavorites(ctx.user.id)
+  return NextResponse.json({ ids })
 }
 
-export const POST = async (request: Request) => {
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
-  if (!user) return unauthorized()
+export async function POST(req: NextRequest) {
+  const csrfErr = guardMutationOrigin(req)
+  if (csrfErr) return csrfErr
 
-  let body: any
-  try {
-    body = await request.json()
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+  const ctx = await getAuthContext(req)
+  if (!ctx) {
+    return NextResponse.json({ error: 'Sign in to save favorite properties' }, { status: 401 })
   }
 
-  const { property } = body
-  if (!property) return NextResponse.json({ error: 'Property is required.' }, { status: 400 })
-
-  try {
-    const existing = await payload.find({
-      collection: 'favorites',
-      where: { customer: { equals: user.id }, property: { equals: property } },
-      limit: 1,
-      user,
-    })
-    if (existing.totalDocs > 0) {
-      return NextResponse.json({ id: existing.docs[0].id, state: 'exists' }, { status: 200 })
-    }
-    const fav = await payload.create({
-      collection: 'favorites',
-      data: { customer: user.id, property: Number(property) },
-      user,
-    })
-    return NextResponse.json({ id: fav.id, state: 'added' }, { status: 201 })
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? 'Could not favorite.' }, { status: 500 })
+  const body = (await req.json()) as { propertyId?: number }
+  const propertyId = Number(body.propertyId)
+  if (!propertyId) {
+    return NextResponse.json({ error: 'propertyId is required' }, { status: 400 })
   }
-}
 
-export const DELETE = async (request: Request) => {
-  const payload = await getPayload({ config: await config })
-  const { user } = await authenticate(payload, await headers())
-  if (!user) return unauthorized()
-
-  const { searchParams } = new URL(request.url)
-  const property = searchParams.get('property')
-  if (!property) return NextResponse.json({ error: 'Property is required.' }, { status: 400 })
-
-  try {
-    const existing = await payload.find({
-      collection: 'favorites',
-      where: { customer: { equals: user.id }, property: { equals: property } },
-      limit: 1,
-      user,
-    })
-    if (existing.totalDocs > 0) {
-      await payload.delete({ collection: 'favorites', id: existing.docs[0].id, user })
-    }
-    return NextResponse.json({ state: 'removed' }, { status: 200 })
-  } catch (err: any) {
-    return NextResponse.json({ error: err?.message ?? 'Could not remove favorite.' }, { status: 500 })
-  }
+  const result = await toggleFavoriteRecord(ctx.user.id, propertyId)
+  return NextResponse.json(result)
 }
