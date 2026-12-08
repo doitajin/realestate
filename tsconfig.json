@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@payload-config": [
+        "./src/payload.config.ts"
       ]
     }
   },
@@ -37,6 +40,8 @@
   ],
   "exclude": [
     "node_modules",
+    "scripts",
+    "src/payload-generated-schema.ts",
     ".agents",
     ".claude",
     ".hermes",

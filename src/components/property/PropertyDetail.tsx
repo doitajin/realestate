@@ -19,6 +19,7 @@ import { AmenityFeatureBadges, type BadgeItem } from '@/components/property/Amen
 import { PropertyLocationSection } from '@/components/property/PropertyLocationSection'
 import { PropertyDocumentList, type PropertyDocument } from '@/components/property/PropertyDocumentList'
 import { AssignedAgentCard } from '@/components/property/AssignedAgentCard'
+import { MortgageEstimator } from '@/components/property/MortgageEstimator'
 import { ListingDisclaimer } from '@/components/property/ListingDisclaimer'
 import { ReviewSection } from '@/components/reviews/ReviewSection'
 import { buildAggregateRatingJsonLd } from '@/lib/reviewJsonLd'
@@ -73,7 +74,7 @@ export async function PropertyDetail({
       .filter(Boolean)
     : []
 
-  const priceLabel = formatPrice(p.price, p.currency)
+  const priceLabel = formatPrice(p.price, p.currency, locale)
   const pricePeriodLabel =
     p.purpose === 'rent' || p.purpose === 'lease'
       ? p.pricePeriod === 'monthly'
@@ -86,7 +87,7 @@ export async function PropertyDetail({
       : null
   const originalPriceLabel =
     typeof p.originalPrice === 'number' && p.originalPrice > p.price
-      ? formatPrice(p.originalPrice, p.currency)
+      ? formatPrice(p.originalPrice, p.currency, locale)
       : null
 
   const addr = p.address || {}
@@ -159,6 +160,23 @@ export async function PropertyDetail({
   const assignedAgent = p.assignedAgent
   const agentName = locText(assignedAgent?.name, locale) || t('propertySpecialist')
   const agentPhone = assignedAgent?.phone
+  const agentEmail = assignedAgent?.email ?? null
+
+  const effectiveArea =
+    typeof p.builtUpArea === 'number' && p.builtUpArea > 0
+      ? p.builtUpArea
+      : typeof p.area === 'number' && p.area > 0
+        ? p.area
+        : null
+  const pricePerSqmLabel =
+    typeof p.price === 'number' && p.price > 0 && effectiveArea && p.priceType !== 'on_request'
+      ? t('pricePerSqm', {
+          price: formatPrice(Math.round(p.price / effectiveArea), p.currency, locale),
+          unit: areaUnit,
+        })
+      : null
+  const showMortgageEstimator =
+    p.purpose === 'sale' && typeof p.price === 'number' && p.price > 0 && p.priceType !== 'on_request'
 
   const specs: FactRow[] = []
   if (furnishingLabel) specs.push({ label: t('specFurnishing'), value: furnishingLabel })
@@ -254,6 +272,7 @@ export async function PropertyDetail({
         priceLabel={priceLabel}
         pricePeriodLabel={pricePeriodLabel}
         originalPriceLabel={originalPriceLabel}
+        pricePerSqmLabel={pricePerSqmLabel}
         propertyId={String(p.id)}
         shareUrl={shareUrl}
         shareTitle={title}
@@ -271,13 +290,64 @@ export async function PropertyDetail({
         purposeName={purposeName}
       />
 
+      <nav
+        aria-label={t('properties')}
+        className="flex items-center gap-6 overflow-x-auto border-b border-base-200 pb-3 text-sm font-medium text-base-content/70"
+      >
+        {(shortDescription || description) && (
+          <a href="#overview" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+            {t('navOverview')}
+          </a>
+        )}
+        {(specs.length > 0 || rooms.length > 0) && (
+          <a href="#specifications" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+            {t('navSpecs')}
+          </a>
+        )}
+        {floorPlanItems.length > 0 && (
+          <a href="#floor-plans" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+            {t('navFloorPlans')}
+          </a>
+        )}
+        {showMortgageEstimator && (
+          <a href="#calculator" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+            {t('navCalculator')}
+          </a>
+        )}
+        {(amenities.length > 0 || features.length > 0) && (
+          <a href="#amenities" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+            {t('navAmenities')}
+          </a>
+        )}
+        {p.latitude && p.longitude && (
+          <a href="#location" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+            {t('navLocation')}
+          </a>
+        )}
+        <a href="#reviews" className="whitespace-nowrap shrink-0 transition-colors hover:text-primary">
+          {t('navReviews')}
+        </a>
+      </nav>
+
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-10 lg:col-span-8">
-          <PropertyOverviewSection shortDescription={shortDescription} description={description} />
+          {(shortDescription || description) && (
+            <div id="overview" className="scroll-mt-24">
+              <PropertyOverviewSection shortDescription={shortDescription} description={description} />
+            </div>
+          )}
 
-          <PropertyFactSheet specs={specs} rooms={rooms} />
+          {(specs.length > 0 || rooms.length > 0) && (
+            <div id="specifications" className="scroll-mt-24">
+              <PropertyFactSheet specs={specs} rooms={rooms} />
+            </div>
+          )}
 
-          <FloorPlanList items={floorPlanItems} />
+          {floorPlanItems.length > 0 && (
+            <div id="floor-plans" className="scroll-mt-24">
+              <FloorPlanList items={floorPlanItems} />
+            </div>
+          )}
 
           <MediaEmbedList
             virtualTours={virtualTours.map((vt: any) => ({ id: vt.id, tourUrl: vt.tourUrl }))}
@@ -290,24 +360,32 @@ export async function PropertyDetail({
             title={title}
           />
 
-          <AmenityFeatureBadges amenities={amenities} features={features} />
+          {showMortgageEstimator && <MortgageEstimator price={p.price} currency={p.currency} />}
+
+          {(amenities.length > 0 || features.length > 0) && (
+            <div id="amenities" className="scroll-mt-24">
+              <AmenityFeatureBadges amenities={amenities} features={features} />
+            </div>
+          )}
 
           {p.latitude && p.longitude && (
-            <PropertyLocationSection
-              locationName={locationName}
-              addressLine={addressLine}
-              landmark={landmark}
-              lat={p.latitude}
-              lng={p.longitude}
-              mapSettings={mapSettings}
-            />
+            <div id="location" className="scroll-mt-24">
+              <PropertyLocationSection
+                locationName={locationName}
+                addressLine={addressLine}
+                landmark={landmark}
+                lat={p.latitude}
+                lng={p.longitude}
+                mapSettings={mapSettings}
+              />
+            </div>
           )}
 
           <ListingDisclaimer updatedAt={p.updatedAt} />
         </div>
 
         <aside className="sticky top-24 flex flex-col gap-6 lg:col-span-4">
-          <div className="rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
+          <div id="booking-panel" className="scroll-mt-24 rounded-xl bg-base-200/80 p-1.5 shadow-soft ring-1 ring-base-content/5">
             <div className="flex flex-col gap-4 rounded-[calc(1.5rem-0.375rem)] border border-base-200 bg-base-100 p-4">
               <div className="flex flex-col border-b border-base-200 pb-3">
                 <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
@@ -319,6 +397,11 @@ export async function PropertyDetail({
                     <span className="text-xs font-semibold text-base-content/70">{pricePeriodLabel}</span>
                   )}
                 </div>
+                {pricePerSqmLabel && (
+                  <span className="mt-0.5 text-xs font-medium text-base-content/60 tabular-nums">
+                    {pricePerSqmLabel}
+                  </span>
+                )}
               </div>
 
               <PropertyActionTabs propertyId={String(p.id)} authenticated={Boolean(user)} />
@@ -329,6 +412,7 @@ export async function PropertyDetail({
             <AssignedAgentCard
               agentName={agentName}
               agentPhone={agentPhone}
+              agentEmail={agentEmail}
               title={title}
               reference={p.reference}
               agentAvatarUrl={assignedAgent?.avatar?.url ?? null}
@@ -357,14 +441,20 @@ export async function PropertyDetail({
         </aside>
       </div>
 
-      <ReviewSection
-        targetType="property"
-        targetId={String(p.id)}
-        summary={p.ratingSummary}
-        authenticated={Boolean(user)}
-      />
+      <div className="scroll-mt-24">
+        <ReviewSection
+          targetType="property"
+          targetId={String(p.id)}
+          summary={p.ratingSummary}
+          authenticated={Boolean(user)}
+        />
+      </div>
 
-      <MobileEnquiryBar priceLabel={priceLabel} pricePeriodLabel={pricePeriodLabel} />
+      <MobileEnquiryBar
+        priceLabel={priceLabel}
+        pricePeriodLabel={pricePeriodLabel}
+        reference={p.reference}
+      />
     </article>
   )
 }

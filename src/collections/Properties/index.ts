@@ -54,7 +54,9 @@ export const Properties: CollectionConfig = {
   },
   access: {
     read: ({ req: { user } }) => {
-      if (!user) return { status: { equals: 'published' }, visibility: { equals: 'public' } }
+      if (!user || user.role === 'customer') {
+        return { status: { equals: 'published' }, visibility: { equals: 'public' } }
+      }
       if (user.role === 'super_admin' || user.role === 'admin') return true
       if (user.role === 'agent') return { assignedAgent: { equals: user.id } } as any
       return false

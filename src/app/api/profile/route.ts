@@ -29,7 +29,6 @@ export const PATCH = async (request: Request) => {
   } else if (typeof body.avatar === 'string' && body.avatar.trim() !== '') {
     data.avatar = Number.isInteger(Number(body.avatar)) ? Number(body.avatar) : body.avatar.trim()
   }
-  // Property preferences are customer-only; agents must not set/overwrite them.
   const isAgent = user.role === 'agent'
   if (!isAgent) {
     if (typeof body.buyRentPreference === 'string') data.buyRentPreference = body.buyRentPreference
@@ -37,26 +36,58 @@ export const PATCH = async (request: Request) => {
     if (typeof body.budgetMax === 'number' || body.budgetMax === null) data.budgetMax = body.budgetMax
     if (Array.isArray(body.preferredLocations)) data.preferredLocations = body.preferredLocations
   }
+  const hasAgentBioUpdate = isAgent && typeof body.bio === 'string'
   if (typeof body.password === 'string' && body.password.length > 0) {
     if (body.password.length < 8) {
       return NextResponse.json({ field: 'password', error: 'Password must be at least 8 characters.' }, { status: 400 })
     }
     data.password = body.password
   }
-  if (Object.keys(data).length === 0) {
+  if (Object.keys(data).length === 0 && !hasAgentBioUpdate) {
     return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 })
   }
 
   try {
     // depth: 1 so the avatar upload relation comes back populated and we can
     // return a usable `avatarUrl` instead of a bare media id.
-    const updated = await payload.update({
-      collection: 'users',
-      id: user.id,
-      data,
-      depth: 1,
-      overrideAccess: true,
-    })
+    const updated =
+      Object.keys(data).length > 0
+        ? await payload.update({
+            collection: 'users',
+            id: user.id,
+            data,
+            depth: 1,
+            overrideAccess: true,
+          })
+        : await payload.findByID({
+            collection: 'users',
+            id: user.id,
+            depth: 1,
+            overrideAccess: true,
+          })
+
+    let updatedBio: string | undefined
+    if (hasAgentBioUpdate) {
+      const targetLocale = body.locale === 'ar' ? 'ar' : 'en'
+      const agentRes = await payload.find({
+        collection: 'agents',
+        where: { user: { equals: user.id } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+      })
+      if (agentRes.docs[0]) {
+        const nextAgent = await payload.update({
+          collection: 'agents',
+          id: agentRes.docs[0].id,
+          data: { bio: body.bio.trim() },
+          locale: targetLocale as any,
+          overrideAccess: true,
+        })
+        updatedBio = typeof nextAgent.bio === 'string' ? nextAgent.bio : body.bio.trim()
+      }
+    }
+
     return NextResponse.json({
       id: updated.id,
       name: updated.name,
@@ -69,6 +100,7 @@ export const PATCH = async (request: Request) => {
       preferredLocations: updated.preferredLocations ?? [],
       avatar: updated.avatar,
       avatarUrl: avatarUrlFromMedia(updated.avatar as AvatarValue),
+      ...(updatedBio !== undefined ? { bio: updatedBio } : {}),
     })
   } catch (err: any) {
     return NextResponse.json(

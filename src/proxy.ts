@@ -1,8 +1,5 @@
-import { authenticateFirstFactor, authHeaders } from './lib/auth'
-import { isMfaVerified } from './lib/mfaSession'
+import { authHeaders } from './lib/authHeaders'
 import { NextResponse, type NextRequest } from 'next/server'
-import { getPayload } from 'payload'
-import payloadConfig from '@/payload.config'
 import createIntlMiddleware from 'next-intl/middleware'
 import { routing, type AppLocale } from './i18n/routing'
 import { hitRateLimit } from './lib/rateLimit'
@@ -233,6 +230,13 @@ export async function proxy(req: NextRequest) {
       return res
     }
     try {
+      const [{ getPayload }, { default: payloadConfig }, { authenticateFirstFactor }, { isMfaVerified }] =
+        await Promise.all([
+          import('payload'),
+          import('@/payload.config'),
+          import('./lib/auth'),
+          import('./lib/mfaSession'),
+        ])
       const payload = await getPayload({ config: payloadConfig })
       const { user } = await authenticateFirstFactor(payload, headers)
       const role = (user as any)?.role

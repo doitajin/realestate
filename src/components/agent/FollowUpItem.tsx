@@ -1,8 +1,12 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useSyncExternalStore, useState } from 'react'
 import { ACTIVE_FOLLOW_UP_STATUSES, dashboardDay } from '@/lib/dashboard'
+
+const subscribeNoop = () => () => {}
+const getServerToday = () => ''
+const getClientToday = () => dashboardDay().today
 
 export const FollowUpItem = ({
   id,
@@ -30,6 +34,7 @@ export const FollowUpItem = ({
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const clientToday = useSyncExternalStore(subscribeNoop, getClientToday, getServerToday)
 
   const act = async (action: 'complete' | 'cancel') => {
     if (loading) return
@@ -54,10 +59,17 @@ export const FollowUpItem = ({
   }
 
   const dateStr = dueDate
-    ? new Date(dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+    ? new Date(dueDate).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      })
     : ''
   const active = ACTIVE_FOLLOW_UP_STATUSES.includes(status)
-  const overdue = active && dueDate && new Date(dueDate).getTime() < new Date(dashboardDay().today).getTime()
+  const overdue = Boolean(
+    active && dueDate && clientToday && new Date(dueDate).getTime() < new Date(clientToday).getTime(),
+  )
 
   return (
     <li className="flex items-center justify-between gap-2 py-3 border-b border-base-300">

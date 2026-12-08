@@ -44,7 +44,7 @@ export async function generateMetadata({
   const { slug } = await params
   const locale = await getLocale()
   const { doc: project, canonicalSlug } = await resolveProject(decodeSlug(slug), locale, false)
-  if (!project) return buildPageMetadata({ title: 'Project not found' })
+  if (!project) notFound()
   const seo = extractEntitySeo(project)
   const fallbackTitle = locText((project as any).name, locale) || 'Project'
   const title = seo.title || fallbackTitle

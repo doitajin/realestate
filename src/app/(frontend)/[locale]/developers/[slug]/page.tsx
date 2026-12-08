@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const locale = await getLocale()
   const { doc: developer, canonicalSlug } = await resolveDeveloper(decodeSlug(slug), locale, false)
-  if (!developer) return buildPageMetadata({ title: 'Developer not found' })
+  if (!developer) notFound()
   const seo = extractEntitySeo(developer)
   const fallbackTitle = locText((developer as any).name, locale) || 'Developer'
   const title = seo.title || fallbackTitle

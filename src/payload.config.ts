@@ -1,4 +1,3 @@
-import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -8,7 +7,7 @@ import sharp from 'sharp'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { multiProviderS3Plugin } from '@/storage/multiProviderS3Plugin'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
-import { resolvePoolMax } from '@/lib/dbPool'
+import { resolvePayloadDbAdapter } from '@/lib/dbAdapter'
 import type { DefaultTranslationsObject, Language } from '@payloadcms/translations'
 import { translations as payloadTranslations } from '@payloadcms/translations/all'
 import { enCollections, arCollections } from '@/i18n'
@@ -151,7 +150,9 @@ const plugins = [
 // S3 / MCP / AI plugins above are env-gated; when their env vars are unset the
 // project keeps its current local-only behavior (local disk media, no MCP, no AI).
 
-export default buildConfigWithRbacTweaks({
+async function createPayloadConfig(): Promise<SanitizedConfig> {
+  const db = await resolvePayloadDbAdapter()
+  return buildConfigWithRbacTweaks({
   // Disable anonymous telemetry. The payload telemetry endpoint is unreachable
   // from this environment and the fetch has no timeout, which blocks every
   // getPayload() call (~55s per request) and makes the whole site hang.
@@ -236,32 +237,22 @@ export default buildConfigWithRbacTweaks({
   ],
   globals: [SiteSettings, SeoSettings],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret:
+    process.env.PAYLOAD_SECRET && process.env.PAYLOAD_SECRET !== 'YOUR_SECRET_HERE'
+      ? process.env.PAYLOAD_SECRET
+      : process.env.NODE_ENV === 'production'
+        ? process.env.PAYLOAD_SECRET || ''
+        : 'realestate-oman-dev-payload-secret-key-min-32-chars',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URL || '',
-      // The managed instance caps `max_connections` at 20, of which 4 are not ours
-      // (3 superuser-reserved + Aiven's own management client), so the app's whole
-      // budget across every replica is **16**. See src/lib/dbPool.ts for the measured
-      // arithmetic and `scripts/verify-db-pool-budget.ts` for the live gate.
-      max: resolvePoolMax(),
-      // Reap idle clients aggressively. The instance is tiny, and evidence showed
-      // connections sitting `idle` for 7+ HOURS: `max` is a ceiling, not a floor, so a
-      // process that once peaked never gives the slots back and the *next* process to
-      // start is refused (`53300`) — a self-inflicted outage with no leak in the code.
-      idleTimeoutMillis: 10_000,
-      // A connect that cannot get a slot must fail loudly and fast rather than
-      // holding a request open.
-      connectionTimeoutMillis: 10_000,
-    },
-    push: process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_DB_PUSH === 'true',
-  }),
-  sharp,
-  plugins: plugins as any,
-})
+    db,
+    sharp,
+    plugins: plugins as any,
+  })
+}
+
+export default createPayloadConfig()
 
 // ─────────────────────────────────────────────────────────────
 // Image-only upload fields: early client-side guard

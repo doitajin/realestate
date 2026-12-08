@@ -94,7 +94,7 @@ export default async function DashboardLayout({ children, params }: Props) {
         <style id="backend-theme" dangerouslySetInnerHTML={{ __html: themeStyle }} />
         {brand.faviconUrl && <link rel="icon" href={brand.faviconUrl} />}
       </head>
-      <body className={`grain ${dir === 'rtl' ? 'font-arabic' : ''}`}>
+      <body className={`grain ${dir === 'rtl' ? 'font-arabic' : ''}`} suppressHydrationWarning>
         <NextIntlClientProvider locale={appLocale} messages={messages}>
           <ExtensionHydrationFix />
           <CurrencyProvider value={currency}>

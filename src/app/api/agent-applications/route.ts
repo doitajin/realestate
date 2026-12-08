@@ -1,106 +1,81 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
-import { getAuthContext, guardMutationOrigin, requireRole } from '@/lib/auth'
-import {
-  listAgentApplications,
-  recordConsent,
-  reviewAgentApplication,
-  submitAgentApplication,
-} from '@/lib/repo'
-import { checkRateLimit, clientIp, hashPassword } from '@/lib/security'
+import { authenticate } from '@/lib/auth'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { NextResponse } from 'next/server'
 
-const createAppSchema = z.object({
-  fullName: z.string().min(2),
-  email: z.string().email(),
-  phone: z.string().min(6),
-  licenseNumber: z.string().min(3),
-  agency: z.string().optional(),
-  experienceYears: z.coerce.number().min(0).max(60).default(3),
-  location: z.string().min(2).default('Muscat'),
-  bio: z.string().min(10),
-  password: z.string().min(8).optional(),
-  agreeToTerms: z.boolean().refine((v) => v === true, { message: 'Consent is required' }),
-})
-
-export async function GET(req: NextRequest) {
-  const ctx = await getAuthContext(req)
-  const gate = requireRole(ctx, ['admin', 'super_admin'])
-  if (!gate.ok) return gate.response
-
-  const docs = await listAgentApplications()
-  return NextResponse.json({ docs })
+const notifyAdmins = async (payload: any, title: string, message: string, link?: string) => {
+  const admins = await payload.find({
+    collection: 'users',
+    where: { role: { in: ['admin', 'super_admin'] } },
+    limit: 50,
+    depth: 0,
+    overrideAccess: true,
+  })
+  for (const admin of admins.docs) {
+    await payload.create({
+      collection: 'notifications',
+      data: { user: admin.id, title, message, type: 'enquiry', link },
+      overrideAccess: true,
+    })
+  }
 }
 
-export async function POST(req: NextRequest) {
-  const csrfErr = guardMutationOrigin(req)
-  if (csrfErr) return csrfErr
+export const POST = async (request: Request) => {
+  const payload = await getPayload({ config: await config })
+  const { user } = await authenticate(payload, await headers())
 
-  if (!checkRateLimit(`agent-app:${clientIp(req)}`, 10, 60_000)) {
-    return NextResponse.json({ error: 'Too many requests' }, { status: 429 })
+  let body: any
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
+  }
+
+  const { fullName, email, phone, licenseNumber, agency, experienceYears, location, bio, agreeToTerms } =
+    body
+
+  if (!fullName?.trim())
+    return NextResponse.json({ field: 'fullName', error: 'Full name is required.' }, { status: 400 })
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return NextResponse.json({ field: 'email', error: 'A valid email is required.' }, { status: 400 })
+  }
+  if (agreeToTerms !== true) {
+    return NextResponse.json({ field: 'agreeToTerms', error: 'You must agree to the agent terms.' }, { status: 400 })
   }
 
   try {
-    const body = await req.json()
-    const parsed = createAppSchema.safeParse(body)
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Invalid agent application' },
-        { status: 400 },
-      )
+    const app = await payload.create({
+      collection: 'agent-applications',
+      data: {
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: typeof phone === 'string' ? phone.trim() : '',
+        licenseNumber: typeof licenseNumber === 'string' ? licenseNumber.trim() : '',
+        agency: typeof agency === 'string' ? agency.trim() : '',
+        experienceYears: typeof experienceYears === 'number' ? experienceYears : undefined,
+        location: typeof location === 'string' ? location.trim() : '',
+        bio: typeof bio === 'string' ? bio.trim() : '',
+        agreeToTerms: true,
+        status: 'pending',
+        submittedBy: user ? (user.id as number) : undefined,
+      },
+      overrideAccess: true,
+    })
+
+    await notifyAdmins(
+      payload,
+      'New agent application',
+      `Application from ${app.fullName} (${app.email}) is pending review.`,
+      '/admin/collections/agent-applications',
+    )
+
+    return NextResponse.json({ id: app.id }, { status: 201 })
+  } catch (err: any) {
+    const msg = String(err?.message ?? '')
+    if (/email|unique|validation/i.test(msg)) {
+      return NextResponse.json({ error: 'An application with this email already exists.' }, { status: 409 })
     }
-
-    const passwordHash = parsed.data.password ? hashPassword(parsed.data.password) : undefined
-    const application = await submitAgentApplication({
-      fullName: parsed.data.fullName,
-      email: parsed.data.email,
-      phone: parsed.data.phone,
-      licenseNumber: parsed.data.licenseNumber,
-      agency: parsed.data.agency,
-      experienceYears: parsed.data.experienceYears,
-      location: parsed.data.location,
-      bio: parsed.data.bio,
-      passwordHash,
-    })
-
-    await recordConsent({
-      email: parsed.data.email,
-      purpose: 'agent_onboarding',
-      granted: true,
-      source: 'become_an_agent',
-    })
-
-    return NextResponse.json({ application }, { status: 201 })
-  } catch {
-    return NextResponse.json({ error: 'Unable to submit application' }, { status: 400 })
+    return NextResponse.json({ error: 'Could not submit application.' }, { status: 500 })
   }
-}
-
-export async function PATCH(req: NextRequest) {
-  const csrfErr = guardMutationOrigin(req)
-  if (csrfErr) return csrfErr
-
-  const ctx = await getAuthContext(req)
-  const gate = requireRole(ctx, ['admin', 'super_admin'])
-  if (!gate.ok) return gate.response
-
-  const body = (await req.json()) as {
-    id?: number
-    decision?: 'approved' | 'rejected'
-    reviewNote?: string
-  }
-  if (!body.id || (body.decision !== 'approved' && body.decision !== 'rejected')) {
-    return NextResponse.json({ error: 'id and valid decision are required' }, { status: 400 })
-  }
-
-  const updated = await reviewAgentApplication(
-    body.id,
-    body.decision,
-    body.reviewNote,
-    gate.ctx.user.name.en,
-    gate.ctx.user.role,
-  )
-  if (!updated) {
-    return NextResponse.json({ error: 'Application not found' }, { status: 404 })
-  }
-  return NextResponse.json({ application: updated })
 }

@@ -144,7 +144,12 @@ export function DataRightsCard({ deletionRequestedAt }: { deletionRequestedAt?: 
       {deletionRequestedAt && (
         <p className="mt-3 rounded-xl bg-warning/10 p-3 text-xs text-base-content/70">
           {t('deleteRequested', {
-            date: new Date(deletionRequestedAt).toLocaleDateString(),
+            date: new Date(deletionRequestedAt).toLocaleDateString('en-GB', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'UTC',
+            }),
           })}
         </p>
       )}

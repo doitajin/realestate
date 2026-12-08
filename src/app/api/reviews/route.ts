@@ -1,124 +1,97 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getAuthContext, guardMutationOrigin, requireRole } from '@/lib/auth'
-import {
-  addReviewRecord,
-  checkReviewEligibility,
-  listReviews,
-  updateReviewRecord,
-} from '@/lib/repo'
-import type { ReviewItem } from '@/lib/types'
+import { authenticate } from '@/lib/auth'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { NextResponse } from 'next/server'
+import { unauthorized } from '@/lib/routeGuard'
+import { toPublicReview } from '@/lib/publicDto'
 
-export const dynamic = 'force-dynamic'
+const TARGET_TYPES = ['property', 'agent', 'project'] as const
+const PAGE_SIZE = 8
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url)
+export const GET = async (request: Request) => {
+  const { searchParams } = new URL(request.url)
   const targetType = searchParams.get('targetType')
-  const targetId = Number(searchParams.get('targetId') || 0)
-  const includeAll = searchParams.get('includeAll') === 'true'
+  const targetId = searchParams.get('targetId')
+  const page = Math.max(1, Number(searchParams.get('page')) || 1)
 
-  const ctx = includeAll ? await getAuthContext(req) : null
-  const isStaff = Boolean(ctx && (ctx.user.role === 'admin' || ctx.user.role === 'super_admin') && ctx.mfaVerified)
+  if (!targetType || !TARGET_TYPES.includes(targetType as (typeof TARGET_TYPES)[number]) || !targetId) {
+    return NextResponse.json({ error: 'targetType and targetId are required.' }, { status: 400 })
+  }
 
-  const all = await listReviews()
-  const docs = all
-    .filter((r) => {
-      if (!(includeAll && isStaff) && r.status !== 'approved') return false
-      if (targetType && r.targetType !== targetType) return false
-      if (targetId && r.targetId !== targetId) return false
-      return true
+  const payload = await getPayload({ config: await config })
+
+  const field = targetType === 'property' ? 'property' : targetType === 'agent' ? 'agent' : 'project'
+
+  try {
+    const result = await payload.find({
+      collection: 'reviews',
+      where: {
+        and: [
+          { status: { equals: 'approved' } },
+          { [field]: { equals: targetId } },
+        ],
+      },
+      limit: PAGE_SIZE,
+      page,
+      sort: '-createdAt',
+      depth: 1,
+      overrideAccess: false,
     })
-    .map((r) => ({ ...r, helpfulVoterIds: undefined }))
-
-  return NextResponse.json({ docs })
+    return NextResponse.json({
+      docs: result.docs.map(toPublicReview),
+      page: result.page,
+      totalPages: result.totalPages,
+      totalDocs: result.totalDocs,
+    })
+  } catch (err: any) {
+    return NextResponse.json({ error: err?.message ?? 'Could not load reviews.' }, { status: 500 })
+  }
 }
 
-export async function POST(req: NextRequest) {
-  const csrfErr = guardMutationOrigin(req)
-  if (csrfErr) return csrfErr
+export const POST = async (request: Request) => {
+  const payload = await getPayload({ config: await config })
+  const { user } = await authenticate(payload, await headers())
+  if (!user) return unauthorized()
 
-  const ctx = await getAuthContext(req)
-  if (!ctx) {
-    return NextResponse.json({ error: 'Please sign in to submit a review' }, { status: 401 })
+  let body: any
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
   }
 
-  const body = (await req.json()) as {
-    targetType?: 'property' | 'agent' | 'project'
-    targetId?: number
-    overall?: number
-    title?: string
-    comment?: string
+  const { targetType, targetId, overall, comment, criteria } = body
+  if (!targetType || !TARGET_TYPES.includes(targetType) || targetId === undefined || targetId === null) {
+    return NextResponse.json({ error: 'targetType and targetId are required.' }, { status: 400 })
   }
-  if (!body.targetType || !body.targetId || !body.overall || !body.title || !body.comment) {
-    return NextResponse.json({ error: 'All review fields are required' }, { status: 400 })
+  if (typeof overall !== 'number' || overall < 1 || overall > 5) {
+    return NextResponse.json({ error: 'overall must be a number from 1 to 5.' }, { status: 400 })
   }
-
-  if (ctx.user.role === 'customer') {
-    const elig = await checkReviewEligibility(ctx.user.id, body.targetType, body.targetId)
-    if (!elig.eligible) {
-      return NextResponse.json({ error: elig.reason || 'Not eligible to review this target' }, { status: 403 })
-    }
+  if (typeof comment !== 'string' || comment.trim().length < 20) {
+    return NextResponse.json({ error: 'comment must be at least 20 characters.' }, { status: 400 })
   }
 
-  const review = await addReviewRecord({
-    targetType: body.targetType,
-    targetId: body.targetId,
-    customerId: ctx.user.id,
-    customerName: ctx.user.name.en,
-    overall: body.overall,
-    title: body.title,
-    comment: body.comment,
-  })
-  return NextResponse.json({ review }, { status: 201 })
-}
-
-export async function PATCH(req: NextRequest) {
-  const csrfErr = guardMutationOrigin(req)
-  if (csrfErr) return csrfErr
-
-  const ctx = await getAuthContext(req)
-  if (!ctx) {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  const data: any = {
+    [targetType]: targetId,
+    overall,
+    comment: comment.trim(),
+    title: typeof body.title === 'string' ? body.title.trim().slice(0, 120) : undefined,
+    [`${targetType}Criteria`]: criteria ?? {},
   }
 
-  const body = (await req.json()) as {
-    id?: number
-    status?: ReviewItem['status']
-    action?: 'helpful'
-    agentResponse?: string
-  }
-  if (!body.id) {
-    return NextResponse.json({ error: 'Review id is required' }, { status: 400 })
-  }
-
-  if (body.action === 'helpful') {
-    if (ctx.user.role !== 'customer') {
-      return NextResponse.json({ error: 'Only customers can vote reviews helpful' }, { status: 403 })
-    }
-    const res = await updateReviewRecord(body.id, { helpfulVoterId: ctx.user.id })
-    if (!res.review) return NextResponse.json({ error: 'Review not found' }, { status: 404 })
-    if (res.conflict) return NextResponse.json({ error: 'Already voted helpful' }, { status: 409 })
-    return NextResponse.json({ review: { ...res.review, helpfulVoterIds: undefined } })
-  }
-
-  if (body.agentResponse) {
-    const gate = requireRole(ctx, ['agent', 'admin', 'super_admin'])
-    if (!gate.ok) return gate.response
-    const res = await updateReviewRecord(body.id, { agentResponse: body.agentResponse })
-    if (!res.review) return NextResponse.json({ error: 'Review not found' }, { status: 404 })
-    return NextResponse.json({ review: res.review })
-  }
-
-  if (body.status) {
-    const gate = requireRole(ctx, ['admin', 'super_admin'])
-    if (!gate.ok) return gate.response
-    const res = await updateReviewRecord(body.id, {
-      status: body.status,
-      actorName: gate.ctx.user.name.en,
-      actorRole: gate.ctx.user.role,
+  try {
+    const review = await payload.create({
+      collection: 'reviews',
+      data,
+      user,
+      overrideAccess: false,
+      depth: 0,
     })
-    if (!res.review) return NextResponse.json({ error: 'Review not found' }, { status: 404 })
-    return NextResponse.json({ review: res.review })
+    return NextResponse.json({ id: review.id, status: review.status }, { status: 201 })
+  } catch (err: any) {
+    const message = err?.message ?? 'Could not submit review.'
+    const status = /eligib|already reviewed|one target|login/i.test(message) ? 403 : 400
+    return NextResponse.json({ error: message }, { status })
   }
-
-  return NextResponse.json({ error: 'Unsupported review operation' }, { status: 400 })
 }

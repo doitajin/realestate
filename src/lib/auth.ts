@@ -1,71 +1,58 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { findUserById } from './repo'
-import {
-  MFA_COOKIE_NAME,
-  SESSION_COOKIE_NAME,
-  type SessionPayload,
-  sanitizePublicUser,
-  verifySameOrigin,
-  verifyToken,
-} from './security'
-import type { StoredUserRecord, UserAccount, UserRole } from './types'
+import { JWTAuthentication, type AuthStrategy, type Payload } from 'payload'
+import { isMfaVerified } from './mfaSession'
+import { authHeaders } from './authHeaders'
 
-export interface AuthContext {
-  user: UserAccount
-  raw: StoredUserRecord
-  mfaVerified: boolean
+export { authHeaders }
+
+export function isActiveUser(user: { status?: string } | null | undefined) {
+  return user?.status === 'active'
 }
 
-export async function getAuthContext(req: NextRequest): Promise<AuthContext | null> {
-  const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value
-  const payload = verifyToken<SessionPayload>(sessionCookie)
-  if (!payload || typeof payload.uid !== 'number') return null
-
-  const user = await findUserById(payload.uid)
-  if (!user || user.status !== 'active') return null
-  if (user.sessionVersion !== payload.sv) return null
-
-  const mfaCookie = req.cookies.get(MFA_COOKIE_NAME)?.value
-  const mfaPayload = verifyToken<{ uid: number; sv: number; mfa: boolean; exp?: number }>(mfaCookie)
-  const mfaVerified =
-    !user.mfaEnabled ||
-    Boolean(mfaPayload && mfaPayload.mfa && mfaPayload.uid === user.id && mfaPayload.sv === user.sessionVersion)
-
-  return {
-    user: sanitizePublicUser(user),
-    raw: user,
-    mfaVerified,
-  }
+/** Only for the MFA challenge / settings and login redirects, never data access. */
+export async function authenticateFirstFactor(payload: Payload, input: Headers | Record<string, any>): Promise<{ user: any }> {
+  const headers = authHeaders(input)
+  const { user } = await JWTAuthentication({ payload, headers })
+  if (!user || user.collection !== 'users' || !isActiveUser(user)) return { user: null }
+  // Hidden MFA material is fetched only after Payload has validated JWT + sid.
+  const fullUser = await payload.findByID({
+    collection: 'users', id: user.id, depth: 0, overrideAccess: true, showHiddenFields: true,
+  })
+  // Payload attaches `_sid` when `auth.useSessions` is enabled, but it is not on
+  // the public `User` type returned by `JWTAuthentication`.
+  const sid = (user as { _sid?: string })._sid
+  const session = fullUser.sessions?.find((session) => session.id === sid)
+  if (!isActiveUser(fullUser) || !sid || !session || Date.parse(session.expiresAt) <= Date.now()) return { user: null }
+  return { user: { ...fullUser, collection: 'users', _sid: sid, _strategy: 'local-jwt' } }
 }
 
-export function requireRole(
-  ctx: AuthContext | null,
-  roles: UserRole[],
-): { ok: true; ctx: AuthContext } | { ok: false; response: NextResponse } {
-  if (!ctx) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: 'Authentication required' }, { status: 401 }),
-    }
-  }
-  if (!roles.includes(ctx.user.role)) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: 'Insufficient permissions for this action' }, { status: 403 }),
-    }
-  }
-  if ((ctx.user.role === 'admin' || ctx.user.role === 'super_admin') && !ctx.mfaVerified) {
-    return {
-      ok: false,
-      response: NextResponse.json({ error: 'MFA verification required', mfaRequired: true }, { status: 403 }),
-    }
-  }
-  return { ok: true, ctx }
+/** Full authentication for all custom endpoints and server actions. */
+export async function authenticate(payload: Payload, input: Headers | Record<string, any>): Promise<{ user: any }> {
+  const headers = authHeaders(input)
+  const { user } = await authenticateFirstFactor(payload, headers)
+  if (!user || (user.mfaEnabled && !isMfaVerified(user, headers, payload.secret))) return { user: null }
+  const { mfaSecret: _secret, ...safeUser } = user
+  return { user: safeUser }
 }
 
-export function guardMutationOrigin(req: NextRequest): NextResponse | null {
-  if (!verifySameOrigin(req)) {
-    return NextResponse.json({ error: 'Cross-site mutation rejected' }, { status: 403 })
-  }
-  return null
+/** Payload invokes custom strategies before its built-in JWT fallback. */
+export const sessionAuthStrategy: AuthStrategy = {
+  name: 'active-mfa-session',
+  async authenticate({ payload, headers }) {
+    let result: { user: any } = { user: null }
+    try {
+      result = await authenticate(payload, headers)
+    } finally {
+      if (!result.user) {
+        // A null strategy result otherwise falls through to local-jwt, undoing
+        // the MFA/status decision. Remove credentials only on this rejected
+        // request; public reads, login and password recovery remain available.
+        headers.delete('authorization')
+        const cookies = headers.get('cookie')?.split(';').filter((part) => !part.trim().startsWith('payload-token='))
+        if (cookies?.length) headers.set('cookie', cookies.join(';'))
+        else headers.delete('cookie')
+        headers.set('DisableAutologin', 'true')
+      }
+    }
+    return result
+  },
 }

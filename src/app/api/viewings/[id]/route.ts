@@ -8,6 +8,8 @@ import { VIEWING_STATUS_TRANSITIONS } from '@/lib/dashboard'
 import { tBoth } from '@/i18n'
 import { notifyUser, type LocalizedText } from '@/lib/notify'
 import { localizedValue } from '@/lib/savedSearch'
+import { validateViewingSlot } from '@/lib/availability'
+import { localizedViewingStatus, resolvePropertyTitles } from '@/lib/notifyContext'
 
 const notifyCustomer = async (
   payload: any,
@@ -142,41 +144,28 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
     data.status = 'no_show'
   } else if (action === 'reschedule') {
     if (!date) return NextResponse.json({ error: 'New date is required.' }, { status: 400 })
-    const requestedDate = new Date(`${date}T${time || '10:00'}:00`)
-    if (Number.isNaN(requestedDate.getTime())) {
-      return NextResponse.json({ error: 'Invalid date.' }, { status: 400 })
-    }
-    if (requestedDate.getTime() <= Date.now()) {
-      return NextResponse.json({ error: 'Viewing date must be in the future.' }, { status: 400 })
-    }
     if (propertyId) {
-      const startOfDay = new Date(requestedDate)
-      startOfDay.setHours(0, 0, 0, 0)
-      const endOfDay = new Date(startOfDay)
-      endOfDay.setDate(endOfDay.getDate() + 1)
-      const existing = await payload.find({
-        collection: 'viewing-requests',
-        where: {
-          and: [
-            { property: { equals: propertyId } },
-            { id: { not_equals: viewingId } },
-            { requestedDate: { greater_than_equal: startOfDay.toISOString() } },
-            { requestedDate: { less_than: endOfDay.toISOString() } },
-            { status: { not_in: ['cancelled', 'completed', 'no_show'] } },
-          ],
-        },
-        limit: 1,
-        depth: 0,
-        overrideAccess: true,
+      const slotCheck = await validateViewingSlot({
+        payload,
+        propertyId,
+        date: String(date),
+        time: String(time || '10:00'),
+        excludeViewingId: viewingId,
       })
-      if (existing.totalDocs > 0) {
-        return NextResponse.json(
-          { error: 'Another viewing for this property is already booked on this date.' },
-          { status: 409 },
-        )
+      if (!slotCheck.ok) {
+        return NextResponse.json({ error: slotCheck.error }, { status: slotCheck.status })
       }
+      data = { status: 'rescheduled', requestedDate: slotCheck.requestedDate.toISOString() }
+    } else {
+      const requestedDate = new Date(`${date}T${time || '10:00'}:00`)
+      if (Number.isNaN(requestedDate.getTime())) {
+        return NextResponse.json({ error: 'Invalid date.' }, { status: 400 })
+      }
+      if (requestedDate.getTime() <= Date.now()) {
+        return NextResponse.json({ error: 'Viewing date must be in the future.' }, { status: 400 })
+      }
+      data = { status: 'rescheduled', requestedDate: requestedDate.toISOString() }
     }
-    data = { status: 'rescheduled', requestedDate: requestedDate.toISOString() }
   }
 
   try {
@@ -188,29 +177,24 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
       user,
     })
 
-    const labels: Record<string, string> = {
-      confirmed: 'confirmed',
-      rescheduled: 'rescheduled',
-      cancelled: 'cancelled',
-      completed: 'marked complete',
-      no_show: 'marked no-show',
-    }
+    const statusLabel = localizedViewingStatus(action)
+    const propertyTitle = await resolvePropertyTitles(payload, viewing.property)
     const customerObj = viewing.customer as any
     await notifyCustomer(
       payload,
       customerId,
       tBoth('notification.viewingStatusTitle'),
-      // Fallback body only: the `viewing_status_updated` template is enabled and
-      // replaces this text, so it is deliberately left en-only rather than
-      // carrying a half-translated Arabic variant.
-      `Your viewing request has been ${labels[action]}.`,
+      {
+        en: `Your viewing request has been ${statusLabel.en}.`,
+        ar: `تم تحديث طلب المعاينة إلى: ${statusLabel.ar}.`,
+      },
       customerObj && typeof customerObj === 'object' ? customerObj : null,
       '/dashboard/customer',
       {
         key: 'viewing_status_updated',
         data: {
-          propertyTitle: localizedValue((viewing.property as any)?.title) ?? '',
-          status: labels[action] ?? action,
+          propertyTitle,
+          status: statusLabel,
         },
       },
     )
@@ -240,7 +224,7 @@ export const POST = async (request: Request, { params }: { params: Promise<{ id:
           key: action === 'cancel' ? 'viewing_agent_cancelled' : 'viewing_agent_rescheduled',
           data: {
             customerName: localizedValue((viewing.customer as any)?.name) ?? '',
-            propertyTitle: localizedValue((viewing.property as any)?.title) ?? '',
+            propertyTitle,
           },
         },
       )

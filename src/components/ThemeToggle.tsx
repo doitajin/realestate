@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { Moon, Sun } from 'lucide-react'
 
 function subscribe(cb: () => void) {
   window.addEventListener('storage', cb)
@@ -14,7 +15,7 @@ function subscribe(cb: () => void) {
 const getSnapshot = () => document.documentElement.getAttribute('data-theme') === 'dark'
 const getServerSnapshot = () => false
 
-export function ThemeToggle() {
+export function ThemeToggle({ className = '' }: { className?: string } = {}) {
   const dark = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const toggle = () => {
@@ -33,21 +34,12 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="btn btn-ghost btn-circle btn-xs text-base-content/70 hover:text-base-content"
+      className={`btn btn-ghost btn-circle h-9 w-9 min-h-0 text-base-content/75 hover:text-base-content shrink-0 ${className}`.trim()}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
       title={dark ? 'Light mode' : 'Dark mode'}
       suppressHydrationWarning
     >
-      {dark ? (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-        </svg>
-      ) : (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-        </svg>
-      )}
+      {dark ? <Sun className="h-[18px] w-[18px]" aria-hidden="true" /> : <Moon className="h-[18px] w-[18px]" aria-hidden="true" />}
     </button>
   )
 }

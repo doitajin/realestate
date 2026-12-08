@@ -281,28 +281,40 @@ export const uploadedByWrite: Access = ({ req: { user } }) => {
 /** Enforce legal-document restrictions for REST, populated uploads and downloads. */
 export const mediaRead: Access = async ({ req }) => {
   const { user } = req
-  // This internal policy lookup must see private listings too. Never populate
-  // uploads here: doing so would recursively invoke Media access.
-  const { docs } = await req.payload.find({
-    collection: 'properties',
-    where: { 'propertyDocuments.file': { exists: true } },
-    select: { propertyDocuments: true, status: true, visibility: true, assignedAgent: true },
-    depth: 0,
-    pagination: false,
-    limit: 0,
-    overrideAccess: true,
-    req,
-  })
-  const denied = new Set<string | number>()
-  for (const property of docs) {
-    const visible = (property.status === 'published' && property.visibility === 'public') ||
-      user?.role === 'admin' || user?.role === 'super_admin' ||
-      (user?.role === 'agent' && String(relationshipId(property.assignedAgent)) === String(user.id))
-    for (const document of property.propertyDocuments ?? []) {
-      const id = relationshipId(document.file)
-      if (id !== null && (!visible || !canReadDocument(document.accessLevel, user?.role))) denied.add(id)
+  const cacheKey = `_mediaDenied:${user?.role ?? 'anon'}:${user?.id ?? '0'}`
+  const ctx = (req.context ??= {}) as Record<string, unknown>
+  let denied = ctx[cacheKey] as Set<string | number> | undefined
+
+  if (!denied) {
+    // This internal policy lookup must see private listings too. Never populate
+    // uploads here: doing so would recursively invoke Media access.
+    const { docs } = await req.payload.find({
+      collection: 'properties',
+      where: { 'propertyDocuments.file': { exists: true } },
+      select: { propertyDocuments: true, status: true, visibility: true, assignedAgent: true },
+      depth: 0,
+      pagination: false,
+      limit: 0,
+      overrideAccess: true,
+      req,
+    })
+    denied = new Set<string | number>()
+    for (const property of docs) {
+      const visible =
+        (property.status === 'published' && property.visibility === 'public') ||
+        user?.role === 'admin' ||
+        user?.role === 'super_admin' ||
+        (user?.role === 'agent' && String(relationshipId(property.assignedAgent)) === String(user.id))
+      for (const document of property.propertyDocuments ?? []) {
+        const id = relationshipId(document.file)
+        if (id !== null && (!visible || !canReadDocument(document.accessLevel, user?.role))) {
+          denied.add(id)
+        }
+      }
     }
+    ctx[cacheKey] = denied
   }
+
   // A reused file keeps the strictest restriction across all references.
   // Always return a query so Payload requires a matching Media record before
   // invoking the storage handler (even when no document is restricted).
@@ -317,13 +329,13 @@ export const mediaRead: Access = async ({ req }) => {
  * LIST/WRITE access for agent-owned catalog records (properties, projects,
  * developers). An agent sees/edits ONLY records assigned to them (strictly
  * own) — never another agent's and never unassigned "common" records.
- * Admins/super admins see all; anonymous (public frontend) pass through to the
- * caller's published filter.
+ * Admins/super admins see all; anonymous & customer visitors pass through to
+ * the caller's published filter.
  */
 export const agentOwnedRead =
   (relationField: string): Access =>
   ({ req: { user } }) => {
-    if (!user) return true
+    if (!user || user.role === 'customer') return true
     if (user.role === 'super_admin' || user.role === 'admin') return true
     if (user.role === 'agent') return { [relationField]: { equals: user.id } } as any
     return false

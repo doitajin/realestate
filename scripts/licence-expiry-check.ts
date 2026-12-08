@@ -1,155 +1,173 @@
 /**
- * Daily licence-expiry alert (Royal Decree 79/2025 — Broker / Agent Licensing).
+ * Licence-expiry compliance check (Oman Real Estate Regulatory Law / Royal Decree 79/2025).
  *
- * Scans the `agents` and `developers` collections for licences that are expired
- * or expiring within `LICENCE_WARNING_DAYS` (see `src/lib/licence.ts`) and alerts
- * every admin/super-admin via the in-app notification system (`notifyUser`).
+ * Scans `agents` and `developers` for expired licences or licences expiring within
+ * `LICENCE_WARN_DAYS` (default 30) and notifies active admins (and the agent user
+ * for agent licences) when `--apply` is passed.
  *
- * Dry-run by default — it only reports what *would* be alerted. Pass `--apply`
- * to actually send the notifications. Mirrors the convention used by
- * `scripts/retention-cleanup.ts`.
- *
- * Register it as a scheduled job via `scripts/job-runner.ts` (`JOBS`) or a cron
- * line (`npx tsx scripts/licence-expiry-check.ts --apply`).
+ * Usage:
+ *   npx tsx scripts/licence-expiry-check.ts          # dry-run report
+ *   npx tsx scripts/licence-expiry-check.ts --apply  # send notifications
+ *   npx tsx scripts/licence-expiry-check.ts --json   # JSON output
  */
 import 'dotenv/config'
 import { getPayload } from 'payload'
-import config from '@/payload.config'
-import { isLicenceExpired, isLicenceExpiringSoon, LICENCE_WARNING_DAYS } from '@/lib/licence'
-import { notifyUser } from '@/lib/notify'
+import config from '../src/payload.config'
+import { notifyUser } from '../src/lib/notify'
+import { relationshipId } from '../src/lib/documentAccess'
+import { localizedValue } from '../src/lib/savedSearch'
 
-type LicenceCollection = 'agents' | 'developers'
+const APPLY = process.argv.includes('--apply')
+const AS_JSON = process.argv.includes('--json')
+const WARN_DAYS = Number(process.env.LICENCE_WARN_DAYS ?? 30)
 
-type Flagged = {
-  collection: LicenceCollection
-  id: number
-  name: string
-  licenceNumber?: string | null
-  expiry?: string | null
-  state: 'expired' | 'expiring'
+const log = (...args: unknown[]) => {
+  if (!AS_JSON) console.log(...args)
 }
 
-const HELP = `Licence expiry alert (Royal Decree 79/2025)
+type Finding = {
+  collection: 'agents' | 'developers'
+  id: number | string
+  name: string
+  licenseNumber: string
+  expiryDate: string
+  daysRemaining: number
+  state: 'expired' | 'expiring_soon'
+  agentUserId?: number | null
+}
 
-  --apply      actually send alerts to admins (default: dry-run, report only)
-  --json       emit a machine-readable summary
-  --help       this message`
-
-async function main(): Promise<void> {
-  const argv = process.argv.slice(2)
-  if (argv.includes('--help')) {
-    console.log(HELP)
-    return
-  }
-  const apply = argv.includes('--apply')
-  const asJson = argv.includes('--json')
-
+async function main() {
   const payload = await getPayload({ config: await config })
-  const now = new Date()
+  const now = Date.now()
+  const horizonMs = WARN_DAYS * 86_400_000
+  const findings: Finding[] = []
 
-  const admins = await payload.find({
-    collection: 'users',
-    where: { role: { in: ['admin', 'super_admin'] } },
-    limit: 1000,
-    depth: 0,
-    overrideAccess: true,
-  })
-  const adminIds = admins.docs.map((u: { id: number }) => u.id)
-
-  const flagged: Flagged[] = []
-
-  const collections: LicenceCollection[] = ['agents', 'developers']
-  for (const collection of collections) {
-    const res = await payload.find({
-      collection,
-      limit: 1000,
+  const [agentsRes, developersRes, adminsRes] = await Promise.all([
+    payload.find({
+      collection: 'agents',
+      where: { licenseExpiryDate: { exists: true } },
+      limit: 500,
       depth: 0,
       overrideAccess: true,
-    })
-    for (const doc of res.docs as Array<Record<string, unknown>>) {
-      const expiry = (doc.licenseExpiryDate as string | undefined) ?? null
-      const name = (doc.name as string | undefined) ?? `#${doc.id}`
-      const licenceNumber =
-        (doc.licenseNumber as string | undefined) ??
-        (doc.developerLicenseNumber as string | undefined) ??
-        null
+    }),
+    payload.find({
+      collection: 'developers',
+      where: { licenseExpiryDate: { exists: true } },
+      limit: 500,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'users',
+      where: {
+        and: [{ role: { in: ['admin', 'super_admin'] } }, { status: { equals: 'active' } }],
+      },
+      limit: 20,
+      depth: 0,
+      overrideAccess: true,
+    }),
+  ])
 
-      if (isLicenceExpired(expiry, now)) {
-        flagged.push({ collection, id: doc.id as number, name, licenceNumber, expiry, state: 'expired' })
-      } else if (isLicenceExpiringSoon(expiry, now)) {
-        flagged.push({ collection, id: doc.id as number, name, licenceNumber, expiry, state: 'expiring' })
-      }
+  for (const agent of agentsRes.docs as any[]) {
+    if (!agent.licenseExpiryDate) continue
+    const ts = new Date(agent.licenseExpiryDate).getTime()
+    if (Number.isNaN(ts)) continue
+    const diff = ts - now
+    if (diff <= horizonMs) {
+      const uid = relationshipId(agent.user)
+      findings.push({
+        collection: 'agents',
+        id: agent.id,
+        name: localizedValue(agent.name) || String(agent.id),
+        licenseNumber: agent.licenseNumber || 'N/A',
+        expiryDate: new Date(ts).toISOString().slice(0, 10),
+        daysRemaining: Math.ceil(diff / 86_400_000),
+        state: diff <= 0 ? 'expired' : 'expiring_soon',
+        agentUserId: uid !== null ? Number(uid) : null,
+      })
     }
   }
 
-  let sent = 0
-  if (apply && adminIds.length > 0) {
-    for (const f of flagged) {
-      const kind = f.collection === 'agents' ? 'broker' : 'developer'
-      const verb = f.state === 'expired' ? 'has expired' : `expires within ${LICENCE_WARNING_DAYS} days`
-      const licence = f.licenceNumber ? ` (licence ${f.licenceNumber})` : ''
-      const when = f.expiry ? ` on ${new Date(f.expiry).toISOString().slice(0, 10)}` : ''
+  for (const dev of developersRes.docs as any[]) {
+    if (!dev.licenseExpiryDate) continue
+    const ts = new Date(dev.licenseExpiryDate).getTime()
+    if (Number.isNaN(ts)) continue
+    const diff = ts - now
+    if (diff <= horizonMs) {
+      findings.push({
+        collection: 'developers',
+        id: dev.id,
+        name: localizedValue(dev.name) || String(dev.id),
+        licenseNumber: dev.developerLicenseNumber || 'N/A',
+        expiryDate: new Date(ts).toISOString().slice(0, 10),
+        daysRemaining: Math.ceil(diff / 86_400_000),
+        state: diff <= 0 ? 'expired' : 'expiring_soon',
+      })
+    }
+  }
+
+  log(`Licence expiry check (${APPLY ? 'APPLY' : 'DRY RUN'}) — window=${WARN_DAYS}d`)
+  log(`Matched ${findings.length} record(s).`)
+
+  let notified = 0
+  if (APPLY && findings.length > 0) {
+    for (const item of findings) {
+      const entityEn = item.collection === 'agents' ? 'Agent' : 'Developer'
+      const entityAr = item.collection === 'agents' ? 'الوكيل' : 'المطور'
+      const statusEn =
+        item.state === 'expired'
+          ? `expired on ${item.expiryDate}`
+          : `expires on ${item.expiryDate} (${item.daysRemaining}d remaining)`
+      const statusAr =
+        item.state === 'expired'
+          ? `منتهي الصلاحية في ${item.expiryDate}`
+          : `ينتهي في ${item.expiryDate} (متبقي ${item.daysRemaining} يوم)`
 
       const title = {
-        en: `Licence ${f.state}: ${f.name}`,
-        ar: `انتهت صلاحية الترخيص: ${f.name}`,
+        en: `${entityEn} licence ${item.state === 'expired' ? 'expired' : 'expiring soon'}: ${item.name}`,
+        ar: `ترخيص ${entityAr} ${item.state === 'expired' ? 'منتهي الصلاحية' : 'قارب على الانتهاء'}: ${item.name}`,
       }
       const message = {
-        en: `The ${kind} licence${licence} for ${f.name} ${verb}${when}.`,
-        ar: `ترخيص ${kind === 'agents' ? 'الوسيط' : 'المطور'}${licence} لـ ${f.name} ${
-          f.state === 'expired' ? 'انتهت صلاحيته' : `ينتهي خلال ${LICENCE_WARNING_DAYS} يوم`
-        }${when}.`,
+        en: `${entityEn} ${item.name} (Licence ${item.licenseNumber}) ${statusEn}.`,
+        ar: `ترخيص ${entityAr} ${item.name} (رقم ${item.licenseNumber}) ${statusAr}.`,
       }
 
-      for (const adminId of adminIds) {
+      for (const admin of adminsRes.docs as any[]) {
         await notifyUser({
           payload,
-          userId: adminId,
+          userId: Number(admin.id),
           title,
           message,
           type: 'system',
-          link: `/admin/collections/${f.collection}/${f.id}`,
+          link: `/admin/collections/${item.collection}/${item.id}`,
+          email: admin.email,
         })
-        sent += 1
+        notified++
+      }
+
+      if (item.agentUserId) {
+        await notifyUser({
+          payload,
+          userId: item.agentUserId,
+          title,
+          message,
+          type: 'system',
+          link: '/dashboard/agent/profile',
+        })
+        notified++
       }
     }
   }
 
-  await payload.destroy()
-  // `getPayload` leaves background handles (jobs queue, email transport) open,
-  // so the event loop never drains on its own. This is a CLI/cron entrypoint —
-  // exit explicitly once the work is done.
+  if (AS_JSON) {
+    process.stdout.write(
+      JSON.stringify({ apply: APPLY, warnDays: WARN_DAYS, matched: findings.length, notified, findings }, null, 2) + '\n',
+    )
+  }
   process.exit(0)
-
-  const summary = {
-    mode: apply ? 'apply' : 'dry-run',
-    warningDays: LICENCE_WARNING_DAYS,
-    adminsNotified: adminIds.length,
-    flagged: flagged.length,
-    wouldSend: flagged.length * adminIds.length,
-    sent,
-    items: flagged,
-  }
-
-  if (asJson) {
-    console.log(JSON.stringify(summary, null, 2))
-  } else {
-    console.log(`\nLicence expiry alert — ${apply ? 'APPLY' : 'DRY RUN'}`)
-    console.log(
-      `warning window: ${LICENCE_WARNING_DAYS}d | admins: ${adminIds.length} | flagged: ${flagged.length}`,
-    )
-    for (const f of flagged) {
-      console.log(
-        `  [${f.state}] ${f.collection} #${f.id} ${f.name} (lic ${f.licenceNumber ?? '-'}) expiry ${f.expiry ?? 'none'}`,
-      )
-    }
-    console.log(
-      apply ? `Alerts sent: ${sent}` : `Would send: ${flagged.length * adminIds.length} (run with --apply)`,
-    )
-  }
 }
 
 main().catch((err) => {
-  console.error(err)
+  console.error('[licence-expiry-check] error:', err)
   process.exit(1)
 })

@@ -44,6 +44,7 @@ export default async function HomePage() {
     propertiesResP, locationsResP, countResP, filterDataP, siteSettingsP, brandP,
   ])
 
+
   const docs: PublicPropertyDTO[] = propertiesRes.docs ?? []
   const featured = docs.filter((p) => p.featured).slice(0, 6)
   const featuredIds = new Set(featured.map((p) => p.id))
@@ -75,3 +76,5 @@ export default async function HomePage() {
     </div>
   )
 }
+
+

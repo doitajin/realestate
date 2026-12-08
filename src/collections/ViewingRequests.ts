@@ -11,7 +11,7 @@ import { collections as labels, tBoth } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
 import {
   formatNotificationDate,
-  resolvePropertyTitle,
+  resolvePropertyTitles,
   resolveUserName,
 } from '@/lib/notifyContext'
 import { setViewingReference } from '@/hooks/crm.hooks'
@@ -29,7 +29,7 @@ const notifyAgentOnNewRequest = async ({ doc, previousDoc, req }: any) => {
   // Values for the `viewing_request_received` template.
   const [customerName, propertyTitle] = await Promise.all([
     resolveUserName(req.payload, (doc as any).customer),
-    resolvePropertyTitle(req.payload, (doc as any).property),
+    resolvePropertyTitles(req.payload, (doc as any).property),
   ])
   // In-app + external channels (email/whatsapp/sms) — env-gated, never throws.
   // Copy is stored per-locale rather than pre-picked from the agent's
@@ -71,7 +71,7 @@ const notifyCustomerOnCompletedViewing = async ({ doc, previousDoc, req }: any) 
   const rawProperty = (doc as any).property
   const propertyId = rawProperty && typeof rawProperty === 'object' ? rawProperty.id : rawProperty
   const reviewLink = propertyId ? `/properties/${propertyId}#reviews` : '/dashboard/customer'
-  const propertyTitle = await resolvePropertyTitle(req.payload, rawProperty)
+  const propertyTitle = await resolvePropertyTitles(req.payload, rawProperty)
 
   await notifyUser({
     payload: req.payload,

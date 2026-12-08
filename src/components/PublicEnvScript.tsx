@@ -3,19 +3,16 @@
  *
  * `NEXT_PUBLIC_*` is inlined at build time, so a Docker image deployed with a
  * different `SERVER_URL` would otherwise keep the build-time value inside every
- * client bundle. This server component re-publishes the live process
- * environment on `window.__ENV__`; `getPublicEnv()` / `getRuntimeServerUrl()`
- * read it back on the client.
+ * client bundle. This server component publishes the live process environment
+ * via a `<meta name="runtime-env">` tag; `getPublicEnv()` / `getRuntimeServerUrl()`
+ * read it back on the client without emitting `<script>` tags inside React JSX.
  */
 import { readRuntimePublicEnv } from '@/lib/runtimeEnv'
 
 export function PublicEnvScript() {
   const env = readRuntimePublicEnv()
-  // `\u003c` keeps a `</script>` sequence inside a value from closing the tag.
-  const json = JSON.stringify(env).replace(/</g, '\\u003c')
-  return (
-    <script id="runtime-env" dangerouslySetInnerHTML={{ __html: `window.__ENV__=${json}` }} />
-  )
+  const json = JSON.stringify(env)
+  return <meta name="runtime-env" content={json} />
 }
 
 export default PublicEnvScript

@@ -117,7 +117,7 @@ export async function generateMetadata({
   const { slug } = await params
   const locale = await getLocale()
   const { doc: prop, canonicalSlug } = await resolveProperty(decodeSlug(slug), locale, false)
-  if (!prop) return buildPageMetadata({ title: 'Property not found' })
+  if (!prop) notFound()
   const seo = extractEntitySeo(prop)
   const fallbackTitle = locText((prop as any).title, locale) || 'Exclusive Property'
   const title = seo.title || fallbackTitle

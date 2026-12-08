@@ -67,7 +67,7 @@ const categorizedEntity = (value: RecordData | null | undefined) => {
 export function toPublicAgent(agent: RecordData | null | undefined) {
   if (!agent || typeof agent !== 'object') return null
   return {
-    ...publicFields(agent, ['name', 'phone', 'licenseNumber', 'licenseExpiryDate']),
+    ...publicFields(agent, ['name', 'phone', 'email', 'licenseNumber', 'licenseExpiryDate']),
     avatar: toPublicMedia(agent.photo),
   }
 }

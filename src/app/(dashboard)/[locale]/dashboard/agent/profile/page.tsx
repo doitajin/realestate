@@ -21,9 +21,22 @@ export default async function AgentProfilePage() {
   if (!user || (user.role !== 'agent' && user.role !== 'admin' && user.role !== 'super_admin'))
     redirect(lpath('/login'))
 
-  const full = await payload
-    .findByID({ collection: 'users', id: user.id, depth: 1, overrideAccess: true, locale: locale as any })
-    .catch(() => null)
+  const [full, agentRes] = await Promise.all([
+    payload
+      .findByID({ collection: 'users', id: user.id, depth: 1, overrideAccess: true, locale: locale as any })
+      .catch(() => null),
+    payload
+      .find({
+        collection: 'agents',
+        where: { user: { equals: user.id } },
+        limit: 1,
+        depth: 0,
+        overrideAccess: true,
+        locale: locale as any,
+      })
+      .catch(() => ({ docs: [] as any[] })),
+  ])
+  const agentDoc = agentRes.docs[0] as { bio?: string } | undefined
 
   return (
     <div className="dash-content">
@@ -40,6 +53,8 @@ export default async function AgentProfilePage() {
               preferredLanguage: full?.preferredLanguage ?? 'en',
               emailVerified: full?.emailVerified ?? false,
               avatarUrl: avatarUrlFromMedia(full?.avatar as AvatarValue),
+              isAgent: user.role === 'agent',
+              bio: typeof agentDoc?.bio === 'string' ? agentDoc.bio : '',
             }}
           />
         </div>

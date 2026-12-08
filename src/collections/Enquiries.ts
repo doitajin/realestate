@@ -9,7 +9,10 @@ import {
 } from '@/access'
 import { collections as labels, tBoth } from '@/i18n'
 import { notifyUser } from '@/lib/notify'
-import { resolvePropertyTitle } from '@/lib/notifyContext'
+import {
+  localizedEnquiryType,
+  resolvePropertyTitles,
+} from '@/lib/notifyContext'
 import { localizedValue } from '@/lib/savedSearch'
 import { setEnquiryReference } from '@/hooks/crm.hooks'
 
@@ -21,7 +24,8 @@ const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
   if (previousDoc?.id) return doc
   const raw = (doc as any).assignedAgent
   const agentId = raw && typeof raw === 'object' ? raw.id : raw
-  const propertyTitle = await resolvePropertyTitle(req.payload, (doc as any).property)
+  const propertyTitle = await resolvePropertyTitles(req.payload, (doc as any).property)
+  const enquiryType = localizedEnquiryType((doc as any).enquiryType)
   const isDuplicate = Boolean((doc as any).duplicateOf)
 
   // `substituteTokens` deliberately leaves an unresolved `{{token}}` verbatim, so
@@ -65,7 +69,7 @@ const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
       templateData: {
         customerName,
         propertyTitle,
-        enquiryType: (doc as any).enquiryType ?? '',
+        enquiryType,
       },
     })
     return doc
@@ -95,7 +99,7 @@ const notifyAgentOnNewLead = async ({ doc, previousDoc, req }: any) => {
       templateData: {
         customerName,
         propertyTitle,
-        enquiryType: (doc as any).enquiryType ?? '',
+        enquiryType,
       },
     })
   }

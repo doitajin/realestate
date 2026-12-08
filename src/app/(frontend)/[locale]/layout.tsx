@@ -152,7 +152,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           />
         )}
       </head>
-      <body className={`grain ${dir === 'rtl' ? 'font-arabic' : ''}`}>
+      <body className={`grain ${dir === 'rtl' ? 'font-arabic' : ''}`} suppressHydrationWarning>
         <a href="#main" className="skip-link">
           Skip to content
         </a>

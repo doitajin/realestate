@@ -1,36 +1,34 @@
 import { z } from 'zod'
 
 /**
- * Boot-time validation for the two FATAL env vars — the ones the app cannot
- * run securely without. Everything else (SMTP_*, S3_*, QDRANT_*, AI_*, MCP_*,
- * WHATSAPP_/SMS_*, REDIS_URL, SENTRY_DSN, NEXT_PUBLIC_GA_MEASUREMENT_ID) is
- * optional by design: features self-disable when their vars are unset.
- *
- * In production a missing/weak fatal var throws at boot (fail fast — an empty
- * `PAYLOAD_SECRET || ''` would otherwise sign JWTs with a known-empty key).
- * Outside production it warns so local dev and CI can boot without a DB.
+ * Boot-time validation for fatal env vars.
+ * Allows Next.js production builds (`phase-production-build`) and local SQLite
+ * fallback preview when `DATABASE_URL` is absent, while enforcing `PAYLOAD_SECRET`
+ * at production runtime.
  */
-const fatalEnvSchema = z.object({
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+const runtimeSecretSchema = z.object({
   PAYLOAD_SECRET: z
     .string()
     .min(32, 'PAYLOAD_SECRET must be at least 32 characters'),
 })
 
-export type FatalEnv = z.infer<typeof fatalEnvSchema>
-
 export function validateFatalEnv(): void {
-  const result = fatalEnvSchema.safeParse(process.env)
-  if (result.success) return
+  if (process.env.NEXT_PHASE === 'phase-production-build') return
 
-  const details = result.error.issues
-    .map((issue) => `  - ${issue.path.join('.') || '(env)'}: ${issue.message}`)
-    .join('\n')
+  const secretCheck = runtimeSecretSchema.safeParse(process.env)
+  const dbMissing = !process.env.DATABASE_URL || !process.env.DATABASE_URL.trim()
 
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error(`Invalid environment configuration:\n${details}`)
+  if (!secretCheck.success) {
+    const details = secretCheck.error.issues
+      .map((issue) => `  - ${issue.path.join('.') || '(env)'}: ${issue.message}`)
+      .join('\n')
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(`Invalid environment configuration:\n${details}`)
+    }
+    console.warn(`[env] Missing/invalid PAYLOAD_SECRET (ignored outside production):\n${details}`)
   }
-  console.warn(
-    `[env] Missing/invalid required env vars (ignored outside production):\n${details}`,
-  )
+
+  if (dbMissing) {
+    console.warn('[env] DATABASE_URL not set — using embedded SQLite fallback at ./.data/payload.db')
+  }
 }

@@ -161,18 +161,34 @@ function toLocaleMap(value: LocalizedText): Partial<Record<NotificationLocale, s
  *    (`/dashboard/agent`); an already-prefixed link is left untouched.
  *  - External channels are sent once, in the recipient's locale.
  */
+function localizeTemplateData(
+  data: Record<string, unknown>,
+  locale: NotificationLocale,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [key, val] of Object.entries(data)) {
+    if (val && typeof val === 'object' && !Array.isArray(val) && ('en' in val || 'ar' in val)) {
+      const map = val as { en?: unknown; ar?: unknown }
+      out[key] = map[locale] ?? map.en ?? map.ar ?? ''
+    } else {
+      out[key] = val
+    }
+  }
+  return out
+}
+
 export async function notifyUser(input: NotifyInput): Promise<void> {
   const { payload, userId, title, message, type, link, req } = input
   const email = asString(input.email)
   const phone = asString(input.phone)
 
   // A template row is **not** a translation table: `subject` and `body` are
-  // localized fields, so each locale has to be read on its own. Resolving once and
-  // duplicating the result is what made Arabic recipients read the English body
-  // even though the template carried an Arabic one.
-  const templateData = input.templateData ?? {}
+  // localized fields, so each locale has to be read on its own. Values in
+  // `templateData` may carry `{ en, ar }` maps so enum labels and titles
+  // render in the matching language rather than leaking English into Arabic.
+  const rawTemplateData = input.templateData ?? {}
   const enResolution: TemplateResolution = input.templateKey
-    ? await resolveTemplate(payload, input.templateKey, templateData, 'en')
+    ? await resolveTemplate(payload, input.templateKey, localizeTemplateData(rawTemplateData, 'en'), 'en')
     : { status: 'none' }
 
   // A template row exists but `enabled` is false — the editor turned this
@@ -183,7 +199,7 @@ export async function notifyUser(input: NotifyInput): Promise<void> {
   const renderedEn = enResolution.status === 'ok' ? enResolution : null
   const arResolution: TemplateResolution =
     renderedEn && input.templateKey
-      ? await resolveTemplate(payload, input.templateKey, templateData, 'ar')
+      ? await resolveTemplate(payload, input.templateKey, localizeTemplateData(rawTemplateData, 'ar'), 'ar')
       : { status: 'none' }
   const renderedAr = arResolution.status === 'ok' ? arResolution : null
 

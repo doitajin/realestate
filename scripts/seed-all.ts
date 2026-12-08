@@ -1,4 +1,6 @@
 import 'dotenv/config'
+import fs from 'node:fs'
+import path from 'node:path'
 import { getPayload } from 'payload'
 import config from '../src/payload.config'
 import { relationshipId } from '../src/lib/documentAccess'
@@ -151,9 +153,12 @@ async function main() {
   for (const a of areas) {
     const ex = await payload.find({ collection: 'locations', where: { slug: { equals: a.slug } }, limit: 1 })
     if (!ex.docs[0]) {
-      await payload.create({ collection: 'locations', data: { name: a.name, slug: a.slug, type: a.type as any, parent: govDocs[a.parent]?.id, isActive: true, latitude: a.lat, longitude: a.lng, featured: true } })
+      const d = await payload.create({ collection: 'locations', data: { name: a.name, slug: a.slug, type: a.type as any, parent: govDocs[a.parent]?.id, isActive: true, latitude: a.lat, longitude: a.lng, featured: true } })
+      govDocs[a.slug] = d
       console.log('✓ Area:', a.name)
       created++
+    } else {
+      govDocs[a.slug] = ex.docs[0]
     }
   }
 
@@ -301,17 +306,471 @@ async function main() {
       totalUnits: 140, availableUnits: 18, description: 'Contemporary golf course apartments and townhomes.',
       shortDescription: 'The Links represents the pinnacle of modern golf community living.',
     },
+    {
+      name: 'Diyar Al-Jazeera Residences', slug: 'diyar-al-jazeera-residences',
+      developer: devDocs['diyar-al-dawlia']?.id, location: govDocs['shati-al-qurum']?.id,
+      projectType: 'residential', status: 'active', completionStatus: 'ready', constructionProgress: 100,
+      featured: true, ownershipType: 'leasehold', startingPrice: 115000, priceRangeMax: 380000,
+      totalUnits: 90, availableUnits: 12, description: 'Refined coastal family residences in Shatti Al Qurum.',
+      shortDescription: 'Landscaped gardens steps away from Royal Opera House Muscat.',
+    },
+    {
+      name: 'Sultan Qaboos Commercial Tower', slug: 'sultan-qaboos-commercial-tower',
+      developer: devDocs['sultan-qaboos-properties']?.id, location: govDocs['al-khuwair']?.id,
+      projectType: 'commercial', status: 'active', completionStatus: 'ready', constructionProgress: 100,
+      featured: false, ownershipType: 'leasehold', startingPrice: 65000, priceRangeMax: 280000,
+      totalUnits: 64, availableUnits: 9, description: '25-storey Grade-A commercial landmark in Al Khuwair.',
+      shortDescription: 'Grade-A corporate offices in Muscat business district.',
+    },
   ]
   const projDocs: Record<string, any> = {}
   for (const p of projects) {
     const ex = await payload.find({ collection: 'projects', where: { slug: { equals: p.slug } }, limit: 1 })
     if (!ex.docs[0]) {
-      const createdProj = await payload.create({ collection: 'projects', data: p })
+      const createdProj = await payload.create({ collection: 'projects', data: p as any })
       projDocs[p.slug] = createdProj
       console.log('✓ Project:', p.name)
       created++
     } else {
       projDocs[p.slug] = ex.docs[0]
+    }
+  }
+
+  // 13. Verified Agents, Availability & Demo Customer
+  const agentSeeds = [
+    {
+      name: 'Tariq Al-Busaidi',
+      email: 'tariq@realestate.om',
+      phone: '+968 9123 4501',
+      licenseNumber: 'MOHUP-OM-2025-1042',
+      licenseExpiryDate: '2028-12-31',
+      bio: 'Senior Waterfront & ITC Advisor specializing in Al Mouj, Shatti Al Qurum, and Muscat Hills luxury residences.',
+    },
+    {
+      name: 'Layla Al-Harthy',
+      email: 'layla@realestate.om',
+      phone: '+968 9123 4502',
+      licenseNumber: 'MOHUP-OM-2025-1088',
+      licenseExpiryDate: '2028-09-30',
+      bio: 'Commercial and residential investment advisor serving Al Khuwair, Qurum Heights, and Salalah.',
+    },
+  ]
+  const agentUsers: any[] = []
+  for (const a of agentSeeds) {
+    let uRes = await payload.find({ collection: 'users', where: { email: { equals: a.email } }, limit: 1 })
+    let u = uRes.docs[0]
+    if (!u) {
+      u = await payload.create({
+        collection: 'users',
+        data: {
+          name: a.name,
+          email: a.email,
+          phone: a.phone,
+          password: 'Agent@12345',
+          role: 'agent',
+          status: 'active',
+        } as any,
+      })
+      console.log('✓ Agent User:', a.name)
+      created++
+    }
+    agentUsers.push(u)
+
+    const profRes = await payload.find({ collection: 'agents', where: { user: { equals: u.id } }, limit: 1 })
+    if (!profRes.docs[0]) {
+      await payload.create({
+        collection: 'agents',
+        data: {
+          name: a.name,
+          user: u.id,
+          phone: a.phone,
+          email: a.email,
+          licenseNumber: a.licenseNumber,
+          licenseExpiryDate: a.licenseExpiryDate,
+          bio: a.bio,
+        } as any,
+      })
+      console.log('✓ Agent Profile:', a.name)
+      created++
+    }
+
+    const availDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'saturday']
+    for (const dayOfWeek of availDays) {
+      const avRes = await payload.find({
+        collection: 'agent-availability',
+        where: {
+          and: [
+            { agent: { equals: u.id } },
+            { kind: { equals: 'recurring' } },
+            { dayOfWeek: { equals: dayOfWeek } },
+          ],
+        },
+        limit: 1,
+      })
+      if (!avRes.docs[0]) {
+        await payload.create({
+          collection: 'agent-availability',
+          data: {
+            agent: u.id,
+            kind: 'recurring',
+            dayOfWeek,
+            startTime: '09:00',
+            endTime: '17:00',
+            enabled: true,
+          } as any,
+        })
+      }
+    }
+  }
+
+  const customerEx = await payload.find({ collection: 'users', where: { email: { equals: 'customer@realestate.om' } }, limit: 1 })
+  if (!customerEx.docs[0]) {
+    await payload.create({
+      collection: 'users',
+      data: {
+        name: 'Salim Al-Kindi',
+        email: 'customer@realestate.om',
+        phone: '+968 9200 1122',
+        password: 'Customer@12345',
+        role: 'customer',
+        status: 'active',
+      } as any,
+    })
+    console.log('✓ Demo Customer created')
+    created++
+  }
+
+  // 14. Sample Media Assets from public/images
+  const imageFiles = [
+    'hero-villa.png',
+    'villa-detail.png',
+    'interior-living.png',
+    'interior (1).png',
+    'interior (2).png',
+    'muscat-skyline.png',
+    'buildings (1).png',
+    'buildings (3).png',
+  ]
+  const mediaDocs: any[] = []
+  for (const fileName of imageFiles) {
+    const absPath = path.resolve(IMG, fileName)
+    if (!fs.existsSync(absPath)) continue
+    const ex = await payload.find({ collection: 'media', where: { filename: { equals: fileName } }, limit: 1 })
+    if (ex.docs[0]) {
+      mediaDocs.push(ex.docs[0])
+      continue
+    }
+    try {
+      const uploaded = await payload.create({
+        collection: 'media',
+        filePath: absPath,
+        data: { alt: fileName.replace(/\.[^.]+$/, '') } as any,
+      })
+      mediaDocs.push(uploaded)
+      console.log('✓ Media:', fileName)
+      created++
+    } catch (err) {
+      console.warn('! Skipping media upload:', fileName, (err as Error).message)
+    }
+  }
+
+  // 15. Signature Oman Properties
+  const allAmenities = await payload.find({ collection: 'amenities', limit: 20 })
+  const allFeatures = await payload.find({ collection: 'features', limit: 20 })
+  const amenityIds = allAmenities.docs.slice(0, 8).map((d) => d.id)
+  const featureIds = allFeatures.docs.slice(0, 6).map((d) => d.id)
+
+  const propertySeeds = [
+    {
+      title: 'Ultra-Luxury 5-Bed Beachfront Villa in Al Mouj',
+      slug: 'ultra-luxury-5-bed-beachfront-villa-al-mouj',
+      shortTitle: 'Ultra-Luxury 5-Bed Beachfront Villa',
+      shortDescription: 'Five-bedroom beachfront residence with private infinity pool and direct marina access.',
+      description: 'An architectural statement in Muscat’s premier coastal destination. Features double-height ceilings, floor-to-ceiling glazing, private elevator, Italian marble finishes, and landscaped beachfront garden.',
+      purpose: 'sale',
+      category: 'residential',
+      propertyType: propertyTypeDocs['luxury-villa']?.id,
+      location: govDocs['al-mouj']?.id,
+      project: projDocs['al-mouj-waterfront-residences']?.id,
+      developer: devDocs['al-mouj-muscat']?.id,
+      assignedAgent: agentUsers[0]?.id,
+      price: 685000,
+      originalPrice: 720000,
+      currency: 'OMR',
+      priceType: 'negotiable',
+      listingCategory: 'featured',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      bedrooms: 5,
+      masterBedrooms: 3,
+      bathrooms: 6,
+      guestBathrooms: 1,
+      livingRooms: 2,
+      diningRooms: 1,
+      kitchens: 2,
+      maidRooms: 1,
+      studyRooms: 1,
+      parkingSpaces: 3,
+      area: 620,
+      builtUpArea: 540,
+      plotArea: 780,
+      balconyArea: 65,
+      areaUnit: 'sqm',
+      furnishing: 'fully_furnished',
+      yearBuilt: 2024,
+      constructionStatus: 'ready',
+      orientation: 'north',
+      viewType: ['sea', 'pool'],
+      latitude: 23.6276,
+      longitude: 58.2831,
+      address: { addressLine: 'Al Mouj, Muscat', landmark: 'Near Al Mouj Marina' },
+    },
+    {
+      title: 'Golf Course View Penthouse in Muscat Hills',
+      slug: 'golf-course-view-penthouse-muscat-hills',
+      shortTitle: 'Penthouse with Golf Course View',
+      shortDescription: 'Top-floor penthouse overlooking the championship greens with expansive entertaining terrace.',
+      description: 'Elevated living in Muscat Hills featuring private lift access, panoramic floor-to-ceiling windows, and a rooftop entertaining terrace overlooking the golf fairways.',
+      purpose: 'sale',
+      category: 'residential',
+      propertyType: propertyTypeDocs['penthouse']?.id,
+      location: govDocs['muscat-hills']?.id,
+      project: projDocs['the-links-at-muscat-hills']?.id,
+      developer: devDocs['muscat-hills-resort']?.id,
+      assignedAgent: agentUsers[0]?.id,
+      price: 295000,
+      currency: 'OMR',
+      priceType: 'fixed',
+      listingCategory: 'premium',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      bedrooms: 4,
+      masterBedrooms: 2,
+      bathrooms: 5,
+      livingRooms: 2,
+      kitchens: 1,
+      parkingSpaces: 2,
+      area: 365,
+      builtUpArea: 320,
+      balconyArea: 45,
+      areaUnit: 'sqm',
+      furnishing: 'semi_furnished',
+      floorNumberLevel: 6,
+      totalFloors: 6,
+      yearBuilt: 2025,
+      constructionStatus: 'ready',
+      orientation: 'east',
+      viewType: ['park', 'community'],
+      latitude: 23.5786,
+      longitude: 58.2986,
+      address: { addressLine: 'Muscat Hills', landmark: 'Next to the golf course' },
+    },
+    {
+      title: 'Modern 2-Bed Marina View Apartment',
+      slug: 'modern-2-bed-marina-view-apartment',
+      shortTitle: 'Apartment with Marina View',
+      shortDescription: 'Fully furnished two-bedroom apartment overlooking Al Mouj Marina.',
+      description: 'Contemporary waterfront apartment furnished with bespoke Italian pieces, Bosch fitted kitchen, smart climate control, and walk-in wardrobe suites.',
+      purpose: 'rent',
+      category: 'residential',
+      propertyType: propertyTypeDocs['apartment']?.id,
+      location: govDocs['al-mouj']?.id,
+      project: projDocs['al-mouj-waterfront-residences']?.id,
+      developer: devDocs['al-mouj-muscat']?.id,
+      assignedAgent: agentUsers[0]?.id,
+      price: 950,
+      pricePeriod: 'monthly',
+      currency: 'OMR',
+      priceType: 'fixed',
+      listingCategory: 'featured',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      bedrooms: 2,
+      bathrooms: 3,
+      livingRooms: 1,
+      kitchens: 1,
+      parkingSpaces: 1,
+      area: 145,
+      builtUpArea: 145,
+      balconyArea: 18,
+      areaUnit: 'sqm',
+      furnishing: 'fully_furnished',
+      floorNumberLevel: 3,
+      totalFloors: 5,
+      yearBuilt: 2023,
+      constructionStatus: 'ready',
+      viewType: ['sea', 'community'],
+      latitude: 23.6289,
+      longitude: 58.2845,
+      address: { addressLine: 'Al Mouj, Muscat', landmark: 'Near the marina' },
+    },
+    {
+      title: 'Executive 4-Bed Townhouse in Shatti Al Qurum',
+      slug: 'executive-4-bed-townhouse-shatti-al-qurum',
+      shortTitle: 'Executive 4-Bed Townhouse',
+      shortDescription: 'Modern family townhouse moments from Shatti Beach and the Royal Opera House.',
+      description: 'Located in Muscat’s diplomatic quarter, spanning three generous storeys with private courtyard garden, shaded pergola, and sunset roof terrace.',
+      purpose: 'rent',
+      category: 'residential',
+      propertyType: propertyTypeDocs['townhouse']?.id,
+      location: govDocs['shati-al-qurum']?.id,
+      project: projDocs['diyar-al-jazeera-residences']?.id,
+      developer: devDocs['diyar-al-dawlia']?.id,
+      assignedAgent: agentUsers[1]?.id,
+      price: 1450,
+      pricePeriod: 'monthly',
+      currency: 'OMR',
+      priceType: 'negotiable',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      bedrooms: 4,
+      bathrooms: 4,
+      livingRooms: 2,
+      kitchens: 1,
+      maidRooms: 1,
+      parkingSpaces: 2,
+      area: 310,
+      builtUpArea: 280,
+      areaUnit: 'sqm',
+      furnishing: 'unfurnished',
+      yearBuilt: 2022,
+      constructionStatus: 'ready',
+      latitude: 23.6007,
+      longitude: 58.4655,
+      address: { addressLine: 'Shatti Al Qurum, Muscat', landmark: 'Near Royal Opera House' },
+    },
+    {
+      title: 'Grade-A Fitted Commercial Office in Al Khuwair',
+      slug: 'grade-a-fitted-commercial-office-al-khuwair',
+      shortTitle: 'Grade-A Fitted Office',
+      shortDescription: 'Turnkey executive office suite with boardroom, private offices, and basement parking.',
+      description: 'Move-in-ready corporate headquarters in Al Khuwair including reception lounge, 12-seat glass boardroom, four executive offices, and fibre connectivity.',
+      purpose: 'lease',
+      category: 'commercial',
+      propertyType: propertyTypeDocs['commercial-office']?.id,
+      location: govDocs['al-khuwair']?.id,
+      project: projDocs['sultan-qaboos-commercial-tower']?.id,
+      developer: devDocs['sultan-qaboos-properties']?.id,
+      assignedAgent: agentUsers[1]?.id,
+      price: 1850,
+      pricePeriod: 'monthly',
+      currency: 'OMR',
+      priceType: 'fixed',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      bathrooms: 2,
+      parkingSpaces: 4,
+      area: 260,
+      builtUpArea: 260,
+      areaUnit: 'sqm',
+      furnishing: 'fully_furnished',
+      floorNumberLevel: 12,
+      totalFloors: 25,
+      yearBuilt: 2023,
+      constructionStatus: 'ready',
+      latitude: 23.5859,
+      longitude: 58.4184,
+      address: { addressLine: 'Al Khuwair, Muscat', landmark: 'Near Ministries Complex' },
+    },
+    {
+      title: 'Prime Residential Villa Plot in Qurum Heights',
+      slug: 'prime-residential-villa-plot-qurum-heights',
+      shortTitle: 'Residential Plot in Qurum Heights',
+      shortDescription: 'Elevated residential plot commanding unobstructed coastal views over Qurum.',
+      description: 'Rare custom-build opportunity on Qurum Heights hillside with municipal approvals, three-phase electricity, and water connection in place.',
+      purpose: 'sale',
+      category: 'land',
+      propertyType: propertyTypeDocs['residential-land']?.id,
+      location: govDocs['qurum-heights']?.id,
+      developer: devDocs['omran-group']?.id,
+      assignedAgent: agentUsers[1]?.id,
+      price: 245000,
+      currency: 'OMR',
+      priceType: 'negotiable',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      area: 900,
+      plotArea: 900,
+      areaUnit: 'sqm',
+      viewType: ['sea', 'city'],
+      latitude: 23.618,
+      longitude: 58.489,
+      address: { addressLine: 'Qurum Heights, Muscat', landmark: 'Near Coastal Road' },
+    },
+    {
+      title: 'Luxury 3-Bed Apartment in Salalah',
+      slug: 'luxury-3-bed-apartment-salalah',
+      shortTitle: 'Luxury 3-Bed Apartment Salalah',
+      shortDescription: 'Coastal three-bedroom apartment near Salalah beaches with year-round resort amenities.',
+      description: 'Bright three-bedroom residence minutes from pristine beaches and Khareef waterfalls, ideal for holiday retreats or high-yield rental investment.',
+      purpose: 'sale',
+      category: 'residential',
+      propertyType: propertyTypeDocs['apartment']?.id,
+      location: govDocs['salalah-city']?.id,
+      developer: devDocs['omran-group']?.id,
+      assignedAgent: agentUsers[1]?.id,
+      price: 128000,
+      currency: 'OMR',
+      priceType: 'fixed',
+      listingCategory: 'new_launch',
+      status: 'published',
+      visibility: 'public',
+      verificationStatus: 'verified',
+      bedrooms: 3,
+      bathrooms: 3,
+      livingRooms: 1,
+      kitchens: 1,
+      parkingSpaces: 1,
+      area: 185,
+      builtUpArea: 185,
+      areaUnit: 'sqm',
+      furnishing: 'fully_furnished',
+      floorNumberLevel: 2,
+      totalFloors: 4,
+      yearBuilt: 2025,
+      constructionStatus: 'ready',
+      viewType: ['sea'],
+      latitude: 17.0151,
+      longitude: 54.0924,
+      address: { addressLine: 'Salalah, Dhofar', landmark: 'Near Al Haffa Beach' },
+    },
+  ]
+
+  for (let pIdx = 0; pIdx < propertySeeds.length; pIdx++) {
+    const prop = propertySeeds[pIdx]
+    if (!prop.propertyType || !prop.location) continue
+    const ex = await payload.find({ collection: 'properties', where: { slug: { equals: prop.slug } }, limit: 1 })
+    if (!ex.docs[0]) {
+      const rotatedMedia =
+        mediaDocs.length > 0
+          ? Array.from({ length: Math.min(4, mediaDocs.length) }, (_, j) => {
+              const m = mediaDocs[(pIdx + j) % mediaDocs.length]
+              return {
+                media: m.id,
+                isPrimary: j === 0,
+                sortOrder: j,
+                altText: `${prop.shortTitle} — photo ${j + 1}`,
+              }
+            })
+          : []
+
+      await payload.create({
+        collection: 'properties',
+        data: {
+          ...prop,
+          amenities: amenityIds,
+          features: featureIds,
+          propertyMedia: rotatedMedia,
+        } as any,
+      })
+      console.log('✓ Property:', prop.title)
+      created++
     }
   }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { RatingStars } from './RatingStars'
 
 const CRITERIA_LABEL_KEYS: Record<string, string[]> = {
@@ -36,12 +36,22 @@ export function ReviewCard({
   authenticated?: boolean
 }) {
   const t = useTranslations('reviews')
+  const locale = useLocale()
   const keys = CRITERIA_LABEL_KEYS[targetType] ?? []
   const group = criteriaGroup(targetType, review) ?? {}
   const customer = review.customer
   const name =
     customer && typeof customer === 'object' ? (customer.name ?? customer.email ?? 'Customer') : 'Customer'
-  const date = review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ''
+  const formatDate = (value?: string | null) =>
+    value
+      ? new Intl.DateTimeFormat(locale === 'ar' ? 'ar-OM' : 'en-GB', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          timeZone: 'UTC',
+        }).format(new Date(value))
+      : ''
+  const date = formatDate(review.createdAt)
 
   const [helpfulCount, setHelpfulCount] = useState(Number(review.helpfulCount) || 0)
   const [voted, setVoted] = useState(false)
@@ -65,7 +75,7 @@ export function ReviewCard({
   }, [review.id, voting, voted, helpfulCount])
 
   const hasResponse = Boolean(review.responseBody)
-  const responseDate = review.responseAt ? new Date(review.responseAt).toLocaleDateString() : ''
+  const responseDate = formatDate(review.responseAt)
 
   return (
     <article className="rounded-2xl border border-base-200 bg-base-100 p-5 shadow-sm">

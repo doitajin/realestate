@@ -78,6 +78,11 @@ export async function notifySavedSearchMatches(args: {
       const qs = new URLSearchParams(savedSearchToQuery(s)).toString()
       const link = `/properties/search${qs ? `?${qs}` : ''}`
 
+      const authoredTitleEn = localizedValueFor(doc.title, 'en') ?? localizedValue(doc.title) ?? ''
+      const authoredTitleAr = localizedValueFor(doc.title, 'ar') ?? authoredTitleEn
+      const purposeEn = property.purpose === 'rent' ? 'rent' : 'sale'
+      const purposeAr = property.purpose === 'rent' ? 'إيجار' : 'بيع'
+
       await notifyUser({
         payload: req.payload,
         req,
@@ -94,9 +99,9 @@ export async function notifySavedSearchMatches(args: {
         link,
         templateKey: 'saved_search_match',
         templateData: {
-          searchName: nameEn,
-          purpose: property.purpose ?? '',
-          propertyTitle: localizedValue(doc.title) ?? '',
+          searchName: { en: nameEn, ar: nameAr },
+          purpose: { en: purposeEn, ar: purposeAr },
+          propertyTitle: { en: authoredTitleEn, ar: authoredTitleAr },
         },
       })
     }

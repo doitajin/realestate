@@ -23,6 +23,7 @@ export async function PropertyHeader({
   priceLabel,
   pricePeriodLabel,
   originalPriceLabel,
+  pricePerSqmLabel,
   propertyId,
   shareUrl,
   shareTitle,
@@ -43,6 +44,7 @@ export async function PropertyHeader({
   priceLabel: string
   pricePeriodLabel?: string | null
   originalPriceLabel?: string | null
+  pricePerSqmLabel?: string | null
   propertyId: string
   shareUrl: string
   shareTitle: string
@@ -128,6 +130,11 @@ export async function PropertyHeader({
           {originalPriceLabel && (
             <span className="text-xs text-base-content/50 line-through">
               {t('wasPrice', { price: originalPriceLabel })}
+            </span>
+          )}
+          {pricePerSqmLabel && (
+            <span className="text-xs font-medium text-base-content/60 tabular-nums">
+              {pricePerSqmLabel}
             </span>
           )}
         </div>

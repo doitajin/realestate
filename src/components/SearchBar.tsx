@@ -1,7 +1,9 @@
 'use client'
-import { useRouter } from 'next/navigation'
+
 import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { Search, MapPin, BedDouble, Crosshair, ChevronDown, Coins } from 'lucide-react'
 
 export type SearchBarLocation = {
   id: string
@@ -32,7 +34,7 @@ export const SearchBar = ({
   const t = useTranslations('properties')
   const tCommon = useTranslations('common')
   const router = useRouter()
-  const [tab, setTab] = useState<string>(purpose)
+  const [tab, setTab] = useState<string>(initial?.purpose ?? purpose)
   const [locating, setLocating] = useState(false)
 
   const useMyLocation = () => {
@@ -75,103 +77,147 @@ export const SearchBar = ({
   ]
   const defaultBedrooms: SearchBarOption[] = [
     { value: '', label: t('anyBeds') },
-    { value: '1', label: '1+' },
-    { value: '2', label: '2+' },
-    { value: '3', label: '3+' },
-    { value: '4', label: '4+' },
-    { value: '5', label: '5+' },
+    { value: '1', label: '1+ Beds' },
+    { value: '2', label: '2+ Beds' },
+    { value: '3', label: '3+ Beds' },
+    { value: '4', label: '4+ Beds' },
+    { value: '5', label: '5+ Beds' },
   ]
-  const _purposes = purposeOptions ?? defaultPurposes
-  const _bedrooms = bedroomOptions ?? defaultBedrooms
+  const _purposes = purposeOptions && purposeOptions.length > 0 ? purposeOptions : defaultPurposes
+  const _bedrooms = bedroomOptions && bedroomOptions.length > 0 ? bedroomOptions : defaultBedrooms
 
   return (
     <form
       onSubmit={handleSearch}
       data-testid="search-bar"
-      className="card bg-base-100 shadow-sm ring-1 ring-base-300/60"
+      className="card bg-base-100/95 shadow-xl border border-base-200/80 rounded-2xl md:rounded-3xl backdrop-blur-md transition-all hover:border-primary/30"
     >
-      <div className="card-body gap-3">
-        <div className="tabs tabs-box bg-base-200/60 p-1 rounded-2xl w-fit">
-          {_purposes.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              className={`tab text-sm font-semibold rounded-xl transition-all ${
-                tab === opt.value ? 'tab-active bg-base-100 shadow-sm text-primary' : 'text-base-content/70'
-              }`}
-              onClick={() => setTab(opt.value)}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr_auto]">
-          <div className="sm:col-span-2 xl:col-span-1">
-            <label htmlFor="search-location" className="sr-only">{t('locationLabel')}</label>
-            <select
-              id="search-location"
-              name="location"
-              defaultValue={initial?.location ?? ''}
-              className="select select-sm select-bordered w-full"
-            >
-              <option value="">{t('locationLabel')}</option>
-              {locations.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <input
-            name="minPrice"
-            type="number"
-            placeholder={`${tCommon('min')} (${currencyCode})`}
-            defaultValue={initial?.minPrice ?? ''}
-            className="input input-sm input-bordered w-full xl:col-span-1"
-          />
-          <input
-            name="maxPrice"
-            type="number"
-            placeholder={`${tCommon('max')} (${currencyCode})`}
-            defaultValue={initial?.maxPrice ?? ''}
-            className="input input-sm input-bordered w-full xl:col-span-1"
-          />
-          <div className="sm:col-span-2 xl:col-span-1">
-            <label htmlFor="search-bedrooms" className="sr-only">{t('anyBeds')}</label>
-            <select
-              id="search-bedrooms"
-              name="bedrooms"
-              defaultValue={initial?.bedrooms ?? ''}
-              className="select select-sm select-bordered w-full"
-            >
-              {_bedrooms.map((opt) => (
-                <option key={opt.value} value={opt.value}>
+      <div className="card-body p-4 sm:p-6 lg:p-7 gap-4 sm:gap-5">
+        {/* Top Control Bar: Purpose Tabs + Geolocation Trigger */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-base-200/60 pb-3 sm:pb-4">
+          {/* Purpose Tabs Segmented Control */}
+          <div className="inline-flex items-center rounded-xl bg-base-200/70 p-1 border border-base-300/40 gap-1">
+            {_purposes.map((opt) => {
+              const active = tab === opt.value
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setTab(opt.value)}
+                  className={`px-3.5 sm:px-5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 whitespace-nowrap ${
+                    active
+                      ? 'bg-primary text-primary-content shadow-sm'
+                      : 'text-base-content/70 hover:text-base-content hover:bg-base-100/60'
+                  }`}
+                >
                   {opt.label}
-                </option>
-              ))}
-            </select>
+                </button>
+              )
+            })}
           </div>
-          <button type="submit" className="btn btn-sm btn-primary w-full sm:col-span-2 xl:col-span-1 xl:w-auto">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            {tCommon('search')}
+
+          {/* Quick Geolocation Action */}
+          <button
+            type="button"
+            onClick={useMyLocation}
+            disabled={locating}
+            className="btn btn-ghost btn-sm gap-2 text-xs font-medium text-base-content/70 hover:text-primary hover:bg-primary/10 rounded-lg transition-all"
+            title={t('useMyLocation')}
+          >
+            {locating ? (
+              <span className="loading loading-spinner loading-xs text-primary" />
+            ) : (
+              <Crosshair className="h-4 w-4 text-primary shrink-0" />
+            )}
+            <span className="hidden xs:inline sm:inline">{t('useMyLocation')}</span>
           </button>
         </div>
 
-        <div className="flex justify-end">
-          <button type="button" className="btn btn-outline btn-sm" onClick={useMyLocation} disabled={locating}>
-            {locating ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : (
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
-              </svg>
-            )}
-            {t('useMyLocation')}
-          </button>
+        {/* Inputs Layout: Responsive from Mobile (1-col) to Tablet (2-col) to Desktop (1-row) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4 items-center">
+          {/* Location Select (Mobile: full, Tablet: 2-col, Desktop: 4-cols) */}
+          <div className="sm:col-span-2 lg:col-span-4 relative">
+            <label htmlFor="search-location" className="sr-only">
+              {t('locationLabel')}
+            </label>
+            <div className="relative flex items-center">
+              <MapPin className="pointer-events-none absolute start-3.5 h-4 w-4 text-primary/70 shrink-0" />
+              <select
+                id="search-location"
+                name="location"
+                defaultValue={initial?.location ?? ''}
+                className="select select-bordered h-12 w-full ps-10 pe-9 text-sm font-medium bg-base-100 border-base-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl transition-all"
+              >
+                <option value="">{t('locationLabel')}</option>
+                {locations.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Price Range: Min & Max (Mobile: 2-col side-by-side, Tablet: 2-col, Desktop: 4-cols split 2/2) */}
+          <div className="sm:col-span-2 lg:col-span-4 grid grid-cols-2 gap-2 sm:gap-3">
+            <div className="relative flex items-center">
+              <input
+                id="search-min-price"
+                name="minPrice"
+                type="number"
+                min="0"
+                step="50"
+                placeholder={`${tCommon('min')} (${currencyCode})`}
+                defaultValue={initial?.minPrice ?? ''}
+                className="input input-bordered h-12 w-full text-xs sm:text-sm font-medium bg-base-100 border-base-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl transition-all px-3"
+              />
+            </div>
+            <div className="relative flex items-center">
+              <input
+                id="search-max-price"
+                name="maxPrice"
+                type="number"
+                min="0"
+                step="50"
+                placeholder={`${tCommon('max')} (${currencyCode})`}
+                defaultValue={initial?.maxPrice ?? ''}
+                className="input input-bordered h-12 w-full text-xs sm:text-sm font-medium bg-base-100 border-base-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl transition-all px-3"
+              />
+            </div>
+          </div>
+
+          {/* Bedrooms Select (Mobile: full, Tablet: 1-col, Desktop: 2-cols) */}
+          <div className="sm:col-span-1 lg:col-span-2 relative">
+            <label htmlFor="search-bedrooms" className="sr-only">
+              {t('anyBeds')}
+            </label>
+            <div className="relative flex items-center">
+              <BedDouble className="pointer-events-none absolute start-3.5 h-4 w-4 text-base-content/50 shrink-0" />
+              <select
+                id="search-bedrooms"
+                name="bedrooms"
+                defaultValue={initial?.bedrooms ?? ''}
+                className="select select-bordered h-12 w-full ps-10 pe-9 text-sm font-medium bg-base-100 border-base-300 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl transition-all"
+              >
+                {_bedrooms.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Search Button (Mobile: full, Tablet: 1-col, Desktop: 2-cols) */}
+          <div className="sm:col-span-1 lg:col-span-2">
+            <button
+              type="submit"
+              className="btn btn-primary h-12 w-full rounded-xl text-sm font-bold shadow-md hover:shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+            >
+              <Search className="h-4 w-4 shrink-0 stroke-[2.5]" />
+              <span>{tCommon('search')}</span>
+            </button>
+          </div>
         </div>
       </div>
     </form>

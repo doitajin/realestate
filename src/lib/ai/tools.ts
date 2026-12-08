@@ -18,6 +18,7 @@ import { tool } from 'ai'
 import { z } from 'zod'
 import type { Payload } from 'payload'
 import { localizedText } from '@/i18n/localized'
+import { validateViewingSlot } from '@/lib/availability'
 import {
   clientIp,
   getPolicyVersion,
@@ -242,18 +243,18 @@ export function buildBookingTools(ctx: BookingToolContext) {
       }
 
       const time = input.time?.trim() || '10:00'
-      const requestedDate = new Date(`${input.date}T${time}:00`)
-      if (Number.isNaN(requestedDate.getTime())) {
-        return failure(
-          'That date could not be understood. Ask the user for a date like YYYY-MM-DD.',
-          'date',
-        )
-      }
-      if (requestedDate.getTime() <= Date.now()) {
-        return failure('The viewing date must be in the future. Ask the user for a later date.', 'date')
-      }
 
       try {
+        const slotCheck = await validateViewingSlot({
+          payload: ctx.payload,
+          propertyId: resolved.id,
+          date: input.date,
+          time,
+        })
+        if (!slotCheck.ok) {
+          return failure(slotCheck.error, 'date')
+        }
+        const { requestedDate } = slotCheck
         const prop = await ctx.payload
           .findByID({ collection: 'properties', id: resolved.id, depth: 0, overrideAccess: true })
           .catch(() => null)
@@ -261,34 +262,6 @@ export function buildBookingTools(ctx: BookingToolContext) {
           return failure('That property no longer exists. Ask the user to pick another listing.', 'property')
         }
         const propertyTitle = localizedTitle((prop as any)?.title) ?? 'the property'
-
-        // One active viewing per property per day (mirrors /api/viewings).
-        const startOfDay = new Date(requestedDate)
-        startOfDay.setHours(0, 0, 0, 0)
-        const endOfDay = new Date(startOfDay)
-        endOfDay.setDate(endOfDay.getDate() + 1)
-
-        const existing = await ctx.payload.find({
-          collection: 'viewing-requests',
-          where: {
-            and: [
-              { property: { equals: resolved.id } },
-              { requestedDate: { greater_than_equal: startOfDay.toISOString() } },
-              { requestedDate: { less_than: endOfDay.toISOString() } },
-              { status: { not_in: ['cancelled', 'completed', 'no_show'] } },
-            ],
-          },
-          limit: 1,
-          depth: 0,
-          overrideAccess: true,
-        })
-
-        if ((existing?.totalDocs ?? 0) > 0) {
-          return failure(
-            `A viewing for ${propertyTitle} is already booked on ${input.date}. Suggest another date.`,
-            'date',
-          )
-        }
 
         // Link to an existing lead for this customer+property when available.
         let leadId: number | undefined

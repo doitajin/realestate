@@ -1,102 +1,155 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
-import { Bath, BedDouble, Heart, MapPin, Maximize2 } from 'lucide-react'
-import { formatArea, formatOMR, mediaUrl, pick } from '@/lib/format'
-import type { Property } from '@/lib/types'
-import { usePortal } from './PortalProvider'
+import Image from 'next/image'
+import { useLocale, useTranslations } from 'next-intl'
+import { useFormatPrice } from '@/components/CurrencyProvider'
+import { FavoriteButton } from '@/components/FavoriteButton'
+import { mediaUrl } from '@/lib/mediaUrl'
+import type { PublicPropertyDTO } from '@/services/property.types'
+import { getLocalizedPath } from '@/i18n/path'
+import { RiMapPin2Line, RiAedLine, RiShowersLine, RiDashboardLine } from 'react-icons/ri'
 
-export function PropertyCard({
+export const PropertyCard = ({
   property,
-  highlighted = false,
-  onHover,
+  brand,
 }: {
-  property: Property
-  highlighted?: boolean
-  onHover?: (id: number | null) => void
-}) {
-  const { locale, favoriteIds, toggleFavorite, t } = usePortal()
-  const isSaved = favoriteIds.includes(property.id)
-  const primaryImage = property.images[0] || 'ChatGPT Image Sep 13, 2026, 02_21_04 PM.webp'
-  const purposeLabel = property.purpose === 'rent' ? t.property.rent : t.property.sale
-  const typeLabel = t.enums[property.propertyType] || property.propertyType
+  property: PublicPropertyDTO
+  brand?: { companyName?: string; logoUrl?: string | null }
+}) => {
+  const t = useTranslations('properties')
+  const tCommon = useTranslations('common')
+  const locale = useLocale()
+
+  const formattedPrice = useFormatPrice(property.price, property.currency)
+  const priceLabel =
+    property.purpose === 'rent'
+      ? `${formattedPrice} / ${property.pricePeriod === 'monthly'
+        ? t('perMonth')
+        : property.pricePeriod === 'yearly'
+          ? t('perYear')
+          : (property.pricePeriod ?? '')
+      }`
+      : formattedPrice
+
+  const src = mediaUrl(property.primaryImage, 'card')
+
+  const distanceLabel = (() => {
+    if (typeof property.distance !== 'number') return null
+    return property.distance >= 1000
+      ? `${(property.distance / 1000).toFixed(1)} km`
+      : `${Math.round(property.distance)} m`
+  })()
+
+  const href = getLocalizedPath(locale, `/properties/${property.slug}`)
+  const hasSpecs = property.bedrooms || property.bathrooms || property.area
 
   return (
-    <article
-      onMouseEnter={() => onHover?.(property.id)}
-      onMouseLeave={() => onHover?.(null)}
-      className={`group flex flex-col overflow-hidden rounded-2xl border bg-[var(--op-surface)] transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-        highlighted
-          ? 'border-[var(--op-primary)] ring-2 ring-[var(--op-primary)]/20'
-          : 'border-[var(--op-border)]'
-      }`}
-    >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-900">
-        <Link href={`/properties/${property.slug}`} className="block h-full w-full">
+    <article className="card group relative bg-base-100 overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-soft)] ring-1 ring-base-300/50 transition-all duration-[400ms] ease-[var(--ease-haptic)] hover:shadow-[var(--shadow-lift)] hover:-translate-y-0.5 hover:ring-primary/30">
+
+      {/* ── 1. Image + overlaid price ─────────────────────────────────────── */}
+      <figure className="relative aspect-[16/10] w-full overflow-hidden bg-base-200 m-0">
+        <Link href={href} className="absolute inset-0 z-0" tabIndex={-1} aria-hidden="true" />
+
+        {src ? (
           <Image
-            src={mediaUrl(primaryImage)}
-            alt={pick(property.title, locale)}
+            src={src}
+            alt={property.primaryImage?.alt || property.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            referrerPolicy="no-referrer"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-[600ms] ease-[var(--ease-haptic)] group-hover:scale-[1.04]"
           />
-        </Link>
+        ) : (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-base-200 text-base-content/40 p-6 text-center">
+            {brand?.logoUrl ? (
+              <Image
+                src={brand.logoUrl}
+                alt={brand.companyName || 'Real Estate'}
+                width={120} height={32}
+                className="h-8 w-auto max-w-[70%] object-contain opacity-60"
+              />
+            ) : (
+              <>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="opacity-50" aria-hidden="true">
+                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+                <span className="font-display text-sm font-medium text-base-content/40">{brand?.companyName || 'Real Estate'}</span>
+              </>
+            )}
+          </div>
+        )}
 
-        <button
-          type="button"
-          onClick={() => toggleFavorite(property.id)}
-          aria-label={isSaved ? t.property.savedFavorite : t.property.saveFavorite}
-          className="absolute top-3 end-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-slate-800 shadow-sm backdrop-blur transition hover:scale-105"
-        >
-          <Heart className={`h-4 w-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} />
-        </button>
-      </div>
+        {/* bottom gradient scrim — price sits here */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-neutral/80 to-transparent z-10" />
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="mb-1.5 flex items-center justify-between gap-2 text-xs font-medium text-[var(--op-muted)]">
-          <span className="truncate">
-            {purposeLabel} · {typeLabel}
-            {property.featured ? ` · ${t.property.featured}` : ''}
+        {/* ── 1a. Top-left: purpose + featured ──────────────────────────── */}
+        <div className="absolute top-3 left-3 flex gap-1.5 z-20">
+          <span className={`badge badge-sm font-medium ${property.purpose === 'sale' ? 'badge-primary' : 'badge-neutral'}`}>
+            {property.purpose === 'sale' ? t('forSale') : t('forRent')}
           </span>
-          <span className="font-mono tabular-nums shrink-0">{property.reference}</span>
+          {property.featured && (
+            <span className="badge badge-sm badge-warning">{t('featured')}</span>
+          )}
         </div>
 
-        <Link
-          href={`/properties/${property.slug}`}
-          className="line-clamp-2 text-base font-bold text-[var(--op-text)] transition group-hover:text-[var(--op-primary)]"
-        >
-          {pick(property.title, locale)}
-        </Link>
-
-        <div className="mt-2 flex items-center gap-1.5 text-xs text-[var(--op-muted)]">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--op-primary)]" />
-          <span className="truncate">{pick(property.locationName, locale)}</span>
+        {/* ── 1b. Top-right: favourite ───────────────────────────────────── */}
+        <div className="absolute top-3 right-3 z-20">
+          <FavoriteButton propertyId={property.id} />
         </div>
 
-        <div className="tabular-nums mt-4 text-lg font-extrabold text-[var(--op-primary)]">
-          {formatOMR(property.price, locale, property.pricePeriod)}
-        </div>
-
-        <div className="tabular-nums mt-auto flex items-center gap-4 border-t border-[var(--op-border)] pt-3.5 text-xs font-medium text-[var(--op-muted)]">
-          {property.bedrooms !== null && (
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <BedDouble className="h-4 w-4 text-[var(--op-primary)]" />
-              {property.bedrooms} {t.property.beds}
+        {/* ── 1c. Bottom: price (over scrim) ────────────────────────────── */}
+        <div className="absolute bottom-0 inset-x-0 px-4 pb-3.5 pt-6 z-20 flex items-end justify-between gap-2">
+          <p className="font-display text-xl font-bold text-white leading-none tracking-tight">
+            {priceLabel}
+          </p>
+          {distanceLabel && (
+            <span className="text-[11px] font-medium text-white/70 shrink-0 pb-0.5">
+              {t('distanceAway', { distance: distanceLabel })}
             </span>
           )}
-          {property.bathrooms !== null && (
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <Bath className="h-4 w-4 text-[var(--op-primary)]" />
-              {property.bathrooms} {t.property.baths}
-            </span>
-          )}
-          <span className="inline-flex items-center gap-1 whitespace-nowrap">
-            <Maximize2 className="h-3.5 w-3.5 text-[var(--op-primary)]" />
-            {formatArea(property.areaSqm, locale)}
-          </span>
         </div>
+      </figure>
+
+      {/* ── 2. Card body ──────────────────────────────────────────────────── */}
+      <div className="p-4 pb-4 flex flex-col gap-2.5">
+
+        {/* ── 2a. Location ──────────────────────────────────────────────── */}
+        <div className="flex items-center gap-1 text-xs text-base-content/50 font-medium -mb-0.5">
+          <RiMapPin2Line className="shrink-0 text-primary" size={13} />
+          <span className="truncate">{property.location?.name ?? 'Oman'}</span>
+        </div>
+
+        {/* ── 2b. Title ─────────────────────────────────────────────────── */}
+        <h3 className="font-display text-base font-semibold text-base-content leading-snug line-clamp-2">
+          <Link href={href} className="no-underline hover:text-primary transition-colors duration-200">
+            {property.title}
+          </Link>
+        </h3>
+
+        {/* ── 2c. Specs row ─────────────────────────────────────────────── */}
+        {hasSpecs && (
+          <div className="flex items-center gap-0 pt-2.5 border-t border-base-200 divide-x divide-base-200">
+            {property.bedrooms && (
+              <span className="flex items-center gap-1 text-xs text-base-content/60 font-medium pr-3">
+                <RiAedLine className="shrink-0 text-primary" size={13} />
+                {t('beds', { count: property.bedrooms })}
+              </span>
+            )}
+            {property.bathrooms && (
+              <span className="flex items-center gap-1 text-xs text-base-content/60 font-medium px-3">
+                <RiShowersLine className="shrink-0 text-primary" size={13} />
+                {t('baths', { count: property.bathrooms })}
+              </span>
+            )}
+            {property.area && (
+              <span className="flex items-center gap-1 text-xs text-base-content/60 font-medium pl-3">
+                <RiDashboardLine className="shrink-0 text-primary" size={13} />
+                {property.area}&thinsp;{tCommon('m2', { defaultValue: 'm²' })}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </article>
   )

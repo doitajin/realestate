@@ -6,7 +6,7 @@ import { makeProfileSchema } from '@/lib/schemas'
 import { useInlineForm } from '@/lib/useInlineForm'
 import { InlineError } from '@/lib/useInlineForm'
 import { FormField } from '@/components/FormField'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { avatarInitials } from '@/lib/avatar'
 
 type Initial = {
@@ -16,6 +16,8 @@ type Initial = {
   preferredLanguage: string
   emailVerified: boolean
   avatarUrl?: string | null
+  isAgent?: boolean
+  bio?: string
 }
 
 export const ProfileForm = ({
@@ -25,6 +27,7 @@ export const ProfileForm = ({
 }) => {
   const t = useTranslations('profile')
   const tValidation = useTranslations('validation')
+  const locale = useLocale()
   const router = useRouter()
   // API routes live at the ROOT `/api/...`, not under the locale prefix.
   // `/${locale}/api/...` resolves to no route (404/500) — see proxy.ts, which
@@ -33,6 +36,7 @@ export const ProfileForm = ({
   const [name, setName] = useState(initial.name)
   const [phone, setPhone] = useState(initial.phone)
   const [preferredLanguage, setPreferredLanguage] = useState(initial.preferredLanguage)
+  const [bio, setBio] = useState(initial.bio ?? '')
   const [password, setPassword] = useState('')
   const [serverError, setServerError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -135,6 +139,10 @@ export const ProfileForm = ({
     // The avatar is saved on upload/remove (see `applyAvatar`), so it is not
     // part of this payload — the form only handles the text fields + password.
     const body: any = { ...parsed.data }
+    if (initial.isAgent) {
+      body.bio = bio
+      body.locale = locale
+    }
 
     try {
       const res = await fetch(`${apiBase}/profile`, {
@@ -268,6 +276,19 @@ export const ProfileForm = ({
           <option value="ar">{t('arabic')}</option>
         </select>
       </FormField>
+
+      {initial.isAgent && (
+        <FormField label={t('agentBio')}>
+          <textarea
+            className="textarea textarea-bordered w-full"
+            rows={4}
+            maxLength={2000}
+            value={bio}
+            placeholder={t('agentBioPlaceholder')}
+            onChange={(e) => setBio(e.target.value)}
+          />
+        </FormField>
+      )}
 
       <FormField label={t('newPasswordOptional')} error={err('password')}>
         <input

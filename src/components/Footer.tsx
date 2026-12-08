@@ -1,103 +1,205 @@
-'use client'
-
+import React from 'react'
 import Link from 'next/link'
-import { usePortal } from './PortalProvider'
+import { getSiteBrand, getSiteSettings } from '@/lib/siteSettings'
+import { BrandLogo } from '@/components/BrandLogo'
+import { Icon } from '@/components/Icon'
+import { FooterSection } from '@/components/FooterSection'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { getLocalizedPath } from '@/i18n/path'
 
-export function Footer() {
-  const { t } = usePortal()
+export const Footer = async () => {
+  const [{ companyName, logoUrl, logoLightUrl, logoDarkUrl }, settings, locale, tFooter, tNav, tPrivacy] = await Promise.all([
+    getSiteBrand(),
+    getSiteSettings(),
+    getLocale(),
+    getTranslations('footer'),
+    getTranslations('nav'),
+    getTranslations('privacy'),
+  ])
+
+  const company = companyName ?? 'Real Estate'
+  const phone = (settings as any)?.phone
+  const whatsapp = (settings as any)?.whatsapp
+  const email = (settings as any)?.email
+  const address = (settings as any)?.address
+  const dpoEmail = (settings as any)?.legal?.dpoEmail
+  const socials = ((settings as any)?.socialLinks ?? []).filter((s: any) => s?.url)
+
+  const localize = (path: string) => getLocalizedPath(locale, path)
+  const hasLogo = Boolean(logoUrl || logoLightUrl || logoDarkUrl)
+
+  const discover = [
+    { href: '/properties', label: tFooter('allProperties') },
+    { href: '/properties?purpose=sale', label: tFooter('forSale') },
+    { href: '/properties?purpose=rent', label: tFooter('forRent') },
+    { href: '/projects', label: tFooter('newDevelopments') },
+  ]
+
+  const explore = [
+    { href: '/locations', label: tFooter('areas') },
+    { href: '/developers', label: tFooter('developers') },
+    { href: '/agents', label: tFooter('agents') },
+    { href: '/become-an-agent', label: tFooter('partner') },
+  ]
+
+  const telHref = phone ? `tel:${String(phone).replace(/\s+/g, '')}` : null
+  const waHref = whatsapp ? `https://wa.me/${String(whatsapp).replace(/[^\d]/g, '')}` : null
 
   return (
-    <footer className="border-t border-[var(--op-border)] bg-[var(--op-surface)]">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-4">
-          <div className="space-y-3">
-            <Link href="/" className="flex items-center gap-2.5 font-bold">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#146356] text-sm font-bold text-white">
-                O
-              </span>
-              <span className="text-base text-[var(--op-primary)]">{t.brandName}</span>
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <div className="site-footer__grid">
+          {/* Brand */}
+          <div className="site-footer__brand">
+            <Link href={localize('/')} className="site-footer__logo" aria-label={company}>
+              {hasLogo ? (
+                <BrandLogo
+                  light={logoLightUrl}
+                  dark={logoDarkUrl}
+                  fallback={logoUrl}
+                  alt={company}
+                  width={144}
+                  height={36}
+                  className="w-auto object-contain"
+                />
+              ) : (
+                <span className="site-footer__wordmark">{company}</span>
+              )}
             </Link>
-            <p className="text-sm leading-relaxed text-[var(--op-muted)]">{t.footer.aboutDesc}</p>
+
+            <p className="site-footer__tagline">{tFooter('tagline')}</p>
+
+            <span className="site-footer__badge">
+              <span className="site-footer__badge-dot" aria-hidden="true" />
+              {tFooter('compliance')}
+            </span>
+
+            {socials.length > 0 && (
+              <ul className="site-footer__socials">
+                {socials.map((s: any, i: number) => (
+                  <li key={s.id ?? i}>
+                    <a
+                      href={s.url}
+                      className="site-footer__social"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.platform || s.url}
+                      title={s.platform || undefined}
+                    >
+                      <Icon name={s.icon} fallback="globe" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
-          <div>
-            <h3 className="mb-3 text-xs font-semibold tracking-wider text-[var(--op-muted)]">
-              {t.footer.discover}
-            </h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/properties?purpose=sale" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.hero.forSale}
+          {/* Discover */}
+          <FooterSection title={tFooter('discover')}>
+            {discover.map((l) => (
+              <li key={l.href}>
+                <Link href={localize(l.href)} className="site-footer__link">
+                  {l.label}
                 </Link>
               </li>
-              <li>
-                <Link href="/properties?purpose=rent" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.hero.forRent}
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.nav.projects}
-                </Link>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </FooterSection>
 
-          <div>
-            <h3 className="mb-3 text-xs font-semibold tracking-wider text-[var(--op-muted)]">
-              {t.footer.explore}
-            </h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/developers" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.nav.developers}
+          {/* Explore */}
+          <FooterSection title={tFooter('explore')}>
+            {explore.map((l) => (
+              <li key={l.href}>
+                <Link href={localize(l.href)} className="site-footer__link">
+                  {l.label}
                 </Link>
               </li>
-              <li>
-                <Link href="/locations" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.nav.locations}
-                </Link>
-              </li>
-              <li>
-                <Link href="/agents" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.nav.agents}
-                </Link>
-              </li>
-            </ul>
-          </div>
+            ))}
+          </FooterSection>
 
-          <div>
-            <h3 className="mb-3 text-xs font-semibold tracking-wider text-[var(--op-muted)]">
-              {t.footer.advisory}
-            </h3>
-            <ul className="space-y-2 text-sm">
+          {/* Contact / advisory */}
+          <FooterSection title={tFooter('advisory')}>
+            {telHref && (
               <li>
-                <Link href="/about" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.footer.about}
-                </Link>
+                <a href={telHref} className="site-footer__contact">
+                  <span className="site-footer__contact-icon" aria-hidden="true">
+                    <Icon name="phone" fallback="globe" />
+                  </span>
+                  <span className="site-footer__contact-text">{phone}</span>
+                </a>
               </li>
+            )}
+            {waHref && (
               <li>
-                <Link href="/contact" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.footer.contact}
-                </Link>
+                <a
+                  href={waHref}
+                  className="site-footer__contact"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="site-footer__contact-icon" aria-hidden="true">
+                    <Icon name="whatsapp" fallback="globe" />
+                  </span>
+                  <span className="site-footer__contact-text">{whatsapp}</span>
+                </a>
               </li>
+            )}
+            {email && (
               <li>
-                <Link href="/privacy" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.footer.privacy}
-                </Link>
+                <a href={`mailto:${email}`} className="site-footer__contact">
+                  <span className="site-footer__contact-icon" aria-hidden="true">
+                    <Icon name="envelope" fallback="globe" />
+                  </span>
+                  <span className="site-footer__contact-text">{email}</span>
+                </a>
               </li>
+            )}
+            {address && (
               <li>
-                <Link href="/terms" className="text-[var(--op-text)] hover:text-[var(--op-primary)]">
-                  {t.footer.terms}
-                </Link>
+                <span className="site-footer__contact">
+                  <span className="site-footer__contact-icon" aria-hidden="true">
+                    <Icon name="location" fallback="globe" />
+                  </span>
+                  <span className="site-footer__contact-text">{address}</span>
+                </span>
               </li>
-            </ul>
-          </div>
+            )}
+            <li>
+              <Link href={localize('/contact')} className="site-footer__link">
+                {tFooter('headquarters')}
+              </Link>
+            </li>
+            <li>
+              <Link href={localize('/favorites')} className="site-footer__link">
+                {tNav('favorites')}
+              </Link>
+            </li>
+          </FooterSection>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[var(--op-border)] pt-6 text-xs text-[var(--op-muted)] sm:flex-row sm:items-center">
-          <span>{t.footer.copyright}</span>
-          <span>Muscat · Sultanate of Oman · PDPL (RD 6/2022)</span>
+        {/* Bottom bar */}
+        <div className="site-footer__bottom">
+          <div className="site-footer__meta">
+            <p>
+              &copy; {new Date().getFullYear()} {company}. {tFooter('rights')}
+            </p>
+            {/* Oman PDPL — the DPO contact must be publicly available. */}
+            {dpoEmail && (
+              <p>
+                {tPrivacy('dpoTitle')}:{' '}
+                <a href={`mailto:${dpoEmail}`} className="site-footer__link">
+                  {dpoEmail}
+                </a>
+              </p>
+            )}
+          </div>
+          <nav className="site-footer__legal" aria-label="Legal">
+            <Link href={localize('/privacy')} className="site-footer__link">
+              {tFooter('privacy')}
+            </Link>
+            <Link href={localize('/terms')} className="site-footer__link">
+              {tFooter('terms')}
+            </Link>
+          </nav>
         </div>
       </div>
     </footer>

@@ -34,6 +34,16 @@ declare global {
 /** Read a public env value, preferring the runtime-injected value in the browser. */
 export function getPublicEnv(key: RuntimePublicKey): string | undefined {
   if (typeof window !== 'undefined') {
+    if (!window.__ENV__ && typeof document !== 'undefined') {
+      try {
+        const meta = document.querySelector('meta[name="runtime-env"]')?.getAttribute('content')
+        if (meta) {
+          window.__ENV__ = JSON.parse(meta) as RuntimePublicEnv
+        }
+      } catch {
+        /* ignore malformed runtime-env meta */
+      }
+    }
     const injected = window.__ENV__?.[key]
     if (injected) return injected
   }

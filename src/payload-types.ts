@@ -98,7 +98,6 @@ export interface Config {
     'breach-logs': BreachLog;
     'data-subject-requests': DataSubjectRequest;
     'ai-usage': AiUsage;
-    'plugin-ai-instructions': PluginAiInstruction;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -137,7 +136,6 @@ export interface Config {
     'breach-logs': BreachLogsSelect<false> | BreachLogsSelect<true>;
     'data-subject-requests': DataSubjectRequestsSelect<false> | DataSubjectRequestsSelect<true>;
     'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
-    'plugin-ai-instructions': PluginAiInstructionsSelect<false> | PluginAiInstructionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1912,44 +1910,6 @@ export interface AiUsage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "plugin-ai-instructions".
- */
-export interface PluginAiInstruction {
-  id: number;
-  /**
-   * Please don't change this unless you're sure of what you're doing
-   */
-  'schema-path'?: string | null;
-  /**
-   * Please don't change this unless you're sure of what you're doing
-   */
-  'field-type'?: ('text' | 'textarea' | 'upload' | 'richText') | null;
-  'relation-to'?: string | null;
-  'model-id'?: 'central' | null;
-  /**
-   * Please reload your collection after applying the changes
-   */
-  disabled?: boolean | null;
-  /**
-   * Click 'Compose' to run this custom prompt and generate content
-   */
-  prompt?: string | null;
-  images?:
-    | {
-        /**
-         * Please make sure the image is publicly accessible.
-         */
-        image?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  system?: string | null;
-  layout?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -2095,10 +2055,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-usage';
         value: number | AiUsage;
-      } | null)
-    | ({
-        relationTo: 'plugin-ai-instructions';
-        value: number | PluginAiInstruction;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -3096,28 +3052,6 @@ export interface AiUsageSelect<T extends boolean = true> {
   user?: T;
   day?: T;
   count?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "plugin-ai-instructions_select".
- */
-export interface PluginAiInstructionsSelect<T extends boolean = true> {
-  'schema-path'?: T;
-  'field-type'?: T;
-  'relation-to'?: T;
-  'model-id'?: T;
-  disabled?: T;
-  prompt?: T;
-  images?:
-    | T
-    | {
-        image?: T;
-        id?: T;
-      };
-  system?: T;
-  layout?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

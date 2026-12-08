@@ -1,126 +1,134 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
-import { getAuthContext, guardMutationOrigin, requireRole } from '@/lib/auth'
-import { addEnquiryRecord, listAgents, listEnquiries, updateLeadRecord } from '@/lib/repo'
-import { checkRateLimit, clientIp } from '@/lib/security'
-import type { LeadStatus } from '@/lib/types'
+import { authenticate } from '@/lib/auth'
+import { getPayload } from 'payload'
+import config from '@/payload.config'
+import { headers } from 'next/headers'
+import { NextResponse } from 'next/server'
+import {
+  clientIp,
+  getPolicyVersion,
+  recordConsent,
+  toPurposes,
+  type IncomingConsent,
+} from '@/lib/consent'
 
-export const dynamic = 'force-dynamic'
+export const POST = async (request: Request) => {
+  const payload = await getPayload({ config: await config })
+  const h = await headers()
+  const { user } = await authenticate(payload, h)
 
-const createEnquirySchema = z.object({
-  propertyId: z.number().optional(),
-  projectId: z.number().optional(),
-  guestName: z.string().min(2),
-  guestEmail: z.string().email(),
-  guestPhone: z.string().min(6),
-  preferredContactMethod: z.enum(['phone', 'whatsapp', 'email']).default('whatsapp'),
-  message: z.string().min(5),
-  consentAccepted: z.boolean().refine((v) => v === true, { message: 'Privacy consent is required' }),
-})
-
-export async function GET(req: NextRequest) {
-  const ctx = await getAuthContext(req)
-  if (!ctx) {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 })
+  let body: any
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
   }
 
-  const all = await listEnquiries()
-  if (ctx.user.role === 'customer') {
-    const own = all
-      .filter((e) => e.customerId === ctx.user.id || e.guestEmail.toLowerCase() === ctx.user.email.toLowerCase())
-      .map((e) => ({ ...e, internalNotes: [] }))
-    return NextResponse.json({ docs: own })
+  const {
+    property,
+    project,
+    message,
+    preferredContactMethod,
+    name,
+    email,
+    phone,
+    enquiryType,
+    unitInterest,
+    consent,
+  } = body
+
+  if ((!property && !project) || !message) {
+    return NextResponse.json(
+      { field: 'message', error: 'Listing / Project and message are required.' },
+      { status: 400 },
+    )
   }
 
-  if (ctx.user.role === 'agent') {
-    const agents = await listAgents()
-    const myAgent = agents.find((a) => a.userId === ctx.user.id)
-    const scoped = all.filter((e) => (myAgent ? e.assignedAgentId === myAgent.id : false))
-    return NextResponse.json({ docs: scoped })
+  // Oman PDPL Art. 5 — processing an enquiry requires explicit, verifiable
+  // consent to the privacy notice. Rejected server-side as well as client-side
+  // so the API cannot be used to bypass the form.
+  const incomingConsent = consent as IncomingConsent | undefined
+  if (!incomingConsent?.privacyAccepted) {
+    return NextResponse.json(
+      { field: 'privacyAccepted', error: 'Consent to the privacy policy is required.' },
+      { status: 400 },
+    )
   }
 
-  if (!ctx.mfaVerified) {
-    return NextResponse.json({ error: 'MFA verification required' }, { status: 403 })
+  const propertyId = property ? Number(property) : undefined
+  const projectId = project ? Number(project) : undefined
+
+  if (property && Number.isNaN(propertyId)) {
+    return NextResponse.json({ field: 'property', error: 'Invalid property ID.' }, { status: 400 })
   }
-  return NextResponse.json({ docs: all })
-}
+  if (project && Number.isNaN(projectId)) {
+    return NextResponse.json({ field: 'project', error: 'Invalid project ID.' }, { status: 400 })
+  }
 
-export async function POST(req: NextRequest) {
-  const csrfErr = guardMutationOrigin(req)
-  if (csrfErr) return csrfErr
-
-  if (!checkRateLimit(`enquiries:${clientIp(req)}`, 20, 60_000)) {
-    return NextResponse.json({ error: 'Too many enquiries sent. Please wait a minute.' }, { status: 429 })
+  // Guests must identify themselves so the company can follow up.
+  if (!user && (!name || !email)) {
+    return NextResponse.json({ field: 'email', error: 'Name and email are required.' }, { status: 400 })
   }
 
   try {
-    const ctx = await getAuthContext(req)
-    const json = await req.json()
-    const parsed = createEnquirySchema.safeParse(json)
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Invalid enquiry data' },
-        { status: 400 },
-      )
+    let assignedAgent: number | undefined
+
+    // If property exists, auto-assign to its agent
+    if (propertyId) {
+      const prop = await payload
+        .findByID({ collection: 'properties', id: propertyId, depth: 0, overrideAccess: true })
+        .catch(() => null)
+      if (prop?.assignedAgent) assignedAgent = Number(prop.assignedAgent)
     }
 
-    const enquiry = await addEnquiryRecord({
-      propertyId: parsed.data.propertyId,
-      projectId: parsed.data.projectId,
-      customerId: ctx?.user.id,
-      guestName: parsed.data.guestName,
-      guestEmail: parsed.data.guestEmail,
-      guestPhone: parsed.data.guestPhone,
-      preferredContactMethod: parsed.data.preferredContactMethod,
-      message: parsed.data.message,
+    const policyVersion = await getPolicyVersion(payload)
+    const now = new Date().toISOString()
+
+    // `overrideAccess: true` is intentional: the `customer` field has
+    // `create: fieldWriteAdminOrAgent`. Using `overrideAccess: false` would
+    // strip that field for authenticated customers and break the link between
+    // the enquiry and the logged-in user.
+    const enquiry = await payload.create({
+      collection: 'enquiries',
+      data: {
+        customer: user ? user.id : undefined,
+        guestName: user ? undefined : name,
+        guestEmail: user ? undefined : email,
+        guestPhone: user ? undefined : phone,
+        property: propertyId,
+        project: projectId,
+        enquiryType: enquiryType || 'general',
+        unitInterest: unitInterest || 'any',
+        message,
+        preferredContactMethod: preferredContactMethod ?? 'email',
+        assignedAgent,
+        // Verifiable consent record stored with the enquiry itself.
+        consent: {
+          privacyAccepted: !!incomingConsent?.privacyAccepted,
+          shareWithPartners: !!incomingConsent?.shareWithPartners,
+          marketingOptIn: !!incomingConsent?.marketingOptIn,
+          aiProcessingAccepted: !!incomingConsent?.aiProcessingAccepted,
+          policyVersion,
+          consentedAt: now,
+        },
+      } as any,
+      user,
+      overrideAccess: true,
     })
 
-    return NextResponse.json({ enquiry: { ...enquiry, internalNotes: [] } }, { status: 201 })
-  } catch {
-    return NextResponse.json({ error: 'Invalid request body' }, { status: 400 })
+    // Append-only evidence in the consent register.
+    void recordConsent(payload, {
+      email: user ? (user as any)?.email : email,
+      subjectId: user ? Number(user.id) : undefined,
+      purposes: toPurposes(incomingConsent),
+      source: 'enquiry_form',
+      relatedEnquiryId: Number(enquiry.id),
+      ipAddress: clientIp(h),
+      userAgent: h.get('user-agent') ?? undefined,
+      policyVersion,
+    })
+
+    return NextResponse.json({ id: enquiry.id }, { status: 201 })
+  } catch (err: any) {
+    return NextResponse.json({ error: err?.message ?? 'Could not create enquiry.' }, { status: 500 })
   }
-}
-
-export async function PATCH(req: NextRequest) {
-  const csrfErr = guardMutationOrigin(req)
-  if (csrfErr) return csrfErr
-
-  const ctx = await getAuthContext(req)
-  const gate = requireRole(ctx, ['agent', 'admin', 'super_admin'])
-  if (!gate.ok) return gate.response
-
-  const body = (await req.json()) as {
-    id?: number
-    status?: LeadStatus
-    internalNote?: string
-    assignedAgentId?: number
-  }
-  if (!body.id) {
-    return NextResponse.json({ error: 'Lead id is required' }, { status: 400 })
-  }
-
-  const all = await listEnquiries()
-  const lead = all.find((e) => e.id === body.id)
-  if (!lead) {
-    return NextResponse.json({ error: 'Lead not found' }, { status: 404 })
-  }
-
-  const isStaff = gate.ctx.user.role === 'admin' || gate.ctx.user.role === 'super_admin'
-  if (!isStaff) {
-    const agents = await listAgents()
-    const myAgent = agents.find((a) => a.userId === gate.ctx.user.id)
-    if (!myAgent || lead.assignedAgentId !== myAgent.id) {
-      return NextResponse.json({ error: 'Agents may update only their assigned leads' }, { status: 403 })
-    }
-    if (body.assignedAgentId && body.assignedAgentId !== lead.assignedAgentId) {
-      return NextResponse.json({ error: 'Only admins can reassign leads' }, { status: 403 })
-    }
-  }
-
-  const updated = await updateLeadRecord(body.id, {
-    status: body.status,
-    internalNote: body.internalNote,
-    assignedAgentId: isStaff ? body.assignedAgentId : undefined,
-  })
-  return NextResponse.json({ enquiry: updated })
 }

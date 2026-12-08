@@ -1,16 +1,13 @@
-import Redis from 'ioredis'
+import type Redis from 'ioredis'
 
 /**
  * Fixed-window rate limiter with a shared-store option.
  *
  * When `REDIS_URL` is set the counters live in Redis, so the limit is shared
- * across every app instance (F3: the previous in-memory Map was per-process
- * and reset on restart / behind multi-instance deploys). Without Redis the
- * same fixed-window logic runs on a per-process Map — identical behavior to
- * before, suitable for the current single-container deployment.
+ * across every app instance. Without Redis the same fixed-window logic runs on
+ * a per-process Map — suitable for single-container / dev preview.
  *
- * Fail-open on Redis errors: a limiter outage must not take the site down;
- * the IP limit is a mitigation, not an auth boundary.
+ * Fail-open on Redis errors: a limiter outage must not take the site down.
  */
 
 const WINDOW_MS = 60_000
@@ -20,16 +17,16 @@ const memory = new Map<string, { count: number; resetAt: number }>()
 let redis: Redis | null = null
 let redisFailed = false
 
-function getRedis(): Redis | null {
+async function getRedis(): Promise<Redis | null> {
   if (!process.env.REDIS_URL || redisFailed) return null
   if (redis) return redis
   try {
-    redis = new Redis(process.env.REDIS_URL, {
+    const { default: RedisClient } = await import('ioredis')
+    redis = new RedisClient(process.env.REDIS_URL, {
       lazyConnect: false,
       maxRetriesPerRequest: 1,
     })
     redis.on('error', (err) => {
-      // Connection drops fall back to in-memory; don't spam beyond first.
       if (!redisFailed) {
         redisFailed = true
         console.error('[rateLimit] Redis unavailable, falling back to in-memory:', err.message)
@@ -47,7 +44,7 @@ export type RateLimitResult = { ok: boolean; retryAfter: number }
 
 /** Consume one hit for `key` (e.g. an IP). Fixed 60s window. */
 export async function hitRateLimit(key: string, limit: number): Promise<RateLimitResult> {
-  const client = getRedis()
+  const client = await getRedis()
 
   if (client) {
     try {
